@@ -360,6 +360,19 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 @media (min-width: 760px) { .sheet-body { max-height: 88dvh; } }
 .mem-full .mem-photo img { max-height: 70dvh; }
 .crop-stage { width: min(100%, 52dvh); }
+/* Tap-to-change photo */
+.ph-tap { position: relative; border: 0; padding: 0; margin: 0; background: none; cursor: pointer; flex: 0 0 auto; border-radius: 50%; font: inherit; }
+.ph-tap .ph-edit { position: absolute; right: -2px; bottom: -2px; width: 26px; height: 26px; border-radius: 50%; background: var(--brand); color: #fff; font-size: 13px; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.av.big.ph-tap { overflow: visible; display: inline-flex; align-items: center; justify-content: center; color: var(--brand); font-weight: 700; }
+.av.big.ph-tap img { border-radius: 50%; }
+/* Member cards: spouse + children inside the card; whole focus card opens details */
+.ncard .nt small.rl { color: var(--brand-2); font-weight: 600; }
+.nfocus { cursor: pointer; align-items: flex-start; }
+.nfocus .nt { min-width: 0; flex: 1; }
+.frel { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 6px; }
+.frel .fl { font-size: 14px; margin-right: 2px; }
+.fchip { border: 1px solid rgba(31,58,95,.18); background: rgba(255,255,255,.75); color: var(--brand); border-radius: 999px; padding: 3px 9px; font: inherit; font-size: 13px; cursor: pointer; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fhint { font-size: 12px; color: var(--brand-2); margin-top: 8px; font-weight: 600; }
 </style>
 </head>
 <body>
@@ -933,7 +946,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     if (!p) { toast('That person is not in the tree (yet).', true); return; }
     history.replaceState(null, '', '#p=' + encodeURIComponent(id));
     var photo = /^https:\/\//i.test(p.photo_url || '') ? '<img src="' + esc(p.photo_url) + '" alt="" referrerpolicy="no-referrer">' : '<div class="avatar">' + (p.gender === 'female' ? '👩' : '👨') + '</div>';
-    var html = '<div class="person-head">' + photo + '<div><h2>' + esc(p.name) + '</h2>' +
+    var html = '<div class="person-head"><button type="button" class="ph-tap" data-act="photo" aria-label="Change photo">' + photo + '<span class="ph-edit">' + (/^https:\/\//i.test(p.photo_url || '') ? '✎' : '📷') + '</span></button><div><h2>' + esc(p.name) + '</h2>' +
       (p.alt_name ? '<div>' + esc(p.alt_name) + '</div>' : '') +
       '<div class="muted small">' + esc(lifeText(p)) + (S.gen[id] ? ' · Generation ' + S.gen[id] : '') + '</div></div></div>';
 
@@ -974,12 +987,11 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
     // Siblings: full and half
     var sib = siblingsOf(p);
-    if (sib.full.length || sib.half.length) {
-      html += '<div class="rel-block"><h4>Brothers &amp; sisters</h4>';
-      if (sib.full.length) html += '<div class="small">' + sib.full.map(function (s) { return personLink(s, lifeText(S.byId[s])); }).join(', ') + '</div>';
-      if (sib.half.length) html += '<div class="small" style="margin-top:4px"><span class="muted">Half: </span>' + sib.half.map(function (h) { return personLink(h.id, 'via ' + S.byId[h.via].name); }).join(', ') + '</div>';
-      html += '</div>';
-    }
+    html += '<div class="rel-block"><h4>Brothers &amp; sisters</h4>';
+    if (sib.full.length) html += '<div class="small">' + sib.full.map(function (s) { return personLink(s, lifeText(S.byId[s])); }).join(', ') + '</div>';
+    if (sib.half.length) html += '<div class="small" style="margin-top:4px"><span class="muted">Half: </span>' + sib.half.map(function (h) { return personLink(h.id, 'via ' + S.byId[h.via].name); }).join(', ') + '</div>';
+    if (!sib.full.length && !sib.half.length) html += '<div class="muted small">No brothers or sisters recorded.</div>';
+    html += '<div style="margin-top:6px"><button class="btn small light" data-act="addsibling">＋ Add brother / sister</button></div></div>';
 
     var pMems = (S.memOf[id] || []).map(function (mid) { return S.memById[mid]; }).filter(Boolean);
     var pWords = pMems.filter(function (m) { return !(m.thumb_url || m.photo_url); });
@@ -1029,6 +1041,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       if (act === 'memory') openMemoryForm({ about: id, kind: 'memory' });
       if (act === 'tribute') openMemoryForm({ about: id, kind: 'tribute' });
       if (act === 'edit') openForm('edit', { person: p });
+      if (act === 'photo') changePhoto(p);
+      if (act === 'addsibling') addSibling(p);
       if (act === 'addspouse') openMarriageForm(p);
       if (act === 'addchild') {
         var sp = a.getAttribute('data-sp') || (unions.length === 1 ? unions[0].spouseId : '');
@@ -1038,10 +1052,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         else { pre.father_id = id; if (spP) pre.mother_id = sp; }
         openForm('add', { prefill: pre, title: 'Add a child of ' + p.name + (spP ? ' and ' + spP.name : '') });
       }
-      if (act === 'addparent') {
-        var g = a.getAttribute('data-g');
-        openForm('add', { prefill: { gender: g, child_id: id }, title: 'Add the ' + (g === 'male' ? 'father' : 'mother') + ' of ' + p.name });
-      }
+      if (act === 'addparent') addParent(p, a.getAttribute('data-g'));
       if (act === 'share') sharePerson(p);
       if (act === 'remove') openRemoveForm(p);
     };
@@ -1263,6 +1274,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         $('#phPrev').innerHTML = '<img src="' + dataUrl + '" alt="">';
         $('#phInfo').textContent = 'Photo ready (' + Math.round(dataUrl.length * 0.75 / 1024) + ' KB).';
         show('#phRemove', true); show('#phAdjust', true);
+        if (opts.pickPhoto) { var sb = $('#pf button[type=submit]'); if (sb) sb.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
       });
     }
     $('#phFile').onchange = function () {
@@ -2388,6 +2400,21 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
    ["The best day with you was", "നിങ്ങളോടൊപ്പമുള്ള ഏറ്റവും നല്ല ദിവസം", "आपके साथ सबसे अच्छा दिन था", "ನಿಮ್ಮ ಜೊತೆಗಿನ ಅತ್ಯುತ್ತಮ ದಿನ"]
   ].forEach(function (r) { I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
   I18N_PATTERNS.unshift([/^📸 Memories & kind words \((\d+)\)$/, '📸 ഓർമ്മകളും നല്ല വാക്കുകളും ($1)', '📸 यादें और अच्छे शब्द ($1)', '📸 ನೆನಪುಗಳು ಮತ್ತು ಒಳ್ಳೆಯ ಮಾತುಗಳು ($1)']);
+  // siblings, photo tap, member cards
+  [
+   ["＋ Add brother / sister", "＋ സഹോദരനെ / സഹോദരിയെ ചേർക്കുക", "＋ भाई / बहन जोड़ें", "＋ ಸಹೋದರ / ಸಹೋದರಿ ಸೇರಿಸಿ"],
+   ["No brothers or sisters recorded.", "സഹോദരങ്ങളെ ചേർത്തിട്ടില്ല.", "कोई भाई-बहन दर्ज नहीं है।", "ಸಹೋದರರು ದಾಖಲಾಗಿಲ್ಲ."],
+   ["Add a brother or sister", "സഹോദരനെ / സഹോദരിയെ ചേർക്കുക", "भाई या बहन जोड़ें", "ಸಹೋದರ ಅಥವಾ ಸಹೋದರಿ ಸೇರಿಸಿ"],
+   ["Brothers and sisters are linked through their parents.", "സഹോദരങ്ങളെ മാതാപിതാക്കൾ വഴിയാണ് ബന്ധിപ്പിക്കുന്നത്.", "भाई-बहन माता-पिता के ज़रिए जुड़ते हैं।", "ಸಹೋದರರನ್ನು ಪೋಷಕರ ಮೂಲಕ ಜೋಡಿಸಲಾಗುತ್ತದೆ."],
+   ["has no father or mother recorded yet.", "എന്നയാളുടെ അച്ഛനോ അമ്മയോ ഇതുവരെ ചേർത്തിട്ടില്ല.", "के पिता या माता अभी दर्ज नहीं हैं।", "ಅವರ ತಂದೆ ಅಥವಾ ತಾಯಿ ಇನ್ನೂ ದಾಖಲಾಗಿಲ್ಲ."],
+   ["Add a parent first (even just a name). Then add the brothers and sisters as that parent's children.", "ആദ്യം ഒരു രക്ഷിതാവിനെ ചേർക്കുക (പേര് മാത്രം മതി). പിന്നെ സഹോദരങ്ങളെ ആ രക്ഷിതാവിന്റെ മക്കളായി ചേർക്കുക.", "पहले माता या पिता जोड़ें (सिर्फ़ नाम भी चलेगा)। फिर भाई-बहनों को उनके बच्चों के रूप में जोड़ें।", "ಮೊದಲು ಒಬ್ಬ ಪೋಷಕರನ್ನು ಸೇರಿಸಿ (ಹೆಸರು ಸಾಕು). ನಂತರ ಸಹೋದರರನ್ನು ಅವರ ಮಕ್ಕಳಾಗಿ ಸೇರಿಸಿ."],
+   ["＋ Add father", "＋ അച്ഛനെ ചേർക്കുക", "＋ पिता जोड़ें", "＋ ತಂದೆ ಸೇರಿಸಿ"],
+   ["＋ Add mother", "＋ അമ്മയെ ചേർക്കുക", "＋ माता जोड़ें", "＋ ತಾಯಿ ಸೇರಿಸಿ"],
+   ["Tap the card for full details ›", "മുഴുവൻ വിവരങ്ങൾക്ക് കാർഡിൽ ടാപ്പ് ചെയ്യുക ›", "पूरी जानकारी के लिए कार्ड पर टैप करें ›", "ಪೂರ್ಣ ವಿವರಕ್ಕೆ ಕಾರ್ಡ್ ಟ್ಯಾಪ್ ಮಾಡಿ ›"]
+  ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
+  I18N_PATTERNS.unshift([/^Add a brother or sister of (.+)$/, '$1-ന്റെ സഹോദരനെ / സഹോദരിയെ ചേർക്കുക', '$1 का भाई / बहन जोड़ें', '$1 ಅವರ ಸಹೋದರ / ಸಹೋದರಿ ಸೇರಿಸಿ']);
+  I18N_PATTERNS.unshift([/^Change photo of (.+)$/, '$1-ന്റെ ഫോട്ടോ മാറ്റുക', '$1 की फ़ोटो बदलें', '$1 ಅವರ ಫೋಟೋ ಬದಲಿಸಿ']);
+  I18N_PATTERNS.unshift([/^Add a photo of (.+)$/, '$1-ന്റെ ഫോട്ടോ ചേർക്കുക', '$1 की फ़ोटो जोड़ें', '$1 ಅವರ ಫೋಟೋ ಸೇರಿಸಿ']);
   // small pieces used inside longer lines
   I18N_WORDS['child of'] = ['മാതാപിതാക്കൾ:', 'माता-पिता:', 'ಪೋಷಕರು:'];
   I18N_WORDS['b.'] = ['ജ.', 'जन्म', 'ಜನನ'];
@@ -3254,12 +3281,47 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     $$('#viewSeg button').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-v') === S.view); });
   }
 
+  /** Add father/mother: when the other parent is known, suggest their spouse(s) first (same as before). */
+  function addParent(p, g) {
+    var other = g === 'male' ? p.mother_id : p.father_id;
+    if (S.byId[other]) openMissingParent(other, [p.id]);
+    else openForm('add', { prefill: { gender: g, child_id: p.id }, title: 'Add the ' + (g === 'male' ? 'father' : 'mother') + ' of ' + p.name });
+  }
+  /** Brother / sister = a new person with the same parents. If no parent is recorded yet, add a parent first. */
+  function addSibling(p) {
+    var f = S.byId[p.father_id] ? p.father_id : '', m = S.byId[p.mother_id] ? p.mother_id : '';
+    if (f || m) {
+      openForm('add', { prefill: { father_id: f, mother_id: m }, title: 'Add a brother or sister of ' + p.name });
+      return;
+    }
+    openSheet('<h2 style="margin:0 36px 4px 0">Add a brother or sister</h2>' +
+      '<p class="small">Brothers and sisters are linked through their parents. <b class="no-tr">' + esc(p.name) + '</b> <span>has no father or mother recorded yet.</span></p>' +
+      '<p class="muted small">Add a parent first (even just a name). Then add the brothers and sisters as that parent\'s children.</p>' +
+      '<div class="actions"><button class="btn" data-sib-par="male">＋ Add father</button><button class="btn light" data-sib-par="female">＋ Add mother</button></div>');
+    $('#sheetContent').onclick = function (e) { var b = e.target.closest('[data-sib-par]'); if (b) addParent(p, b.getAttribute('data-sib-par')); };
+  }
+  /** Tap a profile photo: open the edit form and go straight to choosing a new photo (then crop). */
+  function changePhoto(p) {
+    openForm('edit', { person: p, title: (/^https:\/\//i.test(p.photo_url || '') ? 'Change photo of ' : 'Add a photo of ') + p.name, pickPhoto: true });
+    var pp = $('#phPrev'); if (pp) pp.scrollIntoView({ block: 'center' });
+    var fi = $('#phFile'); if (fi) fi.click();
+  }
+  /** "💍 Moidhu · 👶 7": spouse(s) and number of children, shown inside each member card */
+  function relLine(id) {
+    var sp = (S.unionsOf[id] || []).map(function (x) { return S.byId[x.spouseId] ? S.byId[x.spouseId].name : ''; }).filter(String);
+    var k = kidsOf(id).length, bits = [];
+    if (sp.length) bits.push('💍 ' + sp[0] + (sp.length > 1 ? ' +' + (sp.length - 1) : ''));
+    if (k) bits.push('👶 ' + k);
+    return bits.join(' · ');
+  }
+
   function navCard(id, extra) {
     var p = S.byId[id]; if (!p) return '';
     var img = /^https:\/\//i.test(p.photo_url || '') ? '<img src="' + esc(p.photo_url) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : esc((p.name || '?').trim().charAt(0).toUpperCase());
     var mem = (S.memOf[id] || []).length;
     return '<button type="button" class="ncard ' + (p.gender === 'female' ? 'g-f' : 'g-m') + (isDeceased(p) ? ' dec' : '') + '" data-nav="' + esc(id) + '">' +
       '<span class="av">' + img + '</span><span class="nt"><b class="no-tr">' + esc(p.name) + '</b><small>' + esc(lifeText(p)) + (mem ? ' · 📷' + mem : '') + '</small>' +
+      (relLine(id) ? '<small class="rl no-tr">' + esc(relLine(id)) + '</small>' : '') +
       (extra ? '<small class="ex">' + extra + '</small>' : '') + '</span></button>';
   }
   function addCard(label, act, attrs) { return '<button type="button" class="ncard add" data-nav-act="' + act + '"' + (attrs || '') + '><span class="nt"><b>' + esc(label) + '</b></span></button>'; }
@@ -3341,18 +3403,25 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     // the person
     var kids = kidsOf(id), unions = S.unionsOf[id] || [], memN = (S.memOf[id] || []).length;
     var img = /^https:\/\//i.test(p.photo_url || '') ? '<img src="' + esc(p.photo_url) + '" alt="" referrerpolicy="no-referrer">' : esc((p.name || '?').trim().charAt(0).toUpperCase());
-    html += '<div class="nfocus ' + (p.gender === 'female' ? 'g-f' : 'g-m') + '">' +
-      '<span class="av big">' + img + '</span><div class="nt"><h2 class="no-tr">' + esc(p.name) + (isDeceased(p) ? ' †' : '') + '</h2>' +
+    var chip = function (c) { return '<button type="button" class="fchip no-tr" data-nav="' + esc(c) + '">' + esc(S.byId[c].name) + '</button>'; };
+    var spIds = unions.map(function (u) { return u.spouseId; }).filter(function (x) { return S.byId[x]; });
+    // the whole card opens the full details; buttons and name chips inside it do their own thing
+    html += '<div class="nfocus ' + (p.gender === 'female' ? 'g-f' : 'g-m') + '" data-nav-act="details" role="button" tabindex="0" aria-label="Open full details">' +
+      '<button type="button" class="av big ph-tap" data-nav-act="photo" aria-label="Change photo">' + img + '<span class="ph-edit">' + (/^https:\/\//i.test(p.photo_url || '') ? '✎' : '📷') + '</span></button>' +
+      '<div class="nt"><h2 class="no-tr">' + esc(p.name) + (isDeceased(p) ? ' †' : '') + '</h2>' +
       '<div class="muted small">' + esc([lifeText(p), p.place].filter(String).join(' · ')) + (S.gen[id] ? ' · ' + esc(trText('Generation ' + S.gen[id])) : '') + '</div>' +
       '<div class="fstats no-tr">👶 ' + kids.length + ' · 💍 ' + unions.length + (memN ? ' · 📷 ' + memN : '') + '</div>' +
-      '<div class="factions"><button type="button" class="btn small" data-nav-act="details">View details</button>' +
-      '<button type="button" class="btn small light" data-nav-act="memory">' + (isDeceased(p) ? '🕯️ Remember' : '💐 Say something nice') + '</button></div></div></div>';
+      (spIds.length ? '<div class="frel"><span class="fl">💍</span>' + spIds.map(chip).join('') + '</div>' : '') +
+      (kids.length ? '<div class="frel"><span class="fl">👶</span>' + kids.slice(0, 8).map(chip).join('') + (kids.length > 8 ? '<span class="muted small no-tr">+' + (kids.length - 8) + '</span>' : '') + '</div>' : '') +
+      '<div class="factions"><button type="button" class="btn small light" data-nav-act="memory">' + (isDeceased(p) ? '🕯️ Remember' : '💐 Say something nice') + '</button></div>' +
+      '<div class="fhint">Tap the card for full details ›</div></div></div>';
 
     // brothers & sisters
     var sib = siblingsOf(p);
     var sibs = sib.full.concat(sib.half.map(function (h) { return h.id; }));
-    if (sibs.length) html += '<div class="nsec"><div class="nh">Brothers & sisters <span class="cnt">' + sibs.length + '</span></div><div class="nrow scroll">' +
-      sibs.map(function (s) { return navCard(s, sib.half.some(function (h) { return h.id === s; }) ? esc(trText('Half')) : ''); }).join('') + '</div></div>';
+    html += '<div class="nsec"><div class="nh">Brothers & sisters <span class="cnt">' + sibs.length + '</span></div><div class="nrow scroll">' +
+      sibs.map(function (s) { return navCard(s, sib.half.some(function (h) { return h.id === s; }) ? esc(trText('Half')) : ''); }).join('') +
+      addCard('＋ Add brother / sister', 'addsibling') + '</div></div>';
 
     // each marriage with its own children
     var shown = {};
@@ -3384,14 +3453,11 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     if (act === 'chat') openChat();
     if (act === 'memories') switchTab('memories');
     if (act === 'details') openPerson(id);
+    if (act === 'photo') changePhoto(p);
+    if (act === 'addsibling') addSibling(p);
     if (act === 'memory') openMemoryForm({ about: id, kind: isDeceased(S.byId[id]) ? 'memory' : 'tribute' });
     if (act === 'addspouse') openMarriageForm(p);
-    if (act === 'addfather' || act === 'addmother') {
-      var g = act === 'addfather' ? 'male' : 'female';
-      var other = act === 'addfather' ? p.mother_id : p.father_id;
-      if (S.byId[other]) openMissingParent(other, [id]); // suggests the other parent's spouse(s) first
-      else openForm('add', { prefill: { gender: g, child_id: id }, title: 'Add the ' + (g === 'male' ? 'father' : 'mother') + ' of ' + p.name });
-    }
+    if (act === 'addfather' || act === 'addmother') addParent(p, act === 'addfather' ? 'male' : 'female'); // suggests the other parent's spouse(s) first
     if (act === 'addchild') {
       var sp = a.getAttribute('data-sp') || '', spP = S.byId[sp], pre = {};
       if (p.gender === 'female') { pre.mother_id = id; if (spP) pre.father_id = sp; } else { pre.father_id = id; if (spP) pre.mother_id = sp; }
@@ -3435,6 +3501,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     $('#chatFab').onclick = openChat;
     $$('#viewSeg button').forEach(function (b) { b.onclick = function () { setView(b.getAttribute('data-v')); }; });
     $('#FamilyNav').addEventListener('click', navClick);
+    $('#FamilyNav').addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches && e.target.matches('.nfocus')) openPerson(S.mainId); });
     applyView();
     $('#memMore').onclick = function () { S.memLimit += 20; renderMemories(); };
     document.addEventListener('click', function (e) { if (e.target.closest('main')) memClick(e); });
