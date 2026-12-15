@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f3a5f">
+  <title>Family Tree</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/family-chart@0.9.0/dist/styles/family-chart.css">
+  <style>
+:root {
+  --brand: #1f3a5f;
+  --brand-2: #2f5d8a;
+  --bg: #f4f6f9;
+  --card: #fff;
+  --text: #1c2430;
+  --muted: #667085;
+  --line: #e3e8ef;
+  --ok: #1a7f4b;
+  --warn: #a15c00;
+  --warn-bg: #fff6e5;
+  --bad: #b42318;
+  --male: #dbeafe;
+  --female: #fde2e7;
+  --radius: 12px;
+  --nav-h: 62px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif; background: var(--bg); color: var(--text); font-size: 16px; -webkit-tap-highlight-color: transparent; }
+.hidden { display: none !important; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.error { color: var(--bad); }
+h3 { margin: 0 0 8px; font-size: 16px; }
+label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
+input, select, textarea { width: 100%; font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--text); }
+textarea { min-height: 70px; resize: vertical; }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--brand-2); outline-offset: 0; border-color: transparent; }
+
+.btn { border: 0; background: var(--brand); color: #fff; padding: 10px 14px; border-radius: 10px; font: inherit; font-weight: 600; cursor: pointer; }
+.btn.small { padding: 8px 10px; font-size: 14px; }
+.btn.ghost { background: transparent; color: var(--brand); border: 1px solid var(--line); }
+.btn.ok { background: var(--ok); }
+.btn.danger { background: var(--bad); }
+.btn.light { background: #eef2f7; color: var(--brand); }
+.btn:disabled { opacity: .5; cursor: default; }
+.icon-btn { background: transparent; border: 0; color: #fff; font-size: 20px; cursor: pointer; padding: 4px 8px; }
+.chip { background: rgba(255,255,255,.15); color: #fff; border: 0; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer; max-width: 46vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.row > * { flex: 0 0 auto; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+
+/* Sign-in */
+.screen { min-height: 100%; }
+#signin { display: flex; align-items: center; justify-content: center; padding: 24px; background: linear-gradient(160deg, var(--brand), #3d6f9e); }
+.signin-card { background: #fff; border-radius: 18px; padding: 28px 22px; max-width: 420px; width: 100%; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.2); }
+.signin-card .logo { font-size: 48px; }
+.signin-card h1 { margin: 6px 0 10px; font-size: 24px; }
+.signin-card p { color: var(--muted); line-height: 1.45; }
+#gsiButton { display: flex; justify-content: center; margin: 18px 0 6px; min-height: 44px; }
+
+/* App shell */
+#app { display: flex; flex-direction: column; height: 100%; }
+.topbar { background: var(--brand); color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; padding-top: max(10px, env(safe-area-inset-top)); position: sticky; top: 0; z-index: 5; }
+.topbar .title { font-weight: 700; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topbar .me { display: flex; align-items: center; gap: 4px; }
+main { flex: 1; overflow: auto; padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 10px); }
+.tab { padding: 12px; max-width: 980px; margin: 0 auto; }
+#tab-tree { padding: 0; max-width: none; height: 100%; display: flex; flex-direction: column; }
+
+.bottomnav { position: fixed; bottom: 0; left: 0; right: 0; height: calc(var(--nav-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: #fff; border-top: 1px solid var(--line); display: flex; z-index: 6; }
+.bottomnav button { flex: 1; border: 0; background: none; font: inherit; font-size: 12px; color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; position: relative; cursor: pointer; }
+.bottomnav button span { font-size: 20px; }
+.bottomnav button.active { color: var(--brand); font-weight: 700; }
+.badge { position: absolute; top: 6px; right: calc(50% - 22px); background: var(--bad); color: #fff; font-size: 11px; border-radius: 999px; padding: 1px 6px; font-style: normal; }
+.fab { position: fixed; right: 16px; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px); width: 56px; height: 56px; border-radius: 50%; border: 0; background: var(--ok); color: #fff; font-size: 30px; box-shadow: 0 6px 16px rgba(0,0,0,.25); cursor: pointer; z-index: 7; }
+
+/* Tree */
+.tree-tools { display: flex; gap: 6px; padding: 8px; background: #fff; border-bottom: 1px solid var(--line); align-items: center; }
+.tree-tools .picker-host { flex: 1; }
+#FamilyChart { flex: 1; min-height: 420px; width: 100%; position: relative; }
+.f3 { --background-color: #f4f6f9; --text-color: #1c2430; --male-color: var(--male); --female-color: var(--female); --genderless-color: #eceff3; }
+.tree-hint { font-size: 12px; color: var(--muted); text-align: center; padding: 4px; background: #fff; }
+.f3 .card-inner.ft-card { width: 170px; min-height: 58px; padding: 7px 9px; border-radius: 10px; color: var(--text); border: 1px solid rgba(0,0,0,.08); box-shadow: 0 1px 3px rgba(0,0,0,.08); text-align: left; cursor: pointer; display: flex; gap: 8px; align-items: center; }
+.f3 .card-main .card-inner.ft-card { outline: 3px solid var(--brand-2); }
+.ft-card img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; flex: 0 0 auto; }
+.ft-card .nm { font-weight: 700; font-size: 13px; line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.ft-card .yr { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.ft-card.deceased { opacity: .85; }
+.ft-card.deceased .nm::after { content: " †"; color: var(--muted); }
+
+/* Picker */
+.picker { position: relative; }
+.picker .chosen { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: #f8fafc; }
+.picker .chosen button { border: 0; background: none; color: var(--bad); font-size: 18px; cursor: pointer; }
+.picker ul { position: absolute; left: 0; right: 0; top: 100%; z-index: 20; background: #fff; border: 1px solid var(--line); border-radius: 10px; margin: 4px 0 0; padding: 4px; list-style: none; max-height: 260px; overflow: auto; box-shadow: 0 8px 20px rgba(0,0,0,.12); }
+.picker li { padding: 9px 10px; border-radius: 8px; cursor: pointer; }
+.picker li:hover, .picker li.hl { background: #eef4fb; }
+.picker li .sub { font-size: 12px; color: var(--muted); }
+.picker li.group { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); cursor: default; padding: 6px 10px 2px; }
+.picker li.group:hover { background: none; }
+
+/* Lists */
+.list-tools { display: flex; gap: 8px; margin-bottom: 6px; }
+.list-tools select { width: 40%; }
+.people-list, .plain-list { list-style: none; margin: 0; padding: 0; }
+.people-list li { background: var(--card); border-radius: var(--radius); padding: 10px 12px; margin: 6px 0; display: flex; align-items: center; gap: 10px; cursor: pointer; border: 1px solid var(--line); }
+.people-list.compact li { padding: 8px 10px; }
+.people-list .dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
+.dot.male { background: #60a5fa; } .dot.female { background: #f472b6; } .dot.other { background: #cbd5e1; }
+.people-list .nm { font-weight: 600; }
+.people-list .sub { font-size: 13px; color: var(--muted); }
+.plain-list li { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; margin: 6px 0; }
+.status { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 8px; }
+.status.pending { background: var(--warn-bg); color: var(--warn); }
+.status.approved { background: #e7f6ee; color: var(--ok); }
+.status.rejected { background: #fde8e7; color: var(--bad); }
+
+/* Dashboard */
+.tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+@media (min-width: 640px) { .tiles { grid-template-columns: repeat(4, 1fr); } }
+.tile { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; }
+.tile .v { font-size: 26px; font-weight: 800; color: var(--brand); }
+.tile .l { font-size: 13px; color: var(--muted); }
+.tile .bar { height: 6px; background: #e8edf3; border-radius: 4px; margin-top: 6px; overflow: hidden; }
+.tile .bar i { display: block; height: 100%; background: var(--ok); }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; }
+.genrow { display: grid; grid-template-columns: 54px 1fr 40px; align-items: center; gap: 8px; font-size: 13px; margin: 4px 0; }
+.genrow .b { height: 14px; background: var(--brand-2); border-radius: 4px; min-width: 2px; }
+
+/* Sheet */
+.sheet { position: fixed; inset: 0; z-index: 30; }
+.sheet-backdrop { position: absolute; inset: 0; background: rgba(15,23,42,.45); }
+.sheet-body { position: absolute; left: 0; right: 0; bottom: 0; max-height: 92vh; overflow: auto; background: #fff; border-radius: 18px 18px 0 0; padding: 18px 16px calc(24px + env(safe-area-inset-bottom)); }
+@media (min-width: 760px) { .sheet-body { left: 50%; right: auto; bottom: auto; top: 50%; transform: translate(-50%, -50%); width: 640px; border-radius: 16px; max-height: 88vh; } }
+.sheet-close { position: absolute; top: 10px; right: 10px; border: 0; background: #eef2f7; width: 34px; height: 34px; border-radius: 50%; font-size: 16px; cursor: pointer; }
+.person-head { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; padding-right: 36px; }
+.person-head img, .person-head .avatar { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; background: #eef2f7; display: flex; align-items: center; justify-content: center; font-size: 28px; flex: 0 0 auto; }
+.person-head h2 { margin: 0; font-size: 20px; }
+.kv { display: grid; grid-template-columns: 110px 1fr; gap: 6px 10px; font-size: 14px; margin: 8px 0 12px; }
+.kv .k { color: var(--muted); }
+.rel-block { border-top: 1px solid var(--line); padding: 10px 0; }
+.rel-block h4 { margin: 0 0 6px; font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+.marriage { background: #f8fafc; border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin: 8px 0; }
+.link { color: var(--brand-2); cursor: pointer; text-decoration: underline; background: none; border: 0; font: inherit; padding: 0; }
+.tag { display: inline-block; font-size: 11px; background: #eef2f7; color: var(--muted); border-radius: 6px; padding: 1px 6px; margin-left: 4px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.warnbox { background: var(--warn-bg); color: var(--warn); border-radius: 10px; padding: 10px 12px; margin: 8px 0; font-size: 14px; }
+.warnbox ul { margin: 4px 0 0 18px; padding: 0; }
+.okbox { background: #e7f6ee; color: var(--ok); border-radius: 10px; padding: 10px 12px; margin: 8px 0; font-size: 14px; }
+.radio-row { display: flex; gap: 14px; flex-wrap: wrap; }
+.radio-row label { display: flex; align-items: center; gap: 6px; color: var(--text); font-size: 15px; margin: 4px 0; }
+.radio-row input { width: auto; }
+fieldset { border: 1px solid var(--line); border-radius: 12px; padding: 4px 12px 12px; margin: 12px 0; }
+legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
+
+/* Admin */
+.seg { display: flex; background: #e8edf3; border-radius: 10px; padding: 3px; margin-bottom: 10px; }
+.seg button { flex: 1; border: 0; background: none; padding: 8px; border-radius: 8px; font: inherit; font-weight: 600; color: var(--muted); cursor: pointer; }
+.seg button.active { background: #fff; color: var(--brand); }
+.req { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; margin-bottom: 12px; }
+.req .who { font-size: 13px; color: var(--muted); margin: 4px 0 8px; }
+.diff { width: 100%; border-collapse: collapse; font-size: 14px; margin: 6px 0; }
+.diff th, .diff td { text-align: left; border-bottom: 1px solid var(--line); padding: 6px; vertical-align: top; word-break: break-word; }
+.diff th { color: var(--muted); font-weight: 600; font-size: 12px; }
+.diff td.new { background: #f0faf4; }
+.diff td.old { color: var(--muted); }
+
+/* Photo picker */
+.photo-pick { display: flex; gap: 12px; align-items: center; }
+.ph-prev { width: 72px; height: 72px; border-radius: 50%; background: #eef2f7; display: flex; align-items: center; justify-content: center; font-size: 28px; overflow: hidden; flex: 0 0 auto; }
+.ph-prev img { width: 100%; height: 100%; object-fit: cover; }
+.ph-btn { display: inline-block; margin: 0; color: var(--brand); }
+.diff-img { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; }
+.f3 .card-inner.ft-card img { width: 40px; height: 40px; }
+
+/* Misc */
+.toast { position: fixed; left: 50%; bottom: calc(var(--nav-h) + 24px); transform: translateX(-50%); background: #111827; color: #fff; padding: 10px 16px; border-radius: 10px; z-index: 50; max-width: 90vw; font-size: 14px; }
+.toast.bad { background: var(--bad); }
+.loading { position: fixed; inset: 0; background: rgba(255,255,255,.7); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; z-index: 40; }
+.spinner { width: 36px; height: 36px; border: 4px solid #d0d9e4; border-top-color: var(--brand); border-radius: 50%; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.empty { text-align: center; color: var(--muted); padding: 30px 10px; }
+
+/* Tree connector lines: darker so they show on the light background */
+.f3 .link { stroke: #94a3b8 !important; stroke-width: 1.5px; }
+.f3 .link.f3-path-to-main { stroke: var(--brand-2) !important; stroke-width: 2.5px; }
+
+  </style>
+</head>
+<body>
+  <!-- =====================================================================
+       THE ONLY SETTING: paste your Apps Script Web app URL (ends with /exec)
+       ===================================================================== -->
+  <script>
+    window.FT_CONFIG = {
+      API_URL: 'PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE'
+    };
+  </script>
+
+  <!-- Shown only when API_URL below is not filled in yet -->
+  <section id="signin" class="screen hidden">
+    <div class="signin-card">
+      <div class="logo">🌳</div>
+      <h1 id="signinTitle">Family Tree</h1>
+      <p id="signinError" class="error hidden"></p>
+    </div>
+  </section>
+
+  <!-- Main app -->
+  <section id="app" class="screen hidden">
+    <header class="topbar">
+      <div class="title"><span>🌳</span> <span id="familyName">Family Tree</span></div>
+      <div class="me">
+        <button id="refreshBtn" class="icon-btn" title="Refresh" aria-label="Refresh">⟳</button>
+        <button id="meBtn" class="chip" aria-label="Admin login">Admin</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- TREE -->
+      <div id="tab-tree" class="tab">
+        <div class="tree-tools">
+          <div class="picker-host" id="treeSearchHost"></div>
+          <button class="btn small" id="toRootBtn" title="Go to the oldest ancestor">Top</button>
+        </div>
+        <div id="FamilyChart" class="f3"></div>
+        <div class="tree-hint">Tap a person for details. Drag to move, pinch or scroll to zoom.</div>
+      </div>
+
+      <!-- PEOPLE -->
+      <div id="tab-people" class="tab hidden">
+        <div class="list-tools">
+          <input id="peopleSearch" type="search" placeholder="Search by name or place" autocomplete="off">
+          <select id="peopleFilter">
+            <option value="all">Everyone</option>
+            <option value="noparents">Missing parents</option>
+            <option value="living">Living</option>
+            <option value="deceased">Deceased</option>
+          </select>
+        </div>
+        <div id="peopleCount" class="muted small"></div>
+        <ul id="peopleList" class="people-list"></ul>
+        <button id="peopleMore" class="btn ghost hidden">Show more</button>
+      </div>
+
+      <!-- DASHBOARD -->
+      <div id="tab-stats" class="tab hidden">
+        <div id="statTiles" class="tiles"></div>
+        <div class="panel">
+          <h3>People per generation</h3>
+          <div id="genBars"></div>
+        </div>
+        <div class="panel">
+          <h3>Help complete the tree</h3>
+          <p class="muted small">These people have no parents recorded yet. Tap one if you know them.</p>
+          <ul id="missingList" class="people-list compact"></ul>
+        </div>
+        <div class="panel">
+          <h3>Recently approved</h3>
+          <ul id="recentList" class="plain-list"></ul>
+        </div>
+      </div>
+
+      <!-- MY SUBMISSIONS -->
+      <div id="tab-mine" class="tab hidden">
+        <div class="panel">
+          <h3>My submissions</h3>
+          <p class="muted small">Everything you send is checked by the admin. You can follow it here.</p>
+          <ul id="myList" class="plain-list"></ul>
+        </div>
+      </div>
+
+      <!-- ADMIN -->
+      <div id="tab-admin" class="tab hidden">
+        <div class="seg" id="adminSeg">
+          <button data-a="queue" class="active">Pending</button>
+          <button data-a="tools">Tools</button>
+          <button data-a="history">History</button>
+        </div>
+        <div id="admin-queue"></div>
+        <div id="admin-tools" class="hidden">
+          <div class="panel">
+            <h3>Merge duplicates</h3>
+            <p class="muted small">Moves children and marriages from the duplicate to the person you keep, fills blank details, then removes the duplicate.</p>
+            <label>Keep this person</label><div class="picker-host" id="mergeKeepHost"></div>
+            <label>Duplicate to remove</label><div class="picker-host" id="mergeDupHost"></div>
+            <button class="btn danger" id="mergeBtn">Merge</button>
+          </div>
+          <div class="panel">
+            <h3>Edit marriages</h3>
+            <p class="muted small">Change a marriage's status or dates, or unlink a wrong marriage.</p>
+            <div class="picker-host" id="unionPersonHost"></div>
+            <div id="unionEditor"></div>
+          </div>
+          <div class="panel">
+            <h3>Export / backup</h3>
+            <p class="muted small">GEDCOM files open in most family tree software (Gramps, MyHeritage, FamilySearch).</p>
+            <div class="row">
+              <button class="btn" id="exportCsv">People CSV</button>
+              <button class="btn" id="exportUnionsCsv">Marriages CSV</button>
+              <button class="btn" id="exportGed">GEDCOM</button>
+            </div>
+          </div>
+        </div>
+        <div id="admin-history" class="hidden"><ul id="historyList" class="plain-list"></ul></div>
+      </div>
+    </main>
+
+    <button id="fab" class="fab" aria-label="Add a person">＋</button>
+
+    <nav class="bottomnav">
+      <button data-tab="tree" class="active"><span>🌳</span>Tree</button>
+      <button data-tab="people"><span>👥</span>People</button>
+      <button data-tab="stats"><span>📊</span>Dashboard</button>
+      <button data-tab="mine"><span>📝</span>Mine<b id="mineBadge" class="badge hidden"></b></button>
+      <button data-tab="admin" id="adminNav" class="hidden"><span>✅</span>Admin<b id="adminBadge" class="badge hidden"></b></button>
+    </nav>
+  </section>
+
+  <!-- Bottom sheet / modal -->
+  <div id="sheet" class="sheet hidden" role="dialog" aria-modal="true">
+    <div class="sheet-backdrop" data-close></div>
+    <div class="sheet-body">
+      <button class="sheet-close" data-close aria-label="Close">✕</button>
+      <div id="sheetContent"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <div id="loading" class="loading hidden"><div class="spinner"></div><div id="loadingText">Loading…</div></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/family-chart@0.9.0/dist/family-chart.min.js"></script>
+  <script>
+/* Family Tree Portal - website logic (plain JavaScript, no build step needed) */
+(function () {
+  'use strict';
+
+  var CFG = window.FT_CONFIG || {};
+  var CACHE_KEY = 'ft_cache_v1';
+  var ADMIN_KEY = 'ft_admin_v1';
+  var SUBMITTER_KEY = 'ft_submitter_v1';
+  var MYIDS_KEY = 'ft_my_requests_v1';
+
+  var S = {
+    adminCode: null, data: null, me: null,
+    byId: {}, pendingById: {}, childrenOf: {}, unionsOf: {}, gen: {},
+    chart: null, mainId: null, tab: 'tree', peopleLimit: 100, loadedOnce: false
+  };
+
+  /* ------------------------------ helpers ------------------------------ */
+  var $ = function (s, el) { return (el || document).querySelector(s); };
+  var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
+  function esc(v) {
+    return String(v === null || v === undefined ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function yearOf(d) { var m = String(d || '').match(/(\d{4})/); return m ? parseInt(m[1], 10) : 0; }
+  function isDeceased(p) { return p.is_living === 'NO' || !!p.death_date; }
+  function lifeText(p) {
+    var b = yearOf(p.birth_date), d = yearOf(p.death_date);
+    if (b && d) return b + ' – ' + d;
+    if (b) return (isDeceased(p) ? b + ' – ?' : 'b. ' + b);
+    if (d) return '† ' + d;
+    return isDeceased(p) ? 'Deceased' : '';
+  }
+  function norm(s) { return String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, ''); }
+  function show(el, on) { if (typeof el === 'string') el = $(el); if (el) el.classList.toggle('hidden', !on); }
+  function fmtDate(iso) { if (!iso) return ''; var d = new Date(iso); return isNaN(d) ? iso : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); }
+  function toast(msg, bad) {
+    var t = $('#toast'); t.textContent = msg; t.classList.toggle('bad', !!bad); show(t, true);
+    clearTimeout(toast._t); toast._t = setTimeout(function () { show(t, false); }, bad ? 6000 : 3500);
+  }
+  function busy(on, text) { $('#loadingText').textContent = text || 'Please wait…'; show('#loading', on); }
+  function debounce(fn, ms) { var t; return function () { var a = arguments, self = this; clearTimeout(t); t = setTimeout(function () { fn.apply(self, a); }, ms); }; }
+  function pname(id) {
+    if (!id) return '';
+    if (S.byId[id]) return S.byId[id].name;
+    if (S.pendingById[id]) return S.pendingById[id].name + ' (waiting for approval)';
+    return 'Unknown';
+  }
+
+  /* ------------------------------ API ------------------------------ */
+  function configured() { return CFG.API_URL && /^https?:\/\//.test(CFG.API_URL) && !/PASTE_/.test(CFG.API_URL); }
+  function myIds() { try { return JSON.parse(localStorage.getItem(MYIDS_KEY) || '[]'); } catch (e) { return []; } }
+  function rememberId(id) { var l = myIds(); l.unshift(id); localStorage.setItem(MYIDS_KEY, JSON.stringify(l.slice(0, 200))); }
+  function savedSubmitter() { try { return JSON.parse(localStorage.getItem(SUBMITTER_KEY) || '{}'); } catch (e) { return {}; } }
+
+  function api(action, args) {
+    var body = Object.assign({ action: action, adminCode: S.adminCode || '' }, args || {});
+    return fetch(CFG.API_URL, {
+      method: 'POST', redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(body)
+    }).then(function (res) {
+      return res.json().catch(function () {
+        throw new Error('The server did not answer properly. Check API_URL in config.js and that the Apps Script web app is deployed with access "Anyone".');
+      });
+    }, function () {
+      throw new Error('Could not reach the server. Check your internet connection.');
+    }).then(function (j) {
+      if (!j.ok) {
+        var msg = String(j.error || 'Something went wrong.');
+        if (/^ADMIN_/.test(j.code) && S.adminCode) {
+          // stored passcode is wrong or was changed: drop admin mode and continue as a normal visitor
+          S.adminCode = null; localStorage.removeItem(ADMIN_KEY);
+          setTimeout(load, 0);
+        }
+        throw new Error(msg.replace(/^ADMIN_\w+:\s*/, ''));
+      }
+      return j.data;
+    });
+  }
+
+  /* ------------------------------ boot ------------------------------ */
+  function boot() {
+    if (!configured()) {
+      show('#app', false); show('#signin', true);
+      $('#signinError').textContent = 'This website is not set up yet. Open index.html and paste your Apps Script web app URL into API_URL (see SETUP.md).';
+      show('#signinError', true);
+      return;
+    }
+    S.adminCode = localStorage.getItem(ADMIN_KEY) || null;
+    startApp();
+  }
+
+  /* ------------------------------ start & data ------------------------------ */
+  function startApp() {
+    show('#signin', false); show('#app', true);
+    var cached = null;
+    try { cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch (e) { cached = null; }
+    if (cached && cached.people) setData(cached, true);
+    else busy(true, 'Loading the family tree…');
+    load().finally(function () { busy(false); });
+  }
+
+  function adminSheet() {
+    if (S.me && S.me.isAdmin) {
+      openSheet('<h2 style="margin:0 36px 8px 0">Admin mode is on</h2><p class="muted">This browser is unlocked for approving changes. Log out on shared phones.</p>' +
+        '<div class="actions"><button class="btn danger" id="adminOut">Log out of admin</button></div>');
+      $('#adminOut').onclick = function () { S.adminCode = null; localStorage.removeItem(ADMIN_KEY); localStorage.removeItem(CACHE_KEY); closeSheet(); switchTab('tree'); busy(true, 'Refreshing…'); load().finally(function () { busy(false); }); };
+      return;
+    }
+    openSheet('<h2 style="margin:0 36px 8px 0">Admin login</h2><p class="muted small">Only the family admin needs this. Everyone else can view and send updates without logging in.</p>' +
+      '<label>Admin passcode</label><input id="adminCodeIn" type="password" autocomplete="current-password">' +
+      '<div id="adminErr" class="error small"></div><div class="actions"><button class="btn" id="adminGo">Unlock</button></div>');
+    var go = function () {
+      var code = $('#adminCodeIn').value.trim();
+      if (!code) return;
+      busy(true, 'Checking…');
+      S.adminCode = code;
+      api('adminLogin').then(function (r) {
+        if (!r.isAdmin) throw new Error('Wrong admin passcode.');
+        localStorage.setItem(ADMIN_KEY, code);
+        closeSheet(); toast('Admin mode on.');
+        return load().then(function () { switchTab('admin'); });
+      }).catch(function (e) { S.adminCode = null; var el = $('#adminErr'); if (el) el.textContent = e.message; }).finally(function () { busy(false); });
+    };
+    $('#adminGo').onclick = go;
+    $('#adminCodeIn').onkeydown = function (e) { if (e.key === 'Enter') go(); };
+    setTimeout(function () { var el = $('#adminCodeIn'); if (el) el.focus(); }, 50);
+  }
+
+  function load() {
+    return api('bootstrap', { myIds: myIds() }).then(function (d) {
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(d)); } catch (e) { /* storage full */ }
+      setData(d, false);
+    }).catch(function (e) { toast(e.message, true); });
+  }
+
+  function setData(d, fromCache) {
+    S.data = d; S.me = d.me;
+    S.byId = {}; S.pendingById = {}; S.childrenOf = {}; S.unionsOf = {};
+    d.people.forEach(function (p) { S.byId[p.id] = p; S.childrenOf[p.id] = []; S.unionsOf[p.id] = []; });
+    (d.pendingAdds || []).forEach(function (p) { S.pendingById[p.id] = p; });
+    d.people.forEach(function (p) {
+      if (S.byId[p.father_id]) S.childrenOf[p.father_id].push(p.id);
+      if (S.byId[p.mother_id]) S.childrenOf[p.mother_id].push(p.id);
+    });
+    Object.keys(S.childrenOf).forEach(function (id) { S.childrenOf[id].sort(byBirth); });
+    d.unions.forEach(function (u) {
+      if (!S.byId[u.person1_id] || !S.byId[u.person2_id]) return;
+      S.unionsOf[u.person1_id].push({ union: u, spouseId: u.person2_id });
+      S.unionsOf[u.person2_id].push({ union: u, spouseId: u.person1_id });
+    });
+    // co-parents with no recorded marriage are still shown as a couple
+    d.people.forEach(function (p) {
+      var f = p.father_id, m = p.mother_id;
+      if (!S.byId[f] || !S.byId[m]) return;
+      if (S.unionsOf[f].some(function (x) { return x.spouseId === m; })) return;
+      var u = { id: '', person1_id: f, person2_id: m, status: 'unknown', implicit: true };
+      S.unionsOf[f].push({ union: u, spouseId: m });
+      S.unionsOf[m].push({ union: u, spouseId: f });
+    });
+    Object.keys(S.unionsOf).forEach(function (id) {
+      S.unionsOf[id].sort(function (a, b) { return (a.union.start_date || a.union.created_at || '') < (b.union.start_date || b.union.created_at || '') ? -1 : 1; });
+    });
+    computeGenerations();
+
+    $('#familyName').textContent = d.familyName;
+    document.title = d.familyName;
+    $('#signinTitle').textContent = d.familyName;
+    $('#meBtn').textContent = d.me.isAdmin ? 'Admin ✓' : 'Admin';
+    show('#adminNav', d.me.isAdmin);
+    setBadge('#adminBadge', d.me.isAdmin ? d.pendingCount : 0);
+    setBadge('#mineBadge', d.myPendingCount);
+
+    renderTree(!S.loadedOnce);
+    if (S.tab === 'people') renderPeople();
+    if (S.tab === 'stats') renderStats();
+    if (!fromCache && !S.loadedOnce) { S.loadedOnce = true; handleHash(); }
+  }
+
+  function setBadge(sel, n) { var b = $(sel); b.textContent = n; show(b, n > 0); }
+  function byBirth(a, b) { return (yearOf(S.byId[a].birth_date) || 9999) - (yearOf(S.byId[b].birth_date) || 9999); }
+  /** Generation 1 = top ancestors. People who married in take their spouse's generation. */
+  function computeGenerations() {
+    var memo = {};
+    function g(id, stack) {
+      if (memo[id]) return memo[id];
+      if (stack[id]) return 1;
+      stack[id] = 1;
+      var p = S.byId[id], best = 0;
+      [p.father_id, p.mother_id].forEach(function (x) { if (S.byId[x]) best = Math.max(best, g(x, stack)); });
+      delete stack[id];
+      memo[id] = best + 1;
+      return memo[id];
+    }
+    S.data.people.forEach(function (p) { g(p.id, {}); });
+    for (var pass = 0; pass < 3; pass++) {
+      S.data.people.forEach(function (p) {
+        if (S.byId[p.father_id] || S.byId[p.mother_id]) return;
+        S.unionsOf[p.id].forEach(function (x) {
+          var sp = S.byId[x.spouseId];
+          if (sp && (S.byId[sp.father_id] || S.byId[sp.mother_id])) memo[p.id] = memo[sp.id];
+        });
+      });
+    }
+    S.gen = memo;
+  }
+
+  function defaultRoot() {
+    if (S.data.rootPersonId && S.byId[S.data.rootPersonId]) return S.data.rootPersonId;
+    var best = null, bestCount = -1;
+    S.data.people.forEach(function (p) {
+      if (S.byId[p.father_id] || S.byId[p.mother_id]) return;
+      var c = countDescendants(p.id);
+      if (c > bestCount || (c === bestCount && yearOf(p.birth_date) && yearOf(p.birth_date) < yearOf(best.birth_date))) { best = p; bestCount = c; }
+    });
+    return best ? best.id : (S.data.people[0] && S.data.people[0].id);
+  }
+  function countDescendants(id) {
+    var seen = {}, stack = [id], n = 0;
+    while (stack.length) {
+      var x = stack.pop();
+      (S.childrenOf[x] || []).forEach(function (c) { if (!seen[c]) { seen[c] = 1; n++; stack.push(c); } });
+    }
+    return n;
+  }
+
+  /* ------------------------------ tree ------------------------------ */
+  function f3Data() {
+    return S.data.people.map(function (p) {
+      var parents = [p.father_id, p.mother_id].filter(function (x) { return S.byId[x]; });
+      return {
+        id: p.id,
+        data: { gender: p.gender === 'female' ? 'F' : 'M', name: p.name, years: lifeText(p), photo: p.photo_url, deceased: isDeceased(p) },
+        rels: {
+          parents: parents,
+          spouses: S.unionsOf[p.id].map(function (x) { return x.spouseId; }),
+          children: S.childrenOf[p.id].slice()
+        }
+      };
+    });
+  }
+
+  function cardHtml(d) {
+    var dd = d.data.data || {};
+    if (d.data.unknown || d.data.to_add) return '<div class="card-inner ft-card"><div><div class="nm">Unknown</div><div class="yr">not recorded</div></div></div>';
+    var img = /^https:\/\//i.test(dd.photo || '') ? '<img src="' + esc(dd.photo) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '';
+    return '<div class="card-inner ft-card' + (dd.deceased ? ' deceased' : '') + '">' + img +
+      '<div><div class="nm">' + esc(dd.name) + '</div><div class="yr">' + esc(dd.years) + '</div></div></div>';
+  }
+
+  function renderTree(resetMain) {
+    var cont = $('#FamilyChart');
+    if (!S.data.people.length) {
+      S.chart = null;
+      cont.innerHTML = '<div class="empty">No one is in the tree yet.<br><br>Tap <b>＋</b> to add the oldest ancestor you know, then add their children.</div>';
+      return;
+    }
+    if (resetMain || !S.mainId || !S.byId[S.mainId]) S.mainId = defaultRoot();
+    cont.innerHTML = '';
+    try {
+      var chart = f3.createChart('#FamilyChart', f3Data())
+        .setTransitionTime(700)
+        .setCardXSpacing(210)
+        .setCardYSpacing(120)
+        .setSingleParentEmptyCard(true, { label: 'Unknown' })
+        .setShowSiblingsOfMain(true)
+        .setSortChildrenFunction(function (a, b) { return (yearOf(S.byId[a.id] && S.byId[a.id].birth_date) || 9999) - (yearOf(S.byId[b.id] && S.byId[b.id].birth_date) || 9999); });
+      chart.setCardHtml()
+        .setCardDisplay([['name'], ['years']])
+        .setCardDim({ w: 170, h: 60 })
+        .setCardInnerHtmlCreator(cardHtml)
+        .setOnCardClick(function (e, d) { if (S.byId[d.data.id]) openPerson(d.data.id); });
+      chart.updateMainId(S.mainId);
+      chart.updateTree({ initial: true });
+      S.chart = chart;
+    } catch (e) {
+      console.error(e);
+      cont.innerHTML = '<div class="empty">The tree could not be drawn: ' + esc(e.message) + '</div>';
+    }
+  }
+
+  function focusTree(id) {
+    if (!S.byId[id]) return;
+    S.mainId = id;
+    switchTab('tree');
+    if (S.chart) { S.chart.updateMainId(id); S.chart.updateTree({}); } else renderTree(false);
+  }
+
+  /* ------------------------------ person picker ------------------------------ */
+  /**
+   * opts: { placeholder, includePending, value, exclude: [ids], suggest: fn -> [{id, why}], onChange(id) }
+   */
+  function personPicker(host, opts) {
+    opts = opts || {};
+    var state = { value: opts.value || '' };
+    var wrap = document.createElement('div');
+    wrap.className = 'picker';
+    host.innerHTML = '';
+    host.appendChild(wrap);
+
+    function subLabel(p) {
+      var bits = [];
+      var lt = lifeText(p); if (lt) bits.push(lt);
+      if (S.byId[p.father_id]) bits.push('child of ' + S.byId[p.father_id].name);
+      else if (S.byId[p.mother_id]) bits.push('child of ' + S.byId[p.mother_id].name);
+      if (p.place) bits.push(p.place);
+      return bits.join(' · ');
+    }
+    function render() {
+      if (state.value) {
+        var p = S.byId[state.value] || S.pendingById[state.value];
+        wrap.innerHTML = '<div class="chosen"><div><div><b>' + esc(pname(state.value)) + '</b></div><div class="muted small">' + esc(p ? subLabel(p) : '') + '</div></div><button type="button" aria-label="Clear">✕</button></div>';
+        $('button', wrap).onclick = function () { set(''); setTimeout(function () { var i = $('input', wrap); if (i) i.focus(); }, 0); };
+      } else {
+        wrap.innerHTML = '<input type="search" autocomplete="off" placeholder="' + esc(opts.placeholder || 'Type a name…') + '"><ul class="hidden"></ul>';
+        var input = $('input', wrap), list = $('ul', wrap);
+        var refresh = function () { fill(list, input.value); };
+        input.addEventListener('input', refresh);
+        input.addEventListener('focus', refresh);
+        input.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') { var first = $('li[data-id]', list); if (first) { e.preventDefault(); set(first.getAttribute('data-id')); } }
+          if (e.key === 'Escape') show(list, false);
+        });
+        input.addEventListener('blur', function () { setTimeout(function () { show(list, false); }, 200); });
+        list.addEventListener('mousedown', function (e) {
+          var li = e.target.closest('li[data-id]'); if (!li) return;
+          e.preventDefault(); set(li.getAttribute('data-id'));
+        });
+      }
+    }
+    function fill(list, q) {
+      var tokens = norm(q).split(/\s+/).filter(String);
+      var excl = opts.exclude || [];
+      var html = '';
+      var sugg = (!tokens.length && opts.suggest) ? opts.suggest() : [];
+      if (sugg.length) {
+        html += '<li class="group">Suggested</li>';
+        sugg.forEach(function (s) { if (S.byId[s.id] || S.pendingById[s.id]) html += item(s.id, s.why); });
+      }
+      var pool = S.data.people.slice();
+      if (opts.includePending) pool = pool.concat(S.data.pendingAdds || []);
+      var hits = pool.filter(function (p) {
+        if (excl.indexOf(p.id) !== -1) return false;
+        if (!tokens.length) return false;
+        var hay = norm(p.name + ' ' + (p.alt_name || '') + ' ' + (p.place || ''));
+        return tokens.every(function (t) { return hay.indexOf(t) !== -1; });
+      }).slice(0, 30);
+      if (hits.length) {
+        if (sugg.length) html += '<li class="group">Matches</li>';
+        hits.forEach(function (p) { html += item(p.id); });
+      } else if (tokens.length) {
+        html += '<li class="group">No match. If they are not in the tree yet, add them first' + (opts.includePending ? ' (or pick a person waiting for approval)' : '') + '.</li>';
+      }
+      list.innerHTML = html;
+      show(list, !!html);
+    }
+    function item(id, why) {
+      var p = S.byId[id] || S.pendingById[id];
+      var pending = !S.byId[id];
+      return '<li data-id="' + esc(id) + '"><div>' + esc(p.name) + (pending ? ' <span class="tag">waiting for approval</span>' : '') + '</div><div class="sub">' + esc(why ? why : subLabel(p)) + '</div></li>';
+    }
+    function set(v) { state.value = v || ''; render(); if (opts.onChange) opts.onChange(state.value); }
+    render();
+    return { get: function () { return state.value; }, set: set };
+  }
+
+  /* ------------------------------ sheet (modal) ------------------------------ */
+  function openSheet(html) {
+    $('#sheetContent').innerHTML = html;
+    show('#sheet', true);
+    $('.sheet-body').scrollTop = 0;
+  }
+  function closeSheet() { show('#sheet', false); $('#sheetContent').innerHTML = ''; if (/^#p=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); }
+
+  /* ------------------------------ person details ------------------------------ */
+  function personLink(id, extra) {
+    if (!S.byId[id]) return esc(pname(id));
+    return '<button class="link" data-open="' + esc(id) + '">' + esc(S.byId[id].name) + '</button>' + (extra ? ' <span class="muted small">' + esc(extra) + '</span>' : '');
+  }
+
+  function openPerson(id) {
+    var p = S.byId[id];
+    if (!p) { toast('That person is not in the tree (yet).', true); return; }
+    history.replaceState(null, '', '#p=' + encodeURIComponent(id));
+    var photo = /^https:\/\//i.test(p.photo_url || '') ? '<img src="' + esc(p.photo_url) + '" alt="" referrerpolicy="no-referrer">' : '<div class="avatar">' + (p.gender === 'female' ? '👩' : '👨') + '</div>';
+    var html = '<div class="person-head">' + photo + '<div><h2>' + esc(p.name) + '</h2>' +
+      (p.alt_name ? '<div>' + esc(p.alt_name) + '</div>' : '') +
+      '<div class="muted small">' + esc(lifeText(p)) + (S.gen[id] ? ' · Generation ' + S.gen[id] : '') + '</div></div></div>';
+
+    var kv = [];
+    if (p.birth_date) kv.push(['Born', p.birth_date]);
+    if (isDeceased(p)) kv.push(['Died', p.death_date || 'Yes (date unknown)']);
+    if (p.place) kv.push(['Place', p.place]);
+    if (p.phone) kv.push(['Phone', '<a href="tel:' + esc(p.phone.replace(/[^\d+]/g, '')) + '">' + esc(p.phone) + '</a>', true]);
+    if (p.email) kv.push(['Email', '<a href="mailto:' + esc(p.email) + '">' + esc(p.email) + '</a>', true]);
+    if (p.notes) kv.push(['Notes', p.notes]);
+    if (kv.length) html += '<div class="kv">' + kv.map(function (r) { return '<div class="k">' + esc(r[0]) + '</div><div>' + (r[2] ? r[1] : esc(r[1])) + '</div>'; }).join('') + '</div>';
+
+    // Parents
+    html += '<div class="rel-block"><h4>Parents</h4>';
+    html += '<div>Father: ' + (p.father_id ? personLink(p.father_id, p.father_type && p.father_type !== 'biological' ? p.father_type : '') : '<span class="muted">not recorded</span> <button class="link" data-act="addparent" data-g="male">add</button>') + '</div>';
+    html += '<div>Mother: ' + (p.mother_id ? personLink(p.mother_id, p.mother_type && p.mother_type !== 'biological' ? p.mother_type : '') : '<span class="muted">not recorded</span> <button class="link" data-act="addparent" data-g="female">add</button>') + '</div>';
+    html += '</div>';
+
+    // Marriages, each with its own children (supports 2nd / 3rd marriages)
+    var kids = S.childrenOf[id] || [];
+    var shown = {};
+    html += '<div class="rel-block"><h4>Marriages &amp; children</h4>';
+    var unions = S.unionsOf[id] || [];
+    if (!unions.length) html += '<div class="muted small">No marriage recorded.</div>';
+    unions.forEach(function (x, i) {
+      var u = x.union;
+      var withSp = kids.filter(function (c) { var cp = S.byId[c]; return cp.father_id === x.spouseId || cp.mother_id === x.spouseId; });
+      withSp.forEach(function (c) { shown[c] = 1; });
+      var dates = [u.start_date ? 'from ' + u.start_date : '', u.end_date ? 'until ' + u.end_date : ''].filter(String).join(' ');
+      html += '<div class="marriage"><div><b>' + (unions.length > 1 ? ordinal(i + 1) + ' marriage: ' : 'Spouse: ') + '</b>' + personLink(x.spouseId) +
+        (u.status && u.status !== 'unknown' ? '<span class="tag">' + esc(u.status) + '</span>' : '') + (dates ? ' <span class="muted small">' + esc(dates) + '</span>' : '') + '</div>';
+      html += withSp.length ? '<div class="small" style="margin-top:6px">Children: ' + withSp.map(function (c) { return personLink(c, lifeText(S.byId[c])); }).join(', ') + '</div>' : '<div class="muted small" style="margin-top:6px">No children recorded.</div>';
+      html += '<div style="margin-top:6px"><button class="btn small light" data-act="addchild" data-sp="' + esc(x.spouseId) + '">＋ Add child of this marriage</button></div></div>';
+    });
+    var others = kids.filter(function (c) { return !shown[c]; });
+    if (others.length) html += '<div class="marriage"><b>Children (other parent not recorded):</b><div class="small">' + others.map(function (c) { return personLink(c, lifeText(S.byId[c])); }).join(', ') + '</div></div>';
+    html += '</div>';
+
+    // Siblings: full and half
+    var sib = siblingsOf(p);
+    if (sib.full.length || sib.half.length) {
+      html += '<div class="rel-block"><h4>Brothers &amp; sisters</h4>';
+      if (sib.full.length) html += '<div class="small">' + sib.full.map(function (s) { return personLink(s, lifeText(S.byId[s])); }).join(', ') + '</div>';
+      if (sib.half.length) html += '<div class="small" style="margin-top:4px"><span class="muted">Half: </span>' + sib.half.map(function (h) { return personLink(h.id, 'via ' + S.byId[h.via].name); }).join(', ') + '</div>';
+      html += '</div>';
+    }
+
+    html += '<div class="actions">' +
+      '<button class="btn" data-act="center">Show in tree</button>' +
+      '<button class="btn light" data-act="edit">✎ Suggest a correction</button>' +
+      '<button class="btn light" data-act="addspouse">＋ Add marriage</button>' +
+      '<button class="btn light" data-act="addchild">＋ Add child</button>' +
+      '<button class="btn light" data-act="share">Share</button>' +
+      '<button class="btn ghost" data-act="remove">Ask to remove</button>' +
+      '</div>';
+    html += '<p class="muted small">Last updated ' + esc(fmtDate(p.updated_at)) + ' · ID ' + esc(p.id) + '</p>';
+    openSheet(html);
+
+    var sc = $('#sheetContent');
+    sc.onclick = function (e) {
+      var o = e.target.closest('[data-open]');
+      if (o) { openPerson(o.getAttribute('data-open')); return; }
+      var a = e.target.closest('[data-act]');
+      if (!a) return;
+      var act = a.getAttribute('data-act');
+      if (act === 'center') { closeSheet(); focusTree(id); }
+      if (act === 'edit') openForm('edit', { person: p });
+      if (act === 'addspouse') openForm('add', { prefill: { spouse_id: id, gender: p.gender === 'male' ? 'female' : p.gender === 'female' ? 'male' : '' }, title: 'Add a spouse of ' + p.name });
+      if (act === 'addchild') {
+        var sp = a.getAttribute('data-sp') || (unions.length === 1 ? unions[0].spouseId : '');
+        var pre = {};
+        var spP = S.byId[sp];
+        if (p.gender === 'female') { pre.mother_id = id; if (spP) pre.father_id = sp; }
+        else { pre.father_id = id; if (spP) pre.mother_id = sp; }
+        openForm('add', { prefill: pre, title: 'Add a child of ' + p.name + (spP ? ' and ' + spP.name : '') });
+      }
+      if (act === 'addparent') {
+        var g = a.getAttribute('data-g');
+        openForm('add', { prefill: { gender: g, child_id: id }, title: 'Add the ' + (g === 'male' ? 'father' : 'mother') + ' of ' + p.name });
+      }
+      if (act === 'share') sharePerson(p);
+      if (act === 'remove') openRemoveForm(p);
+    };
+  }
+
+  function ordinal(n) { return ['1st', '2nd', '3rd'][n - 1] || n + 'th'; }
+
+  function siblingsOf(p) {
+    var full = [], half = [], seen = {};
+    seen[p.id] = 1;
+    var fk = S.byId[p.father_id] ? S.childrenOf[p.father_id] : [];
+    var mk = S.byId[p.mother_id] ? S.childrenOf[p.mother_id] : [];
+    fk.concat(mk).forEach(function (s) {
+      if (seen[s]) return; seen[s] = 1;
+      var q = S.byId[s];
+      var sameF = p.father_id && q.father_id === p.father_id;
+      var sameM = p.mother_id && q.mother_id === p.mother_id;
+      if (sameF && sameM) full.push(s);
+      else if (sameF && (!p.mother_id || !q.mother_id)) full.push(s);
+      else if (sameM && (!p.father_id || !q.father_id)) full.push(s);
+      else half.push({ id: s, via: sameF ? p.father_id : p.mother_id });
+    });
+    return { full: full, half: half };
+  }
+
+  function sharePerson(p) {
+    var url = location.origin + location.pathname + '#p=' + encodeURIComponent(p.id);
+    var text = p.name + ' in our family tree';
+    if (navigator.share) { navigator.share({ title: text, url: url }).catch(function () { /* cancelled */ }); return; }
+    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { toast('Link copied. Paste it in WhatsApp.'); }, function () { prompt('Copy this link:', url); });
+  }
+
+  function handleHash() {
+    var m = location.hash.match(/^#p=([^&]+)/);
+    if (m) { var id = decodeURIComponent(m[1]); if (S.byId[id]) { focusTree(id); openPerson(id); } }
+  }
+
+  /* ------------------------------ add / edit form ------------------------------ */
+  function openForm(mode, opts) {
+    opts = opts || {};
+    var isEdit = mode === 'edit';
+    var orig = isEdit ? opts.person : {};
+    var pre = opts.prefill || {};
+    var v = function (k) { return esc(isEdit ? (orig[k] || '') : (pre[k] || '')); };
+    var gender = isEdit ? orig.gender : (pre.gender || '');
+    var living = isEdit ? (orig.is_living || (orig.death_date ? 'NO' : 'UNKNOWN')) : 'UNKNOWN';
+    var sub = savedSubmitter();
+    var title = opts.title || (isEdit ? 'Suggest a correction for ' + orig.name : 'Add a person');
+
+    var html = '<h2 style="margin:0 36px 4px 0">' + esc(title) + '</h2>' +
+      '<p class="muted small">The admin checks every submission before it appears in the tree.</p>' +
+      '<form id="pf" novalidate>' +
+      '<label>Full name *</label><input name="name" required value="' + v('name') + '" autocomplete="off">' +
+      '<div id="dupBox"></div>' +
+      '<label>Name in another language/script (optional)</label><input name="alt_name" value="' + v('alt_name') + '" autocomplete="off">' +
+      '<label>Gender *</label><div class="radio-row">' +
+      '<label><input type="radio" name="gender" value="male"' + (gender === 'male' ? ' checked' : '') + '> Male</label>' +
+      '<label><input type="radio" name="gender" value="female"' + (gender === 'female' ? ' checked' : '') + '> Female</label></div>' +
+      '<div class="grid2"><div><label>Date of birth</label><input name="birth_date" placeholder="1965 or 1965-04-23" value="' + v('birth_date') + '"></div>' +
+      '<div><label>Alive?</label><select name="is_living"><option value="UNKNOWN">Not sure</option><option value="YES">Yes</option><option value="NO">No, passed away</option></select></div></div>' +
+      '<div id="deathRow"><label>Date of death</label><input name="death_date" placeholder="2001 or 2001-11-02" value="' + v('death_date') + '"></div>' +
+      '<label>Place (town / city)</label><input name="place" value="' + v('place') + '">' +
+      '<fieldset><legend>Parents</legend>' +
+      '<label>Father</label><div id="fatherHost"></div>' +
+      '<label>Mother</label><div id="motherHost"></div>' +
+      '<p class="muted small" style="margin:6px 0 0">If the father had more than one wife, choosing him lists his wives first, so the child is linked to the right marriage.</p>' +
+      '<details style="margin-top:8px"><summary class="small muted">Adopted / step-parent?</summary><div class="grid2">' +
+      '<div><label>Father is</label><select name="father_type">' + relTypeOpts(isEdit ? orig.father_type : '') + '</select></div>' +
+      '<div><label>Mother is</label><select name="mother_type">' + relTypeOpts(isEdit ? orig.mother_type : '') + '</select></div></div></details>' +
+      '</fieldset>' +
+      '<fieldset><legend>' + (isEdit ? 'Add a marriage (optional)' : 'Married to (optional)') + '</legend>' +
+      '<div id="spouseHost"></div>' +
+      '<div class="grid2"><div><label>Status</label><select name="union_status"><option value="married">Married</option><option value="widowed">Widowed</option><option value="divorced">Divorced</option><option value="separated">Separated</option></select></div>' +
+      '<div><label>Year of marriage</label><input name="union_start" placeholder="1975"></div></div>' +
+      '</fieldset>' +
+      '<label>Photo (optional)</label><div class="photo-pick"><div id="phPrev" class="ph-prev">' + (isEdit && /^https:\/\//i.test(orig.photo_url || '') ? '<img src="' + esc(orig.photo_url) + '" alt="" referrerpolicy="no-referrer">' : '📷') + '</div>' +
+      '<div><label class="btn small light ph-btn">Choose / take photo<input id="phFile" type="file" accept="image/*" hidden></label>' +
+      '<button type="button" class="link small' + (isEdit && orig.photo_url ? '' : ' hidden') + '" id="phRemove" style="margin-left:8px">Remove photo</button>' +
+      '<div class="muted small" id="phInfo">A clear face photo works best. It is resized automatically.</div></div></div>' +
+      '<details' + (isEdit && (orig.phone || orig.email || orig.notes) ? ' open' : '') + '><summary class="small muted">Contact and notes</summary>' +
+      '<div class="grid2"><div><label>Phone</label><input name="phone" type="tel" value="' + v('phone') + '"></div>' +
+      '<div><label>Email</label><input name="email" type="email" value="' + v('email') + '"></div></div>' +
+      '<label>Notes</label><textarea name="notes">' + v('notes') + '</textarea></details>' +
+      '<fieldset><legend>About you</legend>' +
+      '<div class="grid2"><div><label>Your name *</label><input name="sub_name" value="' + esc(sub.name || '') + '" autocomplete="name"></div>' +
+      '<div><label>Your phone *</label><input name="sub_phone" type="tel" value="' + esc(sub.phone || '') + '" autocomplete="tel"></div></div>' +
+      '<label>Your relation to this person</label><input name="relation" placeholder="e.g. grandson, self" value="">' +
+      '<p class="muted small" style="margin:6px 0 0">The admin may call you to confirm the details.</p></fieldset>' +
+      '<div id="formErr" class="error small"></div>' +
+      '<div class="actions"><button class="btn ok" type="submit">Send for approval</button><button class="btn ghost" type="button" data-close>Cancel</button></div>' +
+      '</form>';
+    openSheet(html);
+    var form = $('#pf');
+    form.is_living.value = living;
+    var syncDeath = function () { show('#deathRow', form.is_living.value === 'NO' || !!form.death_date.value); };
+    form.is_living.onchange = syncDeath; syncDeath();
+
+    var selfId = isEdit ? orig.id : '';
+    var exclude = selfId ? [selfId] : [];
+    var spousesOfPick = function (pid, wantGender) {
+      return (S.unionsOf[pid] || []).filter(function (x) { return !wantGender || S.byId[x.spouseId].gender === wantGender; })
+        .map(function (x) { return { id: x.spouseId, why: 'Spouse of ' + S.byId[pid].name + (x.union.status && x.union.status !== 'unknown' ? ' (' + x.union.status + ')' : '') }; });
+    };
+    var fatherPick, motherPick;
+    fatherPick = personPicker($('#fatherHost'), {
+      placeholder: 'Search father…', includePending: true, exclude: exclude,
+      value: isEdit ? orig.father_id : (pre.father_id || ''),
+      suggest: function () { var m = motherPick && motherPick.get(); return m && S.byId[m] ? spousesOfPick(m, 'male') : []; },
+      onChange: function () { dupCheck(); }
+    });
+    motherPick = personPicker($('#motherHost'), {
+      placeholder: 'Search mother…', includePending: true, exclude: exclude,
+      value: isEdit ? orig.mother_id : (pre.mother_id || ''),
+      suggest: function () { var f = fatherPick.get(); return f && S.byId[f] ? spousesOfPick(f, 'female') : []; },
+      onChange: function () { dupCheck(); }
+    });
+    var spousePick = personPicker($('#spouseHost'), {
+      placeholder: 'Search spouse…', includePending: true, exclude: exclude.concat(isEdit ? (S.unionsOf[selfId] || []).map(function (x) { return x.spouseId; }) : []),
+      value: pre.spouse_id || ''
+    });
+
+    // Photo: shrink on the phone before upload (max 600px JPEG) so it is fast on mobile data
+    var photo = { data: '', removed: false };
+    $('#phFile').onchange = function () {
+      var f = this.files && this.files[0];
+      if (!f) return;
+      if (!/^image\//.test(f.type)) { $('#phInfo').textContent = 'Please choose an image file.'; return; }
+      $('#phInfo').textContent = 'Preparing photo…';
+      shrinkImage(f, 600, 0.82).then(function (dataUrl) {
+        photo.data = dataUrl; photo.removed = false;
+        $('#phPrev').innerHTML = '<img src="' + dataUrl + '" alt="">';
+        $('#phInfo').textContent = 'Photo ready (' + Math.round(dataUrl.length * 0.75 / 1024) + ' KB).';
+        show('#phRemove', true);
+      }).catch(function () { $('#phInfo').textContent = 'This photo could not be read. Try another one (JPG or PNG).'; });
+    };
+    $('#phRemove').onclick = function () { photo.data = ''; photo.removed = true; $('#phPrev').textContent = '📷'; $('#phFile').value = ''; show('#phRemove', false); $('#phInfo').textContent = 'Photo will be removed.'; };
+
+    // Duplicate guard: "Are you the son of <father>? Then your name is already recorded. Edit it?"
+    var dupState = { list: [], answered: false };
+    var dupCheck = debounce(function () {
+      var name = form.name.value.trim();
+      if (name.length < 3 || (isEdit && name === orig.name)) { dupState.list = []; $('#dupBox').innerHTML = ''; return; }
+      var cand = { name: name, birth_date: form.birth_date.value, gender: (form.querySelector('[name=gender]:checked') || {}).value || '', father_id: fatherPick.get(), mother_id: motherPick.get() };
+      api('checkDuplicates', { candidate: cand, excludeId: selfId }).then(function (list) {
+        dupState.list = list; dupState.answered = false;
+        renderDupBox();
+      }).catch(function () { /* duplicate check is best-effort */ });
+    }, 600);
+    function childOf(d) {
+      var g = d.gender || (S.byId[d.id] && S.byId[d.id].gender);
+      var rel = g === 'female' ? 'daughter' : g === 'male' ? 'son' : 'child';
+      var par = d.father_id ? pname(d.father_id) : d.mother_id ? pname(d.mother_id) : '';
+      return par ? rel + ' of ' + par : '';
+    }
+    function renderDupBox() {
+      var list = dupState.list;
+      if (!list.length) { $('#dupBox').innerHTML = ''; return; }
+      if (dupState.answered) { $('#dupBox').innerHTML = '<div class="okbox">OK, this will be sent as a new, different person.</div>'; return; }
+      $('#dupBox').innerHTML = '<div class="warnbox"><b>This name may already be recorded.</b>' + list.map(function (d) {
+        var who = esc(d.name) + (childOf(d) ? ', <b>' + esc(childOf(d)) + '</b>' : '') + (d.birth_year ? ' (born ' + esc(d.birth_year) + ')' : '');
+        return '<div class="marriage" style="color:var(--text)"><div>Is this ' + who + '?</div>' +
+          (d.pending ? '<div class="small muted">Someone already sent this person. It is waiting for the admin to approve.</div>' : '') +
+          '<div class="actions" style="margin-top:6px">' +
+          (d.pending ? '<button type="button" class="btn small ok" data-dup-yes-pending>Yes, it is already sent</button>'
+                     : '<button type="button" class="btn small ok" data-dup-yes="' + esc(d.id) + '">Yes, already recorded. Edit it</button>') +
+          '</div></div>';
+      }).join('') + '<div class="actions"><button type="button" class="btn small light" data-dup-no>No, this is a different person</button></div></div>';
+    }
+    form.name.addEventListener('input', dupCheck);
+    form.birth_date.addEventListener('change', dupCheck);
+    form.addEventListener('change', function (e) { if (e.target.name === 'gender') dupCheck(); });
+
+    $('#sheetContent').onclick = function (e) {
+      var y = e.target.closest('[data-dup-yes]');
+      if (y) {
+        var existing = S.byId[y.getAttribute('data-dup-yes')];
+        if (existing) { toast(existing.name + ' is already in the tree. You can correct or add details here.'); openForm('edit', { person: existing }); }
+        return;
+      }
+      if (e.target.closest('[data-dup-yes-pending]')) { closeSheet(); toast('No need to send it again. It will appear once the admin approves it.'); return; }
+      if (e.target.closest('[data-dup-no]')) { dupState.answered = true; renderDupBox(); return; }
+      var o = e.target.closest('[data-open]');
+      if (o) { if (confirm('Leave this form and open ' + o.textContent + '?')) openPerson(o.getAttribute('data-open')); }
+    };
+
+    form.onsubmit = function (e) {
+      e.preventDefault();
+      var err = $('#formErr'); err.textContent = '';
+      var g = (form.querySelector('[name=gender]:checked') || {}).value || '';
+      var person = {
+        name: form.name.value.trim(), alt_name: form.alt_name.value.trim(), gender: g,
+        birth_date: form.birth_date.value.trim(), is_living: form.is_living.value,
+        death_date: form.is_living.value === 'YES' ? '' : form.death_date.value.trim(),
+        place: form.place.value.trim(), father_id: fatherPick.get(), mother_id: motherPick.get(),
+        father_type: fatherPick.get() ? (form.father_type.value || 'biological') : '',
+        mother_type: motherPick.get() ? (form.mother_type.value || 'biological') : '',
+        phone: form.phone.value.trim(), email: form.email.value.trim(), notes: form.notes.value.trim()
+      };
+      if (person.death_date) person.is_living = 'NO';
+      if (!person.name) { err.textContent = 'Please enter the full name.'; return; }
+      if (!g) { err.textContent = 'Please choose male or female.'; return; }
+      if (dupState.list.length && !dupState.answered) { err.textContent = 'This name may already be in the tree. Please answer the question above first.'; $('#dupBox').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+      if (person.father_id && person.father_id === person.mother_id) { err.textContent = 'Father and mother cannot be the same person.'; return; }
+      if (person.birth_date && !/^\d{4}([-/.]\d{1,2}([-/.]\d{1,2})?)?$|^(abt|about|c\.?|circa|before|after)?\s*\d{4}$/i.test(person.birth_date)) { err.textContent = 'Date of birth: write the year (1965) or full date (1965-04-23).'; return; }
+      if (photo.removed && !photo.data) person.photo_url = '';
+      var spouse = spousePick.get() ? { id: spousePick.get(), status: form.union_status.value, start_date: form.union_start.value.trim() } : null;
+      if (spouse && (spouse.id === person.father_id || spouse.id === person.mother_id)) { err.textContent = 'The spouse cannot also be a parent.'; return; }
+
+      var who = { name: form.sub_name.value.trim(), phone: form.sub_phone.value.trim(), relation: form.relation.value.trim() };
+      if (!who.name || !who.phone) { err.textContent = 'Please enter your own name and phone under "About you".'; return; }
+      var req = { type: isEdit ? 'edit_person' : 'add_person', person: person, spouse: spouse, submitter: who, photo_data: photo.data || '' };
+      if (isEdit) {
+        req.target_id = orig.id;
+        Object.keys(person).forEach(function (k) { if ((orig[k] || '') === (person[k] || '')) delete person[k]; });
+        if (!Object.keys(person).length && !spouse && !photo.data) { err.textContent = 'You have not changed anything yet.'; return; }
+      }
+      localStorage.setItem(SUBMITTER_KEY, JSON.stringify({ name: who.name, phone: who.phone }));
+      var childId = pre.child_id;
+      busy(true, 'Sending…');
+      api('submitRequest', { request: req }).then(function (res) {
+        rememberId(res.id);
+        // "Add father/mother" also asks to link the child to the new parent
+        if (childId && S.byId[childId]) {
+          var link = {}; link[g === 'female' ? 'mother_id' : 'father_id'] = res.id;
+          return api('submitRequest', { request: { type: 'edit_person', target_id: childId, person: link, submitter: req.submitter } }).then(function (r2) { rememberId(r2.id); return res; });
+        }
+        return res;
+      }).then(function () {
+        closeSheet();
+        toast('Sent! The admin will review it. Track it under "Mine".');
+        load();
+      }).catch(function (e2) { err.textContent = e2.message; }).finally(function () { busy(false); });
+    };
+  }
+
+  /** Resize an image file to fit within max x max pixels and return a JPEG data URL. */
+  function shrinkImage(file, max, quality) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        var w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, max / Math.max(w, h));
+        var c = document.createElement('canvas');
+        c.width = Math.round(w * k); c.height = Math.round(h * k);
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('bad image')); };
+      img.src = url;
+    });
+  }
+
+  function relTypeOpts(cur) {
+    return ['biological', 'adoptive', 'step', 'foster'].map(function (t) {
+      return '<option value="' + t + '"' + (cur === t ? ' selected' : '') + '>' + t.charAt(0).toUpperCase() + t.slice(1) + '</option>';
+    }).join('');
+  }
+
+  function openRemoveForm(p) {
+    openSheet('<h2 style="margin:0 36px 8px 0">Ask to remove ' + esc(p.name) + '</h2>' +
+      '<p class="muted small">Use this only if the person was added by mistake. To fix a wrong detail, use "Suggest a correction". If this person is a duplicate, say which entry is the right one.</p>' +
+      '<label>Reason *</label><textarea id="rmReason" placeholder="e.g. Duplicate of Abdul Rahman (b. 1948)"></textarea>' +
+      '<div class="grid2"><div><label>Your name *</label><input id="rmName" value="' + esc(savedSubmitter().name || '') + '"></div><div><label>Your phone *</label><input id="rmPhone" type="tel" value="' + esc(savedSubmitter().phone || '') + '"></div></div>' +
+      '<div id="rmErr" class="error small"></div>' +
+      '<div class="actions"><button class="btn danger" id="rmSend">Send request</button><button class="btn ghost" data-close>Cancel</button></div>');
+    $('#rmSend').onclick = function () {
+      var reason = $('#rmReason').value.trim();
+      var who = { name: $('#rmName').value.trim(), phone: $('#rmPhone').value.trim() };
+      if (!reason) { $('#rmErr').textContent = 'Please give a reason.'; return; }
+      if (!who.name || !who.phone) { $('#rmErr').textContent = 'Please enter your name and phone.'; return; }
+      localStorage.setItem(SUBMITTER_KEY, JSON.stringify(who));
+      busy(true, 'Sending…');
+      api('submitRequest', { request: { type: 'remove_person', target_id: p.id, reason: reason, submitter: who } })
+        .then(function (res) { rememberId(res.id); closeSheet(); toast('Removal request sent to the admin.'); load(); })
+        .catch(function (e) { $('#rmErr').textContent = e.message; }).finally(function () { busy(false); });
+    };
+  }
+
+  /* ------------------------------ people list ------------------------------ */
+  function renderPeople() {
+    if (!S.data) return;
+    var q = norm($('#peopleSearch').value).split(/\s+/).filter(String);
+    var f = $('#peopleFilter').value;
+    var list = S.data.people.filter(function (p) {
+      if (f === 'noparents' && (p.father_id || p.mother_id)) return false;
+      if (f === 'living' && isDeceased(p)) return false;
+      if (f === 'deceased' && !isDeceased(p)) return false;
+      if (!q.length) return true;
+      var hay = norm(p.name + ' ' + (p.alt_name || '') + ' ' + (p.place || ''));
+      return q.every(function (t) { return hay.indexOf(t) !== -1; });
+    }).sort(function (a, b) { return a.name.localeCompare(b.name); });
+    $('#peopleCount').textContent = list.length + ' of ' + S.data.people.length + ' people';
+    $('#peopleList').innerHTML = list.length ? list.slice(0, S.peopleLimit).map(personRow).join('') : '<li class="empty">No one found.</li>';
+    show('#peopleMore', list.length > S.peopleLimit);
+  }
+  function personRow(p) {
+    var parents = [p.father_id, p.mother_id].filter(function (x) { return S.byId[x]; }).map(function (x) { return S.byId[x].name; }).join(' & ');
+    return '<li data-open="' + esc(p.id) + '"><span class="dot ' + (p.gender || 'other') + '"></span><div><div class="nm">' + esc(p.name) + (isDeceased(p) ? ' †' : '') + '</div>' +
+      '<div class="sub">' + esc([lifeText(p), parents ? 'child of ' + parents : '', p.place].filter(String).join(' · ')) + '</div></div></li>';
+  }
+
+  /* ------------------------------ dashboard ------------------------------ */
+  function renderStats() {
+    if (!S.data) return;
+    var ppl = S.data.people;
+    var total = ppl.length;
+    var deceased = ppl.filter(isDeceased).length;
+    var bothParents = ppl.filter(function (p) { return S.byId[p.father_id] && S.byId[p.mother_id]; }).length;
+    var anyParent = ppl.filter(function (p) { return S.byId[p.father_id] || S.byId[p.mother_id]; }).length;
+    var gens = {}, maxGen = 0;
+    ppl.forEach(function (p) { var g = S.gen[p.id] || 1; gens[g] = (gens[g] || 0) + 1; maxGen = Math.max(maxGen, g); });
+    var marriages = S.data.unions.length;
+    var multi = ppl.filter(function (p) { return (S.unionsOf[p.id] || []).length > 1; }).length;
+    var pct = function (n) { return total ? Math.round(n * 100 / total) : 0; };
+    var tile = function (v, l, bar) { return '<div class="tile"><div class="v">' + esc(v) + '</div><div class="l">' + esc(l) + '</div>' + (bar !== undefined ? '<div class="bar"><i style="width:' + bar + '%"></i></div>' : '') + '</div>'; };
+    $('#statTiles').innerHTML =
+      tile(total, 'People in the tree') + tile(maxGen, 'Generations') + tile(marriages, 'Marriages' + (multi ? ' (' + multi + ' with 2+)' : '')) +
+      tile(total - deceased, 'Living / unknown') + tile(deceased, 'Deceased') +
+      tile(pct(bothParents) + '%', 'Both parents linked', pct(bothParents)) +
+      tile(S.data.pendingCount, 'Waiting for approval') + tile(S.data.contributorCount, 'Contributors');
+    var maxN = Math.max.apply(null, Object.keys(gens).map(function (k) { return gens[k]; }).concat([1]));
+    var bars = '';
+    for (var g = 1; g <= maxGen; g++) bars += '<div class="genrow"><span>Gen ' + g + '</span><div class="b" style="width:' + Math.round((gens[g] || 0) * 100 / maxN) + '%"></div><span>' + (gens[g] || 0) + '</span></div>';
+    $('#genBars').innerHTML = bars || '<div class="muted small">No data yet.</div>';
+    var missing = ppl.filter(function (p) { return !S.byId[p.father_id] && !S.byId[p.mother_id] && !(S.unionsOf[p.id] || []).length; }).slice(0, 15);
+    $('#missingList').innerHTML = missing.length ? missing.map(personRow).join('') : '<li class="empty">Everyone is connected. 🎉</li>';
+    $('#recentList').innerHTML = (S.data.recent || []).length ? S.data.recent.map(function (r) {
+      return '<li><div>' + esc(r.summary) + '</div><div class="muted small">' + esc(fmtDate(r.decided_at)) + (r.by ? ' · sent by ' + esc(r.by) : '') + '</div></li>';
+    }).join('') : '<li class="empty">Nothing approved yet.</li>';
+    void anyParent;
+  }
+
+  /* ------------------------------ my submissions ------------------------------ */
+  function renderMine() {
+    $('#myList').innerHTML = '<li class="empty">Loading…</li>';
+    var ids = myIds();
+    if (!ids.length) { $('#myList').innerHTML = '<li class="empty">You have not sent anything from this phone yet. Tap ＋ to add a family member.</li>'; return; }
+    api('myRequests', { ids: ids }).then(function (list) {
+      $('#myList').innerHTML = list.length ? list.map(function (r) {
+        return '<li><div class="row" style="justify-content:space-between"><span>' + esc(r.summary) + '</span><span class="status ' + esc(r.status) + '">' + esc(r.status) + '</span></div>' +
+          '<div class="muted small">Sent ' + esc(fmtDate(r.created_at)) + (r.decided_at ? ' · decided ' + esc(fmtDate(r.decided_at)) : '') + '</div>' +
+          (r.admin_note ? '<div class="small">Admin note: ' + esc(r.admin_note) + '</div>' : '') +
+          (r.status === 'approved' && S.byId[r.result_id] ? '<button class="link small" data-open="' + esc(r.result_id) + '">View in tree</button>' : '') + '</li>';
+      }).join('') : '<li class="empty">You have not sent anything yet. Tap ＋ to add a family member.</li>';
+    }).catch(function (e) { $('#myList').innerHTML = '<li class="error">' + esc(e.message) + '</li>'; });
+  }
+
+  /* ------------------------------ admin ------------------------------ */
+  var FIELD_LABELS = { name: 'Name', alt_name: 'Other-script name', gender: 'Gender', birth_date: 'Born', is_living: 'Alive', death_date: 'Died', place: 'Place', father_id: 'Father', mother_id: 'Mother', father_type: 'Father type', mother_type: 'Mother type', phone: 'Phone', email: 'Email', photo_url: 'Photo', notes: 'Notes', spouse: 'Marriage' };
+
+  function renderAdminQueue() {
+    var host = $('#admin-queue');
+    host.innerHTML = '<div class="empty">Loading…</div>';
+    api('adminQueue').then(function (list) {
+      setBadge('#adminBadge', list.length);
+      if (!list.length) { host.innerHTML = '<div class="empty">Nothing waiting. All caught up. ✅</div>'; return; }
+      host.innerHTML = list.map(function (r) {
+        var isAdd = r.type === 'add_person';
+        var rows = r.diff.map(function (d) {
+          var cellv = function (val, empty) { return d.field === 'photo_url' && /^https:\/\//i.test(val || '') ? '<img class="diff-img" src="' + esc(val) + '" alt="" referrerpolicy="no-referrer">' : esc(val || empty); };
+          return '<tr><th>' + esc(FIELD_LABELS[d.field] || d.field) + '</th>' + (isAdd ? '' : '<td class="old">' + cellv(d.before, '—') + '</td>') + '<td class="new">' + cellv(d.after, '(clear)') + '</td></tr>';
+        }).join('');
+        return '<div class="req" data-id="' + esc(r.id) + '">' +
+          '<div class="row" style="justify-content:space-between"><b>' + esc(r.summary) + '</b><span class="status pending">' + esc(r.type.replace('_person', '')) + '</span></div>' +
+          '<div class="who">From <b>' + esc(r.submitter_name) + '</b>' + (r.submitter_phone ? ' · <a href="tel:' + esc(r.submitter_phone.replace(/[^\d+]/g, '')) + '">' + esc(r.submitter_phone) + '</a>' : '') +
+          (r.submitter_relation ? ' · ' + esc(r.submitter_relation) : '') + ' · ' + esc(fmtDate(r.created_at)) + '</div>' +
+          (r.target_id && S.byId[r.target_id] ? '<div class="small">Person: <button class="link" data-open="' + esc(r.target_id) + '">' + esc(S.byId[r.target_id].name) + '</button></div>' : '') +
+          (r.reason ? '<div class="small"><b>Reason:</b> ' + esc(r.reason) + '</div>' : '') +
+          (rows ? '<table class="diff"><tr><th></th>' + (isAdd ? '' : '<th>Now</th>') + '<th>Proposed</th></tr>' + rows + '</table>' : '') +
+          (r.conflict ? '<div class="warnbox">⚠ ' + esc(r.conflict) + '</div>' : '') +
+          (r.warnings.length ? '<div class="warnbox"><b>Check:</b><ul>' + r.warnings.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul></div>' : '') +
+          (r.duplicates.length ? '<div class="warnbox"><b>Possible duplicate of:</b><ul>' + r.duplicates.map(function (d) { return '<li><button class="link" data-open="' + esc(d.id) + '">' + esc(d.name) + '</button>' + (d.birth_year ? ' (b. ' + esc(d.birth_year) + ')' : '') + ' – ' + esc(d.reason) + '</li>'; }).join('') + '</ul></div>' : '') +
+          '<input class="note" placeholder="Note to the sender (optional, shown to them)">' +
+          '<div class="actions"><button class="btn ok" data-dec="approve">Approve</button><button class="btn danger" data-dec="reject">Reject</button></div></div>';
+      }).join('');
+    }).catch(function (e) { host.innerHTML = '<div class="empty error">' + esc(e.message) + '</div>'; });
+  }
+
+  function adminDecide(card, decision) {
+    var id = card.getAttribute('data-id');
+    var note = $('.note', card).value.trim();
+    if (decision === 'reject' && !note && !confirm('Reject without a note? The sender will not know why.')) return;
+    $$('button', card).forEach(function (b) { b.disabled = true; });
+    api('adminDecide', { requestId: id, decision: decision, note: note }).then(function () {
+      card.remove();
+      toast(decision === 'approve' ? 'Approved and added to the tree.' : 'Rejected.');
+      if (!$('#admin-queue .req')) $('#admin-queue').innerHTML = '<div class="empty">Nothing waiting. All caught up. ✅</div>';
+      load();
+    }).catch(function (e) {
+      $$('button', card).forEach(function (b) { b.disabled = false; });
+      toast(e.message, true);
+    });
+  }
+
+  var mergeKeep, mergeDup, unionPerson;
+  function renderAdminTools() {
+    mergeKeep = personPicker($('#mergeKeepHost'), { placeholder: 'Person to keep…' });
+    mergeDup = personPicker($('#mergeDupHost'), { placeholder: 'Duplicate to remove…' });
+    unionPerson = personPicker($('#unionPersonHost'), { placeholder: 'Pick a person…', onChange: renderUnionEditor });
+    $('#unionEditor').innerHTML = '';
+  }
+  function renderUnionEditor(pid) {
+    var host = $('#unionEditor');
+    if (!pid) { host.innerHTML = ''; return; }
+    var list = (S.unionsOf[pid] || []).filter(function (x) { return !x.union.implicit; });
+    if (!list.length) { host.innerHTML = '<p class="muted small">No marriage records for this person.</p>'; return; }
+    host.innerHTML = list.map(function (x) {
+      var u = x.union;
+      return '<div class="marriage" data-u="' + esc(u.id) + '"><b>' + esc(S.byId[x.spouseId].name) + '</b>' +
+        '<div class="grid2"><div><label>Status</label><select class="u-status">' + ['married', 'widowed', 'divorced', 'separated', 'engaged', 'unknown'].map(function (s) { return '<option' + (u.status === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></div>' +
+        '<div><label>From</label><input class="u-start" value="' + esc(u.start_date) + '"></div></div>' +
+        '<label>Until</label><input class="u-end" value="' + esc(u.end_date) + '">' +
+        '<div class="actions"><button class="btn small" data-u-act="save">Save</button><button class="btn small danger" data-u-act="unlink">Unlink (wrong marriage)</button></div></div>';
+    }).join('');
+  }
+
+  function download(name, text, type) {
+    var blob = new Blob([text], { type: type || 'text/plain;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  }
+  function toCsv(rows) {
+    if (!rows.length) return '';
+    var cols = Object.keys(rows[0]);
+    var cell = function (v) { v = String(v === null || v === undefined ? '' : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    return '﻿' + [cols.join(',')].concat(rows.map(function (r) { return cols.map(function (c) { return cell(r[c]); }).join(','); })).join('\n');
+  }
+  function gedDate(d) {
+    var m = String(d || '').match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    var mon = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+    if (m) return parseInt(m[3], 10) + ' ' + mon[parseInt(m[2], 10) - 1] + ' ' + m[1];
+    return String(d || '').replace(/[\r\n]/g, ' ');
+  }
+  function toGedcom(people, unions) {
+    var ix = {}, n = 0;
+    people.forEach(function (p) { ix[p.id] = '@I' + (++n) + '@'; });
+    var fams = {}, fn = 0;
+    var famKey = function (a, b) {
+      var pa = people.filter(function (p) { return p.id === a; })[0], pb = people.filter(function (p) { return p.id === b; })[0];
+      var h = '', w = '';
+      [pa, pb].forEach(function (p) { if (!p) return; if (p.gender === 'female' && !w) w = p.id; else if (!h) h = p.id; else w = p.id; });
+      var k = h + '|' + w;
+      if (!fams[k]) fams[k] = { id: '@F' + (++fn) + '@', h: h, w: w, kids: [], u: null };
+      return fams[k];
+    };
+    unions.forEach(function (u) { if (ix[u.person1_id] && ix[u.person2_id]) famKey(u.person1_id, u.person2_id).u = u; });
+    people.forEach(function (p) {
+      var f = ix[p.father_id] ? p.father_id : '', m = ix[p.mother_id] ? p.mother_id : '';
+      if (f || m) famKey(f, m).kids.push(p.id);
+    });
+    var L = ['0 HEAD', '1 SOUR FamilyTreePortal', '1 GEDC', '2 VERS 5.5.1', '2 FORM LINEAGE-LINKED', '1 CHAR UTF-8'];
+    var clean = function (s) { return String(s || '').replace(/[\r\n]+/g, ' '); };
+    people.forEach(function (p) {
+      L.push('0 ' + ix[p.id] + ' INDI', '1 NAME ' + clean(p.name), '1 SEX ' + (p.gender === 'female' ? 'F' : p.gender === 'male' ? 'M' : 'U'));
+      if (p.birth_date || p.place) { L.push('1 BIRT'); if (p.birth_date) L.push('2 DATE ' + gedDate(p.birth_date)); if (p.place) L.push('2 PLAC ' + clean(p.place)); }
+      if (p.death_date || p.is_living === 'NO') { L.push('1 DEAT' + (p.death_date ? '' : ' Y')); if (p.death_date) L.push('2 DATE ' + gedDate(p.death_date)); }
+      if (p.notes) L.push('1 NOTE ' + clean(p.notes));
+      Object.keys(fams).forEach(function (k) {
+        var f = fams[k];
+        if (f.h === p.id || f.w === p.id) L.push('1 FAMS ' + f.id);
+        if (f.kids.indexOf(p.id) !== -1) L.push('1 FAMC ' + f.id);
+      });
+    });
+    Object.keys(fams).forEach(function (k) {
+      var f = fams[k];
+      L.push('0 ' + f.id + ' FAM');
+      if (f.h) L.push('1 HUSB ' + ix[f.h]);
+      if (f.w) L.push('1 WIFE ' + ix[f.w]);
+      f.kids.forEach(function (c) { L.push('1 CHIL ' + ix[c]); });
+      if (f.u) {
+        L.push('1 MARR' + (f.u.start_date ? '' : ' Y')); if (f.u.start_date) L.push('2 DATE ' + gedDate(f.u.start_date));
+        if (f.u.status === 'divorced') { L.push('1 DIV' + (f.u.end_date ? '' : ' Y')); if (f.u.end_date) L.push('2 DATE ' + gedDate(f.u.end_date)); }
+      }
+    });
+    L.push('0 TRLR');
+    return L.join('\n');
+  }
+
+  function renderHistory() {
+    $('#historyList').innerHTML = '<li class="empty">Loading…</li>';
+    api('adminHistory').then(function (list) {
+      $('#historyList').innerHTML = list.length ? list.map(function (r) {
+        return '<li><div class="row" style="justify-content:space-between"><span>' + esc(r.summary) + '</span><span class="status ' + esc(r.status) + '">' + esc(r.status) + '</span></div>' +
+          '<div class="muted small">' + esc(r.submitter_name) + ' · ' + esc(fmtDate(r.decided_at)) + (r.admin_note ? ' · note: ' + esc(r.admin_note) : '') + '</div></li>';
+      }).join('') : '<li class="empty">No decisions yet.</li>';
+    }).catch(function (e) { $('#historyList').innerHTML = '<li class="error">' + esc(e.message) + '</li>'; });
+  }
+
+  /* ------------------------------ navigation ------------------------------ */
+  function switchTab(tab) {
+    S.tab = tab;
+    $$('.bottomnav button').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === tab); });
+    ['tree', 'people', 'stats', 'mine', 'admin'].forEach(function (t) { show('#tab-' + t, t === tab); });
+    if (tab === 'people') renderPeople();
+    if (tab === 'stats') renderStats();
+    if (tab === 'mine') renderMine();
+    if (tab === 'admin') { setAdminSeg('queue'); }
+  }
+  function setAdminSeg(a) {
+    $$('#adminSeg button').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-a') === a); });
+    ['queue', 'tools', 'history'].forEach(function (x) { show('#admin-' + x, x === a); });
+    if (a === 'queue') renderAdminQueue();
+    if (a === 'tools') renderAdminTools();
+    if (a === 'history') renderHistory();
+  }
+
+  function wire() {
+    $$('.bottomnav button').forEach(function (b) { b.onclick = function () { switchTab(b.getAttribute('data-tab')); }; });
+    $$('#adminSeg button').forEach(function (b) { b.onclick = function () { setAdminSeg(b.getAttribute('data-a')); }; });
+    $('#fab').onclick = function () { openForm('add', {}); };
+    $('#refreshBtn').onclick = function () { busy(true, 'Refreshing…'); load().finally(function () { busy(false); if (S.tab === 'mine') renderMine(); if (S.tab === 'admin') setAdminSeg('queue'); }); };
+    $('#meBtn').onclick = adminSheet;
+    $('#toRootBtn').onclick = function () { focusTree(defaultRoot()); };
+    $('#sheet').addEventListener('click', function (e) { if (e.target.hasAttribute('data-close')) closeSheet(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('#sheet').classList.contains('hidden')) closeSheet(); });
+    $('#peopleSearch').addEventListener('input', debounce(function () { S.peopleLimit = 100; renderPeople(); }, 200));
+    $('#peopleFilter').onchange = function () { S.peopleLimit = 100; renderPeople(); };
+    $('#peopleMore').onclick = function () { S.peopleLimit += 200; renderPeople(); };
+    document.addEventListener('click', function (e) {
+      var li = e.target.closest('main [data-open]');
+      if (li) openPerson(li.getAttribute('data-open'));
+    });
+    $('#admin-queue').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-dec]');
+      if (b) adminDecide(b.closest('.req'), b.getAttribute('data-dec'));
+    });
+    $('#mergeBtn').onclick = function () {
+      var k = mergeKeep.get(), d = mergeDup.get();
+      if (!k || !d) { toast('Pick both people first.', true); return; }
+      if (k === d) { toast('Pick two different people.', true); return; }
+      if (!confirm('Merge "' + S.byId[d].name + '" into "' + S.byId[k].name + '"? Children and marriages move to ' + S.byId[k].name + ', and the duplicate is removed.')) return;
+      busy(true, 'Merging…');
+      api('adminMerge', { keepId: k, removeId: d }).then(function () { toast('Merged.'); renderAdminTools(); return load(); })
+        .catch(function (e) { toast(e.message, true); }).finally(function () { busy(false); });
+    };
+    $('#unionEditor').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-u-act]'); if (!b) return;
+      var box = b.closest('[data-u]'); var uid = box.getAttribute('data-u');
+      var act = b.getAttribute('data-u-act');
+      var changes = act === 'unlink' ? { active: 'NO' } : { status: $('.u-status', box).value, start_date: $('.u-start', box).value.trim(), end_date: $('.u-end', box).value.trim() };
+      if (act === 'unlink' && !confirm('Unlink this marriage? Children keep their parent links.')) return;
+      busy(true, 'Saving…');
+      api('adminUpdateUnion', { unionId: uid, changes: changes }).then(function () { toast('Saved.'); return load(); })
+        .then(function () { renderUnionEditor(unionPerson.get()); })
+        .catch(function (er) { toast(er.message, true); }).finally(function () { busy(false); });
+    });
+    var exp = function (kind) {
+      busy(true, 'Preparing export…');
+      api('adminExport').then(function (d) {
+        var stamp = new Date().toISOString().slice(0, 10);
+        if (kind === 'people') download('family-people-' + stamp + '.csv', toCsv(d.people), 'text/csv;charset=utf-8');
+        if (kind === 'unions') download('family-marriages-' + stamp + '.csv', toCsv(d.unions), 'text/csv;charset=utf-8');
+        if (kind === 'ged') download('family-tree-' + stamp + '.ged', toGedcom(d.people, d.unions));
+      }).catch(function (e) { toast(e.message, true); }).finally(function () { busy(false); });
+    };
+    $('#exportCsv').onclick = function () { exp('people'); };
+    $('#exportUnionsCsv').onclick = function () { exp('unions'); };
+    $('#exportGed').onclick = function () { exp('ged'); };
+    window.addEventListener('hashchange', handleHash);
+    // tree search
+    personPicker($('#treeSearchHost'), { placeholder: 'Find a person in the tree…', onChange: function (id) { if (id) { focusTree(id); setTimeout(function () { renderTreeSearch(); }, 50); } } });
+  }
+  function renderTreeSearch() {
+    personPicker($('#treeSearchHost'), { placeholder: 'Find a person in the tree…', onChange: function (id) { if (id) { focusTree(id); setTimeout(renderTreeSearch, 50); } } });
+  }
+
+  // exposed for automated tests only
+  window.__ft = { toGedcom: toGedcom, siblingsOf: function (id) { return siblingsOf(S.byId[id]); }, state: S };
+
+  document.addEventListener('DOMContentLoaded', function () { wire(); boot(); });
+})();
+
+  </script>
+</body>
+</html>
