@@ -223,6 +223,9 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
         <div class="tree-tools">
           <div class="picker-host" id="treeSearchHost"></div>
           <button class="btn small" id="toRootBtn" title="Go to the oldest ancestor">Top</button>
+          <button class="btn small light" id="zoomOut" aria-label="Zoom out">−</button>
+          <button class="btn small light" id="zoomIn" aria-label="Zoom in">＋</button>
+          <button class="btn small light" id="zoomFit" title="Show the whole tree">⤢</button>
         </div>
         <div id="FamilyChart" class="f3"></div>
         <div class="tree-hint">Tap a person for details. Drag to move, pinch or scroll to zoom.</div>
@@ -608,6 +611,8 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
         .setOnCardClick(function (e, d) { if (S.byId[d.data.id]) openPerson(d.data.id); });
       chart.updateMainId(S.mainId);
       chart.updateTree({ initial: true });
+      // On phones a big family "fit to screen" becomes too small to read: zoom to a readable size around the selected person
+      if (cont.clientWidth < 760) chart.updateTree({ tree_position: 'main_to_middle', scale: 0.6, transition_time: 0 });
       S.chart = chart;
     } catch (e) {
       console.error(e);
@@ -619,7 +624,10 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
     if (!S.byId[id]) return;
     S.mainId = id;
     switchTab('tree');
-    if (S.chart) { S.chart.updateMainId(id); S.chart.updateTree({}); } else renderTree(false);
+    if (S.chart) {
+      S.chart.updateMainId(id);
+      S.chart.updateTree($('#FamilyChart').clientWidth < 760 ? { tree_position: 'main_to_middle', scale: 0.6 } : {});
+    } else renderTree(false);
   }
 
   /* ------------------------------ person picker ------------------------------ */
@@ -787,7 +795,7 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
       var act = a.getAttribute('data-act');
       if (act === 'center') { closeSheet(); focusTree(id); }
       if (act === 'edit') openForm('edit', { person: p });
-      if (act === 'addspouse') openForm('add', { prefill: { spouse_id: id, gender: p.gender === 'male' ? 'female' : p.gender === 'female' ? 'male' : '' }, title: 'Add a spouse of ' + p.name });
+      if (act === 'addspouse') openMarriageForm(p);
       if (act === 'addchild') {
         var sp = a.getAttribute('data-sp') || (unions.length === 1 ? unions[0].spouseId : '');
         var pre = {};
@@ -803,6 +811,44 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
       if (act === 'share') sharePerson(p);
       if (act === 'remove') openRemoveForm(p);
     };
+  }
+
+  /** "+ Add marriage": link someone already in the tree, or add a new person as the spouse. */
+  function openMarriageForm(p) {
+    var spouseGender = p.gender === 'male' ? 'female' : p.gender === 'female' ? 'male' : '';
+    var sub = savedSubmitter();
+    openSheet('<h2 style="margin:0 36px 4px 0">Add a marriage for ' + esc(p.name) + '</h2>' +
+      '<p class="muted small">Is the ' + (spouseGender === 'female' ? 'wife' : spouseGender === 'male' ? 'husband' : 'spouse') + ' already in the tree? Search below. If not, add them as a new person.</p>' +
+      '<label>Spouse already in the tree</label><div id="mSpouseHost"></div>' +
+      '<div class="grid2"><div><label>Status</label><select id="mStatus"><option value="married">Married</option><option value="widowed">Widowed</option><option value="divorced">Divorced</option><option value="separated">Separated</option></select></div>' +
+      '<div><label>Year of marriage</label><input id="mStart" placeholder="1975"></div></div>' +
+      (S.me && S.me.isAdmin ? '' : '<div class="grid2"><div><label>Your name *</label><input id="mName" value="' + esc(sub.name || '') + '"></div><div><label>Your phone *</label><input id="mPhone" type="tel" value="' + esc(sub.phone || '') + '"></div></div>') +
+      '<div id="mErr" class="error small"></div>' +
+      '<div class="actions"><button class="btn ok" id="mLink">Link this marriage</button></div>' +
+      '<div class="rel-block" style="margin-top:14px"><div class="muted small">Not in the tree yet?</div><div class="actions"><button class="btn light" id="mNew">＋ Add a new person as spouse</button></div></div>');
+    var exclude = [p.id].concat((S.unionsOf[p.id] || []).map(function (x) { return x.spouseId; }));
+    var pick = personPicker($('#mSpouseHost'), { placeholder: 'Search by name…', includePending: true, exclude: exclude });
+    $('#mNew').onclick = function () { openForm('add', { prefill: { spouse_id: p.id, gender: spouseGender }, title: 'Add a spouse of ' + p.name }); };
+    $('#mLink').onclick = function () {
+      var sid = pick.get(), err = $('#mErr');
+      if (!sid) { err.textContent = 'Search and pick the spouse first, or add a new person below.'; return; }
+      var who = S.me && S.me.isAdmin ? { name: 'Admin', phone: '-' } : { name: $('#mName').value.trim(), phone: $('#mPhone').value.trim() };
+      if (!who.name || !who.phone) { err.textContent = 'Please enter your name and phone.'; return; }
+      if (!(S.me && S.me.isAdmin)) localStorage.setItem(SUBMITTER_KEY, JSON.stringify(who));
+      busy(true, 'Sending…');
+      api('submitRequest', { request: { type: 'edit_person', target_id: p.id, person: {}, spouse: { id: sid, status: $('#mStatus').value, start_date: $('#mStart').value.trim() }, submitter: who } })
+        .then(afterSubmit).catch(function (e) { err.textContent = e.message; }).finally(function () { busy(false); });
+    };
+  }
+
+  /** Common ending for every submission: admin changes are live at once, others wait for approval. */
+  function afterSubmit(res) {
+    if (res && res.id) rememberId(res.id);
+    closeSheet();
+    if (res && res.autoApproved) toast('Saved to the tree.');
+    else if (res && res.warning) toast('Saved, but kept for review: ' + res.warning, true);
+    else toast('Sent! The admin will review it. Track it under "Mine".');
+    return load();
   }
 
   function ordinal(n) { return ['1st', '2nd', '3rd'][n - 1] || n + 'th'; }
@@ -850,7 +896,7 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
     var title = opts.title || (isEdit ? 'Suggest a correction for ' + orig.name : 'Add a person');
 
     var html = '<h2 style="margin:0 36px 4px 0">' + esc(title) + '</h2>' +
-      '<p class="muted small">The admin checks every submission before it appears in the tree.</p>' +
+      '<p class="muted small">' + (S.me && S.me.isAdmin ? 'You are the admin: your changes are saved to the tree immediately.' : 'The admin checks every submission before it appears in the tree.') + '</p>' +
       '<form id="pf" novalidate>' +
       '<label>Full name *</label><input name="name" required value="' + v('name') + '" autocomplete="off">' +
       '<div id="dupBox"></div>' +
@@ -889,7 +935,7 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
       '<label>Your relation to this person</label><input name="relation" placeholder="e.g. grandson, self" value="">' +
       '<p class="muted small" style="margin:6px 0 0">The admin may call you to confirm the details.</p></fieldset>' +
       '<div id="formErr" class="error small"></div>' +
-      '<div class="actions"><button class="btn ok" type="submit">Send for approval</button><button class="btn ghost" type="button" data-close>Cancel</button></div>' +
+      '<div class="actions"><button class="btn ok" type="submit">' + (S.me && S.me.isAdmin ? 'Save' : 'Send for approval') + '</button><button class="btn ghost" type="button" data-close>Cancel</button></div>' +
       '</form>';
     openSheet(html);
     var form = $('#pf');
@@ -906,13 +952,13 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
     var fatherPick, motherPick;
     fatherPick = personPicker($('#fatherHost'), {
       placeholder: 'Search father…', includePending: true, exclude: exclude,
-      value: isEdit ? orig.father_id : (pre.father_id || ''),
+      value: isEdit ? (orig.father_id || pre.father_id || '') : (pre.father_id || ''),
       suggest: function () { var m = motherPick && motherPick.get(); return m && S.byId[m] ? spousesOfPick(m, 'male') : []; },
       onChange: function () { dupCheck(); }
     });
     motherPick = personPicker($('#motherHost'), {
       placeholder: 'Search mother…', includePending: true, exclude: exclude,
-      value: isEdit ? orig.mother_id : (pre.mother_id || ''),
+      value: isEdit ? (orig.mother_id || pre.mother_id || '') : (pre.mother_id || ''),
       suggest: function () { var f = fatherPick.get(); return f && S.byId[f] ? spousesOfPick(f, 'female') : []; },
       onChange: function () { dupCheck(); }
     });
@@ -941,6 +987,7 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
     var dupState = { list: [], answered: false };
     var dupCheck = debounce(function () {
       var name = form.name.value.trim();
+      if (!form.isConnected) return;
       if (name.length < 3 || (isEdit && name === orig.name)) { dupState.list = []; $('#dupBox').innerHTML = ''; return; }
       var cand = { name: name, birth_date: form.birth_date.value, gender: (form.querySelector('[name=gender]:checked') || {}).value || '', father_id: fatherPick.get(), mother_id: motherPick.get() };
       api('checkDuplicates', { candidate: cand, excludeId: selfId }).then(function (list) {
@@ -955,6 +1002,7 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
       return par ? rel + ' of ' + par : '';
     }
     function renderDupBox() {
+      if (!form.isConnected || !$('#dupBox')) return; // form was closed while the check was running
       var list = dupState.list;
       if (!list.length) { $('#dupBox').innerHTML = ''; return; }
       if (dupState.answered) { $('#dupBox').innerHTML = '<div class="okbox">OK, this will be sent as a new, different person.</div>'; return; }
@@ -976,7 +1024,13 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
       var y = e.target.closest('[data-dup-yes]');
       if (y) {
         var existing = S.byId[y.getAttribute('data-dup-yes')];
-        if (existing) { toast(existing.name + ' is already in the tree. You can correct or add details here.'); openForm('edit', { person: existing }); }
+        if (existing) {
+          // keep what the person was doing: linking a spouse, a child's parents, or a parent to a child
+          var carry = { spouse_id: pre.spouse_id || '', father_id: pre.father_id || '', mother_id: pre.mother_id || '', child_id: pre.child_id || '' };
+          var what = pre.spouse_id ? ' and link the marriage' : pre.child_id ? ' and link them as parent' : (pre.father_id || pre.mother_id) ? ' and link the parents' : '';
+          toast(existing.name + ' is already in the tree. Check the details' + what + ', then send.');
+          openForm('edit', { person: existing, prefill: carry, title: 'Update ' + existing.name + what });
+        }
         return;
       }
       if (e.target.closest('[data-dup-yes-pending]')) { closeSheet(); toast('No need to send it again. It will appear once the admin approves it.'); return; }
@@ -1009,29 +1063,36 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
       if (spouse && (spouse.id === person.father_id || spouse.id === person.mother_id)) { err.textContent = 'The spouse cannot also be a parent.'; return; }
 
       var who = { name: form.sub_name.value.trim(), phone: form.sub_phone.value.trim(), relation: form.relation.value.trim() };
+      if (S.me && S.me.isAdmin) { who.name = who.name || 'Admin'; who.phone = who.phone || '-'; }
       if (!who.name || !who.phone) { err.textContent = 'Please enter your own name and phone under "About you".'; return; }
       var req = { type: isEdit ? 'edit_person' : 'add_person', person: person, spouse: spouse, submitter: who, photo_data: photo.data || '' };
       if (isEdit) {
         req.target_id = orig.id;
-        Object.keys(person).forEach(function (k) { if ((orig[k] || '') === (person[k] || '')) delete person[k]; });
-        if (!Object.keys(person).length && !spouse && !photo.data) { err.textContent = 'You have not changed anything yet.'; return; }
+        Object.keys(person).forEach(function (k) {
+          var a = orig[k] || '', b = person[k] || '';
+          if ((k === 'father_type' || k === 'mother_type') && (a || 'biological') === (b || 'biological')) b = a;
+          if (k === 'is_living' && (a || 'UNKNOWN') === (b || 'UNKNOWN')) b = a;
+          if (a === b) delete person[k];
+        });
+        if (!Object.keys(person).length && !spouse && !photo.data && !pre.child_id) { err.textContent = 'You have not changed anything yet.'; return; }
       }
       localStorage.setItem(SUBMITTER_KEY, JSON.stringify({ name: who.name, phone: who.phone }));
       var childId = pre.child_id;
+      var onlyChildLink = isEdit && childId && !Object.keys(person).length && !spouse && !photo.data;
       busy(true, 'Sending…');
-      api('submitRequest', { request: req }).then(function (res) {
-        rememberId(res.id);
-        // "Add father/mother" also asks to link the child to the new parent
+      (onlyChildLink ? Promise.resolve({ linkOnly: true }) : api('submitRequest', { request: req })).then(function (res) {
+        if (res.id) rememberId(res.id);
+        // "Add father/mother" also links the child to that parent (new person: its request id; existing person: its id)
         if (childId && S.byId[childId]) {
-          var link = {}; link[g === 'female' ? 'mother_id' : 'father_id'] = res.id;
-          return api('submitRequest', { request: { type: 'edit_person', target_id: childId, person: link, submitter: req.submitter } }).then(function (r2) { rememberId(r2.id); return res; });
+          var link = {}; link[g === 'female' ? 'mother_id' : 'father_id'] = isEdit ? orig.id : (res.autoApproved ? res.result_id : res.id);
+          return api('submitRequest', { request: { type: 'edit_person', target_id: childId, person: link, submitter: req.submitter } }).then(function (r2) {
+            if (res.linkOnly) return r2;
+            rememberId(r2.id);
+            return res;
+          });
         }
         return res;
-      }).then(function () {
-        closeSheet();
-        toast('Sent! The admin will review it. Track it under "Mine".');
-        load();
-      }).catch(function (e2) { err.textContent = e2.message; }).finally(function () { busy(false); });
+      }).then(afterSubmit).catch(function (e2) { err.textContent = e2.message; }).finally(function () { busy(false); });
     };
   }
 
@@ -1072,11 +1133,12 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
       var reason = $('#rmReason').value.trim();
       var who = { name: $('#rmName').value.trim(), phone: $('#rmPhone').value.trim() };
       if (!reason) { $('#rmErr').textContent = 'Please give a reason.'; return; }
+      if (S.me && S.me.isAdmin) { who.name = who.name || 'Admin'; who.phone = who.phone || '-'; }
       if (!who.name || !who.phone) { $('#rmErr').textContent = 'Please enter your name and phone.'; return; }
       localStorage.setItem(SUBMITTER_KEY, JSON.stringify(who));
       busy(true, 'Sending…');
       api('submitRequest', { request: { type: 'remove_person', target_id: p.id, reason: reason, submitter: who } })
-        .then(function (res) { rememberId(res.id); closeSheet(); toast('Removal request sent to the admin.'); load(); })
+        .then(afterSubmit)
         .catch(function (e) { $('#rmErr').textContent = e.message; }).finally(function () { busy(false); });
     };
   }
@@ -1318,6 +1380,10 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
     $('#refreshBtn').onclick = function () { busy(true, 'Refreshing…'); load().finally(function () { busy(false); if (S.tab === 'mine') renderMine(); if (S.tab === 'admin') setAdminSeg('queue'); }); };
     $('#meBtn').onclick = adminSheet;
     $('#toRootBtn').onclick = function () { focusTree(defaultRoot()); };
+    var zoom = function (k) { try { if (S.chart) f3.handlers.manualZoom({ amount: k, svg: S.chart.svg }); } catch (e) { console.warn(e); } };
+    $('#zoomIn').onclick = function () { zoom(1.3); };
+    $('#zoomOut').onclick = function () { zoom(1 / 1.3); };
+    $('#zoomFit').onclick = function () { if (S.chart) S.chart.updateTree({ tree_position: 'fit' }); };
     $('#sheet').addEventListener('click', function (e) { if (e.target.hasAttribute('data-close')) closeSheet(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('#sheet').classList.contains('hidden')) closeSheet(); });
     $('#peopleSearch').addEventListener('input', debounce(function () { S.peopleLimit = 100; renderPeople(); }, 200));
