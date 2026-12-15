@@ -62,10 +62,10 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--brand-2); o
 /* App shell */
 #app { display: flex; flex-direction: column; height: 100%; }
 .topbar { background: var(--brand); color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; padding-top: max(10px, env(safe-area-inset-top)); position: sticky; top: 0; z-index: 5; }
-.topbar .title { font-weight: 700; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.topbar .me { display: flex; align-items: center; gap: 4px; }
+.topbar .title { font-weight: 700; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1 1 auto; margin-right: 6px; }
+.topbar .me { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
 main { flex: 1; overflow: auto; padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 10px); }
-.tab { padding: 12px; max-width: 980px; margin: 0 auto; }
+.tab { padding: 12px 12px 96px; max-width: 980px; margin: 0 auto; } /* room so the round buttons never hide the last item */
 #tab-tree { padding: 0; max-width: none; height: 100%; display: flex; flex-direction: column; }
 
 .bottomnav { position: fixed; bottom: 0; left: 0; right: 0; height: calc(var(--nav-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: #fff; border-top: 1px solid var(--line); display: flex; z-index: 6; }
@@ -217,7 +217,72 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
 .memq-img { width: 100%; max-height: 320px; object-fit: contain; background: #111; border-radius: 8px; margin: 6px 0; }
 .ft-card .memc { font-size: 11px; margin-left: 4px; }
-.chatfab { left: 16px; right: auto; background: var(--brand); font-size: 26px; }
+/* Family view (tap to navigate) */
+.vseg { display: flex; background: #e8edf3; border-radius: 10px; padding: 3px; flex: 0 0 auto; }
+.vseg button { border: 0; background: none; font: inherit; font-size: 13px; padding: 6px 9px; border-radius: 8px; color: var(--muted); cursor: pointer; white-space: nowrap; }
+.vseg button.active { background: #fff; color: var(--brand); font-weight: 700; box-shadow: 0 1px 2px rgba(0,0,0,.1); }
+.fnav { flex: 1; overflow: auto; padding: 10px 12px 110px; -webkit-overflow-scrolling: touch; }
+.fnav > * { max-width: 720px; margin-left: auto; margin-right: auto; }
+.welcome { margin-bottom: 8px; }
+.quick { display: flex; gap: 6px; align-items: center; overflow-x: auto; padding-bottom: 2px; }
+.qbtn { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 7px 12px; font: inherit; font-size: 14px; cursor: pointer; white-space: nowrap; color: var(--brand); font-weight: 600; }
+.qstat { margin-left: auto; color: var(--muted); font-size: 13px; white-space: nowrap; }
+.events { margin-top: 8px; background: linear-gradient(135deg, #fff7e6, #fdeef4); border: 1px solid #f5d9a8; border-radius: 12px; padding: 8px 12px; }
+.event { font-size: 14px; padding: 3px 0; }
+.event.today { font-weight: 700; }
+.mstrip-h { display: flex; justify-content: space-between; align-items: center; margin: 10px 0 4px; font-size: 14px; }
+.mstrip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+.mthumb { flex: 0 0 auto; width: 76px; height: 76px; border: 0; padding: 0; border-radius: 10px; overflow: hidden; background: #eef2f7; cursor: pointer; }
+.mthumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.trail { display: flex; gap: 6px; align-items: center; overflow-x: auto; white-space: nowrap; margin: 6px 0; padding-bottom: 2px; }
+.trail .pchip { flex: 0 0 auto; }
+.nsec { margin: 10px auto; }
+.nh { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 700; margin: 0 0 6px; }
+.nh.sub { margin-top: 10px; }
+.nh .cnt { background: #e8edf3; color: var(--brand); border-radius: 999px; padding: 0 7px; margin-left: 4px; font-size: 11px; }
+.nrow.scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.nrow.scroll .ncard { flex: 0 0 auto; width: 150px; }
+.ngrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ngrid.one { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 560px) { .ngrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ngrid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ncard { display: flex; align-items: center; gap: 8px; text-align: left; border: 1px solid rgba(0,0,0,.07); border-radius: 12px; padding: 8px; font: inherit; cursor: pointer; min-width: 0; box-shadow: 0 1px 2px rgba(0,0,0,.06); color: var(--text); }
+.ncard.g-m { background: var(--male); } .ncard.g-f { background: var(--female); }
+.ncard.dec { opacity: .85; }
+.ncard:active { transform: scale(.98); }
+.ncard .av { width: 40px; height: 40px; font-size: 16px; background: rgba(255,255,255,.7); }
+.ncard .nt { display: flex; flex-direction: column; min-width: 0; }
+.ncard .nt b { font-size: 14px; line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.ncard .nt small { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ncard .nt small.ex { color: var(--brand-2); }
+.ncard.add { background: #fff; border: 2px dashed #94a3b8; box-shadow: none; color: var(--brand-2); justify-content: center; min-height: 58px; }
+.ncard.add .av { background: #eef4fb; color: var(--brand-2); }
+.nline { width: 2px; height: 14px; background: #b8c4d4; margin: 0 auto; }
+.nfocus { display: flex; gap: 12px; align-items: center; border-radius: 16px; padding: 14px; border: 2px solid var(--brand-2); box-shadow: 0 4px 14px rgba(31,58,95,.15); }
+.nfocus.g-m { background: var(--male); } .nfocus.g-f { background: var(--female); }
+.nfocus h2 { margin: 0; font-size: 20px; line-height: 1.2; overflow-wrap: anywhere; }
+.av.big { width: 72px; height: 72px; font-size: 28px; background: rgba(255,255,255,.75); }
+.fstats { font-size: 13px; margin-top: 4px; }
+.factions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.nsec.marr { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 10px; }
+.center { text-align: center; }
+@media (max-width: 400px) { .vseg button { padding: 6px 7px; font-size: 12px; } }
+.chatfab { right: 20px; left: auto; width: 48px; height: 48px; font-size: 22px; background: var(--brand); bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 84px); }
+.bottomnav button { min-width: 0; padding: 0 2px; }
+.bottomnav .lbl { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-style: normal; }
+.mem-photo img { max-height: min(520px, 62vh); }
+.sheet-body img, .tab img { max-width: 100%; }
+.diff { table-layout: fixed; word-wrap: break-word; }
+.kv > div { min-width: 0; overflow-wrap: anywhere; }
+.msg, .mem-cap, .req, .marriage, .plain-list li { overflow-wrap: anywhere; }
+@media (max-width: 400px) {
+  .topbar { padding-left: 10px; padding-right: 8px; }
+  .topbar .title { font-size: 16px; }
+  .topbar .chip { padding: 5px 9px; font-size: 13px; }
+  .bottomnav button { font-size: 10.5px; letter-spacing: -.1px; }
+  .tree-tools { gap: 4px; padding: 6px; }
+  .tree-tools .btn.small { padding: 8px 9px; }
+}
+@media (min-width: 1100px) { .tab:not(#tab-tree) { max-width: 1040px; } }
 .chat-log { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
 .msg { max-width: 88%; padding: 9px 12px; border-radius: 14px; font-size: 15px; line-height: 1.45; }
 .msg.me { align-self: flex-end; background: var(--brand); color: #fff; border-bottom-right-radius: 4px; }
@@ -271,11 +336,13 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
       <div id="tab-tree" class="tab">
         <div class="tree-tools">
           <div class="picker-host" id="treeSearchHost"></div>
+          <div class="vseg" id="viewSeg"><button data-v="family">👪 <span>Family</span></button><button data-v="tree">🌳 <span>Tree</span></button></div>
           <button class="btn small" id="toRootBtn" title="Go to the oldest ancestor">Top</button>
           <button class="btn small light" id="zoomOut" aria-label="Zoom out">−</button>
           <button class="btn small light" id="zoomIn" aria-label="Zoom in">＋</button>
           <button class="btn small light" id="zoomFit" title="Show the whole tree">⤢</button>
         </div>
+        <div id="FamilyNav" class="fnav hidden"></div>
         <div id="FamilyChart" class="f3"></div>
         <div class="tree-hint">Tap a person for details. Drag to move, pinch or scroll to zoom.</div>
       </div>
@@ -371,12 +438,12 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
     <button id="chatFab" class="fab chatfab" aria-label="Ask about the family">💬</button>
 
     <nav class="bottomnav">
-      <button data-tab="tree" class="active"><span>🌳</span>Tree</button>
-      <button data-tab="memories"><span>📸</span>Memories</button>
-      <button data-tab="people"><span>👥</span>People</button>
-      <button data-tab="stats"><span>📊</span>Dashboard</button>
-      <button data-tab="mine"><span>📝</span>Mine<b id="mineBadge" class="badge hidden"></b></button>
-      <button data-tab="admin" id="adminNav" class="hidden"><span>✅</span>Admin<b id="adminBadge" class="badge hidden"></b></button>
+      <button data-tab="tree" class="active"><span>🌳</span><em class="lbl">Tree</em></button>
+      <button data-tab="memories"><span>📸</span><em class="lbl">Memories</em></button>
+      <button data-tab="people"><span>👥</span><em class="lbl">People</em></button>
+      <button data-tab="stats"><span>📊</span><em class="lbl">Dashboard</em></button>
+      <button data-tab="mine"><span>📝</span><em class="lbl">Mine</em><b id="mineBadge" class="badge hidden"></b></button>
+      <button data-tab="admin" id="adminNav" class="hidden"><span>✅</span><em class="lbl">Admin</em><b id="adminBadge" class="badge hidden"></b></button>
     </nav>
   </section>
 
@@ -654,6 +721,13 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
   }
 
   function renderTree(resetMain) {
+    if (resetMain || !S.mainId || !S.byId[S.mainId]) S.mainId = defaultRoot();
+    if (S.view === 'family') { S.chartDirty = true; applyView(); renderFamilyNav(); return; }
+    applyView();
+    renderChart(false);
+  }
+
+  function renderChart(resetMain) {
     var cont = $('#FamilyChart');
     if (!S.data.people.length) {
       S.chart = null;
@@ -693,6 +767,8 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
     if (!S.byId[id]) return;
     S.mainId = id;
     switchTab('tree');
+    if (S.view === 'family') { renderFamilyNav(); var fn = $('#FamilyNav'); if (fn) fn.scrollTop = 0; return; }
+    if (S.chartDirty) { S.chartDirty = false; renderChart(false); return; }
     if (S.chart) {
       S.chart.updateMainId(id);
       S.chart.updateTree($('#FamilyChart').clientWidth < 760 ? { tree_position: 'main_to_middle', scale: 0.6 } : {});
@@ -1034,9 +1110,9 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
       '<label>Gender *</label><div class="radio-row">' +
       '<label><input type="radio" name="gender" value="male"' + (gender === 'male' ? ' checked' : '') + '> Male</label>' +
       '<label><input type="radio" name="gender" value="female"' + (gender === 'female' ? ' checked' : '') + '> Female</label></div>' +
-      '<div class="grid2"><div><label>Date of birth</label><input name="birth_date" placeholder="1965 or 1965-04-23" value="' + v('birth_date') + '"></div>' +
+      '<div class="grid2"><div><label>Date of birth</label><input name="birth_date" placeholder="e.g. 1965" value="' + v('birth_date') + '"></div>' +
       '<div><label>Alive?</label><select name="is_living"><option value="UNKNOWN">Not sure</option><option value="YES">Yes</option><option value="NO">No, passed away</option></select></div></div>' +
-      '<div id="deathRow"><label>Date of death</label><input name="death_date" placeholder="2001 or 2001-11-02" value="' + v('death_date') + '"></div>' +
+      '<div id="deathRow"><label>Date of death</label><input name="death_date" placeholder="e.g. 2001" value="' + v('death_date') + '"></div>' +
       '<label>Place (town / city)</label><input name="place" value="' + v('place') + '">' +
       '<fieldset><legend>Parents</legend>' +
       '<label>Father</label><div id="fatherHost"></div>' +
@@ -1512,10 +1588,10 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
   /* English text -> [Malayalam, Hindi]. Text not listed here stays in English. */
   var I18N_WORDS = {
     // navigation and top bar
-    'Tree': ['കുടുംബവൃക്ഷം', 'वृक्ष'],
+    'Tree': ['വൃക്ഷം', 'वृक्ष'],
     'Memories': ['ഓർമ്മകൾ', 'यादें'],
     'People': ['ആളുകൾ', 'लोग'],
-    'Dashboard': ['ഡാഷ്ബോർഡ്', 'डैशबोर्ड'],
+    'Dashboard': ['കണക്ക്', 'डैशबोर्ड'],
     'Mine': ['എന്റേത്', 'मेरे'],
     'Admin': ['അഡ്മിൻ', 'एडमिन'],
     'Admin ✓': ['അഡ്മിൻ ✓', 'एडमिन ✓'],
@@ -1868,7 +1944,7 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
   ];
   /* English text -> Kannada */
   var I18N_KN = {
-    'Tree': 'ವೃಕ್ಷ', 'Memories': 'ನೆನಪುಗಳು', 'People': 'ಜನರು', 'Dashboard': 'ಡ್ಯಾಶ್‌ಬೋರ್ಡ್', 'Mine': 'ನನ್ನವು',
+    'Tree': 'ವೃಕ್ಷ', 'Memories': 'ನೆನಪುಗಳು', 'People': 'ಜನರು', 'Dashboard': 'ಅಂಕಿಅಂಶ', 'Mine': 'ನನ್ನವು',
     'Admin': 'ಅಡ್ಮಿನ್', 'Admin ✓': 'ಅಡ್ಮಿನ್ ✓', 'Admin login': 'ಅಡ್ಮಿನ್ ಲಾಗಿನ್', 'Refresh': 'ರಿಫ್ರೆಶ್',
     'Family Tree': 'ಕುಟುಂಬ ವೃಕ್ಷ', 'Our Family Tree': 'ನಮ್ಮ ಕುಟುಂಬ ವೃಕ್ಷ', 'Language': 'ಭಾಷೆ',
     'Top': 'ಮೇಲೆ', 'Go to the oldest ancestor': 'ಹಿರಿಯ ಪೂರ್ವಜರಿಗೆ ಹೋಗಿ', 'Zoom in': 'ದೊಡ್ಡದು ಮಾಡಿ', 'Zoom out': 'ಚಿಕ್ಕದು ಮಾಡಿ',
@@ -2033,6 +2109,21 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
   I18N_WORDS['Answers come from the family tree. Tap a name to open their profile.'] = ['ഉത്തരങ്ങൾ കുടുംബവൃക്ഷത്തിൽ നിന്നാണ്. പ്രൊഫൈൽ തുറക്കാൻ പേരിൽ ടാപ്പ് ചെയ്യുക.', 'जवाब परिवार वृक्ष से आते हैं। प्रोफ़ाइल खोलने के लिए नाम पर टैप करें।', 'ಉತ್ತರಗಳು ಕುಟುಂಬ ವೃಕ್ಷದಿಂದ ಬರುತ್ತವೆ. ಪ್ರೊಫೈಲ್ ತೆರೆಯಲು ಹೆಸರಿನ ಮೇಲೆ ಟ್ಯಾಪ್ ಮಾಡಿ.'];
   I18N_WORDS['Type a question…'] = ['ഒരു ചോദ്യം ടൈപ്പ് ചെയ്യുക…', 'सवाल लिखें…', 'ಪ್ರಶ್ನೆ ಟೈಪ್ ಮಾಡಿ…'];
   I18N_WORDS['Ask'] = ['ചോദിക്കുക', 'पूछें', 'ಕೇಳಿ'];
+  I18N_WORDS['Find a person…'] = ['ഒരാളെ തിരയുക…', 'किसी को खोजें…', 'ವ್ಯಕ್ತಿಯನ್ನು ಹುಡುಕಿ…'];
+  I18N_WORDS['e.g. 1965'] = ['ഉദാ. 1965', 'जैसे 1965', 'ಉದಾ. 1965'];
+  I18N_WORDS['e.g. 2001'] = ['ഉദാ. 2001', 'जैसे 2001', 'ಉದಾ. 2001'];
+  I18N_WORDS['e.g. 1998'] = ['ഉദാ. 1998', 'जैसे 1998', 'ಉದಾ. 1998'];
+  [['Family', 'കുടുംബം', 'परिवार', 'ಕುಟುಂಬ'], ['Eldest', 'മുതിർന്നവർ', 'सबसे बड़े', 'ಹಿರಿಯರು'], ['Me', 'ഞാൻ', 'मैं', 'ನಾನು'],
+   ['Who am I?', 'ഞാൻ ആര്?', 'मैं कौन हूँ?', 'ನಾನು ಯಾರು?'], ['Who are you?', 'നിങ്ങൾ ആരാണ്?', 'आप कौन हैं?', 'ನೀವು ಯಾರು?'],
+   ['Pick your name once. The 🙋 Me button will then take you straight to your own family.', 'ഒരിക്കൽ നിങ്ങളുടെ പേര് തിരഞ്ഞെടുക്കുക. പിന്നെ 🙋 ഞാൻ ബട്ടൺ നിങ്ങളുടെ കുടുംബത്തിലേക്ക് നേരിട്ട് കൊണ്ടുപോകും.', 'एक बार अपना नाम चुनें। फिर 🙋 मैं बटन सीधे आपके परिवार पर ले जाएगा।', 'ಒಮ್ಮೆ ನಿಮ್ಮ ಹೆಸರು ಆರಿಸಿ. ನಂತರ 🙋 ನಾನು ಬಟನ್ ನೇರವಾಗಿ ನಿಮ್ಮ ಕುಟುಂಬಕ್ಕೆ ಕರೆದೊಯ್ಯುತ್ತದೆ.'],
+   ['Latest memories', 'പുതിയ ഓർമ്മകൾ', 'नई यादें', 'ಹೊಸ ನೆನಪುಗಳು'], ['See all', 'എല്ലാം കാണുക', 'सभी देखें', 'ಎಲ್ಲಾ ನೋಡಿ'],
+   ['Today', 'ഇന്ന്', 'आज', 'ಇಂದು'], ['Tomorrow', 'നാളെ', 'कल', 'ನಾಳೆ'], ['Birthday', 'ജന്മദിനം', 'जन्मदिन', 'ಹುಟ್ಟುಹಬ್ಬ'],
+   ['Wedding anniversary', 'വിവാഹ വാർഷികം', 'शादी की सालगिरह', 'ವಿವಾಹ ವಾರ್ಷಿಕೋತ್ಸವ'], ['Recently viewed', 'അടുത്തിടെ കണ്ടവർ', 'हाल में देखे', 'ಇತ್ತೀಚೆಗೆ ನೋಡಿದವರು'],
+   ['Grandparents', 'മുത്തച്ഛൻ / മുത്തശ്ശി', 'दादा-दादी / नाना-नानी', 'ಅಜ್ಜ-ಅಜ್ಜಿ'], ['Brothers & sisters', 'സഹോദരങ്ങൾ', 'भाई-बहन', 'ಸಹೋದರ ಸಹೋದರಿಯರು'],
+   ['Children', 'മക്കൾ', 'बच्चे', 'ಮಕ್ಕಳು'], ['View details', 'വിവരങ്ങൾ കാണുക', 'विवरण देखें', 'ವಿವರ ನೋಡಿ'], ['Ask', 'ചോദിക്കുക', 'पूछें', 'ಕೇಳಿ'],
+   ['Tap a person to move through the family.', 'കുടുംബത്തിലൂടെ നീങ്ങാൻ ഒരാളെ ടാപ്പ് ചെയ്യുക.', 'परिवार में आगे बढ़ने के लिए किसी पर टैप करें।', 'ಕುಟುಂಬದಲ್ಲಿ ಮುಂದುವರಿಯಲು ವ್ಯಕ್ತಿಯ ಮೇಲೆ ಟ್ಯಾಪ್ ಮಾಡಿ.'],
+   ['Half', 'അർദ്ധ', 'सौतेले', 'ಮಲ'], ['Spouse:', 'ജീവിതപങ്കാളി:', 'जीवनसाथी:', 'ಸಂಗಾತಿ:']
+  ].forEach(function (r) { I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
   // small pieces used inside longer lines
   I18N_WORDS['child of'] = ['മാതാപിതാക്കൾ:', 'माता-पिता:', 'ಪೋಷಕರು:'];
   I18N_WORDS['b.'] = ['ജ.', 'जन्म', 'ಜನನ'];
@@ -2295,7 +2386,7 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
       '<label>Who is uploading? *</label><div id="mWho"></div>' +
       '<label>A few words about this memory *</label><textarea name="caption" rows="3" maxlength="1000" placeholder="e.g. Uppa and Umma at the Eid gathering in our old house, 1998">' + esc(d.caption) + '</textarea>' +
       '<label>Who is in this photo? (tag them)</label><div id="mTags" class="chips"></div><div id="mTagHost"></div><div id="mTagSugg" class="chips"></div>' +
-      '<div class="grid2"><div><label>When (optional)</label><input name="mdate" placeholder="1998 or 1998-06-14" value="' + esc(d.date) + '"></div>' +
+      '<div class="grid2"><div><label>When (optional)</label><input name="mdate" placeholder="e.g. 1998" value="' + esc(d.date) + '"></div>' +
       '<div><label>Where (optional)</label><input name="mplace" placeholder="Town / house" value="' + esc(d.place) + '"></div></div>' +
       '<div id="mErr" class="error small"></div>' +
       '<div class="actions"><button class="btn ok" type="submit">' + (S.me && S.me.isAdmin ? 'Post' : 'Send') + '</button><button class="btn ghost" type="button" data-close>Cancel</button></div>' +
@@ -2817,6 +2908,178 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
     };
   }
 
+  /* ------------------------------ "Family" view: tap-to-navigate (default on phones) ------------------------------ */
+  // Shows one person at a time: grandparents and parents above, brothers & sisters beside,
+  // each marriage with its own children below. Tap anyone to move to them; no pinch or zoom needed.
+  var VIEW_KEY = 'ft_view_v1';
+  S.view = (function () { try { return localStorage.getItem(VIEW_KEY) || ''; } catch (e) { return ''; } })() || (window.innerWidth < 760 ? 'family' : 'tree');
+  S.navTrail = [];
+
+  function setView(v) {
+    S.view = v; localStorage.setItem(VIEW_KEY, v);
+    applyView();
+    if (v === 'tree') { if (!S.chart || S.chartDirty) { S.chartDirty = false; renderChart(false); } else focusTree(S.mainId); }
+    else renderFamilyNav();
+  }
+  function applyView() {
+    var fam = S.view === 'family';
+    show('#FamilyNav', fam); show('#FamilyChart', !fam); show('.tree-hint', !fam);
+    ['#zoomOut', '#zoomIn', '#zoomFit', '#toRootBtn'].forEach(function (s) { show(s, !fam); });
+    $$('#viewSeg button').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-v') === S.view); });
+  }
+
+  function navCard(id, extra) {
+    var p = S.byId[id]; if (!p) return '';
+    var img = /^https:\/\//i.test(p.photo_url || '') ? '<img src="' + esc(p.photo_url) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : esc((p.name || '?').trim().charAt(0).toUpperCase());
+    var mem = (S.memOf[id] || []).length;
+    return '<button type="button" class="ncard ' + (p.gender === 'female' ? 'g-f' : 'g-m') + (isDeceased(p) ? ' dec' : '') + '" data-nav="' + esc(id) + '">' +
+      '<span class="av">' + img + '</span><span class="nt"><b class="no-tr">' + esc(p.name) + '</b><small>' + esc(lifeText(p)) + (mem ? ' · 📷' + mem : '') + '</small>' +
+      (extra ? '<small class="ex">' + extra + '</small>' : '') + '</span></button>';
+  }
+  function addCard(label, act, attrs) { return '<button type="button" class="ncard add" data-nav-act="' + act + '"' + (attrs || '') + '><span class="nt"><b>' + esc(label) + '</b></span></button>'; }
+
+  /** Birthdays and wedding anniversaries in the next 7 days (needs a full date like 1987-03-21). */
+  function upcomingEvents() {
+    var out = [], now = new Date(); now.setHours(0, 0, 0, 0);
+    var inDays = function (dateStr) {
+      var m = String(dateStr || '').match(/^(\d{4})-(\d{2})-(\d{2})/); if (!m) return null;
+      var d = new Date(now.getFullYear(), +m[2] - 1, +m[3]);
+      if (d < now) d = new Date(now.getFullYear() + 1, +m[2] - 1, +m[3]);
+      var n = Math.round((d - now) / 86400000);
+      return n <= 7 ? { n: n, d: d, years: d.getFullYear() - (+m[1]) } : null;
+    };
+    S.data.people.forEach(function (p) {
+      if (isDeceased(p)) return;
+      var e = inDays(p.birth_date); if (e) out.push({ kind: 'birthday', ids: [p.id], e: e });
+    });
+    S.data.unions.forEach(function (u) {
+      var a = S.byId[u.person1_id], b = S.byId[u.person2_id];
+      if (!a || !b || isDeceased(a) || isDeceased(b) || (u.status && u.status !== 'married')) return;
+      var e = inDays(u.start_date); if (e) out.push({ kind: 'anniv', ids: [a.id, b.id], e: e });
+    });
+    return out.sort(function (x, y) { return x.e.n - y.e.n; }).slice(0, 6);
+  }
+  function dayLabel(e) {
+    if (e.n === 0) return trText('Today');
+    if (e.n === 1) return trText('Tomorrow');
+    return e.d.toLocaleDateString(LANG === 'ml' ? 'ml-IN' : LANG === 'hi' ? 'hi-IN' : LANG === 'kn' ? 'kn-IN' : undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+  }
+
+  function welcomeHtml() {
+    var me = mePerson();
+    var html = '<div class="welcome">';
+    html += '<div class="quick">' +
+      '<button type="button" class="qbtn" data-nav-act="home">🏠 <span>Eldest</span></button>' +
+      (me.id && S.byId[me.id] ? '<button type="button" class="qbtn" data-nav="' + esc(me.id) + '">🙋 <span>Me</span></button>' : '<button type="button" class="qbtn" data-nav-act="whoami">🙋 <span>Who am I?</span></button>') +
+      '<button type="button" class="qbtn" data-nav-act="chat">💬 <span>Ask</span></button>' +
+      '<span class="qstat no-tr">👥 ' + S.data.people.length + '</span></div>';
+    if (S.navTrail.length <= 1) { // only on the first screen, so moving around stays compact
+      var ev = upcomingEvents();
+      if (ev.length) {
+        html += '<div class="events">' + ev.map(function (x) {
+          var who = x.ids.map(function (i) { return '<button type="button" class="link" data-nav="' + esc(i) + '">' + esc(S.byId[i].name) + '</button>'; }).join(' & ');
+          return '<div class="event' + (x.e.n === 0 ? ' today' : '') + '"><span>' + (x.kind === 'birthday' ? '🎂' : '💍') + '</span> <span class="no-tr">' + who + '</span> · <span>' + (x.kind === 'birthday' ? 'Birthday' : 'Wedding anniversary') + '</span> <span class="muted no-tr">(' + esc(dayLabel(x.e)) + (x.e.years > 0 ? ', ' + x.e.years : '') + ')</span></div>';
+        }).join('') + '</div>';
+      }
+      var mems = (S.memories || []).slice(0, 10);
+      if (mems.length) {
+        html += '<div class="mstrip-h"><b>Latest memories</b><button type="button" class="link small" data-nav-act="memories">See all</button></div>' +
+          '<div class="mstrip">' + mems.map(function (m) { return '<button type="button" class="mthumb" data-mem-open="' + esc(m.id) + '"><img src="' + esc(m.thumb_url || m.photo_url) + '" alt="" loading="lazy" referrerpolicy="no-referrer"></button>'; }).join('') + '</div>';
+      }
+    }
+    return html + '</div>';
+  }
+
+  function renderFamilyNav() {
+    var host = $('#FamilyNav'); if (!host || !S.data) return;
+    if (!S.data.people.length) { host.innerHTML = '<div class="empty">No one is in the tree yet.<br><br>Tap <b>＋</b> to add the oldest ancestor you know, then add their children.</div>'; return; }
+    if (!S.mainId || !S.byId[S.mainId]) S.mainId = defaultRoot();
+    var id = S.mainId, p = S.byId[id];
+    S.navTrail = S.navTrail.filter(function (x) { return x !== id && S.byId[x]; }); S.navTrail.push(id); S.navTrail = S.navTrail.slice(-7);
+    var html = welcomeHtml();
+
+    var trail = S.navTrail.slice(0, -1);
+    if (trail.length) html += '<div class="trail"><span class="muted small">Recently viewed</span>' + trail.reverse().map(function (t) { return '<button type="button" class="pchip no-tr" data-nav="' + esc(t) + '">‹ ' + esc(S.byId[t].name) + '</button>'; }).join('') + '</div>';
+
+    // grandparents
+    var gps = [];
+    parentsOf(id).forEach(function (par) { parentsOf(par).forEach(function (g) { if (gps.indexOf(g) === -1) gps.push(g); }); });
+    if (gps.length) html += '<div class="nsec"><div class="nh">Grandparents</div><div class="nrow scroll">' + gps.map(function (g) { return navCard(g); }).join('') + '</div></div>';
+
+    // parents (with "add" boxes when missing)
+    html += '<div class="nsec"><div class="nh">Parents</div><div class="ngrid two">' +
+      (S.byId[p.father_id] ? navCard(p.father_id) : addCard('＋ Add father', 'addfather')) +
+      (S.byId[p.mother_id] ? navCard(p.mother_id) : addCard('＋ Add mother', 'addmother')) + '</div></div>';
+    html += '<div class="nline"></div>';
+
+    // the person
+    var kids = kidsOf(id), unions = S.unionsOf[id] || [], memN = (S.memOf[id] || []).length;
+    var img = /^https:\/\//i.test(p.photo_url || '') ? '<img src="' + esc(p.photo_url) + '" alt="" referrerpolicy="no-referrer">' : esc((p.name || '?').trim().charAt(0).toUpperCase());
+    html += '<div class="nfocus ' + (p.gender === 'female' ? 'g-f' : 'g-m') + '">' +
+      '<span class="av big">' + img + '</span><div class="nt"><h2 class="no-tr">' + esc(p.name) + (isDeceased(p) ? ' †' : '') + '</h2>' +
+      '<div class="muted small">' + esc([lifeText(p), p.place].filter(String).join(' · ')) + (S.gen[id] ? ' · ' + esc(trText('Generation ' + S.gen[id])) : '') + '</div>' +
+      '<div class="fstats no-tr">👶 ' + kids.length + ' · 💍 ' + unions.length + (memN ? ' · 📷 ' + memN : '') + '</div>' +
+      '<div class="factions"><button type="button" class="btn small" data-nav-act="details">View details</button>' +
+      '<button type="button" class="btn small light" data-nav-act="memory">📷 Share a memory</button></div></div></div>';
+
+    // brothers & sisters
+    var sib = siblingsOf(p);
+    var sibs = sib.full.concat(sib.half.map(function (h) { return h.id; }));
+    if (sibs.length) html += '<div class="nsec"><div class="nh">Brothers & sisters <span class="cnt">' + sibs.length + '</span></div><div class="nrow scroll">' +
+      sibs.map(function (s) { return navCard(s, sib.half.some(function (h) { return h.id === s; }) ? esc(trText('Half')) : ''); }).join('') + '</div></div>';
+
+    // each marriage with its own children
+    var shown = {};
+    unions.forEach(function (u, i) {
+      var k = kids.filter(function (c) { var q = S.byId[c]; return q.father_id === u.spouseId || q.mother_id === u.spouseId; });
+      k.forEach(function (c) { shown[c] = 1; });
+      var title = unions.length > 1 ? ordinal(i + 1) + ' marriage:' : 'Spouse:';
+      html += '<div class="nsec marr"><div class="nh"><span>💍</span> <span>' + esc(title) + '</span>' + (u.union.status && u.union.status !== 'married' && u.union.status !== 'unknown' ? ' <span class="tag">' + esc(u.union.status) + '</span>' : '') + '</div>' +
+        '<div class="ngrid one">' + navCard(u.spouseId) + '</div>' +
+        '<div class="nh sub">Children <span class="cnt">' + k.length + '</span></div><div class="ngrid">' + k.map(function (c) { return navCard(c); }).join('') +
+        addCard('＋ Add child', 'addchild', ' data-sp="' + esc(u.spouseId) + '"') + '</div></div>';
+    });
+    var others = kids.filter(function (c) { return !shown[c]; });
+    if (others.length || !unions.length) {
+      html += '<div class="nsec marr"><div class="nh">' + (unions.length ? 'Children (other parent not recorded):' : 'Children') + ' <span class="cnt">' + others.length + '</span></div><div class="ngrid">' +
+        others.map(function (c) { return navCard(c); }).join('') + addCard('＋ Add child', 'addchild', ' data-sp=""') + '</div></div>';
+    }
+    html += '<div class="nsec"><div class="ngrid one">' + addCard('＋ Add marriage', 'addspouse') + '</div></div>';
+    html += '<p class="muted small center">Tap a person to move through the family.</p>';
+    host.innerHTML = html;
+  }
+
+  function navClick(e) { // like / memory clicks are handled by the page-wide handler
+    var n = e.target.closest('[data-nav]');
+    if (n) { S.mainId = n.getAttribute('data-nav'); renderFamilyNav(); $('#FamilyNav').scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    var a = e.target.closest('[data-nav-act]'); if (!a) return;
+    var act = a.getAttribute('data-nav-act'), id = S.mainId, p = S.byId[id];
+    if (act === 'home') { S.mainId = defaultRoot(); S.navTrail = []; renderFamilyNav(); $('#FamilyNav').scrollTo({ top: 0 }); }
+    if (act === 'chat') openChat();
+    if (act === 'memories') switchTab('memories');
+    if (act === 'details') openPerson(id);
+    if (act === 'memory') openMemoryForm({ tags: [id] });
+    if (act === 'addspouse') openMarriageForm(p);
+    if (act === 'addfather' || act === 'addmother') {
+      var g = act === 'addfather' ? 'male' : 'female';
+      var other = act === 'addfather' ? p.mother_id : p.father_id;
+      if (S.byId[other]) openMissingParent(other, [id]); // suggests the other parent's spouse(s) first
+      else openForm('add', { prefill: { gender: g, child_id: id }, title: 'Add the ' + (g === 'male' ? 'father' : 'mother') + ' of ' + p.name });
+    }
+    if (act === 'addchild') {
+      var sp = a.getAttribute('data-sp') || '', spP = S.byId[sp], pre = {};
+      if (p.gender === 'female') { pre.mother_id = id; if (spP) pre.father_id = sp; } else { pre.father_id = id; if (spP) pre.mother_id = sp; }
+      openForm('add', { prefill: pre, title: 'Add a child of ' + p.name + (spP ? ' and ' + spP.name : '') });
+    }
+    if (act === 'whoami') {
+      openSheet('<h2 style="margin:0 36px 4px 0">Who are you?</h2><p class="muted small">Pick your name once. The 🙋 Me button will then take you straight to your own family.</p><div id="meHost"></div>');
+      whoBox($('#meHost'), {
+        onChange: function (v) { if (v && S.byId[v]) { closeSheet(); S.mainId = v; renderFamilyNav(); } },
+        onAddMe: function () { addMeThen(function () { var m = mePerson(); if (S.byId[m.id]) S.mainId = m.id; renderFamilyNav(); }); }
+      });
+    }
+  }
+
   function switchTab(tab) {
     S.tab = tab;
     $$('.bottomnav button').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === tab); });
@@ -2844,6 +3107,9 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
     $('#fab').onclick = function () { if (S.tab === 'memories') openMemoryForm(); else openForm('add', {}); };
     $('#memShareBtn').onclick = function () { openMemoryForm(); };
     $('#chatFab').onclick = openChat;
+    $$('#viewSeg button').forEach(function (b) { b.onclick = function () { setView(b.getAttribute('data-v')); }; });
+    $('#FamilyNav').addEventListener('click', navClick);
+    applyView();
     $('#memMore').onclick = function () { S.memLimit += 20; renderMemories(); };
     document.addEventListener('click', function (e) { if (e.target.closest('main')) memClick(e); });
     $('#admin-memq').addEventListener('click', function (e) {
@@ -2906,10 +3172,10 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
     $('#exportGed').onclick = function () { exp('ged'); };
     window.addEventListener('hashchange', handleHash);
     // tree search
-    personPicker($('#treeSearchHost'), { placeholder: 'Find a person in the tree…', onChange: function (id) { if (id) { focusTree(id); setTimeout(function () { renderTreeSearch(); }, 50); } } });
+    personPicker($('#treeSearchHost'), { placeholder: 'Find a person…', onChange: function (id) { if (id) { focusTree(id); setTimeout(function () { renderTreeSearch(); }, 50); } } });
   }
   function renderTreeSearch() {
-    personPicker($('#treeSearchHost'), { placeholder: 'Find a person in the tree…', onChange: function (id) { if (id) { focusTree(id); setTimeout(renderTreeSearch, 50); } } });
+    personPicker($('#treeSearchHost'), { placeholder: 'Find a person…', onChange: function (id) { if (id) { focusTree(id); setTimeout(renderTreeSearch, 50); } } });
   }
 
   // exposed for automated tests only
