@@ -166,6 +166,10 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
 .diff td.new { background: #f0faf4; }
 .diff td.old { color: var(--muted); }
 
+/* "+ Add mother/father" placeholder in the tree */
+.f3 .card-inner.ft-card.ft-missing { background: #fff !important; border: 2px dashed #94a3b8; box-shadow: none; }
+.f3 .card-inner.ft-card.ft-missing .nm { color: var(--brand-2); }
+
 /* Photo picker */
 .photo-pick { display: flex; gap: 12px; align-items: center; }
 .ph-prev { width: 72px; height: 72px; border-radius: 50%; background: #eef2f7; display: flex; align-items: center; justify-content: center; font-size: 28px; overflow: hidden; flex: 0 0 auto; }
@@ -181,6 +185,42 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
 .spinner { width: 36px; height: 36px; border: 4px solid #d0d9e4; border-top-color: var(--brand); border-radius: 50%; animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .empty { text-align: center; color: var(--muted); padding: 30px 10px; }
+
+/* Memories (family feed) */
+#tab-memories { max-width: 640px; }
+.composer { display: flex; gap: 10px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; margin-bottom: 12px; }
+.composer-btn { flex: 1; text-align: left; border: 1px solid var(--line); background: #f8fafc; color: var(--muted); border-radius: 999px; padding: 10px 14px; font: inherit; cursor: pointer; }
+.av { width: 38px; height: 38px; border-radius: 50%; flex: 0 0 auto; background: #dbe5f1; color: var(--brand); font-weight: 700; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; }
+.av img { width: 100%; height: 100%; object-fit: cover; }
+.mem { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 14px; overflow: hidden; }
+.mem-head { display: flex; gap: 10px; align-items: center; padding: 10px 12px; }
+.mem-head .link { font-weight: 700; text-decoration: none; color: var(--text); }
+.mem-photo { display: block; width: 100%; border: 0; padding: 0; margin: 0; background: #eef2f7; cursor: pointer; }
+.mem-photo img { display: block; width: 100%; max-height: 520px; object-fit: cover; }
+.mem-cap { padding: 10px 12px 4px; white-space: pre-wrap; word-wrap: break-word; font-size: 15px; }
+.mem-tags { padding: 2px 12px 6px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; }
+.pchip { border: 0; background: #eef4fb; color: var(--brand); border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+.pchip.on { background: var(--brand); color: #fff; }
+.mem-bar { display: flex; border-top: 1px solid var(--line); }
+.mem-bar button { flex: 1; border: 0; background: none; font: inherit; font-size: 14px; padding: 10px 4px; color: var(--muted); cursor: pointer; }
+.mem-bar button.liked { color: #d92d20; font-weight: 700; }
+.mem-full .mem-photo img { max-height: 70vh; object-fit: contain; background: #111; }
+.mem-full { margin: 0 -4px; }
+.cmt { padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.cmt .t { white-space: pre-wrap; word-wrap: break-word; }
+.cmt .x { border: 0; background: none; color: var(--bad); cursor: pointer; font-size: 12px; float: right; }
+.mem-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 8px; }
+.mem-thumb { border: 0; padding: 0; background: #eef2f7; aspect-ratio: 1 / 1; cursor: pointer; border-radius: 6px; overflow: hidden; }
+.mem-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mem-prev { width: 100%; min-height: 140px; border: 2px dashed var(--line); border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-direction: column; color: var(--muted); cursor: pointer; overflow: hidden; background: #f8fafc; }
+.mem-prev img { width: 100%; max-height: 340px; object-fit: contain; display: block; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
+.memq-img { width: 100%; max-height: 320px; object-fit: contain; background: #111; border-radius: 8px; margin: 6px 0; }
+.ft-card .memc { font-size: 11px; margin-left: 4px; }
+.lang-list { display: grid; gap: 10px; margin: 14px 0; }
+.lang-list .btn { font-size: 18px; padding: 14px; }
+.tr-btn { margin: 0 12px 6px; display: inline-block; }
+.cmt .tr-btn { margin: 2px 0 0; }
 
 /* Tree connector lines: darker so they show on the light background */
 .f3 .link { stroke: #94a3b8 !important; stroke-width: 1.5px; }
@@ -212,6 +252,7 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
     <header class="topbar">
       <div class="title"><span>🌳</span> <span id="familyName">Family Tree</span></div>
       <div class="me">
+        <button id="langBtn" class="chip no-tr" aria-label="Language">🌐 EN</button>
         <button id="refreshBtn" class="icon-btn" title="Refresh" aria-label="Refresh">⟳</button>
         <button id="meBtn" class="chip" aria-label="Admin login">Admin</button>
       </div>
@@ -229,6 +270,13 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
         </div>
         <div id="FamilyChart" class="f3"></div>
         <div class="tree-hint">Tap a person for details. Drag to move, pinch or scroll to zoom.</div>
+      </div>
+
+      <!-- MEMORIES (family feed) -->
+      <div id="tab-memories" class="tab hidden">
+        <div class="composer"><span class="av">📷</span><button class="composer-btn" id="memShareBtn">Share a family memory…</button></div>
+        <div id="memFeed"></div>
+        <button id="memMore" class="btn ghost hidden" style="width:100%">Show more memories</button>
       </div>
 
       <!-- PEOPLE -->
@@ -281,6 +329,7 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
           <button data-a="tools">Tools</button>
           <button data-a="history">History</button>
         </div>
+        <div id="admin-memq"></div>
         <div id="admin-queue"></div>
         <div id="admin-tools" class="hidden">
           <div class="panel">
@@ -314,6 +363,7 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
 
     <nav class="bottomnav">
       <button data-tab="tree" class="active"><span>🌳</span>Tree</button>
+      <button data-tab="memories"><span>📸</span>Memories</button>
       <button data-tab="people"><span>👥</span>People</button>
       <button data-tab="stats"><span>📊</span>Dashboard</button>
       <button data-tab="mine"><span>📝</span>Mine<b id="mineBadge" class="badge hidden"></b></button>
@@ -365,13 +415,13 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
   function lifeText(p) {
     var b = yearOf(p.birth_date), d = yearOf(p.death_date);
     if (b && d) return b + ' – ' + d;
-    if (b) return (isDeceased(p) ? b + ' – ?' : 'b. ' + b);
+    if (b) return (isDeceased(p) ? b + ' – ?' : trText('b.') + ' ' + b);
     if (d) return '† ' + d;
-    return isDeceased(p) ? 'Deceased' : '';
+    return isDeceased(p) ? trText('Deceased') : '';
   }
   function norm(s) { return String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, ''); }
   function show(el, on) { if (typeof el === 'string') el = $(el); if (el) el.classList.toggle('hidden', !on); }
-  function fmtDate(iso) { if (!iso) return ''; var d = new Date(iso); return isNaN(d) ? iso : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); }
+  function fmtDate(iso) { if (!iso) return ''; var d = new Date(iso); return isNaN(d) ? iso : d.toLocaleDateString(LANG === 'ml' ? 'ml-IN' : LANG === 'hi' ? 'hi-IN' : LANG === 'kn' ? 'kn-IN' : undefined, { day: 'numeric', month: 'short', year: 'numeric' }); }
   function toast(msg, bad) {
     var t = $('#toast'); t.textContent = msg; t.classList.toggle('bad', !!bad); show(t, true);
     clearTimeout(toast._t); toast._t = setTimeout(function () { show(t, false); }, bad ? 6000 : 3500);
@@ -474,6 +524,7 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
   }
 
   function setData(d, fromCache) {
+    applyScriptNames(d);
     S.data = d; S.me = d.me;
     S.byId = {}; S.pendingById = {}; S.childrenOf = {}; S.unionsOf = {};
     d.people.forEach(function (p) { S.byId[p.id] = p; S.childrenOf[p.id] = []; S.unionsOf[p.id] = []; });
@@ -501,19 +552,21 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
       S.unionsOf[id].sort(function (a, b) { return (a.union.start_date || a.union.created_at || '') < (b.union.start_date || b.union.created_at || '') ? -1 : 1; });
     });
     computeGenerations();
+    indexMemories(d);
 
     $('#familyName').textContent = d.familyName;
     document.title = d.familyName;
     $('#signinTitle').textContent = d.familyName;
     $('#meBtn').textContent = d.me.isAdmin ? 'Admin ✓' : 'Admin';
     show('#adminNav', d.me.isAdmin);
-    setBadge('#adminBadge', d.me.isAdmin ? d.pendingCount : 0);
+    setBadge('#adminBadge', d.me.isAdmin ? d.pendingCount + (d.pendingMemoryCount || 0) : 0);
     setBadge('#mineBadge', d.myPendingCount);
 
     renderTree(!S.loadedOnce);
     if (S.tab === 'people') renderPeople();
     if (S.tab === 'stats') renderStats();
-    if (!fromCache && !S.loadedOnce) { S.loadedOnce = true; handleHash(); }
+    if (S.tab === 'memories') renderMemories();
+    if (!fromCache && !S.loadedOnce) { S.loadedOnce = true; if (!LANG) openLangSheet(true); else handleHash(); }
   }
 
   function setBadge(sel, n) { var b = $(sel); b.textContent = n; show(b, n > 0); }
@@ -569,7 +622,7 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
       var parents = [p.father_id, p.mother_id].filter(function (x) { return S.byId[x]; });
       return {
         id: p.id,
-        data: { gender: p.gender === 'female' ? 'F' : 'M', name: p.name, years: lifeText(p), photo: p.photo_url, deceased: isDeceased(p) },
+        data: { gender: p.gender === 'female' ? 'F' : 'M', name: p.name, years: lifeText(p), photo: p.photo_url, deceased: isDeceased(p), mem: (S.memOf && S.memOf[p.id] || []).length },
         rels: {
           parents: parents,
           spouses: S.unionsOf[p.id].map(function (x) { return x.spouseId; }),
@@ -581,10 +634,14 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
 
   function cardHtml(d) {
     var dd = d.data.data || {};
-    if (d.data.unknown || d.data.to_add) return '<div class="card-inner ft-card"><div><div class="nm">Unknown</div><div class="yr">not recorded</div></div></div>';
+    if (d.data.unknown || d.data.to_add) {
+      var known = S.byId[((d.data.rels || {}).spouses || [])[0]];
+      var role = known && known.gender === 'female' ? 'father' : 'mother';
+      return '<div class="card-inner ft-card ft-missing"><div><div class="nm">＋ Add ' + role + '</div><div class="yr">not recorded · tap</div></div></div>';
+    }
     var img = /^https:\/\//i.test(dd.photo || '') ? '<img src="' + esc(dd.photo) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '';
     return '<div class="card-inner ft-card' + (dd.deceased ? ' deceased' : '') + '">' + img +
-      '<div><div class="nm">' + esc(dd.name) + '</div><div class="yr">' + esc(dd.years) + '</div></div></div>';
+      '<div><div class="nm">' + esc(dd.name) + '</div><div class="yr">' + esc(dd.years) + (dd.mem ? '<span class="memc" title="Memories">📷' + esc(dd.mem) + '</span>' : '') + '</div></div></div>';
   }
 
   function renderTree(resetMain) {
@@ -608,7 +665,10 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
         .setCardDisplay([['name'], ['years']])
         .setCardDim({ w: 170, h: 60 })
         .setCardInnerHtmlCreator(cardHtml)
-        .setOnCardClick(function (e, d) { if (S.byId[d.data.id]) openPerson(d.data.id); });
+        .setOnCardClick(function (e, d) {
+          if (S.byId[d.data.id]) openPerson(d.data.id);
+          else if (d.data.to_add) openMissingParent(((d.data.rels || {}).spouses || [])[0], ((d.data.rels || {}).children || []).slice());
+        });
       chart.updateMainId(S.mainId);
       chart.updateTree({ initial: true });
       // On phones a big family "fit to screen" becomes too small to read: zoom to a readable size around the selected person
@@ -645,8 +705,8 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
     function subLabel(p) {
       var bits = [];
       var lt = lifeText(p); if (lt) bits.push(lt);
-      if (S.byId[p.father_id]) bits.push('child of ' + S.byId[p.father_id].name);
-      else if (S.byId[p.mother_id]) bits.push('child of ' + S.byId[p.mother_id].name);
+      if (S.byId[p.father_id]) bits.push(trText('child of') + ' ' + S.byId[p.father_id].name);
+      else if (S.byId[p.mother_id]) bits.push(trText('child of') + ' ' + S.byId[p.mother_id].name);
       if (p.place) bits.push(p.place);
       return bits.join(' · ');
     }
@@ -714,7 +774,7 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
     show('#sheet', true);
     $('.sheet-body').scrollTop = 0;
   }
-  function closeSheet() { show('#sheet', false); $('#sheetContent').innerHTML = ''; if (/^#p=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); }
+  function closeSheet() { show('#sheet', false); $('#sheetContent').innerHTML = ''; if (/^#[pm]=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); }
 
   /* ------------------------------ person details ------------------------------ */
   function personLink(id, extra) {
@@ -775,8 +835,14 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
       html += '</div>';
     }
 
+    var pMems = (S.memOf[id] || []).map(function (mid) { return S.memById[mid]; });
+    html += '<div class="rel-block"><b>📸 Memories' + (pMems.length ? ' (' + pMems.length + ')' : '') + '</b>' +
+      (pMems.length ? '<div class="mem-grid">' + pMems.slice(0, 9).map(function (m) { return '<button class="mem-thumb" data-mem-open="' + esc(m.id) + '" aria-label="Open memory"><img src="' + esc(m.thumb_url || m.photo_url) + '" alt="" loading="lazy" referrerpolicy="no-referrer"></button>'; }).join('') + '</div>' +
+        (pMems.length > 9 ? '<div class="small muted" style="margin-top:4px">and ' + (pMems.length - 9) + ' more in the Memories tab</div>' : '')
+        : '<div class="muted small">No photos with ' + esc(p.name) + ' yet.</div>') + '</div>';
     html += '<div class="actions">' +
       '<button class="btn" data-act="center">Show in tree</button>' +
+      '<button class="btn light" data-act="memory">📷 Share a memory</button>' +
       '<button class="btn light" data-act="edit">✎ Suggest a correction</button>' +
       '<button class="btn light" data-act="addspouse">＋ Add marriage</button>' +
       '<button class="btn light" data-act="addchild">＋ Add child</button>' +
@@ -790,10 +856,13 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
     sc.onclick = function (e) {
       var o = e.target.closest('[data-open]');
       if (o) { openPerson(o.getAttribute('data-open')); return; }
+      var mo = e.target.closest('[data-mem-open]');
+      if (mo) { openMemory(mo.getAttribute('data-mem-open')); return; }
       var a = e.target.closest('[data-act]');
       if (!a) return;
       var act = a.getAttribute('data-act');
       if (act === 'center') { closeSheet(); focusTree(id); }
+      if (act === 'memory') openMemoryForm({ tags: [id] });
       if (act === 'edit') openForm('edit', { person: p });
       if (act === 'addspouse') openMarriageForm(p);
       if (act === 'addchild') {
@@ -841,6 +910,56 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
     };
   }
 
+  /**
+   * Children recorded with only one parent show an "＋ Add mother/father" box in the tree.
+   * Tapping it lets you pick the other parent (the parent's spouse is suggested first) or add a new person.
+   */
+  function openMissingParent(parentId, childIds) {
+    var par = S.byId[parentId];
+    if (!par) return;
+    childIds = childIds.filter(function (c) { return S.byId[c]; });
+    if (!childIds.length) childIds = (S.childrenOf[parentId] || []).filter(function (c) { var k = S.byId[c]; return !(k.father_id && k.mother_id); });
+    var role = par.gender === 'female' ? 'father' : 'mother';
+    var key = role === 'mother' ? 'mother_id' : 'father_id';
+    var names = childIds.map(function (c) { return S.byId[c].name; }).join(', ');
+    var spouses = (S.unionsOf[parentId] || []).map(function (x) { return x.spouseId; });
+    var sub = savedSubmitter();
+    var admin = S.me && S.me.isAdmin;
+    openSheet('<h2 style="margin:0 36px 4px 0">Who is the ' + role + '?</h2>' +
+      '<p class="muted small">' + esc(names) + ' ' + (childIds.length > 1 ? 'have' : 'has') + ' ' + esc(par.name) + ' as ' + (role === 'mother' ? 'father' : 'mother') + ', but no ' + role + ' recorded yet.</p>' +
+      (spouses.length ? '<label>' + esc(par.name) + '\'s ' + (spouses.length > 1 ? 'spouses' : 'spouse') + '</label><div class="actions" style="margin-top:0">' + spouses.map(function (sid) {
+        return '<button class="btn light" data-pick-par="' + esc(sid) + '">' + esc(S.byId[sid].name) + '</button>'; }).join('') + '</div>' : '') +
+      '<label>Someone else already in the tree</label><div id="mpHost"></div>' +
+      (admin ? '' : '<div class="grid2"><div><label>Your name *</label><input id="mpName" value="' + esc(sub.name || '') + '"></div><div><label>Your phone *</label><input id="mpPhone" type="tel" value="' + esc(sub.phone || '') + '"></div></div>') +
+      '<div id="mpErr" class="error small"></div>' +
+      '<div class="actions"><button class="btn ok" id="mpSave">Save ' + role + '</button></div>' +
+      '<div class="rel-block" style="margin-top:14px"><div class="muted small">Not in the tree yet?</div><div class="actions"><button class="btn light" id="mpNew">＋ Add a new person as ' + role + '</button></div></div>');
+    var chosen = '';
+    var pick = personPicker($('#mpHost'), { placeholder: 'Search by name…', includePending: true, exclude: [parentId].concat(childIds), onChange: function (v) { chosen = v; markPick(); } });
+    function markPick() { $$('[data-pick-par]').forEach(function (b) { b.classList.toggle('ok', b.getAttribute('data-pick-par') === chosen); b.classList.toggle('light', b.getAttribute('data-pick-par') !== chosen); }); }
+    $$('[data-pick-par]').forEach(function (b) { b.onclick = function () { chosen = b.getAttribute('data-pick-par'); pick.set(''); chosen = b.getAttribute('data-pick-par'); markPick(); }; });
+    if (spouses.length === 1) { chosen = spouses[0]; markPick(); }
+    $('#mpNew').onclick = function () {
+      var pre = { gender: role === 'mother' ? 'female' : 'male', spouse_id: parentId, child_ids: childIds };
+      openForm('add', { prefill: pre, title: 'Add the ' + role + ' of ' + names });
+    };
+    $('#mpSave').onclick = function () {
+      var err = $('#mpErr');
+      if (!chosen) { err.textContent = 'Tap a spouse above or search for the ' + role + '.'; return; }
+      var who = admin ? { name: 'Admin', phone: '-' } : { name: $('#mpName').value.trim(), phone: $('#mpPhone').value.trim() };
+      if (!who.name || !who.phone) { err.textContent = 'Please enter your name and phone.'; return; }
+      if (!admin) localStorage.setItem(SUBMITTER_KEY, JSON.stringify(who));
+      busy(true, 'Saving…');
+      var chain = Promise.resolve(null);
+      // also record the marriage if it is not there yet
+      if (spouses.indexOf(chosen) === -1) chain = chain.then(function () { return api('submitRequest', { request: { type: 'edit_person', target_id: parentId, person: {}, spouse: { id: chosen, status: 'married' }, submitter: who } }).then(function (r) { rememberId(r.id); return r; }); });
+      childIds.forEach(function (c) {
+        chain = chain.then(function () { var link = {}; link[key] = chosen; return api('submitRequest', { request: { type: 'edit_person', target_id: c, person: link, submitter: who } }).then(function (r) { rememberId(r.id); return r; }); });
+      });
+      chain.then(afterSubmit).catch(function (e) { err.textContent = e.message; }).finally(function () { busy(false); });
+    };
+  }
+
   /** Common ending for every submission: admin changes are live at once, others wait for approval. */
   function afterSubmit(res) {
     if (res && res.id) rememberId(res.id);
@@ -881,13 +1000,15 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
   function handleHash() {
     var m = location.hash.match(/^#p=([^&]+)/);
     if (m) { var id = decodeURIComponent(m[1]); if (S.byId[id]) { focusTree(id); openPerson(id); } }
+    var mm = location.hash.match(/^#m=([^&]+)/);
+    if (mm) { var mid = decodeURIComponent(mm[1]); switchTab('memories'); if (S.memById[mid]) openMemory(mid); else toast('This memory is not available (it may still be waiting for approval).', true); }
   }
 
   /* ------------------------------ add / edit form ------------------------------ */
   function openForm(mode, opts) {
     opts = opts || {};
     var isEdit = mode === 'edit';
-    var orig = isEdit ? opts.person : {};
+    var orig = isEdit ? storedView(opts.person) : {};
     var pre = opts.prefill || {};
     var v = function (k) { return esc(isEdit ? (orig[k] || '') : (pre[k] || '')); };
     var gender = isEdit ? orig.gender : (pre.gender || '');
@@ -900,7 +1021,7 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
       '<form id="pf" novalidate>' +
       '<label>Full name *</label><input name="name" required value="' + v('name') + '" autocomplete="off">' +
       '<div id="dupBox"></div>' +
-      '<label>Name in another language/script (optional)</label><input name="alt_name" value="' + v('alt_name') + '" autocomplete="off">' +
+      '<label>Name in your language (optional)</label><input name="alt_name" value="' + v('alt_name') + '" autocomplete="off">' +
       '<label>Gender *</label><div class="radio-row">' +
       '<label><input type="radio" name="gender" value="male"' + (gender === 'male' ? ' checked' : '') + '> Male</label>' +
       '<label><input type="radio" name="gender" value="female"' + (gender === 'female' ? ' checked' : '') + '> Female</label></div>' +
@@ -1011,8 +1132,8 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
         return '<div class="marriage" style="color:var(--text)"><div>Is this ' + who + '?</div>' +
           (d.pending ? '<div class="small muted">Someone already sent this person. It is waiting for the admin to approve.</div>' : '') +
           '<div class="actions" style="margin-top:6px">' +
-          (d.pending ? '<button type="button" class="btn small ok" data-dup-yes-pending>Yes, it is already sent</button>'
-                     : '<button type="button" class="btn small ok" data-dup-yes="' + esc(d.id) + '">Yes, already recorded. Edit it</button>') +
+          (d.pending ? '<button type="button" class="btn small ok" data-dup-yes-pending="' + esc(d.id) + '">' + (opts.onPickExisting ? 'Yes, that is me' : 'Yes, it is already sent') + '</button>'
+                     : '<button type="button" class="btn small ok" data-dup-yes="' + esc(d.id) + '">' + (opts.onPickExisting ? 'Yes, that is me' : 'Yes, already recorded. Edit it') + '</button>') +
           '</div></div>';
       }).join('') + '<div class="actions"><button type="button" class="btn small light" data-dup-no>No, this is a different person</button></div></div>';
     }
@@ -1024,16 +1145,19 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
       var y = e.target.closest('[data-dup-yes]');
       if (y) {
         var existing = S.byId[y.getAttribute('data-dup-yes')];
+        if (existing && opts.onPickExisting) { opts.onPickExisting(existing.id); return; }
         if (existing) {
           // keep what the person was doing: linking a spouse, a child's parents, or a parent to a child
-          var carry = { spouse_id: pre.spouse_id || '', father_id: pre.father_id || '', mother_id: pre.mother_id || '', child_id: pre.child_id || '' };
-          var what = pre.spouse_id ? ' and link the marriage' : pre.child_id ? ' and link them as parent' : (pre.father_id || pre.mother_id) ? ' and link the parents' : '';
+          var carry = { spouse_id: pre.spouse_id || '', father_id: pre.father_id || '', mother_id: pre.mother_id || '', child_id: pre.child_id || '', child_ids: pre.child_ids || [] };
+          var what = (pre.child_id || (pre.child_ids || []).length) ? ' and link them as parent' : pre.spouse_id ? ' and link the marriage' : (pre.father_id || pre.mother_id) ? ' and link the parents' : '';
           toast(existing.name + ' is already in the tree. Check the details' + what + ', then send.');
           openForm('edit', { person: existing, prefill: carry, title: 'Update ' + existing.name + what });
         }
         return;
       }
-      if (e.target.closest('[data-dup-yes-pending]')) { closeSheet(); toast('No need to send it again. It will appear once the admin approves it.'); return; }
+      var yp = e.target.closest('[data-dup-yes-pending]');
+      if (yp && opts.onPickExisting && yp.getAttribute('data-dup-yes-pending')) { opts.onPickExisting(yp.getAttribute('data-dup-yes-pending')); return; }
+      if (yp) { closeSheet(); toast('No need to send it again. It will appear once the admin approves it.'); return; }
       if (e.target.closest('[data-dup-no]')) { dupState.answered = true; renderDupBox(); return; }
       var o = e.target.closest('[data-open]');
       if (o) { if (confirm('Leave this form and open ' + o.textContent + '?')) openPerson(o.getAttribute('data-open')); }
@@ -1061,6 +1185,16 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
       if (photo.removed && !photo.data) person.photo_url = '';
       var spouse = spousePick.get() ? { id: spousePick.get(), status: form.union_status.value, start_date: form.union_start.value.trim() } : null;
       if (spouse && (spouse.id === person.father_id || spouse.id === person.mother_id)) { err.textContent = 'The spouse cannot also be a parent.'; return; }
+      // One parent chosen but the other left empty while that parent has a spouse: ask once
+      var oneP = (person.father_id ? 1 : 0) + (person.mother_id ? 1 : 0) === 1 ? (person.father_id || person.mother_id) : '';
+      if (oneP && S.byId[oneP] && !form.dataset.parentAck && (!isEdit || !(orig.father_id && orig.mother_id))) {
+        var sps = (S.unionsOf[oneP] || []).map(function (x) { return S.byId[x.spouseId].name; });
+        if (sps.length) {
+          form.dataset.parentAck = '1';
+          err.textContent = 'The ' + (person.father_id ? 'mother' : 'father') + ' is empty. Is it ' + sps.join(' or ') + '? Pick them above, or tap the button again to leave it empty.';
+          return;
+        }
+      }
 
       var who = { name: form.sub_name.value.trim(), phone: form.sub_phone.value.trim(), relation: form.relation.value.trim() };
       if (S.me && S.me.isAdmin) { who.name = who.name || 'Admin'; who.phone = who.phone || '-'; }
@@ -1074,25 +1208,32 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
           if (k === 'is_living' && (a || 'UNKNOWN') === (b || 'UNKNOWN')) b = a;
           if (a === b) delete person[k];
         });
-        if (!Object.keys(person).length && !spouse && !photo.data && !pre.child_id) { err.textContent = 'You have not changed anything yet.'; return; }
+        if (!Object.keys(person).length && !spouse && !photo.data && !pre.child_id && !(pre.child_ids || []).length) { err.textContent = 'You have not changed anything yet.'; return; }
       }
       localStorage.setItem(SUBMITTER_KEY, JSON.stringify({ name: who.name, phone: who.phone }));
-      var childId = pre.child_id;
-      var onlyChildLink = isEdit && childId && !Object.keys(person).length && !spouse && !photo.data;
+      var childIds = ((pre.child_ids && pre.child_ids.length) ? pre.child_ids : (pre.child_id ? [pre.child_id] : [])).filter(function (c) { return S.byId[c]; });
+      var onlyChildLink = isEdit && childIds.length && !Object.keys(person).length && !spouse && !photo.data;
       busy(true, 'Sending…');
       (onlyChildLink ? Promise.resolve({ linkOnly: true }) : api('submitRequest', { request: req })).then(function (res) {
         if (res.id) rememberId(res.id);
-        // "Add father/mother" also links the child to that parent (new person: its request id; existing person: its id)
-        if (childId && S.byId[childId]) {
-          var link = {}; link[g === 'female' ? 'mother_id' : 'father_id'] = isEdit ? orig.id : (res.autoApproved ? res.result_id : res.id);
-          return api('submitRequest', { request: { type: 'edit_person', target_id: childId, person: link, submitter: req.submitter } }).then(function (r2) {
-            if (res.linkOnly) return r2;
-            rememberId(r2.id);
-            return res;
+        // "Add father/mother" also links the child(ren) to that parent (new person: its request id; existing person: its id)
+        if (!childIds.length) return res;
+        var parentRef = isEdit ? orig.id : (res.autoApproved ? res.result_id : res.id);
+        var chain = Promise.resolve(res);
+        childIds.forEach(function (c) {
+          chain = chain.then(function (prev) {
+            var link = {}; link[g === 'female' ? 'mother_id' : 'father_id'] = parentRef;
+            return api('submitRequest', { request: { type: 'edit_person', target_id: c, person: link, submitter: req.submitter } }).then(function (r2) {
+              rememberId(r2.id);
+              return res.linkOnly ? r2 : prev;
+            });
           });
-        }
-        return res;
-      }).then(afterSubmit).catch(function (e2) { err.textContent = e2.message; }).finally(function () { busy(false); });
+        });
+        return chain;
+      }).then(function (res) {
+        var newName = form.name.value.trim();
+        return afterSubmit(res).then(function () { if (opts.onDone) opts.onDone(res, newName); });
+      }).catch(function (e2) { err.textContent = e2.message; }).finally(function () { busy(false); });
     };
   }
 
@@ -1163,7 +1304,7 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
   function personRow(p) {
     var parents = [p.father_id, p.mother_id].filter(function (x) { return S.byId[x]; }).map(function (x) { return S.byId[x].name; }).join(' & ');
     return '<li data-open="' + esc(p.id) + '"><span class="dot ' + (p.gender || 'other') + '"></span><div><div class="nm">' + esc(p.name) + (isDeceased(p) ? ' †' : '') + '</div>' +
-      '<div class="sub">' + esc([lifeText(p), parents ? 'child of ' + parents : '', p.place].filter(String).join(' · ')) + '</div></div></li>';
+      '<div class="sub">' + esc([lifeText(p), parents ? trText('child of') + ' ' + parents : '', p.place].filter(String).join(' · ')) + '</div></div></li>';
   }
 
   /* ------------------------------ dashboard ------------------------------ */
@@ -1184,7 +1325,7 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
       tile(total, 'People in the tree') + tile(maxGen, 'Generations') + tile(marriages, 'Marriages' + (multi ? ' (' + multi + ' with 2+)' : '')) +
       tile(total - deceased, 'Living / unknown') + tile(deceased, 'Deceased') +
       tile(pct(bothParents) + '%', 'Both parents linked', pct(bothParents)) +
-      tile(S.data.pendingCount, 'Waiting for approval') + tile(S.data.contributorCount, 'Contributors');
+      tile(S.data.pendingCount, 'Waiting for approval') + tile(S.data.contributorCount, 'Contributors') + tile((S.memories || []).length, 'Memories shared');
     var maxN = Math.max.apply(null, Object.keys(gens).map(function (k) { return gens[k]; }).concat([1]));
     var bars = '';
     for (var g = 1; g <= maxGen; g++) bars += '<div class="genrow"><span>Gen ' + g + '</span><div class="b" style="width:' + Math.round((gens[g] || 0) * 100 / maxN) + '%"></div><span>' + (gens[g] || 0) + '</span></div>';
@@ -1192,7 +1333,7 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
     var missing = ppl.filter(function (p) { return !S.byId[p.father_id] && !S.byId[p.mother_id] && !(S.unionsOf[p.id] || []).length; }).slice(0, 15);
     $('#missingList').innerHTML = missing.length ? missing.map(personRow).join('') : '<li class="empty">Everyone is connected. 🎉</li>';
     $('#recentList').innerHTML = (S.data.recent || []).length ? S.data.recent.map(function (r) {
-      return '<li><div>' + esc(r.summary) + '</div><div class="muted small">' + esc(fmtDate(r.decided_at)) + (r.by ? ' · sent by ' + esc(r.by) : '') + '</div></li>';
+      return '<li><div>' + esc(r.summary) + '</div><div class="muted small">' + esc(fmtDate(r.decided_at)) + (r.by ? ' · ' + esc(trText('sent by')) + ' ' + esc(r.by) : '') + '</div></li>';
     }).join('') : '<li class="empty">Nothing approved yet.</li>';
     void anyParent;
   }
@@ -1207,7 +1348,8 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
         return '<li><div class="row" style="justify-content:space-between"><span>' + esc(r.summary) + '</span><span class="status ' + esc(r.status) + '">' + esc(r.status) + '</span></div>' +
           '<div class="muted small">Sent ' + esc(fmtDate(r.created_at)) + (r.decided_at ? ' · decided ' + esc(fmtDate(r.decided_at)) : '') + '</div>' +
           (r.admin_note ? '<div class="small">Admin note: ' + esc(r.admin_note) + '</div>' : '') +
-          (r.status === 'approved' && S.byId[r.result_id] ? '<button class="link small" data-open="' + esc(r.result_id) + '">View in tree</button>' : '') + '</li>';
+          (r.status === 'approved' && S.byId[r.result_id] ? '<button class="link small" data-open="' + esc(r.result_id) + '">View in tree</button>' : '') +
+          (r.memory_id && S.memById[r.memory_id] ? '<button class="link small" data-mem-open="' + esc(r.memory_id) + '">View memory</button>' : '') + '</li>';
       }).join('') : '<li class="empty">You have not sent anything yet. Tap ＋ to add a family member.</li>';
     }).catch(function (e) { $('#myList').innerHTML = '<li class="error">' + esc(e.message) + '</li>'; });
   }
@@ -1218,8 +1360,10 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
   function renderAdminQueue() {
     var host = $('#admin-queue');
     host.innerHTML = '<div class="empty">Loading…</div>';
+    renderMemoryQueue();
     api('adminQueue').then(function (list) {
-      setBadge('#adminBadge', list.length);
+      S.adminReqCount = list.length;
+      setBadge('#adminBadge', list.length + ((S.data && S.data.pendingMemoryCount) || 0));
       if (!list.length) { host.innerHTML = '<div class="empty">Nothing waiting. All caught up. ✅</div>'; return; }
       host.innerHTML = list.map(function (r) {
         var isAdd = r.type === 'add_person';
@@ -1356,10 +1500,992 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
   }
 
   /* ------------------------------ navigation ------------------------------ */
+  /* English text -> [Malayalam, Hindi]. Text not listed here stays in English. */
+  var I18N_WORDS = {
+    // navigation and top bar
+    'Tree': ['കുടുംബവൃക്ഷം', 'वृक्ष'],
+    'Memories': ['ഓർമ്മകൾ', 'यादें'],
+    'People': ['ആളുകൾ', 'लोग'],
+    'Dashboard': ['ഡാഷ്ബോർഡ്', 'डैशबोर्ड'],
+    'Mine': ['എന്റേത്', 'मेरे'],
+    'Admin': ['അഡ്മിൻ', 'एडमिन'],
+    'Admin ✓': ['അഡ്മിൻ ✓', 'एडमिन ✓'],
+    'Admin login': ['അഡ്മിൻ ലോഗിൻ', 'एडमिन लॉगिन'],
+    'Refresh': ['പുതുക്കുക', 'रीफ़्रेश'],
+    'Family Tree': ['കുടുംബവൃക്ഷം', 'परिवार वृक्ष'],
+    'Our Family Tree': ['നമ്മുടെ കുടുംബവൃക്ഷം', 'हमारा परिवार वृक्ष'],
+    'Language': ['ഭാഷ', 'भाषा'],
+    // tree
+    'Top': ['മുകളിൽ', 'ऊपर'],
+    'Go to the oldest ancestor': ['ഏറ്റവും മുതിർന്ന പൂർവ്വികനിലേക്ക്', 'सबसे पुराने पूर्वज पर जाएँ'],
+    'Zoom in': ['വലുതാക്കുക', 'ज़ूम इन'],
+    'Zoom out': ['ചെറുതാക്കുക', 'ज़ूम आउट'],
+    'Show the whole tree': ['മുഴുവൻ വൃക്ഷവും കാണിക്കുക', 'पूरा वृक्ष दिखाएँ'],
+    'Find a person in the tree…': ['വൃക്ഷത്തിൽ ഒരാളെ തിരയുക…', 'वृक्ष में किसी को खोजें…'],
+    'Tap a person for details. Drag to move, pinch or scroll to zoom.': ['വിവരങ്ങൾക്ക് ഒരാളെ ടാപ്പ് ചെയ്യുക. നീക്കാൻ വലിക്കുക, സൂം ചെയ്യാൻ പിഞ്ച് ചെയ്യുക.', 'जानकारी के लिए किसी व्यक्ति पर टैप करें। खिसकाने के लिए खींचें, ज़ूम के लिए पिंच करें।'],
+    'not recorded · tap': ['രേഖപ്പെടുത്തിയിട്ടില്ല · ടാപ്പ് ചെയ്യുക', 'दर्ज नहीं · टैप करें'],
+    '＋ Add mother': ['＋ അമ്മയെ ചേർക്കുക', '＋ माँ जोड़ें'],
+    '＋ Add father': ['＋ അച്ഛനെ ചേർക്കുക', '＋ पिता जोड़ें'],
+    'No one is in the tree yet.': ['വൃക്ഷത്തിൽ ഇതുവരെ ആരുമില്ല.', 'वृक्ष में अभी कोई नहीं है।'],
+    'Tap': ['ടാപ്പ് ചെയ്യുക', 'टैप करें'],
+    'to add the oldest ancestor you know, then add their children.': ['അറിയാവുന്ന ഏറ്റവും മുതിർന്ന പൂർവ്വികനെ ചേർക്കാൻ, പിന്നെ അവരുടെ മക്കളെ ചേർക്കുക.', 'सबसे पुराने ज्ञात पूर्वज को जोड़ने के लिए, फिर उनके बच्चों को जोड़ें।'],
+    'The tree could not be drawn:': ['വൃക്ഷം വരയ്ക്കാൻ കഴിഞ്ഞില്ല:', 'वृक्ष नहीं बन सका:'],
+    'Unknown': ['അറിയില്ല', 'अज्ञात'],
+    // people list
+    'Search by name or place': ['പേര് അല്ലെങ്കിൽ സ്ഥലം തിരയുക', 'नाम या जगह से खोजें'],
+    'Everyone': ['എല്ലാവരും', 'सभी'],
+    'Missing parents': ['മാതാപിതാക്കൾ ഇല്ലാത്തവർ', 'माता-पिता दर्ज नहीं'],
+    'Living': ['ജീവിച്ചിരിക്കുന്നവർ', 'जीवित'],
+    'Deceased': ['മരണപ്പെട്ടവർ', 'दिवंगत'],
+    'Show more': ['കൂടുതൽ കാണിക്കുക', 'और दिखाएँ'],
+    'No one found.': ['ആരെയും കണ്ടെത്തിയില്ല.', 'कोई नहीं मिला।'],
+    // dashboard
+    'People in the tree': ['വൃക്ഷത്തിലെ ആളുകൾ', 'वृक्ष में लोग'],
+    'Generations': ['തലമുറകൾ', 'पीढ़ियाँ'],
+    'Marriages': ['വിവാഹങ്ങൾ', 'विवाह'],
+    'Living / unknown': ['ജീവിച്ചിരിക്കുന്നവർ / അറിയില്ല', 'जीवित / अज्ञात'],
+    'Both parents linked': ['രണ്ട് മാതാപിതാക്കളും ചേർത്തവർ', 'दोनों माता-पिता जुड़े'],
+    'Waiting for approval': ['അംഗീകാരത്തിനായി കാത്തിരിക്കുന്നു', 'स्वीकृति की प्रतीक्षा में'],
+    'Contributors': ['സംഭാവന ചെയ്തവർ', 'योगदानकर्ता'],
+    'Memories shared': ['പങ്കിട്ട ഓർമ്മകൾ', 'साझा यादें'],
+    'People per generation': ['ഓരോ തലമുറയിലെയും ആളുകൾ', 'हर पीढ़ी में लोग'],
+    'Help complete the tree': ['വൃക്ഷം പൂർത്തിയാക്കാൻ സഹായിക്കുക', 'वृक्ष पूरा करने में मदद करें'],
+    'These people have no parents recorded yet. Tap one if you know them.': ['ഇവരുടെ മാതാപിതാക്കളെ ഇതുവരെ രേഖപ്പെടുത്തിയിട്ടില്ല. അറിയാമെങ്കിൽ ടാപ്പ് ചെയ്യുക.', 'इनके माता-पिता अभी दर्ज नहीं हैं। अगर आप जानते हैं तो टैप करें।'],
+    'Recently approved': ['അടുത്തിടെ അംഗീകരിച്ചവ', 'हाल ही में स्वीकृत'],
+    'Everyone is connected. 🎉': ['എല്ലാവരും ബന്ധിപ്പിച്ചിരിക്കുന്നു. 🎉', 'सभी जुड़े हुए हैं। 🎉'],
+    'Nothing approved yet.': ['ഇതുവരെ ഒന്നും അംഗീകരിച്ചിട്ടില്ല.', 'अभी कुछ स्वीकृत नहीं हुआ।'],
+    'No data yet.': ['ഇതുവരെ വിവരങ്ങളില്ല.', 'अभी कोई डेटा नहीं।'],
+    // mine
+    'My submissions': ['എന്റെ സമർപ്പണങ്ങൾ', 'मेरे भेजे गए बदलाव'],
+    'Everything you send is checked by the admin. You can follow it here.': ['നിങ്ങൾ അയയ്ക്കുന്നതെല്ലാം അഡ്മിൻ പരിശോധിക്കും. ഇവിടെ അതിന്റെ സ്ഥിതി കാണാം.', 'आप जो भी भेजते हैं, एडमिन उसे जाँचते हैं। आप यहाँ उसकी स्थिति देख सकते हैं।'],
+    'You have not sent anything from this phone yet. Tap ＋ to add a family member.': ['ഈ ഫോണിൽ നിന്ന് ഇതുവരെ ഒന്നും അയച്ചിട്ടില്ല. ഒരു കുടുംബാംഗത്തെ ചേർക്കാൻ ＋ ടാപ്പ് ചെയ്യുക.', 'इस फ़ोन से अभी कुछ नहीं भेजा गया। परिवार का सदस्य जोड़ने के लिए ＋ टैप करें।'],
+    'You have not sent anything yet. Tap ＋ to add a family member.': ['ഇതുവരെ ഒന്നും അയച്ചിട്ടില്ല. ഒരു കുടുംബാംഗത്തെ ചേർക്കാൻ ＋ ടാപ്പ് ചെയ്യുക.', 'अभी कुछ नहीं भेजा गया। परिवार का सदस्य जोड़ने के लिए ＋ टैप करें।'],
+    'Admin note:': ['അഡ്മിന്റെ കുറിപ്പ്:', 'एडमिन का नोट:'],
+    'View in tree': ['വൃക്ഷത്തിൽ കാണുക', 'वृक्ष में देखें'],
+    'View memory': ['ഓർമ്മ കാണുക', 'याद देखें'],
+    'pending': ['കാത്തിരിക്കുന്നു', 'लंबित'],
+    'approved': ['അംഗീകരിച്ചു', 'स्वीकृत'],
+    'rejected': ['നിരസിച്ചു', 'अस्वीकृत'],
+    // person sheet
+    'Born': ['ജനനം', 'जन्म'],
+    'Died': ['മരണം', 'मृत्यु'],
+    'Alive': ['ജീവിച്ചിരിക്കുന്നു', 'जीवित'],
+    'Place': ['സ്ഥലം', 'जगह'],
+    'Phone': ['ഫോൺ', 'फ़ोन'],
+    'Email': ['ഇമെയിൽ', 'ईमेल'],
+    'Notes': ['കുറിപ്പുകൾ', 'नोट्स'],
+    'Other-script name': ['മറ്റു ഭാഷയിലെ പേര്', 'दूसरी भाषा में नाम'],
+    'Yes': ['അതെ', 'हाँ'],
+    'Yes (date unknown)': ['അതെ (തീയതി അറിയില്ല)', 'हाँ (तारीख़ अज्ञात)'],
+    'Parents': ['മാതാപിതാക്കൾ', 'माता-पिता'],
+    'Father:': ['പിതാവ്:', 'पिता:'],
+    'Mother:': ['മാതാവ്:', 'माता:'],
+    'not recorded': ['രേഖപ്പെടുത്തിയിട്ടില്ല', 'दर्ज नहीं'],
+    'add': ['ചേർക്കുക', 'जोड़ें'],
+    'Marriages & children': ['വിവാഹങ്ങളും മക്കളും', 'विवाह और बच्चे'],
+    'Spouse:': ['ജീവിതപങ്കാളി:', 'जीवनसाथी:'],
+    '1st marriage:': ['ഒന്നാം വിവാഹം:', 'पहला विवाह:'],
+    '2nd marriage:': ['രണ്ടാം വിവാഹം:', 'दूसरा विवाह:'],
+    '3rd marriage:': ['മൂന്നാം വിവാഹം:', 'तीसरा विवाह:'],
+    '4th marriage:': ['നാലാം വിവാഹം:', 'चौथा विवाह:'],
+    'married': ['വിവാഹിതർ', 'विवाहित'],
+    'widowed': ['വിധവ/വിഭാര്യൻ', 'विधवा/विधुर'],
+    'divorced': ['വിവാഹമോചിതർ', 'तलाकशुदा'],
+    'separated': ['വേർപിരിഞ്ഞു', 'अलग'],
+    'Children:': ['മക്കൾ:', 'बच्चे:'],
+    'No children recorded.': ['മക്കളെ രേഖപ്പെടുത്തിയിട്ടില്ല.', 'कोई बच्चा दर्ज नहीं।'],
+    '＋ Add child of this marriage': ['＋ ഈ വിവാഹത്തിലെ കുട്ടിയെ ചേർക്കുക', '＋ इस विवाह का बच्चा जोड़ें'],
+    'Children (other parent not recorded):': ['മക്കൾ (മറ്റേ രക്ഷിതാവ് രേഖപ്പെടുത്തിയിട്ടില്ല):', 'बच्चे (दूसरे माता/पिता दर्ज नहीं):'],
+    'No marriage recorded.': ['വിവാഹം രേഖപ്പെടുത്തിയിട്ടില്ല.', 'कोई विवाह दर्ज नहीं।'],
+    'Brothers & sisters': ['സഹോദരങ്ങൾ', 'भाई-बहन'],
+    'Half:': ['അർദ്ധ സഹോദരങ്ങൾ:', 'सौतेले:'],
+    'via': ['വഴി', 'द्वारा'],
+    '📸 Memories': ['📸 ഓർമ്മകൾ', '📸 यादें'],
+    'Show in tree': ['വൃക്ഷത്തിൽ കാണിക്കുക', 'वृक्ष में दिखाएँ'],
+    '📷 Share a memory': ['📷 ഒരു ഓർമ്മ പങ്കിടുക', '📷 एक याद साझा करें'],
+    '✎ Suggest a correction': ['✎ തിരുത്തൽ നിർദ്ദേശിക്കുക', '✎ सुधार सुझाएँ'],
+    '＋ Add marriage': ['＋ വിവാഹം ചേർക്കുക', '＋ विवाह जोड़ें'],
+    '＋ Add child': ['＋ കുട്ടിയെ ചേർക്കുക', '＋ बच्चा जोड़ें'],
+    'Share': ['പങ്കിടുക', 'साझा करें'],
+    'Ask to remove': ['നീക്കം ചെയ്യാൻ ആവശ്യപ്പെടുക', 'हटाने का अनुरोध'],
+    'Link copied. Paste it in WhatsApp.': ['ലിങ്ക് പകർത്തി. വാട്ട്സ്ആപ്പിൽ പേസ്റ്റ് ചെയ്യുക.', 'लिंक कॉपी हो गया। इसे WhatsApp में पेस्ट करें।'],
+    'Copy this link:': ['ഈ ലിങ്ക് പകർത്തുക:', 'यह लिंक कॉपी करें:'],
+    'Close': ['അടയ്ക്കുക', 'बंद करें'],
+    // add / edit form
+    'Add a person': ['ഒരാളെ ചേർക്കുക', 'व्यक्ति जोड़ें'],
+    'The admin checks every submission before it appears in the tree.': ['വൃക്ഷത്തിൽ വരുന്നതിന് മുമ്പ് അഡ്മിൻ എല്ലാം പരിശോധിക്കും.', 'वृक्ष में दिखने से पहले एडमिन हर बदलाव जाँचते हैं।'],
+    'You are the admin: your changes are saved to the tree immediately.': ['നിങ്ങൾ അഡ്മിൻ ആണ്: മാറ്റങ്ങൾ ഉടൻ വൃക്ഷത്തിൽ സേവ് ആകും.', 'आप एडमिन हैं: आपके बदलाव तुरंत वृक्ष में सहेजे जाते हैं।'],
+    'Full name *': ['മുഴുവൻ പേര് *', 'पूरा नाम *'],
+    'Name in your language (optional)': ['നിങ്ങളുടെ ഭാഷയിൽ പേര് (ഐച്ഛികം)', 'अपनी भाषा में नाम (वैकल्पिक)'],
+    'Gender *': ['ലിംഗം *', 'लिंग *'],
+    'Gender': ['ലിംഗം', 'लिंग'],
+    'Male': ['പുരുഷൻ', 'पुरुष'],
+    'Female': ['സ്ത്രീ', 'महिला'],
+    'Date of birth': ['ജനനത്തീയതി', 'जन्म तिथि'],
+    'Alive?': ['ജീവിച്ചിരിപ്പുണ്ടോ?', 'जीवित हैं?'],
+    'Not sure': ['ഉറപ്പില്ല', 'पता नहीं'],
+    'No, passed away': ['ഇല്ല, മരണപ്പെട്ടു', 'नहीं, गुज़र गए'],
+    'Date of death': ['മരണത്തീയതി', 'मृत्यु तिथि'],
+    'Place (town / city)': ['സ്ഥലം (ടൗൺ / നഗരം)', 'जगह (शहर / कस्बा)'],
+    'Father': ['പിതാവ്', 'पिता'],
+    'Mother': ['മാതാവ്', 'माता'],
+    'If the father had more than one wife, choosing him lists his wives first, so the child is linked to the right marriage.': ['പിതാവിന് ഒന്നിലധികം ഭാര്യമാരുണ്ടെങ്കിൽ, അദ്ദേഹത്തെ തിരഞ്ഞെടുക്കുമ്പോൾ ഭാര്യമാരെ ആദ്യം കാണിക്കും, അങ്ങനെ കുട്ടി ശരിയായ വിവാഹത്തിൽ ചേരും.', 'अगर पिता की एक से अधिक पत्नियाँ थीं, तो उन्हें चुनने पर पत्नियाँ पहले दिखेंगी, ताकि बच्चा सही विवाह से जुड़े।'],
+    'Adopted / step-parent?': ['ദത്ത് / രണ്ടാനച്ഛൻ/രണ്ടാനമ്മ?', 'गोद लिया / सौतेले माता-पिता?'],
+    'Father is': ['പിതാവ്', 'पिता हैं'],
+    'Mother is': ['മാതാവ്', 'माता हैं'],
+    'Biological': ['ജന്മം നൽകിയവർ', 'जैविक'],
+    'Adoptive': ['ദത്തെടുത്തവർ', 'दत्तक'],
+    'Step': ['രണ്ടാനച്ഛൻ/രണ്ടാനമ്മ', 'सौतेले'],
+    'Foster': ['വളർത്തിയവർ', 'पालक'],
+    'Married to (optional)': ['വിവാഹം കഴിച്ചത് (ഐച്ഛികം)', 'किससे विवाह (वैकल्पिक)'],
+    'Add a marriage (optional)': ['ഒരു വിവാഹം ചേർക്കുക (ഐച്ഛികം)', 'एक विवाह जोड़ें (वैकल्पिक)'],
+    'Status': ['സ്ഥിതി', 'स्थिति'],
+    'Married': ['വിവാഹിതർ', 'विवाहित'],
+    'Widowed': ['വിധവ/വിഭാര്യൻ', 'विधवा/विधुर'],
+    'Divorced': ['വിവാഹമോചിതർ', 'तलाकशुदा'],
+    'Separated': ['വേർപിരിഞ്ഞു', 'अलग'],
+    'Year of marriage': ['വിവാഹ വർഷം', 'विवाह का वर्ष'],
+    'Photo (optional)': ['ഫോട്ടോ (ഐച്ഛികം)', 'फ़ोटो (वैकल्पिक)'],
+    'Choose / take photo': ['ഫോട്ടോ തിരഞ്ഞെടുക്കുക / എടുക്കുക', 'फ़ोटो चुनें / लें'],
+    'Remove photo': ['ഫോട്ടോ നീക്കുക', 'फ़ोटो हटाएँ'],
+    'A clear face photo works best. It is resized automatically.': ['മുഖം വ്യക്തമായ ഫോട്ടോ നല്ലത്. വലിപ്പം സ്വയം കുറയ്ക്കും.', 'साफ़ चेहरे वाली फ़ोटो सबसे अच्छी है। आकार अपने-आप छोटा हो जाता है।'],
+    'Photo will be removed.': ['ഫോട്ടോ നീക്കം ചെയ്യും.', 'फ़ोटो हटा दी जाएगी।'],
+    'Contact and notes': ['ബന്ധപ്പെടാനുള്ള വിവരങ്ങളും കുറിപ്പുകളും', 'संपर्क और नोट्स'],
+    'About you': ['നിങ്ങളെക്കുറിച്ച്', 'आपके बारे में'],
+    'Your name *': ['നിങ്ങളുടെ പേര് *', 'आपका नाम *'],
+    'Your phone *': ['നിങ്ങളുടെ ഫോൺ *', 'आपका फ़ोन *'],
+    'Your relation to this person': ['ഈ വ്യക്തിയുമായുള്ള നിങ്ങളുടെ ബന്ധം', 'इस व्यक्ति से आपका रिश्ता'],
+    'e.g. grandson, self': ['ഉദാ. പേരക്കുട്ടി, ഞാൻ തന്നെ', 'जैसे पोता, स्वयं'],
+    'The admin may call you to confirm the details.': ['വിവരങ്ങൾ ഉറപ്പാക്കാൻ അഡ്മിൻ നിങ്ങളെ വിളിച്ചേക്കാം.', 'जानकारी पक्की करने के लिए एडमिन आपको कॉल कर सकते हैं।'],
+    'Save': ['സേവ് ചെയ്യുക', 'सहेजें'],
+    'Send for approval': ['അംഗീകാരത്തിന് അയയ്ക്കുക', 'स्वीकृति के लिए भेजें'],
+    'Cancel': ['റദ്ദാക്കുക', 'रद्द करें'],
+    'Search father…': ['പിതാവിനെ തിരയുക…', 'पिता खोजें…'],
+    'Search mother…': ['മാതാവിനെ തിരയുക…', 'माता खोजें…'],
+    'Search spouse…': ['ജീവിതപങ്കാളിയെ തിരയുക…', 'जीवनसाथी खोजें…'],
+    'Search by name…': ['പേര് തിരയുക…', 'नाम से खोजें…'],
+    'Type a name…': ['ഒരു പേര് ടൈപ്പ് ചെയ്യുക…', 'नाम लिखें…'],
+    'Pick a person…': ['ഒരാളെ തിരഞ്ഞെടുക്കുക…', 'व्यक्ति चुनें…'],
+    'Suggested': ['നിർദ്ദേശിച്ചവ', 'सुझाव'],
+    'Matches': ['പൊരുത്തങ്ങൾ', 'मिलते-जुलते'],
+    'waiting for approval': ['അംഗീകാരത്തിനായി കാത്തിരിക്കുന്നു', 'स्वीकृति की प्रतीक्षा में'],
+    'Clear': ['മായ്ക്കുക', 'हटाएँ'],
+    'This name may already be recorded.': ['ഈ പേര് ഇതിനകം രേഖപ്പെടുത്തിയിട്ടുണ്ടാകാം.', 'यह नाम शायद पहले से दर्ज है।'],
+    'Is this': ['ഇത്', 'क्या यह'],
+    'Someone already sent this person. It is waiting for the admin to approve.': ['ഈ വ്യക്തിയെ മറ്റൊരാൾ ഇതിനകം അയച്ചിട്ടുണ്ട്. അഡ്മിന്റെ അംഗീകാരത്തിനായി കാത്തിരിക്കുന്നു.', 'यह व्यक्ति किसी ने पहले ही भेज दिया है। एडमिन की स्वीकृति बाकी है।'],
+    'Yes, already recorded. Edit it': ['അതെ, ഇതിനകം ഉണ്ട്. തിരുത്തുക', 'हाँ, पहले से दर्ज है। बदलें'],
+    'Yes, it is already sent': ['അതെ, ഇതിനകം അയച്ചു', 'हाँ, पहले ही भेजा जा चुका है'],
+    'Yes, that is me': ['അതെ, അത് ഞാനാണ്', 'हाँ, वह मैं हूँ'],
+    'No, this is a different person': ['ഇല്ല, ഇത് മറ്റൊരാളാണ്', 'नहीं, यह कोई और है'],
+    'OK, this will be sent as a new, different person.': ['ശരി, ഇത് ഒരു പുതിയ വ്യക്തിയായി അയയ്ക്കും.', 'ठीक है, इसे एक नए व्यक्ति के रूप में भेजा जाएगा।'],
+    'This name may already be in the tree. Please answer the question above first.': ['ഈ പേര് വൃക്ഷത്തിൽ ഉണ്ടാകാം. ആദ്യം മുകളിലെ ചോദ്യത്തിന് ഉത്തരം നൽകുക.', 'यह नाम शायद वृक्ष में है। पहले ऊपर के सवाल का जवाब दें।'],
+    'Please enter the full name.': ['മുഴുവൻ പേര് നൽകുക.', 'कृपया पूरा नाम लिखें।'],
+    'Please choose male or female.': ['പുരുഷൻ അല്ലെങ്കിൽ സ്ത്രീ തിരഞ്ഞെടുക്കുക.', 'कृपया पुरुष या महिला चुनें।'],
+    'Please enter your own name and phone under "About you".': ['"നിങ്ങളെക്കുറിച്ച്" എന്നതിൽ നിങ്ങളുടെ പേരും ഫോണും നൽകുക.', 'कृपया "आपके बारे में" में अपना नाम और फ़ोन लिखें।'],
+    'Please enter your name and phone.': ['നിങ്ങളുടെ പേരും ഫോണും നൽകുക.', 'कृपया अपना नाम और फ़ोन लिखें।'],
+    'You have not changed anything yet.': ['നിങ്ങൾ ഇതുവരെ ഒന്നും മാറ്റിയിട്ടില്ല.', 'आपने अभी कुछ नहीं बदला।'],
+    'Father and mother cannot be the same person.': ['പിതാവും മാതാവും ഒരേ വ്യക്തിയാകാൻ പാടില്ല.', 'पिता और माता एक ही व्यक्ति नहीं हो सकते।'],
+    'The spouse cannot also be a parent.': ['ജീവിതപങ്കാളി രക്ഷിതാവുമാകാൻ പാടില്ല.', 'जीवनसाथी माता/पिता नहीं हो सकते।'],
+    'Date of birth: write the year (1965) or full date (1965-04-23).': ['ജനനത്തീയതി: വർഷം (1965) അല്ലെങ്കിൽ മുഴുവൻ തീയതി (1965-04-23) എഴുതുക.', 'जन्म तिथि: वर्ष (1965) या पूरी तारीख़ (1965-04-23) लिखें।'],
+    'Please choose an image file.': ['ഒരു ചിത്ര ഫയൽ തിരഞ്ഞെടുക്കുക.', 'कृपया एक इमेज फ़ाइल चुनें।'],
+    'This photo could not be read. Try another one (JPG or PNG).': ['ഈ ഫോട്ടോ വായിക്കാൻ കഴിഞ്ഞില്ല. മറ്റൊന്ന് ശ്രമിക്കുക (JPG/PNG).', 'यह फ़ोटो पढ़ी नहीं जा सकी। दूसरी आज़माएँ (JPG/PNG)।'],
+    'Checking…': ['പരിശോധിക്കുന്നു…', 'जाँच हो रही है…'],
+    'Sending…': ['അയയ്ക്കുന്നു…', 'भेजा जा रहा है…'],
+    'Saving…': ['സേവ് ചെയ്യുന്നു…', 'सहेजा जा रहा है…'],
+    'Loading…': ['ലോഡ് ചെയ്യുന്നു…', 'लोड हो रहा है…'],
+    'Loading the family tree…': ['കുടുംബവൃക്ഷം ലോഡ് ചെയ്യുന്നു…', 'परिवार वृक्ष लोड हो रहा है…'],
+    'Please wait…': ['ദയവായി കാത്തിരിക്കുക…', 'कृपया प्रतीक्षा करें…'],
+    'Refreshing…': ['പുതുക്കുന്നു…', 'रीफ़्रेश हो रहा है…'],
+    'Saved to the tree.': ['വൃക്ഷത്തിൽ സേവ് ചെയ്തു.', 'वृक्ष में सहेजा गया।'],
+    'Saved.': ['സേവ് ചെയ്തു.', 'सहेजा गया।'],
+    'Sent! The admin will review it. Track it under "Mine".': ['അയച്ചു! അഡ്മിൻ പരിശോധിക്കും. "എന്റേത്" എന്നതിൽ സ്ഥിതി കാണാം.', 'भेज दिया! एडमिन इसे जाँचेंगे। "मेरे" में स्थिति देखें।'],
+    'No need to send it again. It will appear once the admin approves it.': ['വീണ്ടും അയയ്ക്കേണ്ടതില്ല. അഡ്മിൻ അംഗീകരിച്ചാൽ കാണാം.', 'दोबारा भेजने की ज़रूरत नहीं। एडमिन की स्वीकृति के बाद दिखेगा।'],
+    'Something went wrong.': ['എന്തോ പിശക് സംഭവിച്ചു.', 'कुछ गड़बड़ हो गई।'],
+    'Could not reach the server. Check your internet connection.': ['സെർവറിൽ എത്താൻ കഴിഞ്ഞില്ല. ഇന്റർനെറ്റ് കണക്ഷൻ പരിശോധിക്കുക.', 'सर्वर तक नहीं पहुँच सके। इंटरनेट कनेक्शन जाँचें।'],
+    'Leave this form and open': ['ഈ ഫോം വിട്ട് തുറക്കണോ:', 'यह फ़ॉर्म छोड़कर खोलें:'],
+    // marriage / missing parent / remove
+    'Spouse already in the tree': ['വൃക്ഷത്തിൽ ഉള്ള ജീവിതപങ്കാളി', 'वृक्ष में मौजूद जीवनसाथी'],
+    'Link this marriage': ['ഈ വിവാഹം ബന്ധിപ്പിക്കുക', 'यह विवाह जोड़ें'],
+    '＋ Add a new person as spouse': ['＋ പുതിയ ഒരാളെ ജീവിതപങ്കാളിയായി ചേർക്കുക', '＋ नए व्यक्ति को जीवनसाथी के रूप में जोड़ें'],
+    'Search and pick the spouse first, or add a new person below.': ['ആദ്യം ജീവിതപങ്കാളിയെ തിരഞ്ഞെടുക്കുക, അല്ലെങ്കിൽ താഴെ പുതിയ ആളെ ചേർക്കുക.', 'पहले जीवनसाथी खोजकर चुनें, या नीचे नया व्यक्ति जोड़ें।'],
+    'Someone else already in the tree': ['വൃക്ഷത്തിൽ ഉള്ള മറ്റൊരാൾ', 'वृक्ष में कोई और'],
+    'Not in the tree yet?': ['വൃക്ഷത്തിൽ ഇതുവരെ ഇല്ലേ?', 'वृक्ष में अभी नहीं हैं?'],
+    'Send': ['അയയ്ക്കുക', 'भेजें'],
+    'Send request': ['അഭ്യർത്ഥന അയയ്ക്കുക', 'अनुरोध भेजें'],
+    'Reason *': ['കാരണം *', 'कारण *'],
+    'Please give a reason.': ['ഒരു കാരണം നൽകുക.', 'कृपया कारण बताएँ।'],
+    'Use this only if the person was added by mistake. To fix a wrong detail, use "Suggest a correction". If this person is a duplicate, say which entry is the right one.': ['തെറ്റായി ചേർത്തതാണെങ്കിൽ മാത്രം ഇത് ഉപയോഗിക്കുക. തെറ്റായ വിവരം ശരിയാക്കാൻ "തിരുത്തൽ നിർദ്ദേശിക്കുക" ഉപയോഗിക്കുക. ഇരട്ടിപ്പാണെങ്കിൽ ശരിയായത് ഏതെന്ന് പറയുക.', 'केवल तभी उपयोग करें जब व्यक्ति गलती से जुड़ा हो। गलत जानकारी के लिए "सुधार सुझाएँ" का उपयोग करें। डुप्लिकेट हो तो बताएँ सही कौन-सा है।'],
+    // memories
+    'Share a family memory…': ['ഒരു കുടുംബ ഓർമ്മ പങ്കിടുക…', 'परिवार की एक याद साझा करें…'],
+    'Share a memory': ['ഒരു ഓർമ്മ പങ്കിടുക', 'एक याद साझा करें'],
+    'No memories yet.': ['ഇതുവരെ ഓർമ്മകളില്ല.', 'अभी कोई याद नहीं।'],
+    'Be the first: share an old family photo and a few words about it. 📷': ['ആദ്യത്തെയാളാകൂ: ഒരു പഴയ കുടുംബ ഫോട്ടോയും അതിനെക്കുറിച്ച് കുറച്ച് വാക്കുകളും പങ്കിടൂ. 📷', 'पहले बनें: परिवार की कोई पुरानी फ़ोटो और उसके बारे में कुछ शब्द साझा करें। 📷'],
+    'Show more memories': ['കൂടുതൽ ഓർമ്മകൾ', 'और यादें'],
+    'With': ['കൂടെ', 'साथ में'],
+    'With:': ['കൂടെ:', 'साथ में:'],
+    '↗ Share': ['↗ പങ്കിടുക', '↗ साझा करें'],
+    'Open memory': ['ഓർമ്മ തുറക്കുക', 'याद खोलें'],
+    'Open full-size photo ↗': ['പൂർണ്ണ വലിപ്പത്തിൽ ഫോട്ടോ തുറക്കുക ↗', 'पूरे आकार में फ़ोटो खोलें ↗'],
+    'Photo *': ['ഫോട്ടോ *', 'फ़ोटो *'],
+    'Tap to choose or take a photo': ['ഫോട്ടോ തിരഞ്ഞെടുക്കാൻ / എടുക്കാൻ ടാപ്പ് ചെയ്യുക', 'फ़ोटो चुनने या लेने के लिए टैप करें'],
+    'Tap the photo to change it.': ['മാറ്റാൻ ഫോട്ടോയിൽ ടാപ്പ് ചെയ്യുക.', 'बदलने के लिए फ़ोटो पर टैप करें।'],
+    'Preparing photo…': ['ഫോട്ടോ തയ്യാറാക്കുന്നു…', 'फ़ोटो तैयार हो रही है…'],
+    'That file could not be read. Please choose a photo (JPG or PNG).': ['ആ ഫയൽ വായിക്കാൻ കഴിഞ്ഞില്ല. ഒരു ഫോട്ടോ (JPG/PNG) തിരഞ്ഞെടുക്കുക.', 'वह फ़ाइल पढ़ी नहीं जा सकी। कृपया फ़ोटो (JPG/PNG) चुनें।'],
+    'Who is uploading? *': ['ആരാണ് അപ്‌ലോഡ് ചെയ്യുന്നത്? *', 'कौन अपलोड कर रहा है? *'],
+    'Search your name…': ['നിങ്ങളുടെ പേര് തിരയുക…', 'अपना नाम खोजें…'],
+    'My name is not in the list: add me': ['എന്റെ പേര് ലിസ്റ്റിൽ ഇല്ല: എന്നെ ചേർക്കുക', 'मेरा नाम सूची में नहीं है: मुझे जोड़ें'],
+    'A few words about this memory *': ['ഈ ഓർമ്മയെക്കുറിച്ച് കുറച്ച് വാക്കുകൾ *', 'इस याद के बारे में कुछ शब्द *'],
+    'e.g. Uppa and Umma at the Eid gathering in our old house, 1998': ['ഉദാ. 1998-ൽ പഴയ വീട്ടിലെ പെരുന്നാൾ ഒത്തുചേരലിൽ ഉപ്പയും ഉമ്മയും', 'जैसे 1998 में पुराने घर में ईद पर अब्बू और अम्मी'],
+    'Who is in this photo? (tag them)': ['ഈ ഫോട്ടോയിൽ ആരൊക്കെയുണ്ട്? (ടാഗ് ചെയ്യുക)', 'इस फ़ोटो में कौन है? (टैग करें)'],
+    'Search a name to tag…': ['ടാഗ് ചെയ്യാൻ പേര് തിരയുക…', 'टैग करने के लिए नाम खोजें…'],
+    'Tag someone else…': ['മറ്റൊരാളെ ടാഗ് ചെയ്യുക…', 'किसी और को टैग करें…'],
+    'Quick tag:': ['വേഗം ടാഗ് ചെയ്യുക:', 'जल्दी टैग करें:'],
+    'When (optional)': ['എപ്പോൾ (ഐച്ഛികം)', 'कब (वैकल्पिक)'],
+    'Where (optional)': ['എവിടെ (ഐച്ഛികം)', 'कहाँ (वैकल्पिक)'],
+    'Town / house': ['സ്ഥലം / വീട്', 'शहर / घर'],
+    'Post': ['പോസ്റ്റ് ചെയ്യുക', 'पोस्ट करें'],
+    'It is posted straight away for the whole family to see.': ['ഇത് ഉടൻ തന്നെ കുടുംബത്തിലെ എല്ലാവർക്കും കാണാൻ പോസ്റ്റ് ചെയ്യും.', 'यह तुरंत पूरे परिवार के देखने के लिए पोस्ट हो जाएगा।'],
+    'The admin takes a quick look, then everyone in the family can see it.': ['അഡ്മിൻ ഒന്ന് നോക്കിയശേഷം കുടുംബത്തിലെ എല്ലാവർക്കും കാണാം.', 'एडमिन एक नज़र देखेंगे, फिर पूरा परिवार इसे देख सकेगा।'],
+    'You are the admin: it is posted straight away.': ['നിങ്ങൾ അഡ്മിൻ ആണ്: ഉടൻ പോസ്റ്റ് ചെയ്യും.', 'आप एडमिन हैं: यह तुरंत पोस्ट होगा।'],
+    'Please choose a photo.': ['ഒരു ഫോട്ടോ തിരഞ്ഞെടുക്കുക.', 'कृपया एक फ़ोटो चुनें।'],
+    'Please choose who is uploading (your own name). Not in the list? Tap "add me".': ['ആരാണ് അപ്‌ലോഡ് ചെയ്യുന്നതെന്ന് (നിങ്ങളുടെ പേര്) തിരഞ്ഞെടുക്കുക. ലിസ്റ്റിൽ ഇല്ലെങ്കിൽ "എന്നെ ചേർക്കുക" ടാപ്പ് ചെയ്യുക.', 'कृपया चुनें कि कौन अपलोड कर रहा है (आपका नाम)। सूची में नहीं? "मुझे जोड़ें" टैप करें।'],
+    'Please write a few words about this memory.': ['ഈ ഓർമ്മയെക്കുറിച്ച് കുറച്ച് വാക്കുകൾ എഴുതുക.', 'कृपया इस याद के बारे में कुछ शब्द लिखें।'],
+    'Uploading photo…': ['ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുന്നു…', 'फ़ोटो अपलोड हो रही है…'],
+    'Shared with the family! 🎉': ['കുടുംബവുമായി പങ്കിട്ടു! 🎉', 'परिवार के साथ साझा हो गया! 🎉'],
+    'Sent! It will appear in Memories once the admin approves it.': ['അയച്ചു! അഡ്മിൻ അംഗീകരിച്ചാൽ ഓർമ്മകളിൽ കാണാം.', 'भेज दिया! एडमिन की स्वीकृति के बाद यादों में दिखेगा।'],
+    'Add yourself first. You can come straight back.': ['ആദ്യം നിങ്ങളെ ചേർക്കുക. ഉടൻ തിരിച്ചുവരാം.', 'पहले खुद को जोड़ें। फिर सीधे वापस आ सकते हैं।'],
+    'Add yourself to the family tree': ['കുടുംബവൃക്ഷത്തിൽ നിങ്ങളെ ചേർക്കുക', 'परिवार वृक्ष में खुद को जोड़ें'],
+    'Comments': ['അഭിപ്രായങ്ങൾ', 'टिप्पणियाँ'],
+    'No comments yet. Say something nice!': ['ഇതുവരെ അഭിപ്രായങ്ങളില്ല. നല്ലതെന്തെങ്കിലും പറയൂ!', 'अभी कोई टिप्पणी नहीं। कुछ अच्छा कहें!'],
+    'Write a comment…': ['ഒരു അഭിപ്രായം എഴുതുക…', 'टिप्पणी लिखें…'],
+    'Post comment': ['അഭിപ്രായം പോസ്റ്റ് ചെയ്യുക', 'टिप्पणी पोस्ट करें'],
+    'Commenting as': ['അഭിപ്രായം പറയുന്നത്', 'टिप्पणी कर रहे हैं'],
+    'not you?': ['നിങ്ങളല്ലേ?', 'आप नहीं?'],
+    'Who are you? *': ['നിങ്ങൾ ആരാണ്? *', 'आप कौन हैं? *'],
+    'Please choose who you are first.': ['ആദ്യം നിങ്ങൾ ആരാണെന്ന് തിരഞ്ഞെടുക്കുക.', 'पहले चुनें कि आप कौन हैं।'],
+    'Please write a comment.': ['ഒരു അഭിപ്രായം എഴുതുക.', 'कृपया टिप्पणी लिखें।'],
+    'Hide': ['മറയ്ക്കുക', 'छिपाएँ'],
+    'Hide this comment?': ['ഈ അഭിപ്രായം മറയ്ക്കണോ?', 'यह टिप्पणी छिपाएँ?'],
+    'Comment hidden.': ['അഭിപ്രായം മറച്ചു.', 'टिप्पणी छिपा दी गई।'],
+    'Remove this memory': ['ഈ ഓർമ്മ നീക്കം ചെയ്യുക', 'यह याद हटाएँ'],
+    'Remove this memory for everyone? The photo is moved to the Drive bin.': ['എല്ലാവർക്കുമായി ഈ ഓർമ്മ നീക്കം ചെയ്യണോ? ഫോട്ടോ ഡ്രൈവ് ബിന്നിലേക്ക് മാറ്റും.', 'सबके लिए यह याद हटाएँ? फ़ोटो Drive बिन में चली जाएगी।'],
+    'Removing…': ['നീക്കം ചെയ്യുന്നു…', 'हटाया जा रहा है…'],
+    'Memory removed.': ['ഓർമ്മ നീക്കം ചെയ്തു.', 'याद हटा दी गई।'],
+    'This memory is not available (it may still be waiting for approval).': ['ഈ ഓർമ്മ ലഭ്യമല്ല.', 'यह याद उपलब्ध नहीं है।'],
+    'See translation': ['വിവർത്തനം കാണുക', 'अनुवाद देखें'],
+    'Show original': ['യഥാർത്ഥം കാണിക്കുക', 'मूल दिखाएँ'],
+    'Translating…': ['വിവർത്തനം ചെയ്യുന്നു…', 'अनुवाद हो रहा है…'],
+    // admin
+    'Admin passcode': ['അഡ്മിൻ പാസ്‌കോഡ്', 'एडमिन पासकोड'],
+    'Unlock': ['തുറക്കുക', 'खोलें'],
+    'Only the family admin needs this. Everyone else can view and send updates without logging in.': ['ഇത് കുടുംബ അഡ്മിന് മാത്രം. മറ്റുള്ളവർക്ക് ലോഗിൻ ചെയ്യാതെ കാണാനും വിവരങ്ങൾ അയയ്ക്കാനും കഴിയും.', 'यह केवल परिवार के एडमिन के लिए है। बाकी सब बिना लॉगिन देख और बदलाव भेज सकते हैं।'],
+    'Wrong admin passcode.': ['തെറ്റായ അഡ്മിൻ പാസ്‌കോഡ്.', 'गलत एडमिन पासकोड।'],
+    'Admin mode is on': ['അഡ്മിൻ മോഡ് ഓൺ ആണ്', 'एडमिन मोड चालू है'],
+    'Admin mode on.': ['അഡ്മിൻ മോഡ് ഓൺ.', 'एडमिन मोड चालू।'],
+    'This browser is unlocked for approving changes. Log out on shared phones.': ['മാറ്റങ്ങൾ അംഗീകരിക്കാൻ ഈ ബ്രൗസർ തുറന്നിരിക്കുന്നു. പങ്കിട്ട ഫോണുകളിൽ ലോഗൗട്ട് ചെയ്യുക.', 'यह ब्राउज़र बदलाव स्वीकार करने के लिए खुला है। साझा फ़ोन पर लॉग आउट करें।'],
+    'Log out of admin': ['അഡ്മിനിൽ നിന്ന് ലോഗൗട്ട്', 'एडमिन से लॉग आउट'],
+    'Pending': ['കാത്തിരിക്കുന്നവ', 'लंबित'],
+    'Tools': ['ടൂളുകൾ', 'टूल्स'],
+    'History': ['ചരിത്രം', 'इतिहास'],
+    'Approve': ['അംഗീകരിക്കുക', 'स्वीकारें'],
+    'Reject': ['നിരസിക്കുക', 'अस्वीकारें'],
+    'From': ['അയച്ചത്', 'भेजने वाले'],
+    'Person:': ['വ്യക്തി:', 'व्यक्ति:'],
+    'Reason:': ['കാരണം:', 'कारण:'],
+    'Now': ['ഇപ്പോൾ', 'अभी'],
+    'Proposed': ['നിർദ്ദേശം', 'प्रस्तावित'],
+    'Check:': ['പരിശോധിക്കുക:', 'जाँचें:'],
+    'Possible duplicate of:': ['ഇരട്ടിപ്പ് ആകാം:', 'संभावित डुप्लिकेट:'],
+    'Note to the sender (optional, shown to them)': ['അയച്ചയാൾക്കുള്ള കുറിപ്പ് (ഐച്ഛികം)', 'भेजने वाले के लिए नोट (वैकल्पिक)'],
+    'Nothing waiting. All caught up. ✅': ['ഒന്നും കാത്തിരിക്കുന്നില്ല. ✅', 'कुछ बाकी नहीं। ✅'],
+    'Approved and added to the tree.': ['അംഗീകരിച്ച് വൃക്ഷത്തിൽ ചേർത്തു.', 'स्वीकृत और वृक्ष में जोड़ा गया।'],
+    'Rejected.': ['നിരസിച്ചു.', 'अस्वीकृत।'],
+    'Reject without a note? The sender will not know why.': ['കുറിപ്പില്ലാതെ നിരസിക്കണോ? അയച്ചയാൾക്ക് കാരണം അറിയില്ല.', 'बिना नोट के अस्वीकारें? भेजने वाले को कारण पता नहीं चलेगा।'],
+    'Memory posted to the family feed.': ['ഓർമ്മ കുടുംബ ഫീഡിൽ പോസ്റ്റ് ചെയ്തു.', 'याद परिवार फ़ीड में पोस्ट हो गई।'],
+    'Memory rejected.': ['ഓർമ്മ നിരസിച്ചു.', 'याद अस्वीकृत।'],
+    'Merge duplicates': ['ഇരട്ടിപ്പുകൾ ലയിപ്പിക്കുക', 'डुप्लिकेट मिलाएँ'],
+    'Moves children and marriages from the duplicate to the person you keep, fills blank details, then removes the duplicate.': ['ഇരട്ടിപ്പിലെ മക്കളെയും വിവാഹങ്ങളെയും നിലനിർത്തുന്ന വ്യക്തിയിലേക്ക് മാറ്റി, ഇരട്ടിപ്പ് നീക്കം ചെയ്യും.', 'डुप्लिकेट के बच्चे और विवाह रखे गए व्यक्ति में ले जाकर डुप्लिकेट हटा देता है।'],
+    'Keep this person': ['ഈ വ്യക്തിയെ നിലനിർത്തുക', 'इस व्यक्ति को रखें'],
+    'Duplicate to remove': ['നീക്കം ചെയ്യേണ്ട ഇരട്ടിപ്പ്', 'हटाने वाला डुप्लिकेट'],
+    'Person to keep…': ['നിലനിർത്തേണ്ട വ്യക്തി…', 'रखने वाला व्यक्ति…'],
+    'Duplicate to remove…': ['നീക്കം ചെയ്യേണ്ട ഇരട്ടിപ്പ്…', 'हटाने वाला डुप्लिकेट…'],
+    'Merge': ['ലയിപ്പിക്കുക', 'मिलाएँ'],
+    'Merged.': ['ലയിപ്പിച്ചു.', 'मिला दिया।'],
+    'Merging…': ['ലയിപ്പിക്കുന്നു…', 'मिलाया जा रहा है…'],
+    'Pick both people first.': ['ആദ്യം രണ്ടുപേരെയും തിരഞ്ഞെടുക്കുക.', 'पहले दोनों व्यक्ति चुनें।'],
+    'Pick two different people.': ['രണ്ട് വ്യത്യസ്ത ആളുകളെ തിരഞ്ഞെടുക്കുക.', 'दो अलग व्यक्ति चुनें।'],
+    'Edit marriages': ['വിവാഹങ്ങൾ തിരുത്തുക', 'विवाह बदलें'],
+    "Change a marriage's status or dates, or unlink a wrong marriage.": ['വിവാഹത്തിന്റെ സ്ഥിതിയോ തീയതിയോ മാറ്റുക, അല്ലെങ്കിൽ തെറ്റായ വിവാഹം ഒഴിവാക്കുക.', 'विवाह की स्थिति या तारीख़ बदलें, या गलत विवाह हटाएँ।'],
+    'No marriage records for this person.': ['ഈ വ്യക്തിക്ക് വിവാഹരേഖകളില്ല.', 'इस व्यक्ति का कोई विवाह दर्ज नहीं।'],
+    'Unlink (wrong marriage)': ['ഒഴിവാക്കുക (തെറ്റായ വിവാഹം)', 'हटाएँ (गलत विवाह)'],
+    'Unlink this marriage? Children keep their parent links.': ['ഈ വിവാഹം ഒഴിവാക്കണോ? മക്കളുടെ മാതാപിതാക്കൾ മാറില്ല.', 'यह विवाह हटाएँ? बच्चों के माता-पिता नहीं बदलेंगे।'],
+    'Until': ['വരെ', 'तक'],
+    'Export / backup': ['എക്സ്പോർട്ട് / ബാക്കപ്പ്', 'एक्सपोर्ट / बैकअप'],
+    'GEDCOM files open in most family tree software (Gramps, MyHeritage, FamilySearch).': ['GEDCOM ഫയലുകൾ മിക്ക ഫാമിലി ട്രീ സോഫ്റ്റ്‌വെയറുകളിലും തുറക്കാം (Gramps, MyHeritage, FamilySearch).', 'GEDCOM फ़ाइलें ज़्यादातर फ़ैमिली ट्री सॉफ़्टवेयर में खुलती हैं (Gramps, MyHeritage, FamilySearch)।'],
+    'People CSV': ['ആളുകൾ CSV', 'लोग CSV'],
+    'Marriages CSV': ['വിവാഹങ്ങൾ CSV', 'विवाह CSV'],
+    'Preparing export…': ['എക്സ്പോർട്ട് തയ്യാറാക്കുന്നു…', 'एक्सपोर्ट तैयार हो रहा है…'],
+    'No decisions yet.': ['ഇതുവരെ തീരുമാനങ്ങളില്ല.', 'अभी कोई निर्णय नहीं।']
+  };
+  /* Sentences with a name or number inside: [pattern, Malayalam, Hindi] ($1, $2 = the name/number) */
+  var I18N_PATTERNS = [
+    [/^Add a child of (.+) and (.+)$/, '$1, $2 എന്നിവരുടെ കുട്ടിയെ ചേർക്കുക', '$1 और $2 का बच्चा जोड़ें'],
+    [/^Add a child of (.+)$/, '$1-ന്റെ കുട്ടിയെ ചേർക്കുക', '$1 का बच्चा जोड़ें'],
+    [/^Add a spouse of (.+)$/, '$1-ന്റെ ജീവിതപങ്കാളിയെ ചേർക്കുക', '$1 का जीवनसाथी जोड़ें'],
+    [/^Add a marriage for (.+)$/, '$1-ന് ഒരു വിവാഹം ചേർക്കുക', '$1 के लिए विवाह जोड़ें'],
+    [/^Add the father of (.+)$/, '$1-ന്റെ പിതാവിനെ ചേർക്കുക', '$1 के पिता जोड़ें'],
+    [/^Add the mother of (.+)$/, '$1-ന്റെ മാതാവിനെ ചേർക്കുക', '$1 की माता जोड़ें'],
+    [/^Suggest a correction for (.+)$/, '$1: തിരുത്തൽ നിർദ്ദേശിക്കുക', '$1 के लिए सुधार सुझाएँ'],
+    [/^Who is the mother\?$/, 'മാതാവ് ആരാണ്?', 'माता कौन हैं?'],
+    [/^Who is the father\?$/, 'പിതാവ് ആരാണ്?', 'पिता कौन हैं?'],
+    [/^No photos with (.+) yet\.$/, '$1-ന്റെ ഫോട്ടോകൾ ഇതുവരെയില്ല.', '$1 की अभी कोई फ़ोटो नहीं।'],
+    [/^and (\d+) more in the Memories tab$/, 'കൂടാതെ $1 എണ്ണം ഓർമ്മകൾ ടാബിൽ', 'और $1 यादें टैब में'],
+    [/^Last updated (.+) · ID (.+)$/, 'അവസാനം മാറ്റിയത് $1 · ID $2', 'आख़िरी बदलाव $1 · ID $2'],
+    [/^(.*) · Generation (\d+)$/, '$1 · തലമുറ $2', '$1 · पीढ़ी $2'],
+    [/^Generation (\d+)$/, 'തലമുറ $1', 'पीढ़ी $1'],
+    [/^Gen (\d+)$/, 'തലമുറ $1', 'पीढ़ी $1'],
+    [/^b\. (\d{4})$/, 'ജ. $1', 'जन्म $1'],
+    [/^Sent (.+) · decided (.+)$/, 'അയച്ചത് $1 · തീരുമാനം $2', 'भेजा $1 · निर्णय $2'],
+    [/^Sent (.+)$/, 'അയച്ചത് $1', 'भेजा $1'],
+    [/^Memory: (.*)$/, 'ഓർമ്മ: $1', 'याद: $1'],
+    [/^Marriages \((\d+) with 2\+\)$/, 'വിവാഹങ്ങൾ ($1 പേർക്ക് 2+)', 'विवाह ($1 के 2+)'],
+    [/^📸 Memories \((\d+)\)$/, '📸 ഓർമ്മകൾ ($1)', '📸 यादें ($1)'],
+    [/^📸 Memories waiting \((\d+)\)$/, '📸 കാത്തിരിക്കുന്ന ഓർമ്മകൾ ($1)', '📸 प्रतीक्षा में यादें ($1)'],
+    [/^Me \((.+)\)$/, 'ഞാൻ ($1)', 'मैं ($1)'],
+    [/^Saved, but kept for review: (.+)$/, 'സേവ് ചെയ്തു, പക്ഷേ പരിശോധനയ്ക്കായി വച്ചു: $1', 'सहेजा गया, पर जाँच के लिए रखा गया: $1'],
+    [/^Photo ready \((\d+) KB\)\.$/, 'ഫോട്ടോ തയ്യാർ ($1 KB).', 'फ़ोटो तैयार ($1 KB)।'],
+    [/^Update (.+)$/, 'പുതുക്കുക: $1', 'अपडेट: $1'],
+    [/^Add (.+)$/, 'ചേർക്കുക: $1', 'जोड़ें: $1']
+  ];
+  /* English text -> Kannada */
+  var I18N_KN = {
+    'Tree': 'ವೃಕ್ಷ', 'Memories': 'ನೆನಪುಗಳು', 'People': 'ಜನರು', 'Dashboard': 'ಡ್ಯಾಶ್‌ಬೋರ್ಡ್', 'Mine': 'ನನ್ನವು',
+    'Admin': 'ಅಡ್ಮಿನ್', 'Admin ✓': 'ಅಡ್ಮಿನ್ ✓', 'Admin login': 'ಅಡ್ಮಿನ್ ಲಾಗಿನ್', 'Refresh': 'ರಿಫ್ರೆಶ್',
+    'Family Tree': 'ಕುಟುಂಬ ವೃಕ್ಷ', 'Our Family Tree': 'ನಮ್ಮ ಕುಟುಂಬ ವೃಕ್ಷ', 'Language': 'ಭಾಷೆ',
+    'Top': 'ಮೇಲೆ', 'Go to the oldest ancestor': 'ಹಿರಿಯ ಪೂರ್ವಜರಿಗೆ ಹೋಗಿ', 'Zoom in': 'ದೊಡ್ಡದು ಮಾಡಿ', 'Zoom out': 'ಚಿಕ್ಕದು ಮಾಡಿ',
+    'Show the whole tree': 'ಪೂರ್ತಿ ವೃಕ್ಷ ತೋರಿಸಿ', 'Find a person in the tree…': 'ವೃಕ್ಷದಲ್ಲಿ ವ್ಯಕ್ತಿಯನ್ನು ಹುಡುಕಿ…',
+    'Tap a person for details. Drag to move, pinch or scroll to zoom.': 'ವಿವರಗಳಿಗೆ ವ್ಯಕ್ತಿಯ ಮೇಲೆ ಟ್ಯಾಪ್ ಮಾಡಿ. ಸರಿಸಲು ಎಳೆಯಿರಿ, ಜೂಮ್‌ಗೆ ಪಿಂಚ್ ಮಾಡಿ.',
+    'not recorded · tap': 'ದಾಖಲಾಗಿಲ್ಲ · ಟ್ಯಾಪ್ ಮಾಡಿ', '＋ Add mother': '＋ ತಾಯಿಯನ್ನು ಸೇರಿಸಿ', '＋ Add father': '＋ ತಂದೆಯನ್ನು ಸೇರಿಸಿ',
+    'No one is in the tree yet.': 'ವೃಕ್ಷದಲ್ಲಿ ಇನ್ನೂ ಯಾರೂ ಇಲ್ಲ.', 'Tap': 'ಟ್ಯಾಪ್ ಮಾಡಿ',
+    'to add the oldest ancestor you know, then add their children.': 'ನಿಮಗೆ ತಿಳಿದ ಹಿರಿಯ ಪೂರ್ವಜರನ್ನು ಸೇರಿಸಲು, ನಂತರ ಅವರ ಮಕ್ಕಳನ್ನು ಸೇರಿಸಿ.',
+    'The tree could not be drawn:': 'ವೃಕ್ಷವನ್ನು ತೋರಿಸಲು ಆಗಲಿಲ್ಲ:', 'Unknown': 'ಗೊತ್ತಿಲ್ಲ',
+    'Search by name or place': 'ಹೆಸರು ಅಥವಾ ಊರಿನಿಂದ ಹುಡುಕಿ', 'Everyone': 'ಎಲ್ಲರೂ', 'Missing parents': 'ಪೋಷಕರು ದಾಖಲಾಗದವರು',
+    'Living': 'ಜೀವಂತ', 'Deceased': 'ನಿಧನರಾದವರು', 'Show more': 'ಇನ್ನಷ್ಟು ತೋರಿಸಿ', 'No one found.': 'ಯಾರೂ ಸಿಗಲಿಲ್ಲ.',
+    'People in the tree': 'ವೃಕ್ಷದಲ್ಲಿರುವ ಜನರು', 'Generations': 'ತಲೆಮಾರುಗಳು', 'Marriages': 'ಮದುವೆಗಳು',
+    'Living / unknown': 'ಜೀವಂತ / ಗೊತ್ತಿಲ್ಲ', 'Both parents linked': 'ಇಬ್ಬರೂ ಪೋಷಕರು ಸೇರಿಸಲಾಗಿದೆ',
+    'Waiting for approval': 'ಅನುಮೋದನೆಗೆ ಕಾಯುತ್ತಿದೆ', 'Contributors': 'ಕೊಡುಗೆದಾರರು', 'Memories shared': 'ಹಂಚಿದ ನೆನಪುಗಳು',
+    'People per generation': 'ಪ್ರತಿ ತಲೆಮಾರಿನ ಜನರು', 'Help complete the tree': 'ವೃಕ್ಷ ಪೂರ್ಣಗೊಳಿಸಲು ಸಹಾಯ ಮಾಡಿ',
+    'These people have no parents recorded yet. Tap one if you know them.': 'ಇವರ ಪೋಷಕರು ಇನ್ನೂ ದಾಖಲಾಗಿಲ್ಲ. ನಿಮಗೆ ಗೊತ್ತಿದ್ದರೆ ಟ್ಯಾಪ್ ಮಾಡಿ.',
+    'Recently approved': 'ಇತ್ತೀಚೆಗೆ ಅನುಮೋದಿತ', 'Everyone is connected. 🎉': 'ಎಲ್ಲರೂ ಸಂಪರ್ಕಗೊಂಡಿದ್ದಾರೆ. 🎉',
+    'Nothing approved yet.': 'ಇನ್ನೂ ಏನೂ ಅನುಮೋದನೆಯಾಗಿಲ್ಲ.', 'No data yet.': 'ಇನ್ನೂ ಮಾಹಿತಿ ಇಲ್ಲ.',
+    'My submissions': 'ನಾನು ಕಳುಹಿಸಿದವು', 'Everything you send is checked by the admin. You can follow it here.': 'ನೀವು ಕಳುಹಿಸುವುದನ್ನೆಲ್ಲಾ ಅಡ್ಮಿನ್ ಪರಿಶೀಲಿಸುತ್ತಾರೆ. ಅದರ ಸ್ಥಿತಿಯನ್ನು ಇಲ್ಲಿ ನೋಡಬಹುದು.',
+    'You have not sent anything from this phone yet. Tap ＋ to add a family member.': 'ಈ ಫೋನಿನಿಂದ ಇನ್ನೂ ಏನೂ ಕಳುಹಿಸಿಲ್ಲ. ಕುಟುಂಬ ಸದಸ್ಯರನ್ನು ಸೇರಿಸಲು ＋ ಟ್ಯಾಪ್ ಮಾಡಿ.',
+    'You have not sent anything yet. Tap ＋ to add a family member.': 'ಇನ್ನೂ ಏನೂ ಕಳುಹಿಸಿಲ್ಲ. ಕುಟುಂಬ ಸದಸ್ಯರನ್ನು ಸೇರಿಸಲು ＋ ಟ್ಯಾಪ್ ಮಾಡಿ.',
+    'Admin note:': 'ಅಡ್ಮಿನ್ ಟಿಪ್ಪಣಿ:', 'View in tree': 'ವೃಕ್ಷದಲ್ಲಿ ನೋಡಿ', 'View memory': 'ನೆನಪು ನೋಡಿ',
+    'pending': 'ಬಾಕಿ', 'approved': 'ಅನುಮೋದಿತ', 'rejected': 'ತಿರಸ್ಕೃತ',
+    'Born': 'ಜನನ', 'Died': 'ಮರಣ', 'Alive': 'ಜೀವಂತ', 'Place': 'ಊರು', 'Phone': 'ಫೋನ್', 'Email': 'ಇಮೇಲ್', 'Notes': 'ಟಿಪ್ಪಣಿಗಳು',
+    'Other-script name': 'ಇನ್ನೊಂದು ಭಾಷೆಯಲ್ಲಿ ಹೆಸರು', 'Yes': 'ಹೌದು', 'Yes (date unknown)': 'ಹೌದು (ದಿನಾಂಕ ಗೊತ್ತಿಲ್ಲ)',
+    'Parents': 'ಪೋಷಕರು', 'Father:': 'ತಂದೆ:', 'Mother:': 'ತಾಯಿ:', 'not recorded': 'ದಾಖಲಾಗಿಲ್ಲ', 'add': 'ಸೇರಿಸಿ',
+    'Marriages & children': 'ಮದುವೆಗಳು ಮತ್ತು ಮಕ್ಕಳು', 'Spouse:': 'ಸಂಗಾತಿ:', '1st marriage:': 'ಮೊದಲ ಮದುವೆ:', '2nd marriage:': 'ಎರಡನೇ ಮದುವೆ:',
+    '3rd marriage:': 'ಮೂರನೇ ಮದುವೆ:', '4th marriage:': 'ನಾಲ್ಕನೇ ಮದುವೆ:', 'married': 'ವಿವಾಹಿತ', 'widowed': 'ವಿಧವೆ/ವಿಧುರ',
+    'divorced': 'ವಿಚ್ಛೇದಿತ', 'separated': 'ಬೇರ್ಪಟ್ಟ', 'Children:': 'ಮಕ್ಕಳು:', 'No children recorded.': 'ಮಕ್ಕಳು ದಾಖಲಾಗಿಲ್ಲ.',
+    '＋ Add child of this marriage': '＋ ಈ ಮದುವೆಯ ಮಗುವನ್ನು ಸೇರಿಸಿ', 'Children (other parent not recorded):': 'ಮಕ್ಕಳು (ಇನ್ನೊಬ್ಬ ಪೋಷಕರು ದಾಖಲಾಗಿಲ್ಲ):',
+    'No marriage recorded.': 'ಮದುವೆ ದಾಖಲಾಗಿಲ್ಲ.', 'Brothers & sisters': 'ಸಹೋದರ ಸಹೋದರಿಯರು', 'Half:': 'ಮಲ ಸಹೋದರರು:', 'via': 'ಮೂಲಕ',
+    '📸 Memories': '📸 ನೆನಪುಗಳು', 'Show in tree': 'ವೃಕ್ಷದಲ್ಲಿ ತೋರಿಸಿ', '📷 Share a memory': '📷 ಒಂದು ನೆನಪು ಹಂಚಿ',
+    '✎ Suggest a correction': '✎ ತಿದ್ದುಪಡಿ ಸೂಚಿಸಿ', '＋ Add marriage': '＋ ಮದುವೆ ಸೇರಿಸಿ', '＋ Add child': '＋ ಮಗುವನ್ನು ಸೇರಿಸಿ',
+    'Share': 'ಹಂಚಿ', 'Ask to remove': 'ತೆಗೆಯಲು ವಿನಂತಿಸಿ', 'Link copied. Paste it in WhatsApp.': 'ಲಿಂಕ್ ಕಾಪಿ ಆಯಿತು. WhatsApp ನಲ್ಲಿ ಪೇಸ್ಟ್ ಮಾಡಿ.',
+    'Copy this link:': 'ಈ ಲಿಂಕ್ ಕಾಪಿ ಮಾಡಿ:', 'Close': 'ಮುಚ್ಚಿ', 'Add a person': 'ವ್ಯಕ್ತಿಯನ್ನು ಸೇರಿಸಿ',
+    'The admin checks every submission before it appears in the tree.': 'ವೃಕ್ಷದಲ್ಲಿ ಕಾಣುವ ಮೊದಲು ಅಡ್ಮಿನ್ ಎಲ್ಲವನ್ನೂ ಪರಿಶೀಲಿಸುತ್ತಾರೆ.',
+    'You are the admin: your changes are saved to the tree immediately.': 'ನೀವು ಅಡ್ಮಿನ್: ನಿಮ್ಮ ಬದಲಾವಣೆಗಳು ತಕ್ಷಣ ಉಳಿಸಲ್ಪಡುತ್ತವೆ.',
+    'Full name *': 'ಪೂರ್ಣ ಹೆಸರು *', 'Name in your language (optional)': 'ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಹೆಸರು (ಐಚ್ಛಿಕ)',
+    'Gender *': 'ಲಿಂಗ *', 'Gender': 'ಲಿಂಗ', 'Male': 'ಪುರುಷ', 'Female': 'ಮಹಿಳೆ', 'Date of birth': 'ಜನ್ಮ ದಿನಾಂಕ', 'Alive?': 'ಜೀವಂತವಾಗಿದ್ದಾರೆಯೇ?',
+    'Not sure': 'ಖಚಿತವಿಲ್ಲ', 'No, passed away': 'ಇಲ್ಲ, ನಿಧನರಾಗಿದ್ದಾರೆ', 'Date of death': 'ಮರಣ ದಿನಾಂಕ', 'Place (town / city)': 'ಊರು (ಪಟ್ಟಣ / ನಗರ)',
+    'Father': 'ತಂದೆ', 'Mother': 'ತಾಯಿ',
+    'If the father had more than one wife, choosing him lists his wives first, so the child is linked to the right marriage.': 'ತಂದೆಗೆ ಒಂದಕ್ಕಿಂತ ಹೆಚ್ಚು ಹೆಂಡತಿಯರಿದ್ದರೆ, ಅವರನ್ನು ಆರಿಸಿದಾಗ ಹೆಂಡತಿಯರು ಮೊದಲು ಕಾಣುತ್ತಾರೆ, ಹೀಗೆ ಮಗು ಸರಿಯಾದ ಮದುವೆಗೆ ಸೇರುತ್ತದೆ.',
+    'Adopted / step-parent?': 'ದತ್ತು / ಮಲ ಪೋಷಕರು?', 'Father is': 'ತಂದೆ', 'Mother is': 'ತಾಯಿ', 'Biological': 'ಜೈವಿಕ', 'Adoptive': 'ದತ್ತು',
+    'Step': 'ಮಲ', 'Foster': 'ಸಾಕು', 'Married to (optional)': 'ಯಾರೊಂದಿಗೆ ಮದುವೆ (ಐಚ್ಛಿಕ)', 'Add a marriage (optional)': 'ಮದುವೆ ಸೇರಿಸಿ (ಐಚ್ಛಿಕ)',
+    'Status': 'ಸ್ಥಿತಿ', 'Married': 'ವಿವಾಹಿತ', 'Widowed': 'ವಿಧವೆ/ವಿಧುರ', 'Divorced': 'ವಿಚ್ಛೇದಿತ', 'Separated': 'ಬೇರ್ಪಟ್ಟ',
+    'Year of marriage': 'ಮದುವೆಯ ವರ್ಷ', 'Photo (optional)': 'ಫೋಟೋ (ಐಚ್ಛಿಕ)', 'Choose / take photo': 'ಫೋಟೋ ಆರಿಸಿ / ತೆಗೆಯಿರಿ',
+    'Remove photo': 'ಫೋಟೋ ತೆಗೆಯಿರಿ', 'A clear face photo works best. It is resized automatically.': 'ಮುಖ ಸ್ಪಷ್ಟವಾಗಿರುವ ಫೋಟೋ ಉತ್ತಮ. ಗಾತ್ರ ತಾನಾಗಿಯೇ ಚಿಕ್ಕದಾಗುತ್ತದೆ.',
+    'Photo will be removed.': 'ಫೋಟೋ ತೆಗೆಯಲಾಗುವುದು.', 'Contact and notes': 'ಸಂಪರ್ಕ ಮತ್ತು ಟಿಪ್ಪಣಿಗಳು', 'About you': 'ನಿಮ್ಮ ಬಗ್ಗೆ',
+    'Your name *': 'ನಿಮ್ಮ ಹೆಸರು *', 'Your phone *': 'ನಿಮ್ಮ ಫೋನ್ *', 'Your relation to this person': 'ಈ ವ್ಯಕ್ತಿಯೊಂದಿಗೆ ನಿಮ್ಮ ಸಂಬಂಧ',
+    'e.g. grandson, self': 'ಉದಾ. ಮೊಮ್ಮಗ, ನಾನೇ', 'The admin may call you to confirm the details.': 'ವಿವರ ಖಚಿತಪಡಿಸಲು ಅಡ್ಮಿನ್ ನಿಮಗೆ ಕರೆ ಮಾಡಬಹುದು.',
+    'Save': 'ಉಳಿಸಿ', 'Send for approval': 'ಅನುಮೋದನೆಗೆ ಕಳುಹಿಸಿ', 'Cancel': 'ರದ್ದುಮಾಡಿ', 'Search father…': 'ತಂದೆಯನ್ನು ಹುಡುಕಿ…',
+    'Search mother…': 'ತಾಯಿಯನ್ನು ಹುಡುಕಿ…', 'Search spouse…': 'ಸಂಗಾತಿಯನ್ನು ಹುಡುಕಿ…', 'Search by name…': 'ಹೆಸರಿನಿಂದ ಹುಡುಕಿ…',
+    'Type a name…': 'ಹೆಸರು ಟೈಪ್ ಮಾಡಿ…', 'Pick a person…': 'ವ್ಯಕ್ತಿಯನ್ನು ಆರಿಸಿ…', 'Suggested': 'ಸಲಹೆಗಳು', 'Matches': 'ಹೊಂದಿಕೆಗಳು',
+    'waiting for approval': 'ಅನುಮೋದನೆಗೆ ಕಾಯುತ್ತಿದೆ', 'Clear': 'ತೆರವುಗೊಳಿಸಿ', 'This name may already be recorded.': 'ಈ ಹೆಸರು ಈಗಾಗಲೇ ದಾಖಲಾಗಿರಬಹುದು.',
+    'Is this': 'ಇವರು', 'Someone already sent this person. It is waiting for the admin to approve.': 'ಈ ವ್ಯಕ್ತಿಯನ್ನು ಈಗಾಗಲೇ ಯಾರೋ ಕಳುಹಿಸಿದ್ದಾರೆ. ಅಡ್ಮಿನ್ ಅನುಮೋದನೆಗೆ ಕಾಯುತ್ತಿದೆ.',
+    'Yes, already recorded. Edit it': 'ಹೌದು, ಈಗಾಗಲೇ ಇದೆ. ತಿದ್ದಿ', 'Yes, it is already sent': 'ಹೌದು, ಈಗಾಗಲೇ ಕಳುಹಿಸಲಾಗಿದೆ',
+    'Yes, that is me': 'ಹೌದು, ಅದು ನಾನೇ', 'No, this is a different person': 'ಇಲ್ಲ, ಇವರು ಬೇರೆ ವ್ಯಕ್ತಿ',
+    'OK, this will be sent as a new, different person.': 'ಸರಿ, ಇದನ್ನು ಹೊಸ ವ್ಯಕ್ತಿಯಾಗಿ ಕಳುಹಿಸಲಾಗುವುದು.',
+    'This name may already be in the tree. Please answer the question above first.': 'ಈ ಹೆಸರು ವೃಕ್ಷದಲ್ಲಿ ಇರಬಹುದು. ಮೊದಲು ಮೇಲಿನ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರಿಸಿ.',
+    'Please enter the full name.': 'ದಯವಿಟ್ಟು ಪೂರ್ಣ ಹೆಸರು ಬರೆಯಿರಿ.', 'Please choose male or female.': 'ದಯವಿಟ್ಟು ಪುರುಷ ಅಥವಾ ಮಹಿಳೆ ಆರಿಸಿ.',
+    'Please enter your own name and phone under "About you".': 'ದಯವಿಟ್ಟು "ನಿಮ್ಮ ಬಗ್ಗೆ" ಅಡಿಯಲ್ಲಿ ನಿಮ್ಮ ಹೆಸರು ಮತ್ತು ಫೋನ್ ಬರೆಯಿರಿ.',
+    'Please enter your name and phone.': 'ದಯವಿಟ್ಟು ನಿಮ್ಮ ಹೆಸರು ಮತ್ತು ಫೋನ್ ಬರೆಯಿರಿ.', 'You have not changed anything yet.': 'ನೀವು ಇನ್ನೂ ಏನೂ ಬದಲಾಯಿಸಿಲ್ಲ.',
+    'Father and mother cannot be the same person.': 'ತಂದೆ ಮತ್ತು ತಾಯಿ ಒಬ್ಬರೇ ಆಗಿರಲು ಸಾಧ್ಯವಿಲ್ಲ.', 'The spouse cannot also be a parent.': 'ಸಂಗಾತಿ ಪೋಷಕರೂ ಆಗಿರಲು ಸಾಧ್ಯವಿಲ್ಲ.',
+    'Date of birth: write the year (1965) or full date (1965-04-23).': 'ಜನ್ಮ ದಿನಾಂಕ: ವರ್ಷ (1965) ಅಥವಾ ಪೂರ್ಣ ದಿನಾಂಕ (1965-04-23) ಬರೆಯಿರಿ.',
+    'Please choose an image file.': 'ದಯವಿಟ್ಟು ಚಿತ್ರ ಫೈಲ್ ಆರಿಸಿ.', 'This photo could not be read. Try another one (JPG or PNG).': 'ಈ ಫೋಟೋ ಓದಲು ಆಗಲಿಲ್ಲ. ಬೇರೊಂದು ಪ್ರಯತ್ನಿಸಿ (JPG/PNG).',
+    'Checking…': 'ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…', 'Sending…': 'ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ…', 'Saving…': 'ಉಳಿಸಲಾಗುತ್ತಿದೆ…', 'Loading…': 'ಲೋಡ್ ಆಗುತ್ತಿದೆ…',
+    'Loading the family tree…': 'ಕುಟುಂಬ ವೃಕ್ಷ ಲೋಡ್ ಆಗುತ್ತಿದೆ…', 'Please wait…': 'ದಯವಿಟ್ಟು ಕಾಯಿರಿ…', 'Refreshing…': 'ರಿಫ್ರೆಶ್ ಆಗುತ್ತಿದೆ…',
+    'Saved to the tree.': 'ವೃಕ್ಷದಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ.', 'Saved.': 'ಉಳಿಸಲಾಗಿದೆ.',
+    'Sent! The admin will review it. Track it under "Mine".': 'ಕಳುಹಿಸಲಾಗಿದೆ! ಅಡ್ಮಿನ್ ಪರಿಶೀಲಿಸುತ್ತಾರೆ. "ನನ್ನವು" ಅಡಿಯಲ್ಲಿ ನೋಡಿ.',
+    'No need to send it again. It will appear once the admin approves it.': 'ಮತ್ತೆ ಕಳುಹಿಸುವ ಅಗತ್ಯವಿಲ್ಲ. ಅಡ್ಮಿನ್ ಅನುಮೋದಿಸಿದ ನಂತರ ಕಾಣುತ್ತದೆ.',
+    'Something went wrong.': 'ಏನೋ ತಪ್ಪಾಗಿದೆ.', 'Could not reach the server. Check your internet connection.': 'ಸರ್ವರ್ ತಲುಪಲು ಆಗಲಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ.',
+    'Leave this form and open': 'ಈ ಫಾರ್ಮ್ ಬಿಟ್ಟು ತೆರೆಯಬೇಕೇ:', 'Spouse already in the tree': 'ವೃಕ್ಷದಲ್ಲಿರುವ ಸಂಗಾತಿ', 'Link this marriage': 'ಈ ಮದುವೆ ಜೋಡಿಸಿ',
+    '＋ Add a new person as spouse': '＋ ಹೊಸ ವ್ಯಕ್ತಿಯನ್ನು ಸಂಗಾತಿಯಾಗಿ ಸೇರಿಸಿ', 'Search and pick the spouse first, or add a new person below.': 'ಮೊದಲು ಸಂಗಾತಿಯನ್ನು ಹುಡುಕಿ ಆರಿಸಿ, ಅಥವಾ ಕೆಳಗೆ ಹೊಸ ವ್ಯಕ್ತಿಯನ್ನು ಸೇರಿಸಿ.',
+    'Someone else already in the tree': 'ವೃಕ್ಷದಲ್ಲಿರುವ ಬೇರೊಬ್ಬರು', 'Not in the tree yet?': 'ವೃಕ್ಷದಲ್ಲಿ ಇನ್ನೂ ಇಲ್ಲವೇ?', 'Send': 'ಕಳುಹಿಸಿ',
+    'Send request': 'ವಿನಂತಿ ಕಳುಹಿಸಿ', 'Reason *': 'ಕಾರಣ *', 'Please give a reason.': 'ದಯವಿಟ್ಟು ಕಾರಣ ತಿಳಿಸಿ.',
+    'Use this only if the person was added by mistake. To fix a wrong detail, use "Suggest a correction". If this person is a duplicate, say which entry is the right one.': 'ತಪ್ಪಾಗಿ ಸೇರಿಸಿದ್ದರೆ ಮಾತ್ರ ಇದನ್ನು ಬಳಸಿ. ತಪ್ಪು ವಿವರ ಸರಿಪಡಿಸಲು "ತಿದ್ದುಪಡಿ ಸೂಚಿಸಿ" ಬಳಸಿ. ನಕಲಾಗಿದ್ದರೆ ಸರಿಯಾದದ್ದು ಯಾವುದು ಎಂದು ತಿಳಿಸಿ.',
+    'Share a family memory…': 'ಒಂದು ಕುಟುಂಬ ನೆನಪು ಹಂಚಿ…', 'Share a memory': 'ಒಂದು ನೆನಪು ಹಂಚಿ', 'No memories yet.': 'ಇನ್ನೂ ನೆನಪುಗಳಿಲ್ಲ.',
+    'Be the first: share an old family photo and a few words about it. 📷': 'ಮೊದಲಿಗರಾಗಿ: ಹಳೆಯ ಕುಟುಂಬ ಫೋಟೋ ಮತ್ತು ಅದರ ಬಗ್ಗೆ ಕೆಲವು ಮಾತುಗಳನ್ನು ಹಂಚಿ. 📷',
+    'Show more memories': 'ಇನ್ನಷ್ಟು ನೆನಪುಗಳು', 'With': 'ಜೊತೆ', 'With:': 'ಜೊತೆ:', '↗ Share': '↗ ಹಂಚಿ', 'Open memory': 'ನೆನಪು ತೆರೆಯಿರಿ',
+    'Open full-size photo ↗': 'ಪೂರ್ಣ ಗಾತ್ರದ ಫೋಟೋ ತೆರೆಯಿರಿ ↗', 'Photo *': 'ಫೋಟೋ *', 'Tap to choose or take a photo': 'ಫೋಟೋ ಆರಿಸಲು ಅಥವಾ ತೆಗೆಯಲು ಟ್ಯಾಪ್ ಮಾಡಿ',
+    'Tap the photo to change it.': 'ಬದಲಾಯಿಸಲು ಫೋಟೋ ಮೇಲೆ ಟ್ಯಾಪ್ ಮಾಡಿ.', 'Preparing photo…': 'ಫೋಟೋ ಸಿದ್ಧವಾಗುತ್ತಿದೆ…',
+    'That file could not be read. Please choose a photo (JPG or PNG).': 'ಆ ಫೈಲ್ ಓದಲು ಆಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಫೋಟೋ (JPG/PNG) ಆರಿಸಿ.',
+    'Who is uploading? *': 'ಯಾರು ಅಪ್‌ಲೋಡ್ ಮಾಡುತ್ತಿದ್ದಾರೆ? *', 'Search your name…': 'ನಿಮ್ಮ ಹೆಸರು ಹುಡುಕಿ…',
+    'My name is not in the list: add me': 'ನನ್ನ ಹೆಸರು ಪಟ್ಟಿಯಲ್ಲಿಲ್ಲ: ನನ್ನನ್ನು ಸೇರಿಸಿ', 'A few words about this memory *': 'ಈ ನೆನಪಿನ ಬಗ್ಗೆ ಕೆಲವು ಮಾತುಗಳು *',
+    'e.g. Uppa and Umma at the Eid gathering in our old house, 1998': 'ಉದಾ. 1998ರಲ್ಲಿ ಹಳೆಯ ಮನೆಯಲ್ಲಿ ಈದ್ ಹಬ್ಬದಲ್ಲಿ ಅಪ್ಪ ಮತ್ತು ಅಮ್ಮ',
+    'Who is in this photo? (tag them)': 'ಈ ಫೋಟೋದಲ್ಲಿ ಯಾರಿದ್ದಾರೆ? (ಟ್ಯಾಗ್ ಮಾಡಿ)', 'Search a name to tag…': 'ಟ್ಯಾಗ್ ಮಾಡಲು ಹೆಸರು ಹುಡುಕಿ…',
+    'Tag someone else…': 'ಬೇರೊಬ್ಬರನ್ನು ಟ್ಯಾಗ್ ಮಾಡಿ…', 'Quick tag:': 'ತ್ವರಿತ ಟ್ಯಾಗ್:', 'When (optional)': 'ಯಾವಾಗ (ಐಚ್ಛಿಕ)',
+    'Where (optional)': 'ಎಲ್ಲಿ (ಐಚ್ಛಿಕ)', 'Town / house': 'ಊರು / ಮನೆ', 'Post': 'ಪೋಸ್ಟ್ ಮಾಡಿ',
+    'It is posted straight away for the whole family to see.': 'ಇದು ತಕ್ಷಣ ಇಡೀ ಕುಟುಂಬಕ್ಕೆ ಕಾಣುವಂತೆ ಪೋಸ್ಟ್ ಆಗುತ್ತದೆ.',
+    'The admin takes a quick look, then everyone in the family can see it.': 'ಅಡ್ಮಿನ್ ಒಮ್ಮೆ ನೋಡಿದ ನಂತರ ಕುಟುಂಬದ ಎಲ್ಲರಿಗೂ ಕಾಣುತ್ತದೆ.',
+    'You are the admin: it is posted straight away.': 'ನೀವು ಅಡ್ಮಿನ್: ಇದು ತಕ್ಷಣ ಪೋಸ್ಟ್ ಆಗುತ್ತದೆ.', 'Please choose a photo.': 'ದಯವಿಟ್ಟು ಫೋಟೋ ಆರಿಸಿ.',
+    'Please choose who is uploading (your own name). Not in the list? Tap "add me".': 'ಯಾರು ಅಪ್‌ಲೋಡ್ ಮಾಡುತ್ತಿದ್ದಾರೆ (ನಿಮ್ಮ ಹೆಸರು) ಆರಿಸಿ. ಪಟ್ಟಿಯಲ್ಲಿಲ್ಲವೇ? "ನನ್ನನ್ನು ಸೇರಿಸಿ" ಟ್ಯಾಪ್ ಮಾಡಿ.',
+    'Please write a few words about this memory.': 'ದಯವಿಟ್ಟು ಈ ನೆನಪಿನ ಬಗ್ಗೆ ಕೆಲವು ಮಾತು ಬರೆಯಿರಿ.', 'Uploading photo…': 'ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಆಗುತ್ತಿದೆ…',
+    'Shared with the family! 🎉': 'ಕುಟುಂಬದೊಂದಿಗೆ ಹಂಚಲಾಗಿದೆ! 🎉', 'Sent! It will appear in Memories once the admin approves it.': 'ಕಳುಹಿಸಲಾಗಿದೆ! ಅಡ್ಮಿನ್ ಅನುಮೋದಿಸಿದ ನಂತರ ನೆನಪುಗಳಲ್ಲಿ ಕಾಣುತ್ತದೆ.',
+    'Add yourself first. You can come straight back.': 'ಮೊದಲು ನಿಮ್ಮನ್ನು ಸೇರಿಸಿ. ನಂತರ ನೇರವಾಗಿ ಹಿಂತಿರುಗಬಹುದು.', 'Add yourself to the family tree': 'ಕುಟುಂಬ ವೃಕ್ಷಕ್ಕೆ ನಿಮ್ಮನ್ನು ಸೇರಿಸಿ',
+    'Comments': 'ಕಾಮೆಂಟ್‌ಗಳು', 'No comments yet. Say something nice!': 'ಇನ್ನೂ ಕಾಮೆಂಟ್‌ಗಳಿಲ್ಲ. ಏನಾದರೂ ಒಳ್ಳೆಯದು ಹೇಳಿ!', 'Write a comment…': 'ಕಾಮೆಂಟ್ ಬರೆಯಿರಿ…',
+    'Post comment': 'ಕಾಮೆಂಟ್ ಪೋಸ್ಟ್ ಮಾಡಿ', 'Commenting as': 'ಕಾಮೆಂಟ್ ಮಾಡುತ್ತಿರುವವರು', 'not you?': 'ನೀವಲ್ಲವೇ?', 'Who are you? *': 'ನೀವು ಯಾರು? *',
+    'Please choose who you are first.': 'ಮೊದಲು ನೀವು ಯಾರು ಎಂದು ಆರಿಸಿ.', 'Please write a comment.': 'ದಯವಿಟ್ಟು ಕಾಮೆಂಟ್ ಬರೆಯಿರಿ.', 'Hide': 'ಮರೆಮಾಡಿ',
+    'Hide this comment?': 'ಈ ಕಾಮೆಂಟ್ ಮರೆಮಾಡಬೇಕೇ?', 'Comment hidden.': 'ಕಾಮೆಂಟ್ ಮರೆಮಾಡಲಾಗಿದೆ.', 'Remove this memory': 'ಈ ನೆನಪು ತೆಗೆಯಿರಿ',
+    'Remove this memory for everyone? The photo is moved to the Drive bin.': 'ಎಲ್ಲರಿಗೂ ಈ ನೆನಪು ತೆಗೆಯಬೇಕೇ? ಫೋಟೋ Drive ಬಿನ್‌ಗೆ ಹೋಗುತ್ತದೆ.',
+    'Removing…': 'ತೆಗೆಯಲಾಗುತ್ತಿದೆ…', 'Memory removed.': 'ನೆನಪು ತೆಗೆಯಲಾಗಿದೆ.', 'This memory is not available (it may still be waiting for approval).': 'ಈ ನೆನಪು ಲಭ್ಯವಿಲ್ಲ.',
+    'See translation': 'ಅನುವಾದ ನೋಡಿ', 'Show original': 'ಮೂಲ ತೋರಿಸಿ', 'Translating…': 'ಅನುವಾದಿಸಲಾಗುತ್ತಿದೆ…',
+    'Admin passcode': 'ಅಡ್ಮಿನ್ ಪಾಸ್‌ಕೋಡ್', 'Unlock': 'ತೆರೆಯಿರಿ',
+    'Only the family admin needs this. Everyone else can view and send updates without logging in.': 'ಇದು ಕುಟುಂಬದ ಅಡ್ಮಿನ್‌ಗೆ ಮಾತ್ರ. ಉಳಿದವರು ಲಾಗಿನ್ ಇಲ್ಲದೆ ನೋಡಬಹುದು ಮತ್ತು ವಿವರ ಕಳುಹಿಸಬಹುದು.',
+    'Wrong admin passcode.': 'ತಪ್ಪು ಅಡ್ಮಿನ್ ಪಾಸ್‌ಕೋಡ್.', 'Admin mode is on': 'ಅಡ್ಮಿನ್ ಮೋಡ್ ಆನ್ ಆಗಿದೆ', 'Admin mode on.': 'ಅಡ್ಮಿನ್ ಮೋಡ್ ಆನ್.',
+    'This browser is unlocked for approving changes. Log out on shared phones.': 'ಬದಲಾವಣೆ ಅನುಮೋದಿಸಲು ಈ ಬ್ರೌಸರ್ ತೆರೆದಿದೆ. ಹಂಚಿದ ಫೋನ್‌ಗಳಲ್ಲಿ ಲಾಗ್ ಔಟ್ ಮಾಡಿ.',
+    'Log out of admin': 'ಅಡ್ಮಿನ್‌ನಿಂದ ಲಾಗ್ ಔಟ್', 'Pending': 'ಬಾಕಿ', 'Tools': 'ಉಪಕರಣಗಳು', 'History': 'ಇತಿಹಾಸ', 'Approve': 'ಅನುಮೋದಿಸಿ',
+    'Reject': 'ತಿರಸ್ಕರಿಸಿ', 'From': 'ಕಳುಹಿಸಿದವರು', 'Person:': 'ವ್ಯಕ್ತಿ:', 'Reason:': 'ಕಾರಣ:', 'Now': 'ಈಗ', 'Proposed': 'ಸೂಚಿಸಿದ್ದು',
+    'Check:': 'ಪರಿಶೀಲಿಸಿ:', 'Possible duplicate of:': 'ಸಂಭವನೀಯ ನಕಲು:', 'Note to the sender (optional, shown to them)': 'ಕಳುಹಿಸಿದವರಿಗೆ ಟಿಪ್ಪಣಿ (ಐಚ್ಛಿಕ)',
+    'Nothing waiting. All caught up. ✅': 'ಏನೂ ಬಾಕಿ ಇಲ್ಲ. ✅', 'Approved and added to the tree.': 'ಅನುಮೋದಿಸಿ ವೃಕ್ಷಕ್ಕೆ ಸೇರಿಸಲಾಗಿದೆ.', 'Rejected.': 'ತಿರಸ್ಕರಿಸಲಾಗಿದೆ.',
+    'Reject without a note? The sender will not know why.': 'ಟಿಪ್ಪಣಿ ಇಲ್ಲದೆ ತಿರಸ್ಕರಿಸಬೇಕೇ? ಕಳುಹಿಸಿದವರಿಗೆ ಕಾರಣ ತಿಳಿಯುವುದಿಲ್ಲ.',
+    'Memory posted to the family feed.': 'ನೆನಪು ಕುಟುಂಬ ಫೀಡ್‌ಗೆ ಪೋಸ್ಟ್ ಆಗಿದೆ.', 'Memory rejected.': 'ನೆನಪು ತಿರಸ್ಕರಿಸಲಾಗಿದೆ.',
+    'Merge duplicates': 'ನಕಲುಗಳನ್ನು ವಿಲೀನಗೊಳಿಸಿ',
+    'Moves children and marriages from the duplicate to the person you keep, fills blank details, then removes the duplicate.': 'ನಕಲಿನ ಮಕ್ಕಳು ಮತ್ತು ಮದುವೆಗಳನ್ನು ಉಳಿಸುವ ವ್ಯಕ್ತಿಗೆ ಸರಿಸಿ, ನಕಲನ್ನು ತೆಗೆಯುತ್ತದೆ.',
+    'Keep this person': 'ಈ ವ್ಯಕ್ತಿಯನ್ನು ಉಳಿಸಿ', 'Duplicate to remove': 'ತೆಗೆಯಬೇಕಾದ ನಕಲು', 'Person to keep…': 'ಉಳಿಸಬೇಕಾದ ವ್ಯಕ್ತಿ…',
+    'Duplicate to remove…': 'ತೆಗೆಯಬೇಕಾದ ನಕಲು…', 'Merge': 'ವಿಲೀನಗೊಳಿಸಿ', 'Merged.': 'ವಿಲೀನಗೊಂಡಿದೆ.', 'Merging…': 'ವಿಲೀನಗೊಳಿಸಲಾಗುತ್ತಿದೆ…',
+    'Pick both people first.': 'ಮೊದಲು ಇಬ್ಬರನ್ನೂ ಆರಿಸಿ.', 'Pick two different people.': 'ಇಬ್ಬರು ಬೇರೆ ವ್ಯಕ್ತಿಗಳನ್ನು ಆರಿಸಿ.', 'Edit marriages': 'ಮದುವೆಗಳನ್ನು ತಿದ್ದಿ',
+    "Change a marriage's status or dates, or unlink a wrong marriage.": 'ಮದುವೆಯ ಸ್ಥಿತಿ ಅಥವಾ ದಿನಾಂಕ ಬದಲಿಸಿ, ಅಥವಾ ತಪ್ಪು ಮದುವೆಯನ್ನು ತೆಗೆಯಿರಿ.',
+    'No marriage records for this person.': 'ಈ ವ್ಯಕ್ತಿಗೆ ಮದುವೆ ದಾಖಲೆಗಳಿಲ್ಲ.', 'Unlink (wrong marriage)': 'ತೆಗೆಯಿರಿ (ತಪ್ಪು ಮದುವೆ)',
+    'Unlink this marriage? Children keep their parent links.': 'ಈ ಮದುವೆ ತೆಗೆಯಬೇಕೇ? ಮಕ್ಕಳ ಪೋಷಕರು ಬದಲಾಗುವುದಿಲ್ಲ.', 'Until': 'ವರೆಗೆ',
+    'Export / backup': 'ಎಕ್ಸ್‌ಪೋರ್ಟ್ / ಬ್ಯಾಕಪ್', 'GEDCOM files open in most family tree software (Gramps, MyHeritage, FamilySearch).': 'GEDCOM ಫೈಲ್‌ಗಳು ಹೆಚ್ಚಿನ ಫ್ಯಾಮಿಲಿ ಟ್ರೀ ಸಾಫ್ಟ್‌ವೇರ್‌ಗಳಲ್ಲಿ ತೆರೆಯುತ್ತವೆ (Gramps, MyHeritage, FamilySearch).',
+    'People CSV': 'ಜನರು CSV', 'Marriages CSV': 'ಮದುವೆಗಳು CSV', 'Preparing export…': 'ಎಕ್ಸ್‌ಪೋರ್ಟ್ ಸಿದ್ಧವಾಗುತ್ತಿದೆ…', 'No decisions yet.': 'ಇನ್ನೂ ನಿರ್ಧಾರಗಳಿಲ್ಲ.'
+  };
+  var I18N_PATTERNS_KN = [
+    [/^Add a child of (.+) and (.+)$/, '$1 ಮತ್ತು $2 ಅವರ ಮಗುವನ್ನು ಸೇರಿಸಿ'],
+    [/^Add a child of (.+)$/, '$1 ಅವರ ಮಗುವನ್ನು ಸೇರಿಸಿ'],
+    [/^Add a spouse of (.+)$/, '$1 ಅವರ ಸಂಗಾತಿಯನ್ನು ಸೇರಿಸಿ'],
+    [/^Add a marriage for (.+)$/, '$1 ಅವರಿಗೆ ಮದುವೆ ಸೇರಿಸಿ'],
+    [/^Add the father of (.+)$/, '$1 ಅವರ ತಂದೆಯನ್ನು ಸೇರಿಸಿ'],
+    [/^Add the mother of (.+)$/, '$1 ಅವರ ತಾಯಿಯನ್ನು ಸೇರಿಸಿ'],
+    [/^Suggest a correction for (.+)$/, '$1: ತಿದ್ದುಪಡಿ ಸೂಚಿಸಿ'],
+    [/^Who is the mother\?$/, 'ತಾಯಿ ಯಾರು?'],
+    [/^Who is the father\?$/, 'ತಂದೆ ಯಾರು?'],
+    [/^No photos with (.+) yet\.$/, '$1 ಅವರ ಫೋಟೋಗಳು ಇನ್ನೂ ಇಲ್ಲ.'],
+    [/^and (\d+) more in the Memories tab$/, 'ಇನ್ನೂ $1 ನೆನಪುಗಳು ಟ್ಯಾಬ್‌ನಲ್ಲಿ'],
+    [/^Last updated (.+) · ID (.+)$/, 'ಕೊನೆಯ ಬದಲಾವಣೆ $1 · ID $2'],
+    [/^(.*) · Generation (\d+)$/, '$1 · ತಲೆಮಾರು $2'],
+    [/^Generation (\d+)$/, 'ತಲೆಮಾರು $1'],
+    [/^Gen (\d+)$/, 'ತಲೆಮಾರು $1'],
+    [/^b\. (\d{4})$/, 'ಜನನ $1'],
+    [/^Sent (.+) · decided (.+)$/, 'ಕಳುಹಿಸಿದ್ದು $1 · ನಿರ್ಧಾರ $2'],
+    [/^Sent (.+)$/, 'ಕಳುಹಿಸಿದ್ದು $1'],
+    [/^Memory: (.*)$/, 'ನೆನಪು: $1'],
+    [/^Marriages \((\d+) with 2\+\)$/, 'ಮದುವೆಗಳು ($1 ಜನರಿಗೆ 2+)'],
+    [/^📸 Memories \((\d+)\)$/, '📸 ನೆನಪುಗಳು ($1)'],
+    [/^📸 Memories waiting \((\d+)\)$/, '📸 ಬಾಕಿ ನೆನಪುಗಳು ($1)'],
+    [/^Me \((.+)\)$/, 'ನಾನು ($1)'],
+    [/^Saved, but kept for review: (.+)$/, 'ಉಳಿಸಲಾಗಿದೆ, ಆದರೆ ಪರಿಶೀಲನೆಗೆ ಇಡಲಾಗಿದೆ: $1'],
+    [/^Photo ready \((\d+) KB\)\.$/, 'ಫೋಟೋ ಸಿದ್ಧ ($1 KB).'],
+    [/^Update (.+)$/, 'ಅಪ್‌ಡೇಟ್: $1'],
+    [/^Add (.+)$/, 'ಸೇರಿಸಿ: $1']
+  ];
+  // merge Kannada in as the third column
+  Object.keys(I18N_KN).forEach(function (k) { (I18N_WORDS[k] = I18N_WORDS[k] || [k, k])[2] = I18N_KN[k]; });
+  I18N_PATTERNS.forEach(function (pt) {
+    var m = I18N_PATTERNS_KN.filter(function (x) { return String(x[0]) === String(pt[0]); })[0];
+    pt[3] = m ? m[1] : null;
+  });
+
+  // small pieces used inside longer lines
+  I18N_WORDS['child of'] = ['മാതാപിതാക്കൾ:', 'माता-पिता:', 'ಪೋಷಕರು:'];
+  I18N_WORDS['b.'] = ['ജ.', 'जन्म', 'ಜನನ'];
+  I18N_WORDS['sent by'] = ['അയച്ചത്', 'भेजने वाले', 'ಕಳುಹಿಸಿದವರು'];
+  I18N_WORDS['1965 or 1965-04-23'] = ['1965 അല്ലെങ്കിൽ 1965-04-23', '1965 या 1965-04-23', '1965 ಅಥವಾ 1965-04-23'];
+  I18N_WORDS['2001 or 2001-11-02'] = ['2001 അല്ലെങ്കിൽ 2001-11-02', '2001 या 2001-11-02', '2001 ಅಥವಾ 2001-11-02'];
+  I18N_WORDS['1998 or 1998-06-14'] = ['1998 അല്ലെങ്കിൽ 1998-06-14', '1998 या 1998-06-14', '1998 ಅಥವಾ 1998-06-14'];
+  I18N_PATTERNS.unshift([/^(\d+) of (\d+) people$/, '$2-ൽ $1 പേർ', '$2 में से $1 लोग', '$2 ರಲ್ಲಿ $1 ಜನರು']);
+
+  /* ------------------------------ language (English / Malayalam / Hindi / Kannada) ------------------------------ */
+  // Every screen is written in English; this swaps known English text for the chosen language as it appears.
+  // Names and memory text written by the family are never changed (they get a "See translation" link instead).
+  var LANG_KEY = 'ft_lang_v1';
+  var LANGS = [['en', 'English', 'EN'], ['ml', 'മലയാളം', 'മല'], ['hi', 'हिन्दी', 'हि'], ['kn', 'ಕನ್ನಡ', 'ಕ']];
+  var LANG_IDX = { ml: 0, hi: 1, kn: 2 };
+  var LANG = (function () { try { return localStorage.getItem(LANG_KEY) || ''; } catch (e) { return ''; } })();
+  var SCRIPT_RX = { ml: /[\u0D00-\u0D7F]/, hi: /[\u0900-\u097F]/, kn: /[\u0C80-\u0CFF]/ };
+  var NO_TR = 'script,style,textarea,.mem-cap,.cmt .t,#familyName,.no-tr';
+
+  function trText(s) {
+    if (!s || !(LANG in LANG_IDX)) return s;
+    var key = s.replace(/\s+/g, ' ').trim();
+    if (!key || !/[A-Za-z]/.test(key)) return s;
+    var lead = s.match(/^\s*/)[0], trail = s.match(/\s*$/)[0], i = LANG_IDX[LANG];
+    var w = I18N_WORDS[key];
+    if (w && w[i]) return lead + w[i] + trail;
+    for (var k = 0; k < I18N_PATTERNS.length; k++) {
+      var pt = I18N_PATTERNS[k];
+      if (pt[1 + i] && pt[0].test(key)) return lead + key.replace(pt[0], pt[1 + i]) + trail;
+    }
+    return s;
+  }
+  function trTextNode(n) {
+    var par = n.parentNode;
+    if (!par || (par.closest && par.closest(NO_TR))) return;
+    var v = n.nodeValue, t = trText(v);
+    if (t !== v) n.nodeValue = t;
+  }
+  function trNode(root) {
+    if (!(LANG in LANG_IDX) || !root) return;
+    if (root.nodeType === 3) { trTextNode(root); return; }
+    if (root.nodeType !== 1 || (root.closest && root.closest(NO_TR))) return;
+    var els = [root].concat(Array.prototype.slice.call(root.querySelectorAll('[placeholder],[aria-label],[title]')));
+    els.forEach(function (el) {
+      ['placeholder', 'aria-label', 'title'].forEach(function (a) {
+        if (el.hasAttribute && el.hasAttribute(a)) { var v = el.getAttribute(a), t = trText(v); if (t !== v) el.setAttribute(a, t); }
+      });
+    });
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var list = [], n;
+    while ((n = walker.nextNode())) list.push(n);
+    list.forEach(trTextNode);
+  }
+  function startTranslator() {
+    document.documentElement.lang = LANG || 'en';
+    if (!(LANG in LANG_IDX)) return;
+    trNode(document.body);
+    new MutationObserver(function (muts) {
+      muts.forEach(function (m) {
+        if (m.type === 'characterData') trTextNode(m.target);
+        else Array.prototype.forEach.call(m.addedNodes, trNode);
+      });
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+    var c0 = window.confirm.bind(window), p0 = window.prompt.bind(window);
+    window.confirm = function (m) { return c0(trText(String(m))); };
+    window.prompt = function (m, d) { return p0(trText(String(m)), d); };
+  }
+  function langShort() { var l = LANGS.filter(function (x) { return x[0] === LANG; })[0]; return l ? l[2] : 'EN'; }
+  function openLangSheet(first) {
+    openSheet('<h2 style="margin:0 36px 4px 0" class="no-tr">Choose your language<br><span class="small muted">ഭാഷ തിരഞ്ഞെടുക്കുക · अपनी भाषा चुनें · ಭಾಷೆ ಆಯ್ಕೆಮಾಡಿ</span></h2>' +
+      '<div class="lang-list no-tr">' + LANGS.map(function (l) { return '<button class="btn ' + (l[0] === (LANG || 'en') && !first ? 'ok' : 'light') + '" data-lang="' + l[0] + '">' + l[1] + '</button>'; }).join('') + '</div>' +
+      '<p class="muted small no-tr">Names and memories written by the family stay as they were written. Tap "See translation" under a memory to read it in your language.</p>');
+    $('#sheetContent').onclick = function (e) {
+      var b = e.target.closest('[data-lang]'); if (!b) return;
+      var l = b.getAttribute('data-lang');
+      localStorage.setItem(LANG_KEY, l);
+      if (l === LANG) { closeSheet(); return; }
+      location.reload();
+    };
+  }
+  /** Shows names in Malayalam/Hindi when the "name in another language" field has that script. Search still finds both. */
+  function applyScriptNames(d) {
+    var rx = SCRIPT_RX[LANG]; if (!rx) return;
+    (d.people || []).concat(d.pendingAdds || []).forEach(function (p) {
+      if (p.alt_name && rx.test(p.alt_name) && !p.name_en) { p.name_en = p.name; p.name = p.alt_name; p.alt_name = p.name_en; }
+    });
+  }
+  /** The edit form always works with the name as stored (English first). */
+  function storedView(p) {
+    if (!p || !p.name_en) return p;
+    var c = {}; Object.keys(p).forEach(function (k) { c[k] = p[k]; });
+    c.alt_name = p.name; c.name = p.name_en; delete c.name_en;
+    return c;
+  }
+  /** "See translation" link for text written by the family, shown when it is in a different script from the chosen language. */
+  function needsTranslation(text) {
+    text = String(text || '');
+    if (!/[A-Za-z\u0900-\u097F\u0C80-\u0CFF\u0D00-\u0D7F]/.test(text)) return false;
+    var lang = LANG || 'en';
+    if (lang === 'en') return SCRIPT_RX.ml.test(text) || SCRIPT_RX.hi.test(text) || SCRIPT_RX.kn.test(text);
+    return !SCRIPT_RX[lang].test(text);
+  }
+  function trButton(text) { return needsTranslation(text) ? '<button type="button" class="link small tr-btn" data-tr>See translation</button>' : ''; }
+  var trCache = {};
+  function toggleTranslation(btn) {
+    var box = btn.previousElementSibling; if (!box) return;
+    if (box.getAttribute('data-orig') !== null) {
+      box.textContent = box.getAttribute('data-orig'); box.removeAttribute('data-orig');
+      btn.textContent = trText('See translation'); return;
+    }
+    var orig = box.textContent, to = LANG || 'en', key = to + '|' + orig;
+    var done = function (t) { box.setAttribute('data-orig', orig); box.textContent = t; btn.textContent = trText('Show original'); btn.disabled = false; };
+    if (trCache[key]) { done(trCache[key]); return; }
+    btn.disabled = true; btn.textContent = trText('Translating…');
+    api('translate', { text: orig, to: to }).then(function (r) { trCache[key] = r.text; done(r.text); })
+      .catch(function (e) { btn.disabled = false; btn.textContent = trText('See translation'); toast(e.message, true); });
+  }
+
+  /* ------------------------------ memories (family feed) ------------------------------ */
+  var ME_KEY = 'ft_me_person_v1', LIKES_KEY = 'ft_likes_v1';
+  S.memories = []; S.memById = {}; S.memOf = {}; S.memLimit = 20;
+
+  function mePerson() { try { return JSON.parse(localStorage.getItem(ME_KEY) || '{}'); } catch (e) { return {}; } }
+  function setMePerson(id, name) { if (id || name) localStorage.setItem(ME_KEY, JSON.stringify({ id: id || '', name: name || '' })); }
+  function likedSet() { try { return JSON.parse(localStorage.getItem(LIKES_KEY) || '{}'); } catch (e) { return {}; } }
+  function personName(id, fallback) {
+    if (S.byId[id]) return S.byId[id].name;
+    if (S.pendingById[id]) return S.pendingById[id].name;
+    return fallback || '';
+  }
+  function avatarHtml(id, name) {
+    var p = S.byId[id];
+    if (p && /^https:\/\//i.test(p.photo_url || '')) return '<span class="av"><img src="' + esc(p.photo_url) + '" alt="" loading="lazy" referrerpolicy="no-referrer"></span>';
+    return '<span class="av">' + esc((String(name || '?').trim().charAt(0) || '?').toUpperCase()) + '</span>';
+  }
+
+  /** Builds lookups: memory by id, and the memories each person is in (tagged) or posted. */
+  function indexMemories(d) {
+    S.memories = (d.memories || []).map(function (m) { m.tagged_ids = m.tagged_ids || []; return m; });
+    S.memById = {}; S.memOf = {};
+    S.memories.forEach(function (m) {
+      S.memById[m.id] = m;
+      var ids = m.tagged_ids.slice();
+      if (m.uploader_id && ids.indexOf(m.uploader_id) === -1) ids.push(m.uploader_id);
+      ids.forEach(function (pid) { (S.memOf[pid] = S.memOf[pid] || []).push(m.id); });
+    });
+    // "who am I" was saved while I was waiting for approval: switch to my real id once approved
+    var me = mePerson();
+    if (me.id && !S.byId[me.id] && !S.pendingById[me.id] && me.name) {
+      var hits = d.people.filter(function (p) { return norm(p.name) === norm(me.name); });
+      if (hits.length === 1) setMePerson(hits[0].id, hits[0].name);
+    }
+  }
+
+  function memCardHtml(m, full) {
+    var up = personName(m.uploader_id, m.uploader_name);
+    var liked = !!likedSet()[m.id];
+    var tags = m.tagged_ids.filter(function (t) { return S.byId[t] || S.pendingById[t]; });
+    var when = [fmtDate(m.created_at)];
+    if (m.memory_date) when.push('🗓 ' + m.memory_date);
+    if (m.place) when.push('📍 ' + m.place);
+    return '<article class="mem' + (full ? ' mem-full' : '') + '" data-mem="' + esc(m.id) + '">' +
+      '<div class="mem-head">' + avatarHtml(m.uploader_id, up) + '<div style="min-width:0">' +
+        (S.byId[m.uploader_id] ? '<button class="link" data-open="' + esc(m.uploader_id) + '">' + esc(up) + '</button>' : '<b>' + esc(up) + '</b>') +
+        '<div class="muted small">' + esc(when.join(' · ')) + '</div></div></div>' +
+      '<button class="mem-photo" data-mem-open="' + esc(m.id) + '" aria-label="Open memory"><img src="' + esc(full ? m.photo_url : (m.thumb_url || m.photo_url)) + '" alt="' + esc(m.caption) + '" loading="lazy" referrerpolicy="no-referrer"></button>' +
+      '<div class="mem-cap">' + esc(m.caption) + '</div>' + trButton(m.caption) +
+      (tags.length ? '<div class="mem-tags"><span class="muted">With</span>' + tags.map(function (t) {
+        return S.byId[t] ? '<button class="pchip" data-open="' + esc(t) + '">' + esc(S.byId[t].name) + '</button>' : '<span class="pchip">' + esc(S.pendingById[t].name) + '</span>';
+      }).join('') + '</div>' : '') +
+      '<div class="mem-bar">' +
+        '<button data-like="' + esc(m.id) + '" class="' + (liked ? 'liked' : '') + '">' + (liked ? '❤️' : '🤍') + ' <span>' + esc(m.likes || 0) + '</span></button>' +
+        '<button data-mem-open="' + esc(m.id) + '">💬 ' + esc(m.comment_count || 0) + '</button>' +
+        '<button data-mem-share="' + esc(m.id) + '">↗ Share</button>' +
+      '</div></article>';
+  }
+
+  function renderMemories() {
+    var host = $('#memFeed'); if (!host) return;
+    var list = S.memories || [];
+    if (!list.length) {
+      host.innerHTML = '<div class="empty">No memories yet.<br>Be the first: share an old family photo and a few words about it. 📷</div>';
+      show('#memMore', false); return;
+    }
+    host.innerHTML = list.slice(0, S.memLimit).map(function (m) { return memCardHtml(m); }).join('');
+    show('#memMore', list.length > S.memLimit);
+  }
+
+  /** Clicks on like / share / open inside the feed, profile, Mine list or the memory sheet. Returns true when handled. */
+  function memClick(e) {
+    var b = e.target.closest('[data-tr]');
+    if (b) { toggleTranslation(b); return true; }
+    b = e.target.closest('[data-like]');
+    if (b) { toggleLike(b.getAttribute('data-like')); return true; }
+    b = e.target.closest('[data-mem-share]');
+    if (b) { shareMemory(b.getAttribute('data-mem-share')); return true; }
+    b = e.target.closest('[data-mem-open]');
+    if (b && !e.target.closest('#sheet')) { openMemory(b.getAttribute('data-mem-open')); return true; }
+    return false;
+  }
+
+  function toggleLike(id) {
+    var m = S.memById[id]; if (!m) return;
+    var set = likedSet(), on = !set[id];
+    var paint = function () {
+      $$('[data-like="' + id + '"]').forEach(function (btn) {
+        btn.classList.toggle('liked', !!likedSet()[id]);
+        btn.innerHTML = (likedSet()[id] ? '❤️' : '🤍') + ' <span>' + esc(m.likes || 0) + '</span>';
+      });
+    };
+    var save = function (v) { var st = likedSet(); if (v) st[id] = 1; else delete st[id]; localStorage.setItem(LIKES_KEY, JSON.stringify(st)); };
+    save(on); m.likes = Math.max(0, (m.likes || 0) + (on ? 1 : -1)); paint();
+    api('likeMemory', { id: id, delta: on ? 1 : -1 }).then(function (r) { m.likes = r.likes; paint(); })
+      .catch(function (er) { save(!on); m.likes = Math.max(0, m.likes + (on ? -1 : 1)); paint(); toast(er.message, true); });
+  }
+
+  function shareMemory(id) {
+    var m = S.memById[id]; if (!m) return;
+    var url = location.origin + location.pathname + '#m=' + encodeURIComponent(id);
+    var text = 'A family memory: ' + String(m.caption).slice(0, 80);
+    if (navigator.share) { navigator.share({ title: text, url: url }).catch(function () { /* cancelled */ }); return; }
+    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { toast('Link copied. Paste it in WhatsApp.'); }, function () { prompt('Copy this link:', url); });
+  }
+
+  /** "Who are you?" box: pick your name from the tree, or add yourself (that goes to the admin like any new person). */
+  function whoBox(host, opts) {
+    var me = mePerson();
+    var cur = me.id && (S.byId[me.id] || S.pendingById[me.id]) ? me.id : '';
+    host.innerHTML = '<div class="who-pick"></div>' +
+      '<button type="button" class="link small" data-add-me style="margin-top:6px">My name is not in the list: add me</button>';
+    var pk = personPicker($('.who-pick', host), {
+      placeholder: 'Search your name…', includePending: true, value: cur,
+      onChange: function (v) { if (v) setMePerson(v, personName(v)); if (opts.onChange) opts.onChange(v); }
+    });
+    $('[data-add-me]', host).onclick = function () { if (opts.onAddMe) opts.onAddMe(); };
+    return pk;
+  }
+
+  /** Opens the add-person form for "add me", then comes back to where the person was. */
+  function addMeThen(back) {
+    toast('Add yourself first. You can come straight back.');
+    var go = function (id, name) { if (id) setMePerson(id, name || personName(id)); back(); };
+    openForm('add', {
+      title: 'Add yourself to the family tree',
+      onPickExisting: function (id) { go(id); },
+      onDone: function (res, name) { go(res && (res.autoApproved ? res.result_id : res.id), name); }
+    });
+  }
+
+  /** Share a memory: photo + a few words + who is in it + who is posting. draft keeps what was typed while adding yourself. */
+  function openMemoryForm(draft) {
+    draft = draft || {};
+    var d = { photo: draft.photo || '', caption: draft.caption || '', tags: (draft.tags || []).slice(), date: draft.date || '', place: draft.place || '', uploader: '' };
+    var html = '<h2 style="margin:0 36px 4px 0">Share a memory</h2>' +
+      '<p class="muted small">' + (S.me && S.me.isAdmin ? 'You are the admin: it is posted straight away.' : (S.data && S.data.memoriesNeedApproval) ? 'The admin takes a quick look, then everyone in the family can see it.' : 'It is posted straight away for the whole family to see.') + '</p>' +
+      '<form id="mf" novalidate>' +
+      '<label>Photo *</label><label class="mem-prev" id="mPrev">' + (d.photo ? '<img src="' + esc(d.photo) + '" alt="">' : '<span style="font-size:34px">📷</span><span>Tap to choose or take a photo</span>') +
+        '<input id="mFile" type="file" accept="image/*" hidden></label>' +
+      '<div class="muted small" id="mInfo"></div>' +
+      '<label>Who is uploading? *</label><div id="mWho"></div>' +
+      '<label>A few words about this memory *</label><textarea name="caption" rows="3" maxlength="1000" placeholder="e.g. Uppa and Umma at the Eid gathering in our old house, 1998">' + esc(d.caption) + '</textarea>' +
+      '<label>Who is in this photo? (tag them)</label><div id="mTags" class="chips"></div><div id="mTagHost"></div><div id="mTagSugg" class="chips"></div>' +
+      '<div class="grid2"><div><label>When (optional)</label><input name="mdate" placeholder="1998 or 1998-06-14" value="' + esc(d.date) + '"></div>' +
+      '<div><label>Where (optional)</label><input name="mplace" placeholder="Town / house" value="' + esc(d.place) + '"></div></div>' +
+      '<div id="mErr" class="error small"></div>' +
+      '<div class="actions"><button class="btn ok" type="submit">' + (S.me && S.me.isAdmin ? 'Post' : 'Send') + '</button><button class="btn ghost" type="button" data-close>Cancel</button></div>' +
+      '</form>';
+    openSheet(html);
+    var form = $('#mf');
+    var keep = function () { d.caption = form.caption.value; d.date = form.mdate.value; d.place = form.mplace.value; return d; };
+
+    // photo: shrunk on the phone before upload (keeps the site fast and the upload small)
+    $('#mPrev').addEventListener('change', function (e) {
+      var f = e.target.files && e.target.files[0]; if (!f) return;
+      $('#mInfo').textContent = 'Preparing photo…';
+      shrinkImage(f, 1600, 0.85).then(function (data) {
+        d.photo = data;
+        $('#mPrev').innerHTML = '<img src="' + data + '" alt=""><input id="mFile" type="file" accept="image/*" hidden>';
+        $('#mInfo').textContent = 'Tap the photo to change it.';
+      }).catch(function () { $('#mInfo').textContent = 'That file could not be read. Please choose a photo (JPG or PNG).'; });
+    });
+
+    // who is uploading
+    var me = mePerson();
+    d.uploader = me.id && (S.byId[me.id] || S.pendingById[me.id]) ? me.id : '';
+    whoBox($('#mWho'), {
+      onChange: function (v) { d.uploader = v; renderSugg(); },
+      onAddMe: function () { keep(); addMeThen(function () { openMemoryForm(d); }); }
+    });
+
+    // tags
+    function renderTags() {
+      $('#mTags').innerHTML = d.tags.map(function (t) { return '<button type="button" class="pchip on" data-untag="' + esc(t) + '">' + esc(personName(t, '?')) + ' ✕</button>'; }).join('');
+      personPicker($('#mTagHost'), {
+        placeholder: d.tags.length ? 'Tag someone else…' : 'Search a name to tag…', includePending: true, exclude: d.tags,
+        onChange: function (v) {
+          if (!v) return;
+          if (d.tags.indexOf(v) === -1 && d.tags.length < 40) d.tags.push(v);
+          renderTags(); renderSugg();
+          setTimeout(function () { var i = $('#mTagHost input'); if (i) i.focus(); }, 0);
+        }
+      });
+    }
+    // one-tap tags: the uploader and their close family
+    function renderSugg() {
+      var u = d.uploader, out = [];
+      var add = function (id) { if (id && S.byId[id] && out.indexOf(id) === -1 && d.tags.indexOf(id) === -1) out.push(id); };
+      if (u) {
+        add(u);
+        var p = S.byId[u];
+        if (p) {
+          (S.unionsOf[u] || []).forEach(function (x) { add(x.spouseId); });
+          (S.childrenOf[u] || []).forEach(add);
+          add(p.father_id); add(p.mother_id);
+          var sib = siblingsOf(p); sib.full.forEach(add);
+        }
+      }
+      $('#mTagSugg').innerHTML = out.length ? '<span class="muted small">Quick tag:</span>' + out.slice(0, 10).map(function (id) { return '<button type="button" class="pchip" data-tag="' + esc(id) + '">＋ ' + esc(id === u ? 'Me (' + S.byId[id].name + ')' : S.byId[id].name) + '</button>'; }).join('') : '';
+    }
+    renderTags(); renderSugg();
+
+    $('#sheetContent').onclick = function (e) {
+      var t = e.target.closest('[data-tag]');
+      if (t) { var id = t.getAttribute('data-tag'); if (d.tags.indexOf(id) === -1) d.tags.push(id); renderTags(); renderSugg(); return; }
+      var ut = e.target.closest('[data-untag]');
+      if (ut) { var rid = ut.getAttribute('data-untag'); d.tags = d.tags.filter(function (x) { return x !== rid; }); renderTags(); renderSugg(); }
+    };
+
+    form.onsubmit = function (e) {
+      e.preventDefault();
+      keep();
+      var err = $('#mErr'); err.textContent = '';
+      if (!d.photo) { err.textContent = 'Please choose a photo.'; return; }
+      if (!d.uploader) { err.textContent = 'Please choose who is uploading (your own name). Not in the list? Tap "add me".'; return; }
+      if (!d.caption.trim()) { err.textContent = 'Please write a few words about this memory.'; form.caption.focus(); return; }
+      var upName = personName(d.uploader, mePerson().name);
+      setMePerson(d.uploader, upName);
+      busy(true, 'Uploading photo…');
+      api('submitMemory', {
+        memory: { uploader_id: d.uploader, uploader_name: upName, caption: d.caption.trim(), tagged_ids: d.tags, memory_date: d.date.trim(), place: d.place.trim() },
+        photo_data: d.photo
+      }).then(function (r) {
+        rememberId(r.id);
+        closeSheet();
+        toast(r.status === 'approved' ? 'Shared with the family! 🎉' : 'Sent! It will appear in Memories once the admin approves it.');
+        return load().then(function () { switchTab('memories'); });
+      }).catch(function (er) { err.textContent = er.message; }).finally(function () { busy(false); });
+    };
+  }
+
+  /** One memory with its comments. */
+  function openMemory(id) {
+    var m = S.memById[id];
+    if (!m) { toast('This memory is not available (it may still be waiting for approval).', true); return; }
+    var isAdmin = S.me && S.me.isAdmin;
+    var html = memCardHtml(m, true) +
+      '<div class="small" style="margin:-6px 0 8px"><a href="' + esc(m.photo_url) + '" target="_blank" rel="noopener" referrerpolicy="no-referrer">Open full-size photo ↗</a></div>' +
+      (isAdmin ? '<div class="actions" style="margin-top:0"><button class="btn small danger" data-mem-hide>Remove this memory</button></div>' : '') +
+      '<h3 style="margin:14px 0 4px">Comments</h3><div id="mComments" class="muted small">Loading…</div>' +
+      '<div style="margin-top:10px"><div id="cWho"></div>' +
+      '<textarea id="cText" rows="2" maxlength="600" placeholder="Write a comment…"></textarea>' +
+      '<div id="cErr" class="error small"></div>' +
+      '<div class="actions" style="margin-top:6px"><button class="btn" id="cSend">Post comment</button></div></div>';
+    openSheet(html);
+    if (!/^#m=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search + '#m=' + encodeURIComponent(id));
+
+    function renderWho() {
+      var me = mePerson();
+      var known = me.id && (S.byId[me.id] || S.pendingById[me.id]);
+      if (known || me.name) {
+        $('#cWho').innerHTML = '<div class="small muted">Commenting as <b>' + esc(personName(me.id, me.name)) + '</b> · <button type="button" class="link small" data-who-change>not you?</button></div>';
+      } else {
+        $('#cWho').innerHTML = '<label style="margin-top:0">Who are you? *</label><div id="cWhoBox"></div>';
+        whoBox($('#cWhoBox'), {
+          onChange: function (v) { if (v) renderWho(); },
+          onAddMe: function () { var txt = $('#cText').value; addMeThen(function () { openMemory(id); var t = $('#cText'); if (t) t.value = txt; }); }
+        });
+      }
+    }
+    function loadComments() {
+      api('getMemory', { id: id }).then(function (r) {
+        var host = $('#mComments'); if (!host) return;
+        m.likes = r.likes; m.comment_count = r.comments.length;
+        $$('[data-mem-open="' + id + '"]').forEach(function (b) { if (/^💬/.test(b.textContent)) b.textContent = '💬 ' + r.comments.length; });
+        host.classList.remove('muted', 'small');
+        host.innerHTML = r.comments.length ? r.comments.map(function (c) {
+          return '<div class="cmt">' + (isAdmin ? '<button class="x" data-c-hide="' + esc(c.id) + '">Hide</button>' : '') +
+            '<b>' + esc(personName(c.author_id, c.author_name)) + '</b> <span class="muted small">' + esc(fmtDate(c.created_at)) + '</span><div class="t">' + esc(c.text) + '</div>' + trButton(c.text) + '</div>';
+        }).join('') : '<div class="muted small">No comments yet. Say something nice!</div>';
+      }).catch(function (e) { var host = $('#mComments'); if (host) host.innerHTML = '<span class="error">' + esc(e.message) + '</span>'; });
+    }
+    renderWho(); loadComments();
+
+    $('#sheetContent').onclick = function (e) {
+      if (memClick(e)) return;
+      var o = e.target.closest('[data-open]');
+      if (o) { openPerson(o.getAttribute('data-open')); return; }
+      if (e.target.closest('[data-who-change]')) { localStorage.removeItem(ME_KEY); renderWho(); return; }
+      var ch = e.target.closest('[data-c-hide]');
+      if (ch) {
+        if (!confirm('Hide this comment?')) return;
+        api('adminHideComment', { id: ch.getAttribute('data-c-hide') }).then(function () { toast('Comment hidden.'); loadComments(); }).catch(function (er) { toast(er.message, true); });
+        return;
+      }
+      if (e.target.closest('[data-mem-hide]')) {
+        if (!confirm('Remove this memory for everyone? The photo is moved to the Drive bin.')) return;
+        busy(true, 'Removing…');
+        api('adminDecideMemory', { id: id, decision: 'hide' }).then(function () { closeSheet(); toast('Memory removed.'); return load(); })
+          .catch(function (er) { toast(er.message, true); }).finally(function () { busy(false); });
+        return;
+      }
+      if (e.target.closest('#cSend')) {
+        var err = $('#cErr'); err.textContent = '';
+        var text = $('#cText').value.trim();
+        var me = mePerson();
+        if (!me.id && !me.name) { err.textContent = 'Please choose who you are first.'; return; }
+        if (!text) { err.textContent = 'Please write a comment.'; return; }
+        var btn = $('#cSend'); btn.disabled = true;
+        api('addComment', { comment: { memory_id: id, author_id: me.id || '', author_name: personName(me.id, me.name), text: text } })
+          .then(function () { $('#cText').value = ''; loadComments(); })
+          .catch(function (er) { err.textContent = er.message; })
+          .finally(function () { btn.disabled = false; });
+      }
+    };
+  }
+
+  /* admin: memories waiting for approval (shown above the tree changes) */
+  function renderMemoryQueue() {
+    var host = $('#admin-memq');
+    api('adminMemoryQueue').then(function (list) {
+      if (S.data) S.data.pendingMemoryCount = list.length;
+      setBadge('#adminBadge', (S.adminReqCount || 0) + list.length);
+      if (!list.length) { host.innerHTML = ''; return; }
+      host.innerHTML = '<h3 style="margin:4px 0 8px">📸 Memories waiting (' + list.length + ')</h3>' + list.map(function (m) {
+        var tags = (m.tagged_ids || []).map(function (t) { return personName(t, ''); }).filter(String);
+        return '<div class="req" data-mid="' + esc(m.id) + '">' +
+          '<div class="who">From <b>' + esc(personName(m.uploader_id, m.uploader_name)) + '</b> · ' + esc(fmtDate(m.created_at)) +
+            (m.memory_date ? ' · 🗓 ' + esc(m.memory_date) : '') + (m.place ? ' · 📍 ' + esc(m.place) : '') + '</div>' +
+          '<img class="memq-img" src="' + esc(m.photo_url) + '" alt="" referrerpolicy="no-referrer">' +
+          '<div class="mem-cap" style="padding:0 0 6px">' + esc(m.caption) + '</div>' +
+          (tags.length ? '<div class="small">With: ' + esc(tags.join(', ')) + '</div>' : '') +
+          '<input class="note" placeholder="Note to the sender (optional, shown to them)">' +
+          '<div class="actions"><button class="btn ok" data-mdec="approve">Approve</button><button class="btn danger" data-mdec="reject">Reject</button></div></div>';
+      }).join('');
+    }).catch(function (e) { host.innerHTML = '<div class="empty error">' + esc(e.message) + '</div>'; });
+  }
+
+  function adminDecideMemory(card, decision) {
+    var id = card.getAttribute('data-mid');
+    var note = $('.note', card).value.trim();
+    $$('button', card).forEach(function (b) { b.disabled = true; });
+    api('adminDecideMemory', { id: id, decision: decision, note: note }).then(function () {
+      card.remove();
+      toast(decision === 'approve' ? 'Memory posted to the family feed.' : 'Memory rejected.');
+      if (!$('#admin-memq .req')) $('#admin-memq').innerHTML = '';
+      load();
+    }).catch(function (e) { $$('button', card).forEach(function (b) { b.disabled = false; }); toast(e.message, true); });
+  }
+
+
   function switchTab(tab) {
     S.tab = tab;
     $$('.bottomnav button').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === tab); });
-    ['tree', 'people', 'stats', 'mine', 'admin'].forEach(function (t) { show('#tab-' + t, t === tab); });
+    ['tree', 'memories', 'people', 'stats', 'mine', 'admin'].forEach(function (t) { show('#tab-' + t, t === tab); });
+    $('#fab').textContent = tab === 'memories' ? '📷' : '＋';
+    $('#fab').setAttribute('aria-label', tab === 'memories' ? 'Share a memory' : 'Add a person');
+    if (tab === 'memories') renderMemories();
     if (tab === 'people') renderPeople();
     if (tab === 'stats') renderStats();
     if (tab === 'mine') renderMine();
@@ -1368,6 +2494,7 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
   function setAdminSeg(a) {
     $$('#adminSeg button').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-a') === a); });
     ['queue', 'tools', 'history'].forEach(function (x) { show('#admin-' + x, x === a); });
+    show('#admin-memq', a === 'queue');
     if (a === 'queue') renderAdminQueue();
     if (a === 'tools') renderAdminTools();
     if (a === 'history') renderHistory();
@@ -1376,9 +2503,18 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
   function wire() {
     $$('.bottomnav button').forEach(function (b) { b.onclick = function () { switchTab(b.getAttribute('data-tab')); }; });
     $$('#adminSeg button').forEach(function (b) { b.onclick = function () { setAdminSeg(b.getAttribute('data-a')); }; });
-    $('#fab').onclick = function () { openForm('add', {}); };
+    $('#fab').onclick = function () { if (S.tab === 'memories') openMemoryForm(); else openForm('add', {}); };
+    $('#memShareBtn').onclick = function () { openMemoryForm(); };
+    $('#memMore').onclick = function () { S.memLimit += 20; renderMemories(); };
+    document.addEventListener('click', function (e) { if (e.target.closest('main')) memClick(e); });
+    $('#admin-memq').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-mdec]');
+      if (b) adminDecideMemory(b.closest('.req'), b.getAttribute('data-mdec'));
+    });
     $('#refreshBtn').onclick = function () { busy(true, 'Refreshing…'); load().finally(function () { busy(false); if (S.tab === 'mine') renderMine(); if (S.tab === 'admin') setAdminSeg('queue'); }); };
     $('#meBtn').onclick = adminSheet;
+    $('#langBtn').textContent = '🌐 ' + langShort();
+    $('#langBtn').onclick = function () { openLangSheet(false); };
     $('#toRootBtn').onclick = function () { focusTree(defaultRoot()); };
     var zoom = function (k) { try { if (S.chart) f3.handlers.manualZoom({ amount: k, svg: S.chart.svg }); } catch (e) { console.warn(e); } };
     $('#zoomIn').onclick = function () { zoom(1.3); };
@@ -1438,9 +2574,9 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
   }
 
   // exposed for automated tests only
-  window.__ft = { toGedcom: toGedcom, siblingsOf: function (id) { return siblingsOf(S.byId[id]); }, state: S };
+  window.__ft = { toGedcom: toGedcom, siblingsOf: function (id) { return siblingsOf(S.byId[id]); }, state: S, openMemoryForm: openMemoryForm, openMemory: openMemory };
 
-  document.addEventListener('DOMContentLoaded', function () { wire(); boot(); });
+  document.addEventListener('DOMContentLoaded', function () { startTranslator(); wire(); boot(); });
 })();
 
   </script>
