@@ -373,6 +373,25 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .frel .fl { font-size: 14px; margin-right: 2px; }
 .fchip { border: 1px solid rgba(31,58,95,.18); background: rgba(255,255,255,.75); color: var(--brand); border-radius: 999px; padding: 3px 9px; font: inherit; font-size: 13px; cursor: pointer; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fhint { font-size: 12px; color: var(--brand-2); margin-top: 8px; font-weight: 600; }
+/* Organised focus card */
+.nfocus { display: block; padding: 14px; }
+.nfocus .fhead { display: flex; gap: 14px; align-items: center; }
+.nfocus .fhead .nt { min-width: 0; flex: 1; }
+.nfocus .fhead h2 { font-size: 22px; }
+.nfocus .falt { font-size: 15px; color: var(--text); margin-top: 2px; }
+.nfocus .fmeta { font-size: 13px; color: var(--muted); margin-top: 3px; line-height: 1.35; overflow-wrap: anywhere; }
+.fstats3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.fst { background: rgba(255,255,255,.7); border-radius: 10px; padding: 6px 4px; text-align: center; min-width: 0; }
+.fst b { display: block; font-size: 16px; }
+.fst span { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fsec { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(31,58,95,.12); }
+.fsl { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+.fsl .cnt { text-transform: none; }
+.fsec .frel { margin-top: 6px; }
+.ffoot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(31,58,95,.12); flex-wrap: wrap; }
+.ffoot .btn { margin: 0; }
+.ffoot .fhint { margin: 0; font-size: 14px; }
+.ncard.add .nt b { white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -2415,6 +2434,11 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   I18N_PATTERNS.unshift([/^Add a brother or sister of (.+)$/, '$1-ന്റെ സഹോദരനെ / സഹോദരിയെ ചേർക്കുക', '$1 का भाई / बहन जोड़ें', '$1 ಅವರ ಸಹೋದರ / ಸಹೋದರಿ ಸೇರಿಸಿ']);
   I18N_PATTERNS.unshift([/^Change photo of (.+)$/, '$1-ന്റെ ഫോട്ടോ മാറ്റുക', '$1 की फ़ोटो बदलें', '$1 ಅವರ ಫೋಟೋ ಬದಲಿಸಿ']);
   I18N_PATTERNS.unshift([/^Add a photo of (.+)$/, '$1-ന്റെ ഫോട്ടോ ചേർക്കുക', '$1 की फ़ोटो जोड़ें', '$1 ಅವರ ಫೋಟೋ ಸೇರಿಸಿ']);
+  [
+   ["Spouse", "ജീവിതപങ്കാളി", "जीवनसाथी", "ಸಂಗಾತಿ"],
+   ["Spouses", "ജീവിതപങ്കാളികൾ", "जीवनसाथी", "ಸಂಗಾತಿಗಳು"],
+   ["Full details ›", "മുഴുവൻ വിവരങ്ങൾ ›", "पूरी जानकारी ›", "ಪೂರ್ಣ ವಿವರ ›"]
+  ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
   // small pieces used inside longer lines
   I18N_WORDS['child of'] = ['മാതാപിതാക്കൾ:', 'माता-पिता:', 'ಪೋಷಕರು:'];
   I18N_WORDS['b.'] = ['ജ.', 'जन्म', 'ಜನನ'];
@@ -3405,23 +3429,31 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     var img = /^https:\/\//i.test(p.photo_url || '') ? '<img src="' + esc(p.photo_url) + '" alt="" referrerpolicy="no-referrer">' : esc((p.name || '?').trim().charAt(0).toUpperCase());
     var chip = function (c) { return '<button type="button" class="fchip no-tr" data-nav="' + esc(c) + '">' + esc(S.byId[c].name) + '</button>'; };
     var spIds = unions.map(function (u) { return u.spouseId; }).filter(function (x) { return S.byId[x]; });
-    // the whole card opens the full details; buttons and name chips inside it do their own thing
+    // Organised card: [photo | name, dates, place] on top, then full-width rows: counts, spouse(s), children, actions.
+    // The whole card opens the full details; buttons and name chips inside it do their own thing.
+    var hasPh = /^https:\/\//i.test(p.photo_url || '');
+    var stat = function (icon, n, label) { return '<div class="fst"><b class="no-tr">' + icon + ' ' + n + '</b><span>' + esc(label) + '</span></div>'; };
     html += '<div class="nfocus ' + (p.gender === 'female' ? 'g-f' : 'g-m') + '" data-nav-act="details" role="button" tabindex="0" aria-label="Open full details">' +
-      '<button type="button" class="av big ph-tap" data-nav-act="photo" aria-label="Change photo">' + img + '<span class="ph-edit">' + (/^https:\/\//i.test(p.photo_url || '') ? '✎' : '📷') + '</span></button>' +
-      '<div class="nt"><h2 class="no-tr">' + esc(p.name) + (isDeceased(p) ? ' †' : '') + '</h2>' +
-      '<div class="muted small">' + esc([lifeText(p), p.place].filter(String).join(' · ')) + (S.gen[id] ? ' · ' + esc(trText('Generation ' + S.gen[id])) : '') + '</div>' +
-      '<div class="fstats no-tr">👶 ' + kids.length + ' · 💍 ' + unions.length + (memN ? ' · 📷 ' + memN : '') + '</div>' +
-      (spIds.length ? '<div class="frel"><span class="fl">💍</span>' + spIds.map(chip).join('') + '</div>' : '') +
-      (kids.length ? '<div class="frel"><span class="fl">👶</span>' + kids.slice(0, 8).map(chip).join('') + (kids.length > 8 ? '<span class="muted small no-tr">+' + (kids.length - 8) + '</span>' : '') + '</div>' : '') +
-      '<div class="factions"><button type="button" class="btn small light" data-nav-act="memory">' + (isDeceased(p) ? '🕯️ Remember' : '💐 Say something nice') + '</button></div>' +
-      '<div class="fhint">Tap the card for full details ›</div></div></div>';
+      '<div class="fhead">' +
+        '<button type="button" class="av big ph-tap" data-nav-act="photo" aria-label="Change photo">' + img + '<span class="ph-edit">' + (hasPh ? '✎' : '📷') + '</span></button>' +
+        '<div class="nt"><h2 class="no-tr">' + esc(p.name) + (isDeceased(p) ? ' †' : '') + '</h2>' +
+          (p.alt_name && p.alt_name !== p.name ? '<div class="falt no-tr">' + esc(p.alt_name) + '</div>' : '') +
+          '<div class="fmeta">' + esc(lifeText(p)) + (S.gen[id] ? ' · ' + esc(trText('Generation ' + S.gen[id])) : '') + '</div>' +
+          (p.place ? '<div class="fmeta no-tr">📍 ' + esc(p.place) + '</div>' : '') +
+        '</div></div>' +
+      '<div class="fstats3">' + stat('👶', kids.length, 'Children') + stat('💍', unions.length, 'Marriages') + stat('📷', memN, 'Memories') + '</div>' +
+      (spIds.length ? '<div class="fsec"><div class="fsl">💍 <span>' + (spIds.length > 1 ? 'Spouses' : 'Spouse') + '</span></div><div class="frel">' + spIds.map(chip).join('') + '</div></div>' : '') +
+      (kids.length ? '<div class="fsec"><div class="fsl">👶 <span>Children</span> <span class="cnt no-tr">' + kids.length + '</span></div><div class="frel">' + kids.slice(0, 12).map(chip).join('') + (kids.length > 12 ? '<span class="muted small no-tr">+' + (kids.length - 12) + '</span>' : '') + '</div></div>' : '') +
+      '<div class="ffoot"><button type="button" class="btn small light" data-nav-act="memory">' + (isDeceased(p) ? '🕯️ Remember' : '💐 Say something nice') + '</button>' +
+        '<span class="fhint">Full details ›</span></div></div>';
 
     // brothers & sisters
     var sib = siblingsOf(p);
     var sibs = sib.full.concat(sib.half.map(function (h) { return h.id; }));
-    html += '<div class="nsec"><div class="nh">Brothers & sisters <span class="cnt">' + sibs.length + '</span></div><div class="nrow scroll">' +
-      sibs.map(function (s) { return navCard(s, sib.half.some(function (h) { return h.id === s; }) ? esc(trText('Half')) : ''); }).join('') +
-      addCard('＋ Add brother / sister', 'addsibling') + '</div></div>';
+    html += '<div class="nsec"><div class="nh">Brothers & sisters <span class="cnt">' + sibs.length + '</span></div>' + (sibs.length
+      ? '<div class="nrow scroll">' + sibs.map(function (s) { return navCard(s, sib.half.some(function (h) { return h.id === s; }) ? esc(trText('Half')) : ''); }).join('') +
+        addCard('＋ Add brother / sister', 'addsibling') + '</div>'
+      : '<div class="ngrid one">' + addCard('＋ Add brother / sister', 'addsibling') + '</div>') + '</div>';
 
     // each marriage with its own children
     var shown = {};
