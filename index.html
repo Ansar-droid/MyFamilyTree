@@ -299,7 +299,68 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
 .f3 .link { stroke: #94a3b8 !important; stroke-width: 1.5px; }
 .f3 .link.f3-path-to-main { stroke: var(--brand-2) !important; stroke-width: 2.5px; }
 
-  </style>
+  /* Profile photo cropper (round frame) */
+.crop-ov { position: fixed; inset: 0; z-index: 80; background: rgba(10,16,26,.78); display: flex; align-items: center; justify-content: center; padding: 12px; }
+.crop-box { background: #fff; border-radius: 16px; padding: 14px; width: min(400px, 100%); max-height: 100%; overflow: auto; box-shadow: 0 10px 40px rgba(0,0,0,.35); }
+.crop-box h3 { margin: 0 0 4px; font-size: 17px; }
+.crop-tip { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+.crop-stage { position: relative; width: min(100%, 52vh); aspect-ratio: 1 / 1; margin: 0 auto; border-radius: 12px; overflow: hidden; touch-action: none; cursor: grab; background: #222; user-select: none; -webkit-user-select: none; }
+.crop-stage:active { cursor: grabbing; }
+.crop-cv { width: 100%; height: 100%; display: block; }
+.crop-ring { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 999px rgba(0,0,0,.55); border: 3px solid #fff; pointer-events: none; }
+.crop-zoom { display: flex; align-items: center; gap: 8px; margin: 12px 4px 6px; font-weight: 700; color: var(--muted); }
+.crop-zoom input { flex: 1; width: auto; margin: 0; padding: 0; accent-color: var(--brand); height: 28px; }
+.crop-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.crop-acts .btn { margin: 0; }
+/* Clear, round profile photos everywhere: white ring, face-biased framing for older uncropped photos */
+.ph-prev { width: 88px; height: 88px; border: 3px solid #fff; box-shadow: 0 0 0 2px var(--brand-2); }
+.ph-prev img, .av img, .ft-card img, .person-head img { object-position: center 30%; image-rendering: auto; }
+.ft-card img { border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.15); background: #eef2f7; }
+.f3 .card-inner.ft-card img { width: 46px; height: 46px; }
+.person-head img, .person-head .avatar { width: 84px; height: 84px; border: 3px solid #fff; box-shadow: 0 0 0 2px var(--brand-2), 0 2px 8px rgba(0,0,0,.15); flex: 0 0 auto; }
+.av:has(img) { border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.15); }
+.ncard .av { width: 46px; height: 46px; }
+.av.big { width: 84px; height: 84px; }
+.av.big:has(img) { border-width: 3px; box-shadow: 0 0 0 2px var(--brand-2), 0 2px 8px rgba(0,0,0,.15); }
+@media (max-width: 400px) { .av.big, .person-head img, .person-head .avatar { width: 72px; height: 72px; } .ncard .av { width: 42px; height: 42px; } }
+/* Kind words & text memories */
+.invite { margin: 12px 0 4px; padding: 12px 14px; border-radius: 14px; background: linear-gradient(135deg, #fff7e6, #fdeef3); border: 1px solid #f3d9b1; }
+.invite.gone { background: linear-gradient(135deg, #f3f0fa, #eef3fb); border-color: #d9d2ee; }
+.invite .ih { font-weight: 700; font-size: 16px; overflow-wrap: anywhere; }
+.invite p { margin: 4px 0 8px; font-size: 14px; color: #4a5568; }
+.iacts { display: flex; flex-wrap: wrap; gap: 8px; }
+.iacts .btn { margin: 0; }
+.invite-note { margin: 2px 0 8px; color: #4a5568; }
+.kind-seg { display: inline-flex; background: #eef2f7; border-radius: 999px; padding: 3px; gap: 2px; margin-bottom: 6px; max-width: 100%; }
+.kind-seg button { border: 0; background: transparent; padding: 7px 12px; border-radius: 999px; font: inherit; font-size: 14px; cursor: pointer; color: var(--muted); white-space: nowrap; }
+.kind-seg button.on { background: #fff; color: var(--brand); font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.starters { margin: 2px 0 6px; gap: 6px; }
+.starters .pchip { font-size: 13px; }
+.starters .pchip::after { content: " …"; }
+.mem-about { padding: 0 12px 6px; font-size: 14px; color: #4a5568; }
+.mem-quote { display: block; width: calc(100% - 24px); margin: 2px 12px 6px; padding: 18px 16px; border: 0; border-radius: 12px; text-align: left; font: inherit; font-size: 17px; line-height: 1.5; color: #1c2430; white-space: pre-wrap; overflow-wrap: anywhere; background: linear-gradient(135deg, #eef3fb, #f6f1fb); cursor: pointer; position: relative; }
+.mem-quote::before { content: "“"; position: absolute; left: 8px; top: -6px; font-size: 44px; color: rgba(31,58,95,.18); font-family: Georgia, serif; }
+.mem-quote.tribute { background: linear-gradient(135deg, #fff7e6, #fdeef3); }
+div.mem-quote { cursor: auto; }
+.qt { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 6px; box-sizing: border-box; font-size: 11px; line-height: 1.3; color: #1c2430; background: linear-gradient(135deg, #eef3fb, #f6f1fb); text-align: center; overflow: hidden; overflow-wrap: anywhere; }
+.qt.tribute { background: linear-gradient(135deg, #fff7e6, #fdeef3); }
+.pquotes { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+.pquote { display: block; width: 100%; text-align: left; border: 0; border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 14px; background: #f3f6fb; cursor: pointer; color: var(--text); }
+.pquote.tribute { background: #fff4ea; }
+.pquote .qtext { display: block; overflow-wrap: anywhere; }
+.pquote .qtext::before { content: "“"; } .pquote .qtext::after { content: "”"; }
+.pquote .qby { display: block; margin-top: 4px; font-size: 12px; color: var(--muted); }
+/* Profile buttons: tidy 2-column grid that fits narrow phones and large text */
+.actions.pacts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.actions.pacts .btn { width: 100%; margin: 0; padding-left: 8px; padding-right: 8px; white-space: normal; line-height: 1.2; min-height: 44px; }
+.actions.pacts .btn:first-child { grid-column: 1 / -1; }
+/* Phones: use the *visible* screen height so sheets never hide under the browser's address bar */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+.sheet-body { max-height: 92dvh; }
+@media (min-width: 760px) { .sheet-body { max-height: 88dvh; } }
+.mem-full .mem-photo img { max-height: 70dvh; }
+.crop-stage { width: min(100%, 52dvh); }
+</style>
 </head>
 <body>
   <!-- =====================================================================
@@ -920,14 +981,32 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
       html += '</div>';
     }
 
-    var pMems = (S.memOf[id] || []).map(function (mid) { return S.memById[mid]; });
-    html += '<div class="rel-block"><b>📸 Memories' + (pMems.length ? ' (' + pMems.length + ')' : '') + '</b>' +
-      (pMems.length ? '<div class="mem-grid">' + pMems.slice(0, 9).map(function (m) { return '<button class="mem-thumb" data-mem-open="' + esc(m.id) + '" aria-label="Open memory"><img src="' + esc(m.thumb_url || m.photo_url) + '" alt="" loading="lazy" referrerpolicy="no-referrer"></button>'; }).join('') + '</div>' +
-        (pMems.length > 9 ? '<div class="small muted" style="margin-top:4px">and ' + (pMems.length - 9) + ' more in the Memories tab</div>' : '')
-        : '<div class="muted small">No photos with ' + esc(p.name) + ' yet.</div>') + '</div>';
-    html += '<div class="actions">' +
+    var pMems = (S.memOf[id] || []).map(function (mid) { return S.memById[mid]; }).filter(Boolean);
+    var pWords = pMems.filter(function (m) { return !(m.thumb_url || m.photo_url); });
+    var pPics = pMems.filter(function (m) { return m.thumb_url || m.photo_url; });
+    // Invite relatives to remember the person (passed away) or say something nice (living)
+    var gone = isDeceased(p);
+    html += '<div class="invite' + (gone ? ' gone' : '') + '">' +
+      '<div class="ih">' + (gone ? '🕯️ <span>Remember</span> ' : '💐 <span>Say something nice about</span> ') + '<b class="no-tr">' + esc(p.name) + '</b></div>' +
+      '<p>' + (gone
+        ? 'Share a moment, a story, a saying or something you learned. It helps the younger ones know them too.'
+        : 'A good quality, a thank-you, or a happy moment together. A few words are enough; a photo is optional.') + '</p>' +
+      '<div class="iacts">' + (gone
+        ? '<button class="btn small" data-act="memory">🕯️ Share a memory</button><button class="btn small light" data-act="tribute">💐 Write kind words</button>'
+        : '<button class="btn small" data-act="tribute">💐 Write kind words</button><button class="btn small light" data-act="memory">📖 Share a memory</button>') +
+      '</div></div>';
+    html += '<div class="rel-block"><b>📸 Memories &amp; kind words' + (pMems.length ? ' (' + pMems.length + ')' : '') + '</b>';
+    if (!pMems.length) html += '<div class="muted small">Nothing shared yet. Be the first.</div>';
+    if (pWords.length) html += '<div class="pquotes">' + pWords.slice(0, 3).map(function (m) {
+      var t = String(m.caption || '').replace(/\s+/g, ' ');
+      return '<button class="pquote' + (m.kind === 'tribute' ? ' tribute' : '') + '" data-mem-open="' + esc(m.id) + '"><span class="qtext">' + esc(t.length > 160 ? t.slice(0, 158) + '…' : t) + '</span>' +
+        '<span class="qby no-tr">— ' + esc(personName(m.uploader_id, m.uploader_name)) + '</span></button>';
+    }).join('') + (pWords.length > 3 ? '<div class="small muted">and ' + (pWords.length - 3) + ' more in the Memories tab</div>' : '') + '</div>';
+    if (pPics.length) html += '<div class="mem-grid">' + pPics.slice(0, 9).map(function (m) { return '<button class="mem-thumb" data-mem-open="' + esc(m.id) + '" aria-label="Open memory">' + memTileInner(m) + '</button>'; }).join('') + '</div>' +
+      (pPics.length > 9 ? '<div class="small muted" style="margin-top:4px">and ' + (pPics.length - 9) + ' more in the Memories tab</div>' : '');
+    html += '</div>';
+    html += '<div class="actions pacts">' +
       '<button class="btn" data-act="center">Show in tree</button>' +
-      '<button class="btn light" data-act="memory">📷 Share a memory</button>' +
       '<button class="btn light" data-act="edit">✎ Suggest a correction</button>' +
       '<button class="btn light" data-act="addspouse">＋ Add marriage</button>' +
       '<button class="btn light" data-act="addchild">＋ Add child</button>' +
@@ -947,7 +1026,8 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
       if (!a) return;
       var act = a.getAttribute('data-act');
       if (act === 'center') { closeSheet(); focusTree(id); }
-      if (act === 'memory') openMemoryForm({ tags: [id] });
+      if (act === 'memory') openMemoryForm({ about: id, kind: 'memory' });
+      if (act === 'tribute') openMemoryForm({ about: id, kind: 'tribute' });
       if (act === 'edit') openForm('edit', { person: p });
       if (act === 'addspouse') openMarriageForm(p);
       if (act === 'addchild') {
@@ -1130,6 +1210,7 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
       '<label>Photo (optional)</label><div class="photo-pick"><div id="phPrev" class="ph-prev">' + (isEdit && /^https:\/\//i.test(orig.photo_url || '') ? '<img src="' + esc(orig.photo_url) + '" alt="" referrerpolicy="no-referrer">' : '📷') + '</div>' +
       '<div><label class="btn small light ph-btn">Choose / take photo<input id="phFile" type="file" accept="image/*" hidden></label>' +
       '<button type="button" class="link small' + (isEdit && orig.photo_url ? '' : ' hidden') + '" id="phRemove" style="margin-left:8px">Remove photo</button>' +
+      '<button type="button" class="link small hidden" id="phAdjust" style="margin-left:8px">✂️ Adjust crop</button>' +
       '<div class="muted small" id="phInfo">A clear face photo works best. It is resized automatically.</div></div></div>' +
       '<details' + (isEdit && (orig.phone || orig.email || orig.notes) ? ' open' : '') + '><summary class="small muted">Contact and notes</summary>' +
       '<div class="grid2"><div><label>Phone</label><input name="phone" type="tel" value="' + v('phone') + '"></div>' +
@@ -1173,21 +1254,28 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
       value: pre.spouse_id || ''
     });
 
-    // Photo: shrink on the phone before upload (max 600px JPEG) so it is fast on mobile data
-    var photo = { data: '', removed: false };
-    $('#phFile').onchange = function () {
-      var f = this.files && this.files[0];
-      if (!f) return;
-      if (!/^image\//.test(f.type)) { $('#phInfo').textContent = 'Please choose an image file.'; return; }
-      $('#phInfo').textContent = 'Preparing photo…';
-      shrinkImage(f, 600, 0.82).then(function (dataUrl) {
+    // Photo: shrink on the phone (max 1600px), then let the person crop to the face in a round frame (480px square output)
+    var photo = { data: '', removed: false, src: '' };
+    function runCrop() {
+      return cropPhoto(photo.src).then(function (dataUrl) {
+        if (!dataUrl) { if (!photo.data) $('#phInfo').textContent = 'Photo not added.'; return; }
         photo.data = dataUrl; photo.removed = false;
         $('#phPrev').innerHTML = '<img src="' + dataUrl + '" alt="">';
         $('#phInfo').textContent = 'Photo ready (' + Math.round(dataUrl.length * 0.75 / 1024) + ' KB).';
-        show('#phRemove', true);
-      }).catch(function () { $('#phInfo').textContent = 'This photo could not be read. Try another one (JPG or PNG).'; });
+        show('#phRemove', true); show('#phAdjust', true);
+      });
+    }
+    $('#phFile').onchange = function () {
+      var f = this.files && this.files[0];
+      this.value = '';
+      if (!f) return;
+      if (!/^image\//.test(f.type)) { $('#phInfo').textContent = 'Please choose an image file.'; return; }
+      $('#phInfo').textContent = 'Preparing photo…';
+      shrinkImage(f, 1600, 0.9).then(function (big) { photo.src = big; return runCrop(); })
+        .catch(function () { $('#phInfo').textContent = 'This photo could not be read. Try another one (JPG or PNG).'; });
     };
-    $('#phRemove').onclick = function () { photo.data = ''; photo.removed = true; $('#phPrev').textContent = '📷'; $('#phFile').value = ''; show('#phRemove', false); $('#phInfo').textContent = 'Photo will be removed.'; };
+    $('#phAdjust').onclick = function () { if (photo.src) runCrop(); };
+    $('#phRemove').onclick = function () { photo.data = ''; photo.src = ''; photo.removed = true; $('#phPrev').textContent = '📷'; $('#phFile').value = ''; show('#phRemove', false); show('#phAdjust', false); $('#phInfo').textContent = 'Photo will be removed.'; };
 
     // Duplicate guard: "Are you the son of <father>? Then your name is already recorded. Edit it?"
     var dupState = { list: [], answered: false };
@@ -1323,6 +1411,125 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
   }
 
   /** Resize an image file to fit within max x max pixels and return a JPEG data URL. */
+  // ---- Profile photo cropper: round frame, drag to move, pinch / slider to zoom, rotate ----
+  // Returns a Promise of a square 480px JPEG data URL (or null if cancelled).
+  function cropPhoto(srcDataUrl) {
+    return new Promise(function (resolve) {
+      var img = new Image();
+      img.onload = function () { start(img); };
+      img.onerror = function () { resolve(null); };
+      img.src = srcDataUrl;
+
+      function start(raw) {
+        var src = document.createElement('canvas');
+        var rot = 0;
+        function buildSrc() {
+          var w = raw.naturalWidth, h = raw.naturalHeight, side = rot % 180 !== 0;
+          src.width = side ? h : w; src.height = side ? w : h;
+          var c = src.getContext('2d');
+          c.save(); c.translate(src.width / 2, src.height / 2); c.rotate(rot * Math.PI / 180);
+          c.drawImage(raw, -w / 2, -h / 2); c.restore();
+        }
+        buildSrc();
+
+        var ov = document.createElement('div');
+        ov.className = 'crop-ov';
+        ov.innerHTML = '<div class="crop-box" role="dialog" aria-label="Crop to the face">' +
+          '<h3>Crop to the face</h3><p class="crop-tip">Drag to move. Pinch or use the slider to zoom. Keep the face inside the circle.</p>' +
+          '<div class="crop-stage"><canvas class="crop-cv"></canvas><div class="crop-ring"></div></div>' +
+          '<div class="crop-zoom"><span aria-hidden="true">－</span><input type="range" class="crop-range" min="1" max="5" step="0.01" value="1" aria-label="Zoom"><span aria-hidden="true">＋</span></div>' +
+          '<div class="crop-acts"><button type="button" class="btn small light crop-rot">↻ Rotate</button>' +
+          '<button type="button" class="btn small light crop-face hidden">🙂 Find face</button>' +
+          '<span style="flex:1"></span><button type="button" class="btn small light crop-cancel">Cancel</button>' +
+          '<button type="button" class="btn small crop-ok">Use photo</button></div></div>';
+        document.body.appendChild(ov);
+        var stage = ov.querySelector('.crop-stage'), cv = ov.querySelector('.crop-cv'), range = ov.querySelector('.crop-range');
+        var S = 0, zoom = 1, tx = 0, ty = 0, dpr = Math.min(2, window.devicePixelRatio || 1);
+
+        function base() { return S / Math.min(src.width, src.height); }
+        function clamp() {
+          var k = base() * zoom, mx = Math.max(0, (src.width * k - S) / 2), my = Math.max(0, (src.height * k - S) / 2);
+          tx = Math.max(-mx, Math.min(mx, tx)); ty = Math.max(-my, Math.min(my, ty));
+        }
+        function draw() {
+          S = stage.clientWidth || 300;
+          if (cv.width !== Math.round(S * dpr)) { cv.width = cv.height = Math.round(S * dpr); }
+          clamp();
+          var k = base() * zoom, c = cv.getContext('2d');
+          c.setTransform(dpr, 0, 0, dpr, 0, 0);
+          c.fillStyle = '#222'; c.fillRect(0, 0, S, S);
+          c.imageSmoothingQuality = 'high';
+          c.drawImage(src, S / 2 + tx - src.width * k / 2, S / 2 + ty - src.height * k / 2, src.width * k, src.height * k);
+        }
+        function setZoom(z, cx, cy) {
+          z = Math.max(1, Math.min(5, z));
+          // keep the point under the fingers / centre in place while zooming
+          cx = cx == null ? 0 : cx; cy = cy == null ? 0 : cy;
+          tx = cx - (cx - tx) * z / zoom; ty = cy - (cy - ty) * z / zoom;
+          zoom = z; range.value = z; draw();
+        }
+
+        // Drag + pinch with pointer events (works for mouse, touch and pen)
+        var pts = {}, last = null;
+        function rel(e) { var r = stage.getBoundingClientRect(); return { x: e.clientX - r.left - S / 2, y: e.clientY - r.top - S / 2 }; }
+        function pair() { var k = Object.keys(pts); return k.length >= 2 ? [pts[k[0]], pts[k[1]]] : null; }
+        stage.addEventListener('pointerdown', function (e) { stage.setPointerCapture(e.pointerId); pts[e.pointerId] = rel(e); last = null; e.preventDefault(); });
+        stage.addEventListener('pointermove', function (e) {
+          if (!pts[e.pointerId]) return;
+          var prev = pts[e.pointerId], cur = rel(e); pts[e.pointerId] = cur;
+          var p = pair();
+          if (p) {
+            var d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y), mid = { x: (p[0].x + p[1].x) / 2, y: (p[0].y + p[1].y) / 2 };
+            if (last) { tx += mid.x - last.mid.x; ty += mid.y - last.mid.y; setZoom(zoom * d / (last.d || d), mid.x, mid.y); }
+            last = { d: d, mid: mid };
+          } else { tx += cur.x - prev.x; ty += cur.y - prev.y; draw(); }
+          e.preventDefault();
+        });
+        function up(e) { delete pts[e.pointerId]; last = null; }
+        stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+        stage.addEventListener('wheel', function (e) { e.preventDefault(); var r = rel(e); setZoom(zoom * (e.deltaY < 0 ? 1.08 : 1 / 1.08), r.x, r.y); }, { passive: false });
+        range.addEventListener('input', function () { setZoom(parseFloat(range.value)); });
+
+        // Optional: centre on the face automatically where the browser can detect faces (Chrome on Android, etc.)
+        var faceBtn = ov.querySelector('.crop-face');
+        function findFace(manual) {
+          if (!('FaceDetector' in window)) return;
+          try {
+            new window.FaceDetector({ fastMode: true, maxDetectedFaces: 1 }).detect(src).then(function (faces) {
+              if (!faces || !faces.length) { if (manual) ov.querySelector('.crop-tip').textContent = 'No face found. Please move and zoom by hand.'; return; }
+              var b = faces[0].boundingBox, k0 = base();
+              var z = Math.max(1, Math.min(5, (S * 0.55) / (b.width * k0)));
+              zoom = z; range.value = z;
+              var k = k0 * z;
+              tx = (src.width / 2 - (b.x + b.width / 2)) * k;
+              ty = (src.height / 2 - (b.y + b.height / 2)) * k;
+              draw();
+            }).catch(function () {});
+            faceBtn.classList.remove('hidden');
+          } catch (e) {}
+        }
+        faceBtn.onclick = function () { findFace(true); };
+        ov.querySelector('.crop-rot').onclick = function () { rot = (rot + 90) % 360; buildSrc(); zoom = 1; range.value = 1; tx = ty = 0; draw(); };
+
+        function close(val) { window.removeEventListener('resize', draw); ov.remove(); resolve(val); }
+        ov.querySelector('.crop-cancel').onclick = function () { close(null); };
+        ov.addEventListener('click', function (e) { if (e.target === ov) close(null); });
+        ov.querySelector('.crop-ok').onclick = function () {
+          var OUT = 480, k = base() * zoom, out = document.createElement('canvas');
+          out.width = out.height = OUT;
+          var sx = (src.width * k / 2 - tx - S / 2) / k, sy = (src.height * k / 2 - ty - S / 2) / k, sw = S / k;
+          var c = out.getContext('2d');
+          c.fillStyle = '#fff'; c.fillRect(0, 0, OUT, OUT);
+          c.imageSmoothingQuality = 'high';
+          c.drawImage(src, sx, sy, sw, sw, 0, 0, OUT, OUT);
+          close(out.toDataURL('image/jpeg', 0.88));
+        };
+        window.addEventListener('resize', draw);
+        requestAnimationFrame(function () { draw(); findFace(false); });
+      }
+    });
+  }
+
   function shrinkImage(file, max, quality) {
     return new Promise(function (resolve, reject) {
       var url = URL.createObjectURL(file);
@@ -1603,6 +1810,14 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
     // tree
     'Top': ['മുകളിൽ', 'ऊपर'],
     'Go to the oldest ancestor': ['ഏറ്റവും മുതിർന്ന പൂർവ്വികനിലേക്ക്', 'सबसे पुराने पूर्वज पर जाएँ'],
+    'Crop to the face': ['മുഖത്തിലേക്ക് ക്രോപ്പ് ചെയ്യുക', 'चेहरे तक क्रॉप करें'],
+    'Drag to move. Pinch or use the slider to zoom. Keep the face inside the circle.': ['നീക്കാൻ വലിക്കുക. സൂം ചെയ്യാൻ രണ്ടു വിരൽ കൊണ്ട് പിഞ്ച് ചെയ്യുക അല്ലെങ്കിൽ സ്ലൈഡർ ഉപയോഗിക്കുക. മുഖം വൃത്തത്തിനുള്ളിൽ വരട്ടെ.', 'खिसकाने के लिए खींचें। ज़ूम के लिए पिंच करें या स्लाइडर चलाएँ। चेहरा गोले के अंदर रखें।'],
+    '↻ Rotate': ['↻ തിരിക്കുക', '↻ घुमाएँ'],
+    '🙂 Find face': ['🙂 മുഖം കണ്ടെത്തുക', '🙂 चेहरा खोजें'],
+    'Use photo': ['ഈ ഫോട്ടോ ഉപയോഗിക്കുക', 'यह फ़ोटो लगाएँ'],
+    '✂️ Adjust crop': ['✂️ ക്രോപ്പ് മാറ്റുക', '✂️ क्रॉप बदलें'],
+    'Photo not added.': ['ഫോട്ടോ ചേർത്തില്ല.', 'फ़ोटो नहीं जोड़ी गई।'],
+    'No face found. Please move and zoom by hand.': ['മുഖം കണ്ടെത്തിയില്ല. കൈകൊണ്ട് നീക്കി സൂം ചെയ്യുക.', 'चेहरा नहीं मिला। कृपया हाथ से खिसकाएँ और ज़ूम करें।'],
     'Zoom in': ['വലുതാക്കുക', 'ज़ूम इन'],
     'Zoom out': ['ചെറുതാക്കുക', 'ज़ूम आउट'],
     'Show the whole tree': ['മുഴുവൻ വൃക്ഷവും കാണിക്കുക', 'पूरा वृक्ष दिखाएँ'],
@@ -1995,6 +2210,7 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
     'Photo will be removed.': 'ಫೋಟೋ ತೆಗೆಯಲಾಗುವುದು.', 'Contact and notes': 'ಸಂಪರ್ಕ ಮತ್ತು ಟಿಪ್ಪಣಿಗಳು', 'About you': 'ನಿಮ್ಮ ಬಗ್ಗೆ',
     'Your name *': 'ನಿಮ್ಮ ಹೆಸರು *', 'Your phone *': 'ನಿಮ್ಮ ಫೋನ್ *', 'Your relation to this person': 'ಈ ವ್ಯಕ್ತಿಯೊಂದಿಗೆ ನಿಮ್ಮ ಸಂಬಂಧ',
     'e.g. grandson, self': 'ಉದಾ. ಮೊಮ್ಮಗ, ನಾನೇ', 'The admin may call you to confirm the details.': 'ವಿವರ ಖಚಿತಪಡಿಸಲು ಅಡ್ಮಿನ್ ನಿಮಗೆ ಕರೆ ಮಾಡಬಹುದು.',
+    'Crop to the face': 'ಮುಖಕ್ಕೆ ಕ್ರಾಪ್ ಮಾಡಿ', 'Drag to move. Pinch or use the slider to zoom. Keep the face inside the circle.': 'ಸರಿಸಲು ಎಳೆಯಿರಿ. ಜೂಮ್ ಮಾಡಲು ಪಿಂಚ್ ಮಾಡಿ ಅಥವಾ ಸ್ಲೈಡರ್ ಬಳಸಿ. ಮುಖ ವೃತ್ತದೊಳಗೆ ಇರಲಿ.', '↻ Rotate': '↻ ತಿರುಗಿಸಿ', '🙂 Find face': '🙂 ಮುಖ ಹುಡುಕಿ', 'Use photo': 'ಈ ಫೋಟೋ ಬಳಸಿ', '✂️ Adjust crop': '✂️ ಕ್ರಾಪ್ ಬದಲಿಸಿ', 'Photo not added.': 'ಫೋಟೋ ಸೇರಿಸಿಲ್ಲ.', 'No face found. Please move and zoom by hand.': 'ಮುಖ ಸಿಗಲಿಲ್ಲ. ಕೈಯಿಂದ ಸರಿಸಿ ಜೂಮ್ ಮಾಡಿ.',
     'Save': 'ಉಳಿಸಿ', 'Send for approval': 'ಅನುಮೋದನೆಗೆ ಕಳುಹಿಸಿ', 'Cancel': 'ರದ್ದುಮಾಡಿ', 'Search father…': 'ತಂದೆಯನ್ನು ಹುಡುಕಿ…',
     'Search mother…': 'ತಾಯಿಯನ್ನು ಹುಡುಕಿ…', 'Search spouse…': 'ಸಂಗಾತಿಯನ್ನು ಹುಡುಕಿ…', 'Search by name…': 'ಹೆಸರಿನಿಂದ ಹುಡುಕಿ…',
     'Type a name…': 'ಹೆಸರು ಟೈಪ್ ಮಾಡಿ…', 'Pick a person…': 'ವ್ಯಕ್ತಿಯನ್ನು ಆರಿಸಿ…', 'Suggested': 'ಸಲಹೆಗಳು', 'Matches': 'ಹೊಂದಿಕೆಗಳು',
@@ -2124,6 +2340,54 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
    ['Tap a person to move through the family.', 'കുടുംബത്തിലൂടെ നീങ്ങാൻ ഒരാളെ ടാപ്പ് ചെയ്യുക.', 'परिवार में आगे बढ़ने के लिए किसी पर टैप करें।', 'ಕುಟುಂಬದಲ್ಲಿ ಮುಂದುವರಿಯಲು ವ್ಯಕ್ತಿಯ ಮೇಲೆ ಟ್ಯಾಪ್ ಮಾಡಿ.'],
    ['Half', 'അർദ്ധ', 'सौतेले', 'ಮಲ'], ['Spouse:', 'ജീവിതപങ്കാളി:', 'जीवनसाथी:', 'ಸಂಗಾತಿ:']
   ].forEach(function (r) { I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
+  // kind words & text memories
+  [
+   ["Remember", "ഓർക്കാം", "याद करें", "ನೆನಪಿಸಿಕೊಳ್ಳಿ"],
+   ["Say something nice about", "നല്ല വാക്കുകൾ പറയൂ:", "इनके बारे में कुछ अच्छा कहें:", "ಇವರ ಬಗ್ಗೆ ಒಳ್ಳೆಯ ಮಾತು ಹೇಳಿ:"],
+   ["Remembering", "ഓർമ്മയിൽ", "याद में", "ನೆನಪಿನಲ್ಲಿ"],
+   ["Kind words for", "നല്ല വാക്കുകൾ:", "इनके लिए अच्छे शब्द:", "ಇವರಿಗೆ ಒಳ್ಳೆಯ ಮಾತುಗಳು:"],
+   ["A memory with", "ഒരു ഓർമ്മ:", "एक याद:", "ಒಂದು ನೆನಪು:"],
+   ["Share a moment, a story, a saying or something you learned. It helps the younger ones know them too.", "ഒരു നിമിഷം, ഒരു കഥ, ഒരു വാക്ക്, അല്ലെങ്കിൽ നിങ്ങൾ പഠിച്ച ഒരു കാര്യം പങ്കിടുക. പുതിയ തലമുറയ്ക്ക് അവരെ അറിയാൻ ഇത് സഹായിക്കും.", "कोई पल, कोई किस्सा, कोई कहावत या उनसे सीखी कोई बात साझा करें। इससे नई पीढ़ी भी उन्हें जान पाएगी।", "ಒಂದು ಕ್ಷಣ, ಕಥೆ, ಮಾತು ಅಥವಾ ಅವರಿಂದ ಕಲಿತ ವಿಷಯ ಹಂಚಿಕೊಳ್ಳಿ. ಕಿರಿಯರಿಗೂ ಅವರನ್ನು ತಿಳಿಯಲು ಇದು ನೆರವಾಗುತ್ತದೆ."],
+   ["A good quality, a thank-you, or a happy moment together. A few words are enough; a photo is optional.", "ഒരു നല്ല ഗുണം, ഒരു നന്ദി, അല്ലെങ്കിൽ ഒരുമിച്ചുള്ള സന്തോഷ നിമിഷം. കുറച്ചു വാക്കുകൾ മതി; ഫോട്ടോ നിർബന്ധമില്ല.", "कोई अच्छी खूबी, एक धन्यवाद, या साथ बिताया खुशी का पल। कुछ शब्द काफ़ी हैं; फ़ोटो ज़रूरी नहीं।", "ಒಂದು ಒಳ್ಳೆಯ ಗುಣ, ಒಂದು ಧನ್ಯವಾದ ಅಥವಾ ಜೊತೆಗಿನ ಸಂತೋಷದ ಕ್ಷಣ. ಕೆಲವು ಮಾತುಗಳು ಸಾಕು; ಫೋಟೋ ಐಚ್ಛಿಕ."],
+   ["🕯️ Share a memory", "🕯️ ഒരു ഓർമ്മ പങ്കിടുക", "🕯️ एक याद साझा करें", "🕯️ ಒಂದು ನೆನಪು ಹಂಚಿ"],
+   ["📖 Share a memory", "📖 ഒരു ഓർമ്മ പങ്കിടുക", "📖 एक याद साझा करें", "📖 ಒಂದು ನೆನಪು ಹಂಚಿ"],
+   ["💐 Write kind words", "💐 നല്ല വാക്കുകൾ എഴുതുക", "💐 अच्छे शब्द लिखें", "💐 ಒಳ್ಳೆಯ ಮಾತು ಬರೆಯಿರಿ"],
+   ["📸 Memories & kind words", "📸 ഓർമ്മകളും നല്ല വാക്കുകളും", "📸 यादें और अच्छे शब्द", "📸 ನೆನಪುಗಳು ಮತ್ತು ಒಳ್ಳೆಯ ಮಾತುಗಳು"],
+   ["Nothing shared yet. Be the first.", "ഇതുവരെ ആരും പങ്കിട്ടിട്ടില്ല. ആദ്യം നിങ്ങളാകൂ.", "अभी तक कुछ साझा नहीं हुआ। पहले आप लिखें।", "ಇನ್ನೂ ಯಾರೂ ಹಂಚಿಲ್ಲ. ಮೊದಲು ನೀವೇ ಬರೆಯಿರಿ."],
+   ["🕯️ Remember", "🕯️ ഓർക്കാം", "🕯️ याद करें", "🕯️ ನೆನಪಿಸಿ"],
+   ["💐 Say something nice", "💐 നല്ല വാക്ക് പറയൂ", "💐 कुछ अच्छा कहें", "💐 ಒಳ್ಳೆಯ ಮಾತು ಹೇಳಿ"],
+   ["Your words help the whole family, especially the young ones, know who they were. A small moment is enough.", "നിങ്ങളുടെ വാക്കുകൾ കുടുംബത്തിന്, പ്രത്യേകിച്ച് കുട്ടികൾക്ക്, അവർ ആരായിരുന്നു എന്ന് അറിയാൻ സഹായിക്കും. ഒരു ചെറിയ നിമിഷം മതി.", "आपके शब्द पूरे परिवार को, खासकर बच्चों को, यह जानने में मदद करेंगे कि वे कैसे थे। एक छोटा सा पल भी काफ़ी है।", "ನಿಮ್ಮ ಮಾತುಗಳು ಕುಟುಂಬಕ್ಕೆ, ವಿಶೇಷವಾಗಿ ಮಕ್ಕಳಿಗೆ, ಅವರು ಹೇಗಿದ್ದರು ಎಂದು ತಿಳಿಯಲು ನೆರವಾಗುತ್ತವೆ. ಒಂದು ಸಣ್ಣ ಕ್ಷಣ ಸಾಕು."],
+   ["Kind words mean a lot. Tell everyone what you admire, thank them, or share a happy moment together.", "നല്ല വാക്കുകൾക്ക് വലിയ വിലയുണ്ട്. നിങ്ങൾ ഇഷ്ടപ്പെടുന്ന ഗുണം പറയൂ, നന്ദി പറയൂ, അല്ലെങ്കിൽ ഒരു സന്തോഷ നിമിഷം പങ്കിടൂ.", "अच्छे शब्दों का बड़ा मोल है। बताइए आपको उनमें क्या अच्छा लगता है, धन्यवाद कहिए, या कोई खुशी का पल साझा कीजिए।", "ಒಳ್ಳೆಯ ಮಾತುಗಳಿಗೆ ದೊಡ್ಡ ಬೆಲೆ ಇದೆ. ನಿಮಗೆ ಇಷ್ಟವಾದ ಗುಣ ಹೇಳಿ, ಧನ್ಯವಾದ ತಿಳಿಸಿ ಅಥವಾ ಸಂತೋಷದ ಕ್ಷಣ ಹಂಚಿ."],
+   ["💐 Kind words", "💐 നല്ല വാക്കുകൾ", "💐 अच्छे शब्द", "💐 ಒಳ್ಳೆಯ ಮಾತು"],
+   ["📖 A memory", "📖 ഒരു ഓർമ്മ", "📖 एक याद", "📖 ಒಂದು ನೆನಪು"],
+   ["Your words *", "നിങ്ങളുടെ വാക്കുകൾ *", "आपके शब्द *", "ನಿಮ್ಮ ಮಾತುಗಳು *"],
+   ["Tell the memory *", "ഓർമ്മ പറയൂ *", "याद बताइए *", "ನೆನಪು ಹೇಳಿ *"],
+   ["Write in any language you like.", "ഇഷ്ടമുള്ള ഭാഷയിൽ എഴുതാം.", "किसी भी भाषा में लिखें।", "ಯಾವ ಭಾಷೆಯಲ್ಲಾದರೂ ಬರೆಯಿರಿ."],
+   ["Tap to add a photo (optional)", "ഫോട്ടോ ചേർക്കാൻ ടാപ്പ് ചെയ്യുക (ഐച്ഛികം)", "फ़ोटो जोड़ने के लिए टैप करें (वैकल्पिक)", "ಫೋಟೋ ಸೇರಿಸಲು ಟ್ಯಾಪ್ ಮಾಡಿ (ಐಚ್ಛಿಕ)"],
+   ["Who is writing? *", "ആരാണ് എഴുതുന്നത്? *", "कौन लिख रहा है? *", "ಯಾರು ಬರೆಯುತ್ತಿದ್ದಾರೆ? *"],
+   ["Anyone else in this memory? (tag them)", "ഈ ഓർമ്മയിൽ വേറെ ആരെങ്കിലും? (ടാഗ് ചെയ്യുക)", "इस याद में और कोई? (टैग करें)", "ಈ ನೆನಪಿನಲ್ಲಿ ಬೇರೆ ಯಾರಾದರೂ? (ಟ್ಯಾಗ್ ಮಾಡಿ)"],
+   ["Who is in this memory? (tag them)", "ഈ ഓർമ്മയിൽ ആരൊക്കെ? (ടാഗ് ചെയ്യുക)", "इस याद में कौन है? (टैग करें)", "ಈ ನೆನಪಿನಲ್ಲಿ ಯಾರಿದ್ದಾರೆ? (ಟ್ಯಾಗ್ ಮಾಡಿ)"],
+   ["Need a start? Tap one:", "തുടങ്ങാൻ ഒന്ന് ടാപ്പ് ചെയ്യൂ:", "शुरुआत के लिए एक चुनें:", "ಆರಂಭಿಸಲು ಒಂದನ್ನು ಟ್ಯಾಪ್ ಮಾಡಿ:"],
+   ["Kind words are written by someone else. Ask a relative to write them, or share a memory instead.", "നല്ല വാക്കുകൾ മറ്റൊരാളാണ് എഴുതേണ്ടത്. ഒരു ബന്ധുവിനോട് എഴുതാൻ പറയൂ, അല്ലെങ്കിൽ ഒരു ഓർമ്മ പങ്കിടൂ.", "अच्छे शब्द कोई और लिखता है। किसी रिश्तेदार से लिखने को कहें, या एक याद साझा करें।", "ಒಳ್ಳೆಯ ಮಾತುಗಳನ್ನು ಬೇರೆಯವರು ಬರೆಯಬೇಕು. ಸಂಬಂಧಿಕರಿಗೆ ಬರೆಯಲು ಹೇಳಿ, ಅಥವಾ ಒಂದು ನೆನಪು ಹಂಚಿ."],
+   ["Posting…", "പോസ്റ്റ് ചെയ്യുന്നു…", "पोस्ट हो रहा है…", "ಪೋಸ್ಟ್ ಆಗುತ್ತಿದೆ…"],
+   ["What I admire most about them is", "അവരിൽ എനിക്ക് ഏറ്റവും ഇഷ്ടപ്പെട്ടത്", "उनकी जो बात मुझे सबसे अच्छी लगती थी, वह है", "ಅವರಲ್ಲಿ ನನಗೆ ಹೆಚ್ಚು ಇಷ್ಟವಾದುದು"],
+   ["They always", "അവർ എപ്പോഴും", "वे हमेशा", "ಅವರು ಯಾವಾಗಲೂ"],
+   ["They taught me", "അവർ എന്നെ പഠിപ്പിച്ചത്", "उन्होंने मुझे सिखाया", "ಅವರು ನನಗೆ ಕಲಿಸಿದ್ದು"],
+   ["I am thankful for", "ഞാൻ നന്ദിയുള്ളവനാണ്/ളാണ്:", "मैं आभारी हूँ:", "ನಾನು ಕೃತಜ್ಞ:"],
+   ["A moment I will never forget:", "ഒരിക്കലും മറക്കാത്ത ഒരു നിമിഷം:", "एक पल जो मैं कभी नहीं भूलूँगा/गी:", "ಎಂದೂ ಮರೆಯದ ಕ್ಷಣ:"],
+   ["Their favourite saying was", "അവരുടെ ഇഷ്ട വാക്ക്", "उनकी पसंदीदा बात थी", "ಅವರ ಇಷ್ಟದ ಮಾತು"],
+   ["When I was small, they", "ഞാൻ ചെറുതായിരുന്നപ്പോൾ അവർ", "जब मैं छोटा/छोटी था/थी, वे", "ನಾನು ಚಿಕ್ಕವನಿದ್ದಾಗ ಅವರು"],
+   ["I still remember the day", "ആ ദിവസം ഞാൻ ഇപ്പോഴും ഓർക്കുന്നു:", "मुझे आज भी वह दिन याद है", "ಆ ದಿನ ನನಗೆ ಇನ್ನೂ ನೆನಪಿದೆ:"],
+   ["What I admire about you is", "നിങ്ങളിൽ എനിക്ക് ഇഷ്ടപ്പെട്ടത്", "आपकी जो बात मुझे अच्छी लगती है, वह है", "ನಿಮ್ಮಲ್ಲಿ ನನಗೆ ಇಷ್ಟವಾದುದು"],
+   ["Thank you for", "നന്ദി,", "धन्यवाद,", "ಧನ್ಯವಾದಗಳು,"],
+   ["You always", "നിങ്ങൾ എപ്പോഴും", "आप हमेशा", "ನೀವು ಯಾವಾಗಲೂ"],
+   ["You make our family better because", "നിങ്ങൾ കാരണം നമ്മുടെ കുടുംബം കൂടുതൽ നല്ലതാണ്, കാരണം", "आपकी वजह से हमारा परिवार और अच्छा है, क्योंकि", "ನಿಮ್ಮಿಂದ ನಮ್ಮ ಕುಟುಂಬ ಇನ್ನೂ ಚೆನ್ನಾಗಿದೆ, ಏಕೆಂದರೆ"],
+   ["A happy moment with you:", "നിങ്ങളോടൊപ്പമുള്ള ഒരു സന്തോഷ നിമിഷം:", "आपके साथ एक खुशी का पल:", "ನಿಮ್ಮ ಜೊತೆಗಿನ ಸಂತೋಷದ ಕ್ಷಣ:"],
+   ["I still laugh about the time", "ഇപ്പോഴും ചിരി വരുന്ന ഒരു സംഭവം:", "मुझे आज भी हँसी आती है जब", "ಈಗಲೂ ನಗು ತರಿಸುವ ಘಟನೆ:"],
+   ["I will never forget when", "ഒരിക്കലും മറക്കില്ല, അന്ന്", "मैं कभी नहीं भूलूँगा/गी जब", "ನಾನು ಎಂದೂ ಮರೆಯುವುದಿಲ್ಲ, ಅಂದು"],
+   ["The best day with you was", "നിങ്ങളോടൊപ്പമുള്ള ഏറ്റവും നല്ല ദിവസം", "आपके साथ सबसे अच्छा दिन था", "ನಿಮ್ಮ ಜೊತೆಗಿನ ಅತ್ಯುತ್ತಮ ದಿನ"]
+  ].forEach(function (r) { I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
+  I18N_PATTERNS.unshift([/^📸 Memories & kind words \((\d+)\)$/, '📸 ഓർമ്മകളും നല്ല വാക്കുകളും ($1)', '📸 यादें और अच्छे शब्द ($1)', '📸 ನೆನಪುಗಳು ಮತ್ತು ಒಳ್ಳೆಯ ಮಾತುಗಳು ($1)']);
   // small pieces used inside longer lines
   I18N_WORDS['child of'] = ['മാതാപിതാക്കൾ:', 'माता-पिता:', 'ಪೋಷಕರು:'];
   I18N_WORDS['b.'] = ['ജ.', 'जन्म', 'ಜನನ'];
@@ -2141,7 +2405,7 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
   var LANG_IDX = { ml: 0, hi: 1, kn: 2 };
   var LANG = (function () { try { return localStorage.getItem(LANG_KEY) || ''; } catch (e) { return ''; } })();
   var SCRIPT_RX = { ml: /[\u0D00-\u0D7F]/, hi: /[\u0900-\u097F]/, kn: /[\u0C80-\u0CFF]/ };
-  var NO_TR = 'script,style,textarea,.mem-cap,.cmt .t,#familyName,.no-tr';
+  var NO_TR = 'script,style,textarea,.mem-cap,.mem-quote,.qt,.cmt .t,#familyName,.no-tr';
 
   function trText(s) {
     if (!s || !(LANG in LANG_IDX)) return s;
@@ -2278,10 +2542,25 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
     }
   }
 
+  /** "Remembering" / "Kind words for" / "A memory with": the line above a memory that is about one person */
+  function aboutLabel(m) {
+    var p = S.byId[m.about_id];
+    if (p && isDeceased(p)) return '🕯️ <span>Remembering</span>';
+    return m.kind === 'tribute' ? '💐 <span>Kind words for</span>' : '📖 <span>A memory with</span>';
+  }
+  /** Small square tile for a memory: the photo, or the first words when it has no photo */
+  function memTileInner(m) {
+    if (m.thumb_url || m.photo_url) return '<img src="' + esc(m.thumb_url || m.photo_url) + '" alt="" loading="lazy" referrerpolicy="no-referrer">';
+    var t = String(m.caption || '').replace(/\s+/g, ' ');
+    return '<span class="qt' + (m.kind === 'tribute' ? ' tribute' : '') + '">' + (m.kind === 'tribute' ? '💐 ' : '“') + esc(t.length > 70 ? t.slice(0, 68) + '…' : t) + '</span>';
+  }
+
   function memCardHtml(m, full) {
     var up = personName(m.uploader_id, m.uploader_name);
     var liked = !!likedSet()[m.id];
-    var tags = m.tagged_ids.filter(function (t) { return S.byId[t] || S.pendingById[t]; });
+    var about = m.about_id && S.byId[m.about_id] ? m.about_id : '';
+    var tags = m.tagged_ids.filter(function (t) { return (S.byId[t] || S.pendingById[t]) && t !== about; });
+    var hasPhoto = !!(m.photo_url || m.thumb_url);
     var when = [fmtDate(m.created_at)];
     if (m.memory_date) when.push('🗓 ' + m.memory_date);
     if (m.place) when.push('📍 ' + m.place);
@@ -2289,8 +2568,13 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
       '<div class="mem-head">' + avatarHtml(m.uploader_id, up) + '<div style="min-width:0">' +
         (S.byId[m.uploader_id] ? '<button class="link" data-open="' + esc(m.uploader_id) + '">' + esc(up) + '</button>' : '<b>' + esc(up) + '</b>') +
         '<div class="muted small">' + esc(when.join(' · ')) + '</div></div></div>' +
-      '<button class="mem-photo" data-mem-open="' + esc(m.id) + '" aria-label="Open memory"><img src="' + esc(full ? m.photo_url : (m.thumb_url || m.photo_url)) + '" alt="' + esc(m.caption) + '" loading="lazy" referrerpolicy="no-referrer"></button>' +
-      '<div class="mem-cap">' + esc(m.caption) + '</div>' + trButton(m.caption) +
+      (about ? '<div class="mem-about">' + aboutLabel(m) + ' <button class="link no-tr" data-open="' + esc(about) + '">' + esc(S.byId[about].name) + '</button></div>' : '') +
+      (hasPhoto
+        ? '<button class="mem-photo" data-mem-open="' + esc(m.id) + '" aria-label="Open memory"><img src="' + esc(full ? m.photo_url : (m.thumb_url || m.photo_url)) + '" alt="' + esc(m.caption) + '" loading="lazy" referrerpolicy="no-referrer"></button>' +
+          '<div class="mem-cap">' + esc(m.caption) + '</div>'
+        : (full ? '<div class="mem-quote' + (m.kind === 'tribute' ? ' tribute' : '') + '">' + esc(m.caption) + '</div>'
+                : '<button class="mem-quote' + (m.kind === 'tribute' ? ' tribute' : '') + '" data-mem-open="' + esc(m.id) + '">' + esc(m.caption) + '</button>')) +
+      trButton(m.caption) +
       (tags.length ? '<div class="mem-tags"><span class="muted">With</span>' + tags.map(function (t) {
         return S.byId[t] ? '<button class="pchip" data-open="' + esc(t) + '">' + esc(S.byId[t].name) + '</button>' : '<span class="pchip">' + esc(S.pendingById[t].name) + '</span>';
       }).join('') + '</div>' : '') +
@@ -2376,16 +2660,29 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
   /** Share a memory: photo + a few words + who is in it + who is posting. draft keeps what was typed while adding yourself. */
   function openMemoryForm(draft) {
     draft = draft || {};
-    var d = { photo: draft.photo || '', caption: draft.caption || '', tags: (draft.tags || []).slice(), date: draft.date || '', place: draft.place || '', uploader: '' };
-    var html = '<h2 style="margin:0 36px 4px 0">Share a memory</h2>' +
+    var about = draft.about && S.byId[draft.about] ? draft.about : '';
+    var d = { photo: draft.photo || '', caption: draft.caption || '', tags: (draft.tags || []).slice(), date: draft.date || '', place: draft.place || '', uploader: '',
+      about: about, kind: about ? (draft.kind === 'memory' ? 'memory' : 'tribute') : 'memory' };
+    if (about && d.tags.indexOf(about) === -1) d.tags.unshift(about);
+    var ap = about ? S.byId[about] : null, gone = !!(ap && isDeceased(ap));
+    var head = !ap ? '<h2 style="margin:0 36px 4px 0">Share a memory</h2>'
+      : '<h2 style="margin:0 36px 4px 0">' + (gone ? '🕯️ <span>Remember</span> ' : '💐 <span>Say something nice about</span> ') + '<span class="no-tr">' + esc(ap.name) + '</span></h2>' +
+        '<p class="small invite-note">' + (gone
+          ? 'Your words help the whole family, especially the young ones, know who they were. A small moment is enough.'
+          : 'Kind words mean a lot. Tell everyone what you admire, thank them, or share a happy moment together.') + '</p>' +
+        '<div class="kind-seg" id="mKind"><button type="button" data-kind="tribute" class="' + (d.kind === 'tribute' ? 'on' : '') + '">💐 Kind words</button>' +
+        '<button type="button" data-kind="memory" class="' + (d.kind === 'memory' ? 'on' : '') + '">📖 A memory</button></div>';
+    var html = head +
       '<p class="muted small">' + (S.me && S.me.isAdmin ? 'You are the admin: it is posted straight away.' : (S.data && S.data.memoriesNeedApproval) ? 'The admin takes a quick look, then everyone in the family can see it.' : 'It is posted straight away for the whole family to see.') + '</p>' +
       '<form id="mf" novalidate>' +
-      '<label>Photo *</label><label class="mem-prev" id="mPrev">' + (d.photo ? '<img src="' + esc(d.photo) + '" alt="">' : '<span style="font-size:34px">📷</span><span>Tap to choose or take a photo</span>') +
+      '<label id="mCapL">' + (ap ? (d.kind === 'tribute' ? 'Your words *' : 'Tell the memory *') : 'A few words about this memory *') + '</label>' +
+      (ap ? '<div class="chips starters" id="mStart"></div>' : '') +
+      '<textarea name="caption" rows="4" maxlength="1000" placeholder="' + (ap ? 'Write in any language you like.' : 'e.g. Uppa and Umma at the Eid gathering in our old house, 1998') + '">' + esc(d.caption) + '</textarea>' +
+      '<label>Photo (optional)</label><label class="mem-prev" id="mPrev">' + (d.photo ? '<img src="' + esc(d.photo) + '" alt="">' : '<span style="font-size:34px">📷</span><span>Tap to add a photo (optional)</span>') +
         '<input id="mFile" type="file" accept="image/*" hidden></label>' +
       '<div class="muted small" id="mInfo"></div>' +
-      '<label>Who is uploading? *</label><div id="mWho"></div>' +
-      '<label>A few words about this memory *</label><textarea name="caption" rows="3" maxlength="1000" placeholder="e.g. Uppa and Umma at the Eid gathering in our old house, 1998">' + esc(d.caption) + '</textarea>' +
-      '<label>Who is in this photo? (tag them)</label><div id="mTags" class="chips"></div><div id="mTagHost"></div><div id="mTagSugg" class="chips"></div>' +
+      '<label>Who is writing? *</label><div id="mWho"></div>' +
+      '<label>' + (ap ? 'Anyone else in this memory? (tag them)' : 'Who is in this memory? (tag them)') + '</label><div id="mTags" class="chips"></div><div id="mTagHost"></div><div id="mTagSugg" class="chips"></div>' +
       '<div class="grid2"><div><label>When (optional)</label><input name="mdate" placeholder="e.g. 1998" value="' + esc(d.date) + '"></div>' +
       '<div><label>Where (optional)</label><input name="mplace" placeholder="Town / house" value="' + esc(d.place) + '"></div></div>' +
       '<div id="mErr" class="error small"></div>' +
@@ -2394,6 +2691,34 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
     openSheet(html);
     var form = $('#mf');
     var keep = function () { d.caption = form.caption.value; d.date = form.mdate.value; d.place = form.mplace.value; return d; };
+
+    // Starters: one tap puts the beginning of a sentence in the box, so it is easy to begin
+    var STARTERS = {
+      tribute_gone: ['What I admire most about them is', 'They always', 'They taught me', 'I am thankful for'],
+      memory_gone: ['A moment I will never forget:', 'Their favourite saying was', 'When I was small, they', 'I still remember the day'],
+      tribute_live: ['What I admire about you is', 'Thank you for', 'You always', 'You make our family better because'],
+      memory_live: ['A happy moment with you:', 'I still laugh about the time', 'I will never forget when', 'The best day with you was']
+    };
+    function starterList() { return STARTERS[d.kind + (gone ? '_gone' : '_live')]; }
+    function renderStarters() {
+      var host = $('#mStart'); if (!host) return;
+      host.innerHTML = '<span class="muted small">Need a start? Tap one:</span>' + starterList().map(function (t, i) { return '<button type="button" class="pchip" data-start="' + i + '">' + esc(t) + '</button>'; }).join('');
+    }
+    renderStarters();
+    if ($('#mKind')) $('#mKind').onclick = function (e) {
+      var b = e.target.closest('[data-kind]'); if (!b) return;
+      d.kind = b.getAttribute('data-kind');
+      [].forEach.call(document.querySelectorAll('#mKind [data-kind]'), function (x) { x.classList.toggle('on', x === b); });
+      $('#mCapL').textContent = d.kind === 'tribute' ? 'Your words *' : 'Tell the memory *';
+      renderStarters();
+    };
+    if ($('#mStart')) $('#mStart').onclick = function (e) {
+      var b = e.target.closest('[data-start]'); if (!b) return;
+      var t = trText(starterList()[+b.getAttribute('data-start')]) + ' ';
+      var ta = form.caption;
+      ta.value = ta.value.trim() ? ta.value.replace(/\s*$/, '\n') + t : t;
+      ta.focus(); try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (er) {}
+    };
 
     // photo: shrunk on the phone before upload (keeps the site fast and the upload small)
     $('#mPrev').addEventListener('change', function (e) {
@@ -2456,20 +2781,20 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
       e.preventDefault();
       keep();
       var err = $('#mErr'); err.textContent = '';
-      if (!d.photo) { err.textContent = 'Please choose a photo.'; return; }
       if (!d.uploader) { err.textContent = 'Please choose who is uploading (your own name). Not in the list? Tap "add me".'; return; }
       if (!d.caption.trim()) { err.textContent = 'Please write a few words about this memory.'; form.caption.focus(); return; }
+      if (d.about && d.uploader === d.about && d.kind === 'tribute') { err.textContent = 'Kind words are written by someone else. Ask a relative to write them, or share a memory instead.'; return; }
       var upName = personName(d.uploader, mePerson().name);
       setMePerson(d.uploader, upName);
-      busy(true, 'Uploading photo…');
+      busy(true, d.photo ? 'Uploading photo…' : 'Posting…');
       api('submitMemory', {
-        memory: { uploader_id: d.uploader, uploader_name: upName, caption: d.caption.trim(), tagged_ids: d.tags, memory_date: d.date.trim(), place: d.place.trim() },
+        memory: { uploader_id: d.uploader, uploader_name: upName, caption: d.caption.trim(), tagged_ids: d.tags, memory_date: d.date.trim(), place: d.place.trim(), kind: d.about ? d.kind : 'memory', about_id: d.about },
         photo_data: d.photo
       }).then(function (r) {
         rememberId(r.id);
         closeSheet();
         toast(r.status === 'approved' ? 'Shared with the family! 🎉' : 'Sent! It will appear in Memories once the admin approves it.');
-        return load().then(function () { switchTab('memories'); });
+        return load().then(function () { if (d.about && S.byId[d.about]) openPerson(d.about); else switchTab('memories'); });
       }).catch(function (er) { err.textContent = er.message; }).finally(function () { busy(false); });
     };
   }
@@ -2480,7 +2805,7 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
     if (!m) { toast('This memory is not available (it may still be waiting for approval).', true); return; }
     var isAdmin = S.me && S.me.isAdmin;
     var html = memCardHtml(m, true) +
-      '<div class="small" style="margin:-6px 0 8px"><a href="' + esc(m.photo_url) + '" target="_blank" rel="noopener" referrerpolicy="no-referrer">Open full-size photo ↗</a></div>' +
+      (m.photo_url ? '<div class="small" style="margin:-6px 0 8px"><a href="' + esc(m.photo_url) + '" target="_blank" rel="noopener" referrerpolicy="no-referrer">Open full-size photo ↗</a></div>' : '') +
       (isAdmin ? '<div class="actions" style="margin-top:0"><button class="btn small danger" data-mem-hide>Remove this memory</button></div>' : '') +
       '<h3 style="margin:14px 0 4px">Comments</h3><div id="mComments" class="muted small">Loading…</div>' +
       '<div style="margin-top:10px"><div id="cWho"></div>' +
@@ -2562,7 +2887,8 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
         return '<div class="req" data-mid="' + esc(m.id) + '">' +
           '<div class="who">From <b>' + esc(personName(m.uploader_id, m.uploader_name)) + '</b> · ' + esc(fmtDate(m.created_at)) +
             (m.memory_date ? ' · 🗓 ' + esc(m.memory_date) : '') + (m.place ? ' · 📍 ' + esc(m.place) : '') + '</div>' +
-          '<img class="memq-img" src="' + esc(m.photo_url) + '" alt="" referrerpolicy="no-referrer">' +
+          (m.about_id ? '<div class="small">' + (m.kind === 'tribute' ? '💐 Kind words for ' : '📖 About ') + '<b class="no-tr">' + esc(personName(m.about_id, '?')) + '</b></div>' : '') +
+          (m.photo_url ? '<img class="memq-img" src="' + esc(m.photo_url) + '" alt="" referrerpolicy="no-referrer">' : '') +
           '<div class="mem-cap" style="padding:0 0 6px">' + esc(m.caption) + '</div>' +
           (tags.length ? '<div class="small">With: ' + esc(tags.join(', ')) + '</div>' : '') +
           '<input class="note" placeholder="Note to the sender (optional, shown to them)">' +
@@ -2984,7 +3310,7 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
       var mems = (S.memories || []).slice(0, 10);
       if (mems.length) {
         html += '<div class="mstrip-h"><b>Latest memories</b><button type="button" class="link small" data-nav-act="memories">See all</button></div>' +
-          '<div class="mstrip">' + mems.map(function (m) { return '<button type="button" class="mthumb" data-mem-open="' + esc(m.id) + '"><img src="' + esc(m.thumb_url || m.photo_url) + '" alt="" loading="lazy" referrerpolicy="no-referrer"></button>'; }).join('') + '</div>';
+          '<div class="mstrip">' + mems.map(function (m) { return '<button type="button" class="mthumb" data-mem-open="' + esc(m.id) + '">' + memTileInner(m) + '</button>'; }).join('') + '</div>';
       }
     }
     return html + '</div>';
@@ -3020,7 +3346,7 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
       '<div class="muted small">' + esc([lifeText(p), p.place].filter(String).join(' · ')) + (S.gen[id] ? ' · ' + esc(trText('Generation ' + S.gen[id])) : '') + '</div>' +
       '<div class="fstats no-tr">👶 ' + kids.length + ' · 💍 ' + unions.length + (memN ? ' · 📷 ' + memN : '') + '</div>' +
       '<div class="factions"><button type="button" class="btn small" data-nav-act="details">View details</button>' +
-      '<button type="button" class="btn small light" data-nav-act="memory">📷 Share a memory</button></div></div></div>';
+      '<button type="button" class="btn small light" data-nav-act="memory">' + (isDeceased(p) ? '🕯️ Remember' : '💐 Say something nice') + '</button></div></div></div>';
 
     // brothers & sisters
     var sib = siblingsOf(p);
@@ -3058,7 +3384,7 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
     if (act === 'chat') openChat();
     if (act === 'memories') switchTab('memories');
     if (act === 'details') openPerson(id);
-    if (act === 'memory') openMemoryForm({ tags: [id] });
+    if (act === 'memory') openMemoryForm({ about: id, kind: isDeceased(S.byId[id]) ? 'memory' : 'tribute' });
     if (act === 'addspouse') openMarriageForm(p);
     if (act === 'addfather' || act === 'addmother') {
       var g = act === 'addfather' ? 'male' : 'female';
