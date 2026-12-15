@@ -217,6 +217,14 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
 .memq-img { width: 100%; max-height: 320px; object-fit: contain; background: #111; border-radius: 8px; margin: 6px 0; }
 .ft-card .memc { font-size: 11px; margin-left: 4px; }
+.chatfab { left: 16px; right: auto; background: var(--brand); font-size: 26px; }
+.chat-log { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+.msg { max-width: 88%; padding: 9px 12px; border-radius: 14px; font-size: 15px; line-height: 1.45; }
+.msg.me { align-self: flex-end; background: var(--brand); color: #fff; border-bottom-right-radius: 4px; }
+.msg.bot { align-self: flex-start; background: #eef2f7; border-bottom-left-radius: 4px; }
+.msg .chips { margin-top: 6px; }
+.chat-form { display: flex; gap: 8px; position: sticky; bottom: 0; background: #fff; padding: 8px 0 4px; }
+.chat-form input { flex: 1; margin: 0; }
 .lang-list { display: grid; gap: 10px; margin: 14px 0; }
 .lang-list .btn { font-size: 18px; padding: 14px; }
 .tr-btn { margin: 0 12px 6px; display: inline-block; }
@@ -360,6 +368,7 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
     </main>
 
     <button id="fab" class="fab" aria-label="Add a person">＋</button>
+    <button id="chatFab" class="fab chatfab" aria-label="Ask about the family">💬</button>
 
     <nav class="bottomnav">
       <button data-tab="tree" class="active"><span>🌳</span>Tree</button>
@@ -2019,6 +2028,11 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
     pt[3] = m ? m[1] : null;
   });
 
+  I18N_WORDS['💬 Ask about the family'] = ['💬 കുടുംബത്തെക്കുറിച്ച് ചോദിക്കൂ', '💬 परिवार के बारे में पूछें', '💬 ಕುಟುಂಬದ ಬಗ್ಗೆ ಕೇಳಿ'];
+  I18N_WORDS['Ask about the family'] = ['കുടുംബത്തെക്കുറിച്ച് ചോദിക്കൂ', 'परिवार के बारे में पूछें', 'ಕುಟುಂಬದ ಬಗ್ಗೆ ಕೇಳಿ'];
+  I18N_WORDS['Answers come from the family tree. Tap a name to open their profile.'] = ['ഉത്തരങ്ങൾ കുടുംബവൃക്ഷത്തിൽ നിന്നാണ്. പ്രൊഫൈൽ തുറക്കാൻ പേരിൽ ടാപ്പ് ചെയ്യുക.', 'जवाब परिवार वृक्ष से आते हैं। प्रोफ़ाइल खोलने के लिए नाम पर टैप करें।', 'ಉತ್ತರಗಳು ಕುಟುಂಬ ವೃಕ್ಷದಿಂದ ಬರುತ್ತವೆ. ಪ್ರೊಫೈಲ್ ತೆರೆಯಲು ಹೆಸರಿನ ಮೇಲೆ ಟ್ಯಾಪ್ ಮಾಡಿ.'];
+  I18N_WORDS['Type a question…'] = ['ഒരു ചോദ്യം ടൈപ്പ് ചെയ്യുക…', 'सवाल लिखें…', 'ಪ್ರಶ್ನೆ ಟೈಪ್ ಮಾಡಿ…'];
+  I18N_WORDS['Ask'] = ['ചോദിക്കുക', 'पूछें', 'ಕೇಳಿ'];
   // small pieces used inside longer lines
   I18N_WORDS['child of'] = ['മാതാപിതാക്കൾ:', 'माता-पिता:', 'ಪೋಷಕರು:'];
   I18N_WORDS['b.'] = ['ജ.', 'जन्म', 'ಜನನ'];
@@ -2479,6 +2493,330 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
   }
 
 
+  /* ------------------------------ "Ask the family" chatbot ------------------------------ */
+  // Answers questions straight from the tree on the phone: free, instant, no API key, works in all 4 languages.
+  var CHAT_T = {
+    father_is: ["{p}'s father is {x}.", '{p}-ന്റെ പിതാവ് {x} ആണ്.', '{p} के पिता {x} हैं।', '{p} ಅವರ ತಂದೆ {x}.'],
+    father_none: ["{p}'s father is not recorded yet.", '{p}-ന്റെ പിതാവിനെ ഇതുവരെ രേഖപ്പെടുത്തിയിട്ടില്ല.', '{p} के पिता अभी दर्ज नहीं हैं।', '{p} ಅವರ ತಂದೆ ಇನ್ನೂ ದಾಖಲಾಗಿಲ್ಲ.'],
+    mother_is: ["{p}'s mother is {x}.", '{p}-ന്റെ മാതാവ് {x} ആണ്.', '{p} की माता {x} हैं।', '{p} ಅವರ ತಾಯಿ {x}.'],
+    mother_none: ["{p}'s mother is not recorded yet.", '{p}-ന്റെ മാതാവിനെ ഇതുവരെ രേഖപ്പെടുത്തിയിട്ടില്ല.', '{p} की माता अभी दर्ज नहीं हैं।', '{p} ಅವರ ತಾಯಿ ಇನ್ನೂ ದಾಖಲಾಗಿಲ್ಲ.'],
+    list_n: ['{p} has {n} {what}: {list}.', '{p}-ന് {n} {what}: {list}.', '{p} के {n} {what} हैं: {list}।', '{p} ಅವರಿಗೆ {n} {what}: {list}.'],
+    list_none: ['No {what} of {p} are recorded yet.', '{p}-ന്റെ {what} ഇതുവരെ രേഖപ്പെടുത്തിയിട്ടില്ല.', '{p} के {what} अभी दर्ज नहीं हैं।', '{p} ಅವರ {what} ಇನ್ನೂ ದಾಖಲಾಗಿಲ್ಲ.'],
+    born: ['{p} was born in {d}.', '{p} ജനിച്ചത് {d}-ൽ ആണ്.', '{p} का जन्म {d} में हुआ।', '{p} ಅವರು {d} ರಲ್ಲಿ ಜನಿಸಿದರು.'],
+    age: ['{p} is about {n} years old (born {d}).', '{p}-ന് ഏകദേശം {n} വയസ്സ് (ജനനം {d}).', '{p} लगभग {n} साल के हैं (जन्म {d})।', '{p} ಅವರಿಗೆ ಸುಮಾರು {n} ವರ್ಷ (ಜನನ {d}).'],
+    born_none: ["{p}'s date of birth is not recorded.", '{p}-ന്റെ ജനനത്തീയതി രേഖപ്പെടുത്തിയിട്ടില്ല.', '{p} की जन्म तिथि दर्ज नहीं है।', '{p} ಅವರ ಜನ್ಮ ದಿನಾಂಕ ದಾಖಲಾಗಿಲ್ಲ.'],
+    alive_yes: ['{p} is alive.', '{p} ജീവിച്ചിരിപ്പുണ്ട്.', '{p} जीवित हैं।', '{p} ಜೀವಂತವಾಗಿದ್ದಾರೆ.'],
+    alive_no: ['{p} has passed away{d}.', '{p} മരണപ്പെട്ടു{d}.', '{p} का देहांत हो गया{d}।', '{p} ನಿಧನರಾಗಿದ್ದಾರೆ{d}.'],
+    alive_unk: ['It is not recorded whether {p} is alive.', '{p} ജീവിച്ചിരിപ്പുണ്ടോ എന്ന് രേഖപ്പെടുത്തിയിട്ടില്ല.', '{p} जीवित हैं या नहीं, यह दर्ज नहीं है।', '{p} ಜೀವಂತವಾಗಿದ್ದಾರೆಯೇ ಎಂಬುದು ದಾಖಲಾಗಿಲ್ಲ.'],
+    place: ['{p} is from {x}.', '{p} {x} സ്വദേശിയാണ്.', '{p} {x} से हैं।', '{p} ಅವರು {x} ಊರಿನವರು.'],
+    place_none: ['No place is recorded for {p}.', '{p}-ന്റെ സ്ഥലം രേഖപ്പെടുത്തിയിട്ടില്ല.', '{p} की जगह दर्ज नहीं है।', '{p} ಅವರ ಊರು ದಾಖಲಾಗಿಲ್ಲ.'],
+    rel: ["{a} is {b}'s {rel}.", '{a}, {b}-ന്റെ {rel} ആണ്.', '{a}, {b} के {rel} हैं।', '{a}, {b} ಅವರ {rel}.'],
+    rel_inlaw1: ["{a} is the {sp} of {b}'s {rel} {x}.", '{a}, {b}-ന്റെ {rel} {x}-ന്റെ {sp} ആണ്.', '{a}, {b} के {rel} {x} के {sp} हैं।', '{a}, {b} ಅವರ {rel} {x} ಅವರ {sp}.'],
+    rel_inlaw2: ["{a} is the {rel} of {b}'s {sp} {x}.", '{a}, {b}-ന്റെ {sp} {x}-ന്റെ {rel} ആണ്.', '{a}, {b} के {sp} {x} के {rel} हैं।', '{a}, {b} ಅವರ {sp} {x} ಅವರ {rel}.'],
+    same: ['That is the same person.', 'അത് ഒരേ ആളാണ്.', 'यह एक ही व्यक्ति है।', 'ಅದು ಒಬ್ಬರೇ ವ್ಯಕ್ತಿ.'],
+    not_related: ['I could not find a family link between {a} and {b} in the tree yet.', '{a}-യും {b}-യും തമ്മിലുള്ള ബന്ധം വൃക്ഷത്തിൽ കണ്ടെത്താനായില്ല.', 'वृक्ष में {a} और {b} के बीच कोई रिश्ता नहीं मिला।', 'ವೃಕ್ಷದಲ್ಲಿ {a} ಮತ್ತು {b} ನಡುವೆ ಸಂಬಂಧ ಸಿಗಲಿಲ್ಲ.'],
+    not_found: ['I could not find that name in the tree. Try the full name, for example: "Who is the father of {ex}?"', 'ആ പേര് വൃക്ഷത്തിൽ കണ്ടില്ല. മുഴുവൻ പേര് ഉപയോഗിക്കൂ, ഉദാ: "{ex}-ന്റെ പിതാവ് ആര്?"', 'यह नाम वृक्ष में नहीं मिला। पूरा नाम लिखें, जैसे: "{ex} के पिता कौन हैं?"', 'ಆ ಹೆಸರು ವೃಕ್ಷದಲ್ಲಿ ಸಿಗಲಿಲ್ಲ. ಪೂರ್ಣ ಹೆಸರು ಬಳಸಿ, ಉದಾ: "{ex} ಅವರ ತಂದೆ ಯಾರು?"'],
+    which: ['More than one person matches "{q}". Which one do you mean?', '"{q}" എന്ന പേരിൽ ഒന്നിലധികം പേരുണ്ട്. ആരെയാണ് ഉദ്ദേശിച്ചത്?', '"{q}" नाम के एक से ज़्यादा लोग हैं। आप किसकी बात कर रहे हैं?', '"{q}" ಹೆಸರಿನ ಒಬ್ಬರಿಗಿಂತ ಹೆಚ್ಚು ಜನರಿದ್ದಾರೆ. ಯಾರು?'],
+    stats: ['The tree has {n} people across {g} generations, with {m} marriages.', 'വൃക്ഷത്തിൽ {g} തലമുറകളിലായി {n} പേരും {m} വിവാഹങ്ങളും ഉണ്ട്.', 'वृक्ष में {g} पीढ़ियों में {n} लोग और {m} विवाह हैं।', 'ವೃಕ್ಷದಲ್ಲಿ {g} ತಲೆಮಾರುಗಳಲ್ಲಿ {n} ಜನರು ಮತ್ತು {m} ಮದುವೆಗಳಿವೆ.'],
+    oldest: ['The oldest person recorded is {p} (born {d}).', 'രേഖപ്പെടുത്തിയവരിൽ ഏറ്റവും മുതിർന്നത് {p} (ജനനം {d}).', 'दर्ज लोगों में सबसे बड़े {p} हैं (जन्म {d})।', 'ದಾಖಲಾದವರಲ್ಲಿ ಹಿರಿಯರು {p} (ಜನನ {d}).'],
+    youngest: ['The youngest person recorded is {p} (born {d}).', 'രേഖപ്പെടുത്തിയവരിൽ ഏറ്റവും ഇളയത് {p} (ജനനം {d}).', 'दर्ज लोगों में सबसे छोटे {p} हैं (जन्म {d})।', 'ದಾಖಲಾದವರಲ್ಲಿ ಕಿರಿಯರು {p} (ಜನನ {d}).'],
+    dont_know: ['Sorry, I did not understand. Ask about father, mother, children, sons, daughters, wife/husband, brothers & sisters, grandparents, grandchildren, uncles & aunts, cousins, birth, place, or "How is A related to B?"', 'ക്ഷമിക്കണം, മനസ്സിലായില്ല. പിതാവ്, മാതാവ്, മക്കൾ, ഭാര്യ/ഭർത്താവ്, സഹോദരങ്ങൾ, മുത്തച്ഛൻ/മുത്തശ്ശി, പേരക്കുട്ടികൾ, കസിൻസ്, ജനനം, സ്ഥലം, അല്ലെങ്കിൽ "A-യും B-യും തമ്മിലുള്ള ബന്ധം" എന്നിവ ചോദിക്കാം.', 'माफ़ कीजिए, समझ नहीं आया। पिता, माता, बच्चे, बेटे, बेटियाँ, पत्नी/पति, भाई-बहन, दादा-दादी, पोते-पोती, चाचा/मामा, कज़िन, जन्म, जगह, या "A और B का रिश्ता" पूछें।', 'ಕ್ಷಮಿಸಿ, ಅರ್ಥವಾಗಲಿಲ್ಲ. ತಂದೆ, ತಾಯಿ, ಮಕ್ಕಳು, ಗಂಡ/ಹೆಂಡತಿ, ಸಹೋದರರು, ಅಜ್ಜ-ಅಜ್ಜಿ, ಮೊಮ್ಮಕ್ಕಳು, ಕಸಿನ್‌ಗಳು, ಜನನ, ಊರು, ಅಥವಾ "A ಮತ್ತು B ಸಂಬಂಧ" ಕೇಳಿ.'],
+    hello: ['Hi! Ask me anything about the family, for example "How many kids does {ex} have?" or "Who is the father of {ex}?"', 'നമസ്കാരം! കുടുംബത്തെക്കുറിച്ച് എന്തും ചോദിക്കൂ, ഉദാ: "{ex}-ന് എത്ര മക്കൾ?" അല്ലെങ്കിൽ "{ex}-ന്റെ പിതാവ് ആര്?"', 'नमस्ते! परिवार के बारे में कुछ भी पूछें, जैसे "{ex} के कितने बच्चे हैं?" या "{ex} के पिता कौन हैं?"', 'ನಮಸ್ಕಾರ! ಕುಟುಂಬದ ಬಗ್ಗೆ ಏನಾದರೂ ಕೇಳಿ, ಉದಾ: "{ex} ಅವರಿಗೆ ಎಷ್ಟು ಮಕ್ಕಳು?" ಅಥವಾ "{ex} ಅವರ ತಂದೆ ಯಾರು?"']
+  };
+  var CHAT_W = {  // [English, Malayalam, Hindi, Kannada]
+    children: ['children', 'മക്കൾ', 'बच्चे', 'ಮಕ್ಕಳು'], sons: ['sons', 'ആൺമക്കൾ', 'बेटे', 'ಗಂಡು ಮಕ್ಕಳು'], daughters: ['daughters', 'പെൺമക്കൾ', 'बेटियाँ', 'ಹೆಣ್ಣು ಮಕ್ಕಳು'],
+    wives: ['wives', 'ഭാര്യമാർ', 'पत्नियाँ', 'ಹೆಂಡತಿಯರು'], husbands: ['husbands', 'ഭർത്താക്കന്മാർ', 'पति', 'ಗಂಡಂದಿರು'], spouses: ['spouses', 'ജീവിതപങ്കാളികൾ', 'जीवनसाथी', 'ಸಂಗಾತಿಗಳು'],
+    siblings: ['brothers & sisters', 'സഹോദരങ്ങൾ', 'भाई-बहन', 'ಸಹೋದರ-ಸಹೋದರಿಯರು'], brothers: ['brothers', 'സഹോദരന്മാർ', 'भाई', 'ಸಹೋದರರು'], sisters: ['sisters', 'സഹോദരിമാർ', 'बहनें', 'ಸಹೋದರಿಯರು'],
+    grandchildren: ['grandchildren', 'പേരക്കുട്ടികൾ', 'पोते-पोतियाँ/नाती-नातिन', 'ಮೊಮ್ಮಕ್ಕಳು'], grandparents: ['grandparents recorded', 'മുത്തച്ഛൻ/മുത്തശ്ശിമാർ', 'दादा-दादी/नाना-नानी', 'ಅಜ್ಜ-ಅಜ್ಜಿಯರು'],
+    unclesaunts: ['uncles & aunts', 'അമ്മാവന്മാർ/അമ്മായിമാർ', 'चाचा-चाची/मामा-मामी', 'ಚಿಕ್ಕಪ್ಪ-ಚಿಕ್ಕಮ್ಮ/ಮಾವ-ಅತ್ತೆ'], cousins: ['cousins', 'കസിൻസ്', 'कज़िन', 'ಕಸಿನ್‌ಗಳು'],
+    nephews: ['nephews & nieces', 'മരുമക്കൾ', 'भतीजे-भतीजियाँ/भांजे-भांजियाँ', 'ಸೋದರಳಿಯ-ಸೋದರಸೊಸೆಯರು'], parents: ['parents', 'മാതാപിതാക്കൾ', 'माता-पिता', 'ಪೋಷಕರು'],
+    half: ['half', 'അർദ്ധ', 'सौतेले', 'ಮಲ'],
+    father: ['father', 'പിതാവ്', 'पिता', 'ತಂದೆ'], mother: ['mother', 'മാതാവ്', 'माता', 'ತಾಯಿ'], parent: ['parent', 'രക്ഷിതാവ്', 'माता/पिता', 'ಪೋಷಕ'],
+    son: ['son', 'മകൻ', 'बेटा', 'ಮಗ'], daughter: ['daughter', 'മകൾ', 'बेटी', 'ಮಗಳು'], child: ['child', 'കുട്ടി', 'संतान', 'ಮಗು'],
+    brother: ['brother', 'സഹോദരൻ', 'भाई', 'ಸಹೋದರ'], sister: ['sister', 'സഹോദരി', 'बहन', 'ಸಹೋದರಿ'], sibling: ['sibling', 'സഹോദരൻ/സഹോദരി', 'भाई/बहन', 'ಸಹೋದರ/ಸಹೋದರಿ'],
+    grandfather: ['grandfather', 'മുത്തച്ഛൻ', 'दादा/नाना', 'ಅಜ್ಜ'], grandmother: ['grandmother', 'മുത്തശ്ശി', 'दादी/नानी', 'ಅಜ್ಜಿ'], grandparent: ['grandparent', 'മുത്തച്ഛൻ/മുത്തശ്ശി', 'दादा/दादी', 'ಅಜ್ಜ/ಅಜ್ಜಿ'],
+    grandson: ['grandson', 'പേരക്കുട്ടി (ആൺ)', 'पोता/नाती', 'ಮೊಮ್ಮಗ'], granddaughter: ['granddaughter', 'പേരക്കുട്ടി (പെൺ)', 'पोती/नातिन', 'ಮೊಮ್ಮಗಳು'], grandchild: ['grandchild', 'പേരക്കുട്ടി', 'पोता/पोती', 'ಮೊಮ್ಮಗು'],
+    uncle: ['uncle', 'അമ്മാവൻ/ഇളയച്ഛൻ', 'चाचा/मामा', 'ಚಿಕ್ಕಪ್ಪ/ಮಾವ'], aunt: ['aunt', 'അമ്മായി/ഇളയമ്മ', 'चाची/मामी/बुआ/मौसी', 'ಚಿಕ್ಕಮ್ಮ/ಅತ್ತೆ'],
+    nephew: ['nephew', 'മരുമകൻ', 'भतीजा/भांजा', 'ಸೋದರಳಿಯ'], niece: ['niece', 'മരുമകൾ', 'भतीजी/भांजी', 'ಸೋದರಸೊಸೆ'],
+    cousin: ['cousin', 'കസിൻ', 'कज़िन', 'ಕಸಿನ್'], husband: ['husband', 'ഭർത്താവ്', 'पति', 'ಗಂಡ'], wife: ['wife', 'ഭാര്യ', 'पत्नी', 'ಹೆಂಡತಿ'], spouse: ['spouse', 'ജീവിതപങ്കാളി', 'जीवनसाथी', 'ಸಂಗಾತಿ'],
+    great: ['great-', 'മുതു', 'पर', 'ಮುತ್ತ'], removed: [' ({n}x removed)', '', '', ''],
+    married: ['married', 'വിവാഹിതർ', 'विवाहित', 'ವಿವಾಹಿತ'], widowed: ['widowed', 'വിധവ/വിഭാര്യൻ', 'विधवा/विधुर', 'ವಿಧವೆ/ವಿಧುರ'], divorced: ['divorced', 'വിവാഹമോചിതർ', 'तलाकशुदा', 'ವಿಚ್ಛೇದಿತ'], separated: ['separated', 'വേർപിരിഞ്ഞു', 'अलग', 'ಬೇರ್ಪಟ್ಟ'],
+    nd: ['2nd ', 'രണ്ടാം ', 'दूसरे ', 'ಎರಡನೇ '], rd: ['3rd ', 'മൂന്നാം ', 'तीसरे ', 'ಮೂರನೇ ']
+  };
+  // words people type, in English and the 3 languages (written in their script or in English letters)
+  var CHAT_KEYS = {
+    relation: /related|relation|relationship|connected|ബന്ധ|रिश्ता|संबंध|ಸಂಬಂಧ/,
+    grandchildren: /grand ?(children|kids|sons?|daughters?|child)|pera ?kutt|പേരക്കുട്ടി|पोत|नाती|नातिन|ಮೊಮ್ಮ/,
+    grandparents: /grand ?(father|mother|parents?|pa|ma)|grandpa|grandma|uppappa|ummamma|muthachan|muthashi|മുത്തച്ഛ|മുത്തശ്ശി|ഉപ്പാപ്പ|ഉമ്മാമ്മ|दादा|दादी|नाना|नानी|ಅಜ್ಜ/,
+    cousins: /cousin|കസിൻ|कज़िन|कजिन|ಕಸಿನ್/,
+    unclesaunts: /uncle|aunt|chacha|mama|mami|bua|mausi|ammavan|ammayi|elayachan|അമ്മാവ|അമ്മായി|ഇളയച്ഛ|ഇളയമ്മ|मामा|चाचा|चाची|मामी|बुआ|मौसी|ಚಿಕ್ಕಪ್ಪ|ಚಿಕ್ಕಮ್ಮ|ಮಾವ|ಅತ್ತೆ/,
+    nephews: /nephew|niece|bhatij|bhanj|marumak|മരുമക|भतीज|भांज|ಸೋದರಳಿಯ|ಸೋದರಸೊಸೆ/,
+    sons: /\bsons?\b|\bbetas?\b|\bbete\b|\bmakan\b|ആൺമക്കൾ|മകൻ|बेटा|बेटे|पुत्र|ಮಗ|ಗಂಡು ಮಕ್ಕಳು/,
+    daughters: /daughters?|\bbeti(yan)?\b|\bmakal\b|പെൺമക്കൾ|മകൾ|बेटी|बेटियाँ|पुत्री|ಮಗಳು|ಹೆಣ್ಣು ಮಕ್ಕಳು/,
+    children: /\bkids?\b|child|children|baby|babies|makkal|kuttik|bacch|santan|മക്കൾ|കുട്ടികൾ|बच्च|संतान|औलाद|ಮಕ್ಕಳು|ಮಗು/,
+    wives: /wives|\bwife\b|bharya|biwi|bivi|patni|bibi|ഭാര്യ|पत्नी|बीवी|ಹೆಂಡತಿ|ಪತ್ನಿ/,
+    husbands: /husband|bharthav|\bpati\b|shohar|ഭർത്താവ|पति|शौहर|ಗಂಡ|ಪತಿ/,
+    spouses: /spouse|married|marriage|marry|wedding|nikah|kalyan|vivah|shadi|shaadi|കല്യാണ|വിവാഹ|शादी|विवाह|ಮದುವೆ|ವಿವಾಹ/,
+    brothers: /brothers?|\bbhai\b|sahodaran|ikka|ഇക്ക|സഹോദരൻ|भाई|ಸಹೋದರ|ಅಣ್ಣ|ತಮ್ಮ/,
+    sisters: /sisters?|\bbehen\b|\bbahan\b|sahodari|itha|ഇത്ത|സഹോദരി|बहन|ಸಹೋದರಿ|ಅಕ್ಕ|ತಂಗಿ/,
+    siblings: /siblings?|brothers? (and|n) sisters?|സഹോദരങ്ങൾ|भाई.?बहन|ಸಹೋದರರು/,
+    father: /father|\bdad\b|daddy|\bpapa\b|uppa|vappa|bappa|\babba\b|abbu|achan|\bbaap\b|\bpita\b|\bappa\b|ഉപ്പ|വാപ്പ|ബാപ്പ|അച്ഛ|പിതാവ|पिता|बाप|अब्बू|अब्बा|पापा|ಅಪ್ಪ|ತಂದೆ/,
+    mother: /mother|\bmom\b|mummy|\bumma\b|\bamma\b|\bammi\b|\bmaa\b|\bmata\b|ഉമ്മ|അമ്മ|മാതാവ|माँ|माता|अम्मी|मम्मी|ಅಮ್ಮ|ತಾಯಿ/,
+    parents: /parents|മാതാപിതാക്കൾ|माता.?पिता|ಪೋಷಕರು/,
+    born: /born|birth|birthday|dob|janan|ജനന|ജനിച്ച|जन्म|ಜನನ|ಜನ್ಮ|ಹುಟ್ಟ/,
+    age: /\bage\b|how old|vayass|umar|ഉമ്ര|വയസ്സ|उम्र|उमर|ವಯಸ್ಸ/,
+    alive: /alive|living|dead|died|death|passed|maranam|ജീവിച്ച|മരണ|മരിച്ച|जीवित|ज़िंदा|मृत्यु|देहांत|ಜೀವಂತ|ಮರಣ|ನಿಧನ/,
+    place: /where|place|town|live|lives|from|evide|sthalam|എവിടെ|സ്ഥലം|കहाँ|कहाँ|जगह|ಎಲ್ಲಿ|ಊರು/,
+    oldest: /oldest|eldest|ഏറ്റവും മുതിർന്ന|सबसे बड़|ಹಿರಿಯ/,
+    youngest: /youngest|ഏറ്റവും ഇളയ|सबसे छोट|ಕಿರಿಯ/,
+    stats: /how many (people|members|persons|generations)|total|tree size|എത്ര പേർ|कितने लोग|ಎಷ್ಟು ಜನ/,
+    hello: /^(hi|hello|hey|salam|assalamu|namaste|namaskar|നമസ്കാരം|नमस्ते|ನಮಸ್ಕಾರ)\b/,
+    pronoun: /\b(he|she|his|her|him|they|their)\b|അവന്|അവള്|അവര്|उसके|उसकी|उनके|उनकी|ಅವನ|ಅವಳ|ಅವರ/
+  };
+
+  S.chat = []; S.chatLast = '';
+  function li() { return { ml: 1, hi: 2, kn: 3 }[LANG] || 0; }
+  function cw(k) { return (CHAT_W[k] || [k])[li()] || CHAT_W[k][0]; }
+  function ct(k, v) {
+    var t = CHAT_T[k][li()] || CHAT_T[k][0];
+    return t.replace(/\{(\w+)\}/g, function (m, x) { return v && v[x] !== undefined ? v[x] : m; });
+  }
+  function pl(id) { return S.byId[id] ? '<button class="link" data-open="' + esc(id) + '">' + esc(S.byId[id].name) + '</button>' : esc(pname(id)); }
+  function plist(ids, extra) { return ids.map(function (id) { return pl(id) + (extra ? extra(id) : ''); }).join(', '); }
+  function exampleName() { // a man with the most children makes the best example ("how many wives…")
+    var best = null;
+    (S.data ? S.data.people : []).forEach(function (p) { if (p.gender === 'male' && (!best || kidsOf(p.id).length > kidsOf(best.id).length)) best = p; });
+    return best ? best.name : 'Ansar';
+  }
+  function cleanQ(s) { return norm(s).replace(/[^\p{L}\p{M}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim(); }
+
+  /** Finds the people named in a question. Returns [{ids:[...], text, start}] in the order they appear. */
+  function findPeople(q) {
+    var hay = ' ' + q + ' ', hits = [];
+    S.data.people.forEach(function (p) {
+      var forms = [p.name, p.alt_name, p.name_en].filter(Boolean).map(cleanQ).filter(function (f) { return f.length >= 2; });
+      var best = null;
+      forms.forEach(function (f) {
+        var i = hay.indexOf(' ' + f + ' ');
+        if (i !== -1 && (!best || f.length > best.len)) best = { start: i, len: f.length, exact: 1 };
+        if (!/[a-z]/.test(f) && f.length >= 3) { // name in Malayalam/Hindi/Kannada letters: allow endings like -ന്റെ
+          [f, f.slice(0, -1)].forEach(function (stem) { var k = hay.indexOf(' ' + stem); if (k !== -1 && (!best || stem.length > best.len)) best = { start: k, len: stem.length, exact: stem === f ? 1 : 0 }; });
+        }
+        var first = f.split(' ')[0];
+        if (first.length >= 3 && first !== f) {
+          var j = hay.indexOf(' ' + first + ' ');
+          if (j !== -1 && !best) best = { start: j, len: first.length, exact: 0 };
+        }
+      });
+      if (best) hits.push({ id: p.id, start: best.start, end: best.start + best.len, exact: best.exact, text: hay.substr(best.start + 1, best.len) });
+    });
+    hits.sort(function (a, b) { return (b.end - b.start) - (a.end - a.start) || b.exact - a.exact; });
+    var groups = [];
+    hits.forEach(function (h) {
+      var g = groups.filter(function (x) { return x.start === h.start && x.end === h.end; })[0];
+      if (g) { if (h.exact >= g.exact) g.ids.push(h.id); return; }
+      if (groups.some(function (x) { return h.start < x.end && x.start < h.end; })) return; // overlaps a longer name
+      groups.push({ ids: [h.id], start: h.start, end: h.end, exact: h.exact, text: h.text });
+    });
+    groups.forEach(function (g) { if (g.ids.length > 1) { var ex = g.ids.filter(function (id) { return cleanQ(S.byId[id].name) === g.text || cleanQ(S.byId[id].name_en || '') === g.text; }); if (ex.length === 1) g.ids = ex; } });
+    return groups.sort(function (a, b) { return a.start - b.start; });
+  }
+
+  function ancestors(id) {
+    var out = {}; out[id] = 0;
+    var queue = [id];
+    while (queue.length) {
+      var x = queue.shift(), p = S.byId[x];
+      [p && p.father_id, p && p.mother_id].forEach(function (par) {
+        if (par && S.byId[par] && out[par] === undefined) { out[par] = out[x] + 1; queue.push(par); }
+      });
+    }
+    return out;
+  }
+  /** Blood relationship of a to b, e.g. "uncle", "2nd cousin". Null when none. */
+  function bloodRel(a, b) {
+    var A = ancestors(a), B = ancestors(b), best = null;
+    Object.keys(A).forEach(function (x) { if (B[x] !== undefined && (!best || A[x] + B[x] < best.s)) best = { s: A[x] + B[x], da: A[x], db: B[x] }; });
+    if (!best) return null;
+    var g = S.byId[a].gender, da = best.da, db = best.db;
+    var gw = function (m, f, n) { return cw(g === 'male' ? m : g === 'female' ? f : n); };
+    var greats = function (n) { var s = ''; for (var i = 0; i < n; i++) s += cw('great'); return s; };
+    if (da === 0) return db === 1 ? gw('father', 'mother', 'parent') : greats(db - 2) + gw('grandfather', 'grandmother', 'grandparent');
+    if (db === 0) return da === 1 ? gw('son', 'daughter', 'child') : greats(da - 2) + gw('grandson', 'granddaughter', 'grandchild');
+    if (da === 1 && db === 1) return gw('brother', 'sister', 'sibling');
+    if (da === 1) return greats(db - 2) + gw('uncle', 'aunt', 'uncle');
+    if (db === 1) return greats(da - 2) + gw('nephew', 'niece', 'nephew');
+    var deg = Math.min(da, db) - 1, rem = Math.abs(da - db);
+    return (deg === 2 ? cw('nd') : deg === 3 ? cw('rd') : deg > 3 ? deg + 'th ' : '') + cw('cousin') + (rem && li() === 0 ? ' (' + rem + 'x removed)' : '');
+  }
+  function spouseWord(id) { var g = S.byId[id].gender; return cw(g === 'male' ? 'husband' : g === 'female' ? 'wife' : 'spouse'); }
+  function relationAnswer(a, b) {
+    var A = '<b>' + pl(a) + '</b>', B = '<b>' + pl(b) + '</b>';
+    if (a === b) return ct('same');
+    if ((S.unionsOf[a] || []).some(function (x) { return x.spouseId === b; })) return ct('rel', { a: A, b: B, rel: spouseWord(a) });
+    var r = bloodRel(a, b);
+    if (r) return ct('rel', { a: A, b: B, rel: r });
+    var sp = (S.unionsOf[a] || []).map(function (x) { return x.spouseId; });
+    for (var i = 0; i < sp.length; i++) { var r1 = bloodRel(sp[i], b); if (r1) return ct('rel_inlaw1', { a: A, b: B, rel: r1, x: pl(sp[i]), sp: spouseWord(a) }); }
+    var spb = (S.unionsOf[b] || []).map(function (x) { return x.spouseId; });
+    for (var j = 0; j < spb.length; j++) { var r2 = bloodRel(a, spb[j]); if (r2) return ct('rel_inlaw2', { a: A, b: B, rel: r2, x: pl(spb[j]), sp: spouseWord(spb[j]) }); }
+    return ct('not_related', { a: A, b: B });
+  }
+
+  function kidsOf(id) { return (S.childrenOf[id] || []).filter(function (c) { return S.byId[c]; }); }
+  function parentsOf(id) { var p = S.byId[id]; return [p.father_id, p.mother_id].filter(function (x) { return x && S.byId[x]; }); }
+  function uniqIds(a) { var s = {}; return a.filter(function (x) { if (s[x]) return false; s[x] = 1; return true; }); }
+  function listAns(id, whatKey, ids, extra) {
+    var P = '<b>' + pl(id) + '</b>';
+    var ONE = { children: 'child', sons: 'son', daughters: 'daughter', wives: 'wife', husbands: 'husband', spouses: 'spouse', brothers: 'brother', sisters: 'sister', cousins: 'cousin', grandchildren: 'grandchild' };
+    var what = ids.length === 1 && li() === 0 && ONE[whatKey] ? cw(ONE[whatKey]) : cw(whatKey);
+    return ids.length ? ct('list_n', { p: P, n: ids.length, what: what, list: plist(ids, extra) }) : ct('list_none', { p: P, what: cw(whatKey) });
+  }
+  function personAnswer(id, intent) {
+    var p = S.byId[id], P = '<b>' + pl(id) + '</b>';
+    var sib = siblingsOf(p);
+    var allSibs = sib.full.concat(sib.half.map(function (h) { return h.id; }));
+    var halfMark = function (x) { return sib.half.some(function (h) { return h.id === x; }) ? ' (' + cw('half') + ')' : ''; };
+    switch (intent) {
+      case 'father': return p.father_id && S.byId[p.father_id] ? ct('father_is', { p: P, x: pl(p.father_id) }) : ct('father_none', { p: P });
+      case 'mother': return p.mother_id && S.byId[p.mother_id] ? ct('mother_is', { p: P, x: pl(p.mother_id) }) : ct('mother_none', { p: P });
+      case 'parents': return personAnswer(id, 'father') + '<br>' + personAnswer(id, 'mother');
+      case 'children': {
+        var kids = kidsOf(id), unions = S.unionsOf[id] || [];
+        var out = listAns(id, 'children', kids);
+        if (kids.length && unions.length > 1) {
+          out += unions.map(function (u) {
+            var k = kids.filter(function (c) { var q = S.byId[c]; return q.father_id === u.spouseId || q.mother_id === u.spouseId; });
+            return k.length ? '<br>• ' + pl(u.spouseId) + ': ' + k.length : '';
+          }).join('');
+        }
+        return out;
+      }
+      case 'sons': return listAns(id, 'sons', kidsOf(id).filter(function (c) { return S.byId[c].gender === 'male'; }));
+      case 'daughters': return listAns(id, 'daughters', kidsOf(id).filter(function (c) { return S.byId[c].gender === 'female'; }));
+      case 'wives': case 'husbands': case 'spouses': {
+        var us = S.unionsOf[id] || [];
+        var key = p.gender === 'male' ? 'wives' : p.gender === 'female' ? 'husbands' : 'spouses';
+        return listAns(id, key, us.map(function (u) { return u.spouseId; }), function (sid) {
+          var u = us.filter(function (x) { return x.spouseId === sid; })[0], st = u && u.union.status;
+          return st && CHAT_W[st] && st !== 'married' ? ' (' + cw(st) + ')' : '';
+        });
+      }
+      case 'siblings': return listAns(id, 'siblings', allSibs, halfMark);
+      case 'brothers': return listAns(id, 'brothers', allSibs.filter(function (x) { return S.byId[x].gender === 'male'; }), halfMark);
+      case 'sisters': return listAns(id, 'sisters', allSibs.filter(function (x) { return S.byId[x].gender === 'female'; }), halfMark);
+      case 'grandchildren': return listAns(id, 'grandchildren', uniqIds([].concat.apply([], kidsOf(id).map(kidsOf))));
+      case 'grandparents': return listAns(id, 'grandparents', uniqIds([].concat.apply([], parentsOf(id).map(parentsOf))));
+      case 'unclesaunts': {
+        var ua = [];
+        parentsOf(id).forEach(function (par) { var s2 = siblingsOf(S.byId[par]); ua = ua.concat(s2.full, s2.half.map(function (h) { return h.id; })); });
+        ua = uniqIds(ua);
+        ua.slice().forEach(function (x) { (S.unionsOf[x] || []).forEach(function (u) { ua.push(u.spouseId); }); });
+        return listAns(id, 'unclesaunts', uniqIds(ua).filter(function (x) { return S.byId[x]; }));
+      }
+      case 'cousins': {
+        var cz = [];
+        parentsOf(id).forEach(function (par) { var s3 = siblingsOf(S.byId[par]); s3.full.concat(s3.half.map(function (h) { return h.id; })).forEach(function (au) { cz = cz.concat(kidsOf(au)); }); });
+        return listAns(id, 'cousins', uniqIds(cz).filter(function (x) { return x !== id; }));
+      }
+      case 'nephews': return listAns(id, 'nephews', uniqIds([].concat.apply([], allSibs.map(kidsOf))));
+      case 'born': case 'age': {
+        if (!p.birth_date) return ct('born_none', { p: P });
+        var y = yearOf(p.birth_date);
+        if (intent === 'age' && y && !isDeceased(p)) return ct('age', { p: P, n: new Date().getFullYear() - y, d: esc(p.birth_date) });
+        return ct('born', { p: P, d: esc(p.birth_date) });
+      }
+      case 'alive':
+        if (isDeceased(p)) return ct('alive_no', { p: P, d: p.death_date ? ' (' + esc(p.death_date) + ')' : '' });
+        return p.is_living === 'YES' ? ct('alive_yes', { p: P }) : ct('alive_unk', { p: P });
+      case 'place': return p.place ? ct('place', { p: P, x: esc(p.place) }) : ct('place_none', { p: P });
+      default: // just a name: a short profile
+        return [personAnswer(id, 'father'), personAnswer(id, 'mother'), personAnswer(id, 'spouses'), personAnswer(id, 'children')].join('<br>');
+    }
+  }
+
+  var CHAT_ORDER = ['relation', 'grandchildren', 'grandparents', 'cousins', 'unclesaunts', 'nephews', 'daughters', 'sons', 'siblings', 'sisters', 'brothers', 'children', 'parents', 'wives', 'husbands', 'spouses', 'father', 'mother', 'age', 'born', 'alive', 'place'];
+  /** Returns { html, choices? } for a question. */
+  function answerQuestion(raw) {
+    if (!S.data || !S.data.people.length) return { html: ct('dont_know') };
+    var q = cleanQ(raw);
+    var groups = findPeople(q);
+    // words that are names should not count as relation words ("amma" inside a name etc.)
+    var qWords = q;
+    groups.forEach(function (g) { qWords = qWords.replace(g.text, ' '); });
+    var intent = '';
+    for (var i = 0; i < CHAT_ORDER.length; i++) { if (CHAT_KEYS[CHAT_ORDER[i]].test(qWords)) { intent = CHAT_ORDER[i]; break; } }
+    if (!groups.length) {
+      if (CHAT_KEYS.oldest.test(q) || CHAT_KEYS.youngest.test(q)) {
+        var withYear = S.data.people.filter(function (p) { return yearOf(p.birth_date); }).sort(function (a, b) { return yearOf(a.birth_date) - yearOf(b.birth_date); });
+        if (withYear.length) { var o = CHAT_KEYS.oldest.test(q) ? withYear[0] : withYear[withYear.length - 1]; return { html: ct(CHAT_KEYS.oldest.test(q) ? 'oldest' : 'youngest', { p: '<b>' + pl(o.id) + '</b>', d: esc(o.birth_date) }) }; }
+      }
+      if (CHAT_KEYS.stats.test(q)) return { html: ct('stats', { n: S.data.people.length, g: Math.max.apply(null, [1].concat(Object.keys(S.gen).map(function (k) { return S.gen[k]; }))), m: S.data.unions.length }) };
+      if (CHAT_KEYS.hello.test(q)) return { html: ct('hello', { ex: esc(exampleName()) }) };
+      // "his kids?" / "and mother?" follow up on the last person asked about
+      if (S.chatLast && S.byId[S.chatLast] && (CHAT_KEYS.pronoun.test(q) || (intent && q.split(' ').length <= 3))) groups = [{ ids: [S.chatLast], text: '' }];
+      else return { html: intent ? ct('not_found', { ex: esc(exampleName()) }) : ct('dont_know') };
+    }
+    var amb = groups.filter(function (g) { return g.ids.length > 1; })[0];
+    if (amb) {
+      return { html: ct('which', { q: esc(amb.text) }), choices: amb.ids.slice(0, 8).map(function (id) {
+        var p = S.byId[id], par = S.byId[p.father_id] || S.byId[p.mother_id];
+        return { label: p.name + (par ? ' · ' + trText('child of') + ' ' + par.name : (p.birth_date ? ' · ' + p.birth_date : '')), q: raw.replace(new RegExp(amb.text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), p.name + ' #' + id) };
+      }) };
+    }
+    if (groups.length >= 2) { S.chatLast = groups[0].ids[0]; return { html: relationAnswer(groups[0].ids[0], groups[1].ids[0]) }; }
+    S.chatLast = groups[0].ids[0];
+    return { html: personAnswer(groups[0].ids[0], intent) };
+  }
+
+  function openChat() {
+    var ex = exampleName();
+    var SUGG = [['How many kids does {ex} have?', 'Who is the father of {ex}?', 'How many wives does {ex} have?', 'Who are the cousins of {ex}?'],
+      ['{ex}-ന് എത്ര മക്കൾ ഉണ്ട്?', '{ex}-ന്റെ പിതാവ് ആര്?', '{ex}-ന് എത്ര ഭാര്യമാർ?', '{ex}-ന്റെ കസിൻസ് ആരൊക്കെ?'],
+      ['{ex} के कितने बच्चे हैं?', '{ex} के पिता कौन हैं?', '{ex} की कितनी पत्नियाँ हैं?', '{ex} के कज़िन कौन हैं?'],
+      ['{ex} ಅವರಿಗೆ ಎಷ್ಟು ಮಕ್ಕಳು?', '{ex} ಅವರ ತಂದೆ ಯಾರು?', '{ex} ಅವರಿಗೆ ಎಷ್ಟು ಹೆಂಡತಿಯರು?', '{ex} ಅವರ ಕಸಿನ್‌ಗಳು ಯಾರು?']];
+    var sugg = SUGG[li()].map(function (t) { return t.replace('{ex}', ex); });
+    openSheet('<h2 style="margin:0 36px 4px 0">💬 Ask about the family</h2>' +
+      '<p class="muted small">Answers come from the family tree. Tap a name to open their profile.</p>' +
+      '<div id="chatLog" class="chat-log"></div>' +
+      '<div id="chatSugg" class="chips">' + sugg.map(function (s) { return '<button type="button" class="pchip no-tr" data-ask="' + esc(s) + '">' + esc(s) + '</button>'; }).join('') + '</div>' +
+      '<form id="chatForm" class="chat-form"><input id="chatIn" autocomplete="off" placeholder="Type a question…"><button class="btn" type="submit">Ask</button></form>');
+    var log = $('#chatLog');
+    var paint = function () {
+      log.innerHTML = S.chat.length ? S.chat.map(function (m) {
+        return '<div class="msg no-tr ' + m.who + '">' + m.html +
+          (m.choices ? '<div class="chips">' + m.choices.map(function (c) { return '<button type="button" class="pchip no-tr" data-ask="' + esc(c.q) + '">' + esc(c.label) + '</button>'; }).join('') + '</div>' : '') + '</div>';
+      }).join('') : '<div class="msg no-tr bot">' + ct('hello', { ex: esc(ex) }) + '</div>';
+      log.scrollTop = log.scrollHeight;
+      var sb = $('.sheet-body'); if (sb) sb.scrollTop = sb.scrollHeight;
+    };
+    var ask = function (text) {
+      text = String(text || '').trim(); if (!text) return;
+      var shown = text.replace(/\s#[PR][A-Za-z0-9]+/g, '');
+      var pinned = text.match(/#([PR][A-Za-z0-9]+)/g);
+      var a;
+      if (pinned) { // a name picked from "which one?" choices
+        var ids = pinned.map(function (x) { return x.slice(1); });
+        var q2 = cleanQ(shown);
+        var intent = '';
+        for (var i = 0; i < CHAT_ORDER.length; i++) { if (CHAT_KEYS[CHAT_ORDER[i]].test(q2)) { intent = CHAT_ORDER[i]; break; } }
+        var others = findPeople(q2).map(function (g) { return g.ids[0]; }).filter(function (x) { return ids.indexOf(x) === -1; });
+        S.chatLast = ids[0];
+        a = { html: others.length ? relationAnswer(ids[0], others[0]) : personAnswer(ids[0], intent) };
+      } else a = answerQuestion(text);
+      S.chat.push({ who: 'me', html: esc(shown) });
+      S.chat.push({ who: 'bot', html: a.html, choices: a.choices });
+      if (S.chat.length > 60) S.chat = S.chat.slice(-60);
+      paint();
+    };
+    paint();
+    $('#chatForm').onsubmit = function (e) { e.preventDefault(); var i = $('#chatIn'); ask(i.value); i.value = ''; i.focus(); };
+    $('#sheetContent').onclick = function (e) {
+      var b = e.target.closest('[data-ask]'); if (b) { ask(b.getAttribute('data-ask')); return; }
+      var o = e.target.closest('[data-open]'); if (o) openPerson(o.getAttribute('data-open'));
+    };
+  }
+
   function switchTab(tab) {
     S.tab = tab;
     $$('.bottomnav button').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === tab); });
@@ -2505,6 +2843,7 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
     $$('#adminSeg button').forEach(function (b) { b.onclick = function () { setAdminSeg(b.getAttribute('data-a')); }; });
     $('#fab').onclick = function () { if (S.tab === 'memories') openMemoryForm(); else openForm('add', {}); };
     $('#memShareBtn').onclick = function () { openMemoryForm(); };
+    $('#chatFab').onclick = openChat;
     $('#memMore').onclick = function () { S.memLimit += 20; renderMemories(); };
     document.addEventListener('click', function (e) { if (e.target.closest('main')) memClick(e); });
     $('#admin-memq').addEventListener('click', function (e) {
@@ -2574,7 +2913,7 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
   }
 
   // exposed for automated tests only
-  window.__ft = { toGedcom: toGedcom, siblingsOf: function (id) { return siblingsOf(S.byId[id]); }, state: S, openMemoryForm: openMemoryForm, openMemory: openMemory };
+  window.__ft = { toGedcom: toGedcom, siblingsOf: function (id) { return siblingsOf(S.byId[id]); }, state: S, openMemoryForm: openMemoryForm, openMemory: openMemory, ask: function (q) { return answerQuestion(q).html; } };
 
   document.addEventListener('DOMContentLoaded', function () { startTranslator(); wire(); boot(); });
 })();
