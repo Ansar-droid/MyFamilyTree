@@ -558,6 +558,23 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
 .live .rt { flex: none; text-align: right; }
 .badge.ok { background: #16a34a; }
 .logtbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+.mechip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 3px; max-width: 32vw; }
+.mechip.anon span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+@media (max-width: 340px) { #refreshBtn { display: none; } .mechip { max-width: 30vw; } }
+.mechip .mav { width: 26px; height: 26px; border-radius: 50%; background: #fff; color: var(--brand); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; overflow: hidden; flex: 0 0 auto; position: relative; }
+.mechip .mav img { width: 100%; height: 100%; object-fit: cover; }
+.mechip .mnm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.mechip.anon { padding: 5px 11px; background: #fff; color: var(--brand); font-weight: 700; }
+.mechip .key { font-size: 11px; }
+.acct { display: flex; gap: 12px; align-items: center; background: #f3f8f5; border-radius: 14px; padding: 12px; margin: 4px 0 12px; }
+.acct .av { width: 54px; height: 54px; font-size: 22px; }
+.acct-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.acct-btns .btn { width: 100%; }
+.logtbl .who-g { color: var(--muted); font-style: italic; }
+.logtbl .kd { font-size: 11px; color: var(--muted); margin-left: 4px; }
+.vsum { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 10px; }
+.vsum div { flex: 1 1 90px; background: #f3f8f5; border-radius: 12px; padding: 8px 10px; }
+.vsum b { display: block; font-size: 20px; }
 .logtbl th { text-align: left; color: var(--muted); font-weight: 600; font-size: 12px; padding: 6px 4px; border-bottom: 1px solid var(--line); }
 .logtbl td { padding: 7px 4px; border-bottom: 1px solid var(--line); }
 .logtbl td.tm { text-align: right; color: var(--muted); white-space: nowrap; }
@@ -597,7 +614,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
         <button id="langBtn" class="chip no-tr" aria-label="Language">🌐 EN</button>
         <button id="bellBtn" class="icon-btn bell" title="Notifications" aria-label="Notifications">🔔<b id="bellBadge" class="badge hidden"></b></button>
         <button id="refreshBtn" class="icon-btn" title="Refresh" aria-label="Refresh">⟳</button>
-        <button id="meBtn" class="chip" aria-label="Admin login">Admin</button>
+        <button id="meBtn" class="chip mechip anon" aria-label="Who are you?">👤 <span>Who are you?</span></button>
       </div>
     </header>
 
@@ -856,7 +873,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
     if (S.me && S.me.isAdmin) {
       openSheet('<h2 style="margin:0 36px 8px 0">Admin mode is on</h2><p class="muted">This browser is unlocked for approving changes. Log out on shared phones.</p>' +
         '<div class="actions"><button class="btn danger" id="adminOut">Log out of admin</button></div>');
-      $('#adminOut').onclick = function () { S.adminCode = null; localStorage.removeItem(ADMIN_KEY); localStorage.removeItem(CACHE_KEY); closeSheet(); switchTab('tree'); busy(true, 'Refreshing…'); load().finally(function () { busy(false); }); };
+      $('#adminOut').onclick = function () { S.adminCode = null; localStorage.removeItem(ADMIN_KEY); localStorage.removeItem(CACHE_KEY); if (S.me) S.me.isAdmin = false; renderMeChip(); closeSheet(); switchTab('tree'); busy(true, 'Refreshing…'); load().finally(function () { busy(false); }); };
       return;
     }
     openSheet('<h2 style="margin:0 36px 8px 0">Admin login</h2><p class="muted small">Only the family admin needs this. Everyone else can view and send updates without logging in.</p>' +
@@ -870,7 +887,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
       api('adminLogin').then(function (r) {
         if (!r.isAdmin) throw new Error('Wrong admin passcode.');
         localStorage.setItem(ADMIN_KEY, code);
-        closeSheet(); toast('Admin mode on.');
+        closeSheet(); toast('Admin mode on.'); logVisit('admin', true);
         return load().then(function () { switchTab('admin'); });
       }).catch(function (e) { S.adminCode = null; var el = $('#adminErr'); if (el) el.textContent = e.message; }).finally(function () { busy(false); });
     };
@@ -920,7 +937,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
     $('#familyName').textContent = d.familyName;
     document.title = d.familyName;
     $('#signinTitle').textContent = d.familyName;
-    $('#meBtn').textContent = d.me.isAdmin ? 'Admin ✓' : 'Admin';
+    renderMeChip();
     show('#adminNav', d.me.isAdmin);
     setBadge('#adminBadge', d.me.isAdmin ? d.pendingCount + (d.pendingMemoryCount || 0) : 0);
     setBadge('#mineBadge', d.myPendingCount);
@@ -929,10 +946,11 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
     if (S.tab === 'people') renderPeople();
     if (S.tab === 'stats') renderStats();
     if (S.tab === 'memories') renderMemories();
-    if (!fromCache) setTimeout(function () { renderBell(); pollNotifs(); pollActivity(); }, 0);
+    if (!fromCache) setTimeout(function () { renderBell(); logVisit('open').then(function () { pollNotifs(); }); }, 0);
     if (!fromCache && !S.loadedOnce) {
       S.loadedOnce = true;
       if (!S.hashDone) handleHash();
+      if ((hashParams().p || location.hash.match(/^#m=/)) && !member()) S.welcomeAfterShare = true; // came from a WhatsApp link: ask who they are once they close it
       if (!LANG && !hashParams().p && !location.hash.match(/^#m=/)) openLangSheet(true);
       else if (!member() && !hashParams().p && !location.hash.match(/^#m=/) && d.people.length &&
         Date.now() - parseInt(localStorage.getItem(WELCOME_LATER_KEY) || '0', 10) > 864e5) openWelcome();
@@ -1169,7 +1187,13 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
     show('#sheet', true);
     $('.sheet-body').scrollTop = 0;
   }
-  function closeSheet() { runSheetHook(); show('#sheet', false); $('#sheetContent').innerHTML = ''; if (/^#[pm]=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); }
+  function closeSheet() {
+    runSheetHook(); show('#sheet', false); $('#sheetContent').innerHTML = ''; if (/^#[pm]=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+    if (S.welcomeAfterShare && LANG && !member() && S.data && Date.now() - parseInt(localStorage.getItem(WELCOME_LATER_KEY) || '0', 10) > 864e5) {
+      S.welcomeAfterShare = false;
+      setTimeout(function () { if ($('#sheet').classList.contains('hidden') && !member()) openWelcome(); }, 350);
+    }
+  }
 
   /* ------------------------------ person details ------------------------------ */
   function personLink(id, extra) {
@@ -2235,7 +2259,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
   /* ------------------------------ follow, messages, notifications ------------------------------ */
   // Identity without passwords: "I am X" links this phone to X with a secret key (kept here).
   // Another phone joins with a 6-digit code. Chats are private to the two people.
-  var MEMBER_KEY = 'ft_member_v1', NOTIF_SEEN_KEY = 'ft_notif_seen_v1', LOGIN_AT_KEY = 'ft_login_at_v1', WELCOME_LATER_KEY = 'ft_welcome_later_v1';
+  var MEMBER_KEY = 'ft_member_v1', NOTIF_SEEN_KEY = 'ft_notif_seen_v1', LOGIN_AT_KEY = 'ft_visit_at_v2', WELCOME_LATER_KEY = 'ft_welcome_later_v1';
   function member() { try { var m = JSON.parse(localStorage.getItem(MEMBER_KEY) || '{}'); return m && m.id && m.secret ? m : null; } catch (e) { return null; } }
   function setMember(m) { if (m) localStorage.setItem(MEMBER_KEY, JSON.stringify(m)); else localStorage.removeItem(MEMBER_KEY); }
   function socialApi(action, args) {
@@ -2268,8 +2292,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
       setMember({ id: id, secret: r.secret }); setMePerson(id, S.byId[id].name);
       if (S.data.members && S.data.members.indexOf(id) === -1) S.data.members.push(id);
       toast('This phone is now linked to ' + S.byId[id].name + '.');
-      localStorage.removeItem(LOGIN_AT_KEY);
-      renderBell(); pollNotifs(); pollActivity();
+      renderMeChip(); renderBell(); pollNotifs(); logVisit('linked', true);
       closeSheet();
       if (then) then(member());
     }).catch(function (e) {
@@ -2425,9 +2448,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
   function renderBell() { var b = $('#bellBadge'); if (!b) return; var n = member() ? unreadCount() : 0; b.textContent = n > 9 ? '9+' : n; show(b, n > 0); }
   function pollNotifs() {
     if (!member() || !S.data) return Promise.resolve();
-    var start = Date.now() - parseInt(localStorage.getItem(LOGIN_AT_KEY) || '0', 10) > 30 * 60000; // a new visit after 30 minutes away
-    if (start) localStorage.setItem(LOGIN_AT_KEY, String(Date.now()));
-    return socialApi('notifications', { start: start }).then(function (r) { S.notifs = r || { items: [] }; renderBell(); if (S.tab === 'tree' && S.view === 'family' && S.navTrail.length <= 1 && $('.pulse')) { var x = $('[data-pulse="notifs"]'); if (!x && unreadCount()) renderFamilyNav(); } }).catch(function () { /* offline or not linked */ });
+    return socialApi('notifications', {}).then(function (r) { S.notifs = r || { items: [] }; renderBell(); if (S.tab === 'tree' && S.view === 'family' && S.navTrail.length <= 1 && $('.pulse')) { var x = $('[data-pulse="notifs"]'); if (!x && unreadCount()) renderFamilyNav(); } }).catch(function () { /* offline or not linked */ });
   }
   setInterval(function () { if (!document.hidden) pollNotifs(); }, 120000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) pollNotifs(); });
@@ -2525,6 +2546,78 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
     }).catch(function () { /* old Apps Script or offline */ });
   }
   setInterval(function () { if (!document.hidden) pollActivity(); }, 120000);
+
+  /** One row in the Logins tab each time someone opens the portal (linked or not). Then refresh who is online. */
+  var DEVICE_KEY = 'ft_device_v1';
+  function deviceId() {
+    var d = localStorage.getItem(DEVICE_KEY);
+    if (!d) { d = 'D' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); localStorage.setItem(DEVICE_KEY, d); }
+    return d;
+  }
+  function logVisit(kind, force) {
+    if (!S.data) return Promise.resolve();
+    var last = parseInt(localStorage.getItem(LOGIN_AT_KEY) || '0', 10);
+    if (!force && Date.now() - last < 25 * 60000) return pollActivity();
+    var m = member(), guess = mePerson().name || savedSubmitter().name || '';
+    return api('visit', { device: deviceId(), me: m && m.id, secret: m && m.secret, name: guess, kind: kind || 'open' })
+      .then(function () { localStorage.setItem(LOGIN_AT_KEY, String(Date.now())); })
+      .catch(function () { /* older Apps Script without visits: try again next time */ })
+      .then(function () { return pollActivity(); });
+  }
+
+  /* ---- top-right: who is signed in on this phone ---- */
+  function renderMeChip() {
+    var b = $('#meBtn'); if (!b || !S.data) return;
+    var m = member(), p = m && S.byId[m.id], admin = S.me && S.me.isAdmin;
+    if (p) {
+      b.className = 'chip mechip no-tr';
+      b.innerHTML = '<span class="mav' + '">' + avatarInner(p) + '</span><span class="mnm">' + esc(p.name.split(/\s+/)[0]) + '</span>' + (admin ? '<span class="key" title="Admin">🔑</span>' : '');
+      b.setAttribute('aria-label', p.name);
+    } else {
+      b.className = 'chip mechip anon';
+      b.innerHTML = (admin ? '🔑' : '👤') + ' <span>' + esc(trText('Who are you?')) + '</span>';
+      b.setAttribute('aria-label', trText('Who are you?'));
+    }
+  }
+  function openAccount() {
+    var m = member(), p = m && S.byId[m.id], admin = S.me && S.me.isAdmin;
+    var adminBtn = admin ? '<button type="button" class="btn light" data-acc="admin">🔑 <span>Admin mode on</span></button>' : '<button type="button" class="btn light" data-acc="admin">🔑 <span>Admin login</span></button>';
+    if (p) {
+      openSheet('<h2 style="margin:0 36px 8px 0">This phone is linked to</h2>' +
+        '<div class="acct"><span class="av' + (isOnline(p.id) ? ' on' : '') + '">' + avatarInner(p) + '</span><div><b class="no-tr" style="font-size:18px">' + esc(p.name) + '</b>' +
+        '<div class="small muted no-tr">' + esc(whoDesc(p)) + '</div><div class="small"><b class="no-tr">' + followersOf(p.id).length + '</b> <span>followers</span> · <b class="no-tr">' + followingOf(p.id).length + '</b> <span>following</span></div></div></div>' +
+        '<div class="acct-btns"><button type="button" class="btn" data-acc="profile">👤 <span>My profile</span></button>' +
+        '<button type="button" class="btn light" data-acc="inbox">🔔 <span>Notifications</span></button>' +
+        '<button type="button" class="btn light" data-acc="family">👪 <span>My family</span></button>' +
+        '<button type="button" class="btn light" data-acc="pair">📱 <span>Link another phone</span></button>' + adminBtn +
+        '<button type="button" class="btn light" data-acc="switch">🔄 <span>Not you? Switch</span></button></div>');
+    } else {
+      openSheet('<h2 style="margin:0 36px 8px 0">👋 Who are you?</h2><p class="muted small">Pick your name once. Then relatives can see you are here, follow you and message you, and you get news about your family.</p>' +
+        '<button type="button" class="btn ok qa-main" data-acc="pick">🙋 <span>Pick my name</span></button><div class="acct-btns" style="margin-top:10px">' + adminBtn + '</div>');
+    }
+    $('#sheetContent').onclick = function (e) {
+      var b = e.target.closest('[data-acc]'); if (!b) return;
+      var k = b.getAttribute('data-acc');
+      if (k === 'pick') openWelcome();
+      if (k === 'profile') openPerson(p.id);
+      if (k === 'inbox') openInbox();
+      if (k === 'family') { closeSheet(); switchTab('tree'); if (S.view === 'family') { S.mainId = p.id; renderFamilyNav(); } else focusTree(p.id); }
+      if (k === 'pair') { openInbox(); setTimeout(function () { var x = $('[data-ib-pair]'); if (x) x.click(); }, 50); }
+      if (k === 'admin') adminSheet();
+      if (k === 'switch') {
+        if (!confirmInline(b, trText('Tap again to unlink this phone'))) return;
+        setMember(null); localStorage.removeItem(ME_KEY); localStorage.removeItem(LOGIN_AT_KEY);
+        S.act.online = S.act.online.filter(function (x) { return x !== p.id; });
+        renderMeChip(); renderBell(); openWelcome();
+      }
+    };
+  }
+  /** Two-tap confirm without a browser dialog. */
+  function confirmInline(btn, msg) {
+    if (btn.getAttribute('data-armed')) return true;
+    btn.setAttribute('data-armed', '1'); btn.classList.add('danger'); btn.innerHTML = '⚠️ ' + esc(msg);
+    return false;
+  }
   function onlineStrip() {
     var on = S.act.online.filter(function (x) { return S.byId[x]; });
     if (!on.length) return '';
@@ -2546,9 +2639,14 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
     logs.forEach(function (l) {
       var d = new Date(l.ts), dk = d.toDateString();
       if (dk !== day) { day = dk; rows += '<tr class="day"><td colspan="2">' + esc(fmtDate(l.ts)) + '</td></tr>'; }
-      rows += '<tr><td class="no-tr">' + (S.byId[l.id] ? '<button type="button" class="link" data-open="' + esc(l.id) + '">' + esc(S.byId[l.id].name) + '</button>' : esc(l.name)) + '</td><td class="tm no-tr">' + esc(d.toLocaleTimeString(LANG === 'ml' ? 'ml-IN' : LANG === 'hi' ? 'hi-IN' : LANG === 'kn' ? 'kn-IN' : undefined, { hour: 'numeric', minute: '2-digit' })) + '</td></tr>';
+      var kd = l.admin ? '<span class="kd">🔑</span>' : l.kind === 'linked' ? '<span class="kd">🆕</span>' : '';
+      rows += '<tr><td class="no-tr">' + (S.byId[l.id] ? '<button type="button" class="link" data-open="' + esc(l.id) + '">' + esc(S.byId[l.id].name) + '</button>' : '<span class="who-g">' + esc(l.name || 'Guest') + '</span>') + kd + '</td><td class="tm no-tr">' + esc(d.toLocaleTimeString(LANG === 'ml' ? 'ml-IN' : LANG === 'hi' ? 'hi-IN' : LANG === 'kn' ? 'kn-IN' : undefined, { hour: 'numeric', minute: '2-digit' })) + '</td></tr>';
     });
-    html += '<div class="panel"><h3>Visits</h3><p class="muted small">Who opened the portal, with date and time (latest first).</p>' +
+    var t0 = new Date(); t0.setHours(0, 0, 0, 0); var w0 = Date.now() - 7 * 864e5;
+    var uniq = function (arr) { var o = {}; arr.forEach(function (l) { o[l.id || l.device || l.name] = 1; }); return Object.keys(o).length; };
+    var today = logs.filter(function (l) { return new Date(l.ts) >= t0; }), week = logs.filter(function (l) { return new Date(l.ts).getTime() >= w0; });
+    html += '<div class="panel"><h3>Visits</h3><p class="muted small">Who opened the portal, with date and time (latest first). 🔑 admin · 🆕 just picked their name. Names in grey have not picked their name yet.</p>' +
+      '<div class="vsum"><div><b class="no-tr">' + uniq(today) + '</b><span class="small">people today</span></div><div><b class="no-tr">' + uniq(week) + '</b><span class="small">people this week</span></div><div><b class="no-tr">' + week.length + '</b><span class="small">visits this week</span></div></div>' +
       (rows ? '<table class="logtbl"><thead><tr><th>Name</th><th>Time</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<p class="muted small">No visits recorded yet.</p>') + '</div>';
     host.innerHTML = html;
   }
@@ -3739,6 +3837,28 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
    ["Nothing new.", "പുതിയതൊന്നുമില്ല.", "कुछ नया नहीं।", "ಹೊಸದೇನೂ ಇಲ್ಲ."]
   ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
   I18N_PATTERNS.unshift([/^(\d+) more to reach (\d+)$/, '$2 ആകാൻ ഇനി $1 പേർ', '$2 तक पहुँचने में $1 और', '$2 ತಲುಪಲು ಇನ್ನೂ $1']);
+  // account chip, visits (Dec 16)
+  [
+   ["Who are you?", "നിങ്ങൾ ആരാണ്?", "आप कौन हैं?", "ನೀವು ಯಾರು?"],
+   ["👋 Who are you?", "👋 നിങ്ങൾ ആരാണ്?", "👋 आप कौन हैं?", "👋 ನೀವು ಯಾರು?"],
+   ["This phone is linked to", "ഈ ഫോൺ ബന്ധിപ്പിച്ചിരിക്കുന്നത്", "यह फ़ोन जुड़ा है", "ಈ ಫೋನ್ ಜೋಡಿಸಿರುವುದು"],
+   ["My profile", "എന്റെ പ്രൊഫൈൽ", "मेरी प्रोफ़ाइल", "ನನ್ನ ಪ್ರೊಫೈಲ್"],
+   ["Notifications", "അറിയിപ്പുകൾ", "सूचनाएँ", "ಅಧಿಸೂಚನೆಗಳು"],
+   ["My family", "എന്റെ കുടുംബം", "मेरा परिवार", "ನನ್ನ ಕುಟುಂಬ"],
+   ["Admin mode on", "അഡ്മിൻ മോഡ് ഓൺ", "एडमिन मोड चालू", "ಅಡ್ಮಿನ್ ಮೋಡ್ ಆನ್"],
+   ["Admin login", "അഡ്മിൻ ലോഗിൻ", "एडमिन लॉगिन", "ಅಡ್ಮಿನ್ ಲಾಗಿನ್"],
+   ["Not you? Switch", "നിങ്ങളല്ലേ? മാറ്റുക", "आप नहीं? बदलें", "ನೀವಲ್ಲವೇ? ಬದಲಿಸಿ"],
+   ["Tap again to unlink this phone", "ഈ ഫോൺ വേർപെടുത്താൻ വീണ്ടും ടാപ്പ് ചെയ്യുക", "यह फ़ोन हटाने के लिए फिर टैप करें", "ಈ ಫೋನ್ ಬೇರ್ಪಡಿಸಲು ಮತ್ತೆ ಟ್ಯಾಪ್ ಮಾಡಿ"],
+   ["Pick my name", "എന്റെ പേര് തിരഞ്ഞെടുക്കുക", "मेरा नाम चुनें", "ನನ್ನ ಹೆಸರು ಆರಿಸಿ"],
+   ["Pick your name once. Then relatives can see you are here, follow you and message you, and you get news about your family.", "ഒരിക്കൽ നിങ്ങളുടെ പേര് തിരഞ്ഞെടുക്കുക. അപ്പോൾ ബന്ധുക്കൾക്ക് നിങ്ങൾ ഇവിടെയുണ്ടെന്ന് കാണാം, ഫോളോ ചെയ്യാം, സന്ദേശം അയയ്ക്കാം. കുടുംബ വാർത്തകൾ നിങ്ങൾക്കും ലഭിക്കും.", "एक बार अपना नाम चुनें। फिर रिश्तेदार देख सकेंगे कि आप यहाँ हैं, आपको फ़ॉलो और मैसेज कर सकेंगे, और आपको परिवार की खबरें मिलेंगी।", "ಒಮ್ಮೆ ನಿಮ್ಮ ಹೆಸರು ಆರಿಸಿ. ಆಗ ಸಂಬಂಧಿಕರು ನೀವು ಇಲ್ಲಿದ್ದೀರಿ ಎಂದು ನೋಡಬಹುದು, ಫಾಲೋ ಮತ್ತು ಸಂದೇಶ ಮಾಡಬಹುದು, ನಿಮಗೆ ಕುಟುಂಬದ ಸುದ್ದಿ ಸಿಗುತ್ತದೆ."],
+   ["followers", "ഫോളോവേഴ്സ്", "फ़ॉलोअर", "ಫಾಲೋವರ್ಸ್"],
+   ["following", "ഫോളോ ചെയ്യുന്നു", "फ़ॉलो कर रहे", "ಫಾಲೋ ಮಾಡುತ್ತಿದ್ದಾರೆ"],
+   ["people today", "ഇന്ന് ആളുകൾ", "आज लोग", "ಇಂದು ಜನರು"],
+   ["people this week", "ഈ ആഴ്ച ആളുകൾ", "इस हफ़्ते लोग", "ಈ ವಾರ ಜನರು"],
+   ["visits this week", "ഈ ആഴ്ച സന്ദർശനങ്ങൾ", "इस हफ़्ते विज़िट", "ಈ ವಾರ ಭೇಟಿಗಳು"],
+   ["Who opened the portal, with date and time (latest first). 🔑 admin · 🆕 just picked their name. Names in grey have not picked their name yet.", "പോർട്ടൽ തുറന്നവർ, തീയതിയും സമയവും (പുതിയത് ആദ്യം). 🔑 അഡ്മിൻ · 🆕 ഇപ്പോൾ പേര് തിരഞ്ഞെടുത്തു. ചാരനിറത്തിലുള്ള പേരുകൾ ഇതുവരെ പേര് തിരഞ്ഞെടുത്തിട്ടില്ല.", "किसने पोर्टल खोला, तारीख और समय के साथ (नया पहले)। 🔑 एडमिन · 🆕 अभी नाम चुना। धूसर नामों ने अभी नाम नहीं चुना है।", "ಪೋರ್ಟಲ್ ತೆರೆದವರು, ದಿನಾಂಕ ಮತ್ತು ಸಮಯ (ಹೊಸದು ಮೊದಲು). 🔑 ಅಡ್ಮಿನ್ · 🆕 ಈಗ ಹೆಸರು ಆರಿಸಿದರು. ಬೂದು ಹೆಸರುಗಳು ಇನ್ನೂ ಹೆಸರು ಆರಿಸಿಲ್ಲ."],
+   ["Guest", "അതിഥി", "मेहमान", "ಅತಿಥಿ"]
+  ].forEach(function (r) { I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
   // welcome, online, visits
   [
    ["daughter of", "മകൾ:", "की बेटी", "ಮಗಳು:"], ["son of", "മകൻ:", "का बेटा", "ಮಗ:"], ["wife of", "ഭാര്യ:", "की पत्नी", "ಹೆಂಡತಿ:"], ["husband of", "ഭർത്താവ്:", "के पति", "ಗಂಡ:"], ["spouse of", "ജീവിതപങ്കാളി:", "के जीवनसाथी", "ಸಂಗಾತಿ:"],
@@ -4974,7 +5094,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
       if (b) adminDecideMemory(b.closest('.req'), b.getAttribute('data-mdec'));
     });
     $('#refreshBtn').onclick = function () { busy(true, 'Refreshing…'); load().finally(function () { busy(false); if (S.tab === 'mine') renderMine(); if (S.tab === 'admin') setAdminSeg('queue'); }); };
-    $('#meBtn').onclick = adminSheet;
+    $('#meBtn').onclick = openAccount;
     $('#langBtn').textContent = '🌐 ' + langShort();
     $('#langBtn').onclick = function () { openLangSheet(false); };
     $('#toRootBtn').onclick = function () { focusTree(defaultRoot()); };
