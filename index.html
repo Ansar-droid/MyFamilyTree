@@ -542,6 +542,32 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
 .chatform .btn { width: 48px; height: 48px; border-radius: 50%; padding: 0; font-size: 18px; flex: none; }
 .paircode { font-size: 40px; font-weight: 800; letter-spacing: 6px; text-align: center; padding: 18px; background: #eef5ff; border-radius: 14px; margin: 10px 0; color: var(--brand); }
 .nbit { background: #fff3e0 !important; font-weight: 600; margin-bottom: 8px; }
+
+/* ---- welcome, online, visits ---- */
+.wcard { display: flex; gap: 12px; align-items: center; padding: 12px; border: 1.5px solid var(--ok); background: #f0faf4; border-radius: 14px; margin-top: 12px; }
+.wcard .av, .live .av { width: 48px; height: 48px; border-radius: 50%; background: var(--male); display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--brand); overflow: hidden; flex: none; position: relative; }
+.live .av { width: 40px; height: 40px; overflow: visible; }
+.wcard .av img, .live .av img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.av.on { position: relative; overflow: visible !important; }
+.av.on::after { content: ""; position: absolute; right: -1px; bottom: -1px; width: 12px; height: 12px; border-radius: 50%; background: #22c55e; border: 2px solid #fff; }
+.gdot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,.2); vertical-align: middle; }
+.tag.on { background: #e7f6ee; color: var(--ok); }
+.ptop.onl { margin: 0 0 8px; }
+.live li { gap: 10px; }
+.live li > div { flex: 1; min-width: 0; }
+.live .rt { flex: none; text-align: right; }
+.badge.ok { background: #16a34a; }
+.logtbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+.logtbl th { text-align: left; color: var(--muted); font-weight: 600; font-size: 12px; padding: 6px 4px; border-bottom: 1px solid var(--line); }
+.logtbl td { padding: 7px 4px; border-bottom: 1px solid var(--line); }
+.logtbl td.tm { text-align: right; color: var(--muted); white-space: nowrap; }
+.logtbl th:last-child { text-align: right; }
+.logtbl tr.day td { background: #f4f6f9; font-weight: 700; font-size: 12px; color: var(--muted); }
+
+.onpill { display: inline-flex; align-items: center; gap: 4px; border: 1px solid #86efac; background: #e7f6ee; color: var(--ok); border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; margin: 3px 0; }
+.seen { margin: 2px 0; }
+.ph-tap.on { position: relative; }
+.ph-tap.on::after { content: ""; position: absolute; right: 4px; bottom: 4px; width: 16px; height: 16px; border-radius: 50%; background: #22c55e; border: 3px solid #fff; z-index: 2; }
 </style>
 </head>
 <body>
@@ -637,6 +663,9 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
         </div>
       </div>
 
+      <!-- WHO IS ONLINE + VISITS -->
+      <div id="tab-live" class="tab hidden"><div id="liveBody"></div></div>
+
       <!-- MY SUBMISSIONS -->
       <div id="tab-mine" class="tab hidden">
         <div class="panel">
@@ -697,6 +726,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
       <button data-tab="memories"><span>📸</span><em class="lbl">Memories</em><b id="memNewBadge" class="badge hidden"></b></button>
       <button data-tab="people"><span>👥</span><em class="lbl">People</em></button>
       <button data-tab="stats"><span>📊</span><em class="lbl">Dashboard</em></button>
+      <button data-tab="live"><span>🟢</span><em class="lbl">Active</em><b id="liveBadge" class="badge ok hidden"></b></button>
       <button data-tab="mine"><span>📝</span><em class="lbl">Mine</em><b id="mineBadge" class="badge hidden"></b></button>
       <button data-tab="admin" id="adminNav" class="hidden"><span>✅</span><em class="lbl">Admin</em><b id="adminBadge" class="badge hidden"></b></button>
     </nav>
@@ -899,11 +929,13 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
     if (S.tab === 'people') renderPeople();
     if (S.tab === 'stats') renderStats();
     if (S.tab === 'memories') renderMemories();
-    if (!fromCache) setTimeout(function () { renderBell(); pollNotifs(); }, 0);
+    if (!fromCache) setTimeout(function () { renderBell(); pollNotifs(); pollActivity(); }, 0);
     if (!fromCache && !S.loadedOnce) {
       S.loadedOnce = true;
       if (!S.hashDone) handleHash();
       if (!LANG && !hashParams().p && !location.hash.match(/^#m=/)) openLangSheet(true);
+      else if (!member() && !hashParams().p && !location.hash.match(/^#m=/) && d.people.length &&
+        Date.now() - parseInt(localStorage.getItem(WELCOME_LATER_KEY) || '0', 10) > 864e5) openWelcome();
     }
   }
 
@@ -1067,8 +1099,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
     function subLabel(p) {
       var bits = [];
       var lt = lifeText(p); if (lt) bits.push(lt);
-      if (S.byId[p.father_id]) bits.push(trText('child of') + ' ' + S.byId[p.father_id].name);
-      else if (S.byId[p.mother_id]) bits.push(trText('child of') + ' ' + S.byId[p.mother_id].name);
+      var wd = whoDesc(p); if (wd) bits.push(wd);
       if (p.place) bits.push(p.place);
       return bits.join(' · ');
     }
@@ -1151,7 +1182,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
     if (!p) { toast('That person is not in the tree (yet).', true); return; }
     history.replaceState(null, '', '#p=' + encodeURIComponent(id));
     var photo = /^https:\/\//i.test(p.photo_url || '') ? '<img src="' + esc(p.photo_url) + '" alt="" referrerpolicy="no-referrer">' : '<div class="avatar">' + (p.gender === 'female' ? '👩' : '👨') + '</div>';
-    var html = '<div class="person-head"><button type="button" class="ph-tap" data-act="photo" aria-label="Change photo">' + photo + '<span class="ph-edit">' + (/^https:\/\//i.test(p.photo_url || '') ? '✎' : '📷') + '</span></button><div><h2>' + esc(p.name) + '</h2>' +
+    var html = '<div class="person-head"><button type="button" class="ph-tap' + (isOnline(id) ? ' on' : '') + '" data-act="photo" aria-label="Change photo">' + photo + '<span class="ph-edit">' + (/^https:\/\//i.test(p.photo_url || '') ? '✎' : '📷') + '</span></button><div><h2>' + esc(p.name) + '</h2>' + onlinePill(id) +
       (p.alt_name ? '<div>' + esc(p.alt_name) + '</div>' : '') +
       '<div class="muted small">' + esc(lifeText(p)) + (S.gen[id] ? ' · Generation ' + S.gen[id] : '') + '</div></div></div>';
 
@@ -1679,10 +1710,11 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
 
   /** "＋" button with no context: first ask "related to whom, and how?" */
   function openAddChooser() {
-    var me = mePerson(), meId = me.id && S.byId[me.id] ? me.id : '';
+    var self = !!(S.addCtx && S.addCtx.self);
+    var me = mePerson(), meId = !self && me.id && S.byId[me.id] ? me.id : '';
     var anchor = S.view === 'family' && S.byId[S.mainId] && S.mainId !== meId ? S.mainId : '';
-    openSheet('<h2 style="margin:0 36px 4px 0">Add a person</h2>' +
-      '<p class="muted small">Who is the new person related to? Pick someone already in the tree.</p>' +
+    openSheet('<h2 style="margin:0 36px 4px 0">' + (self ? 'Add yourself' : 'Add a person') + '</h2>' +
+      '<p class="muted small">' + (self ? 'Who in the tree are you related to? For example your father, mother, husband or wife.' : 'Who is the new person related to? Pick someone already in the tree.') + '</p>' +
       '<div class="qa-quick">' +
         (meId ? '<button type="button" class="qa-pchip" data-qa-anchor="' + esc(meId) + '">🙋 <span>Me</span> · ' + nameSpan(meId) + '</button>' : '') +
         (anchor ? '<button type="button" class="qa-pchip" data-qa-anchor="' + esc(anchor) + '">👤 ' + nameSpan(anchor) + '</button>' : '') +
@@ -1701,14 +1733,14 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
       if (!S.byId[p.father_id]) rows.push(['father', '👨', 'Father']);
       if (!S.byId[p.mother_id]) rows.push(['mother', '👩', 'Mother']);
       rows.push(['brother', '🧑', 'Brother'], ['sister', '👩', 'Sister']);
-      $('#qaRelHost').innerHTML = '<div class="qa-q"><span>How is the new person related to</span> ' + nameSpan(id) + '?</div>' +
+      $('#qaRelHost').innerHTML = '<div class="qa-q"><span>' + (self ? 'What are you to' : 'How is the new person related to') + '</span> ' + nameSpan(id) + '?</div>' +
         '<div class="qa-grid">' + rows.map(function (r) { return '<button type="button" class="qa-choice" data-qa-rel="' + r[0] + '" data-id="' + esc(id) + '"><span class="qa-ico">' + r[1] + '</span><span>' + r[2] + '</span></button>'; }).join('') + '</div>';
       var h = $('#qaRelHost'); if (h) h.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
     $('#sheetContent').onclick = function (e) {
       var a = e.target.closest('[data-qa-anchor]');
       if (a) { pick.set(''); showRel(a.getAttribute('data-qa-anchor')); return; }
-      if (e.target.closest('[data-qa-norel]')) { openQuickAdd({ title: 'Add a person' }); return; }
+      if (e.target.closest('[data-qa-norel]')) { openQuickAdd({ title: self ? 'Add yourself' : 'Add a person' }); return; }
       var r = e.target.closest('[data-qa-rel]'); if (!r) return;
       var id = r.getAttribute('data-id'), rel = r.getAttribute('data-qa-rel'), p = S.byId[id];
       if (rel === 'son' || rel === 'daughter') { addChildOf(p, '', rel === 'son' ? 'male' : 'female'); return; }
@@ -1728,6 +1760,11 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
 
   function openQuickAdd(opts) {
     opts = opts || {};
+    if (S.addCtx && S.addCtx.self && !opts.onDone) { // "add me": the new person is the visitor
+      var cx = S.addCtx; S.addCtx = null;
+      opts.onDone = cx.onDone; opts.onPickExisting = cx.onPickExisting; opts.self = true; opts.skipDetails = false;
+      opts.prefill = opts.prefill || {}; if (!opts.prefill.name && cx.name) opts.prefill.name = cx.name;
+    }
     var pre = opts.prefill || {};
     var admin = !!(S.me && S.me.isAdmin);
     var childIds = ((pre.child_ids && pre.child_ids.length) ? pre.child_ids : (pre.child_id ? [pre.child_id] : [])).filter(function (c) { return S.byId[c]; });
@@ -1752,7 +1789,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
     var html = '<h2 style="margin:0 36px 4px 0">' + esc(opts.title || 'Add a person') + '</h2>' +
       '<p class="muted small">' + (admin ? 'You are the admin: your changes are saved to the tree immediately.' : 'Only the name is needed now. You can add more details in the next steps.') + '</p>' +
       '<form id="qaf" novalidate autocomplete="off">' +
-      '<label class="qa-lbl">Full name</label>' +
+      '<label class="qa-lbl">' + (opts.self ? 'Your full name' : 'Full name') + '</label>' +
       '<input name="name" class="qa-big" placeholder="Type the name" autocapitalize="words" enterkeyhint="go" value="' + esc(pre.name || '') + '">' +
       '<div id="dupBox"></div>' +
       (needGender ? '<div class="qa-seg" role="radiogroup">' + gLabels.map(function (g) {
@@ -2169,7 +2206,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
   function nextGoal(n) { var g = [10, 25, 50, 75, 100, 150, 200, 300, 500, 750, 1000]; for (var i = 0; i < g.length; i++) if (n < g[i]) return g[i]; return Math.ceil((n + 1) / 500) * 500; }
   function pulseHtml() {
     var n = S.data.people.length, goal = nextGoal(n), prevGoal = [0, 10, 25, 50, 75, 100, 150, 200, 300, 500, 750].filter(function (g) { return g <= n; }).pop() || 0;
-    var st = seenState(), html = '<div class="pulse">', un = member() ? unreadCount() : 0;
+    var st = seenState(), html = '<div class="pulse">' + onlineStrip(), un = member() ? unreadCount() : 0;
     if (un) html += '<button type="button" class="pbit nbit" data-pulse="notifs">🔔 <b class="no-tr">' + un + '</b> <span>' + (un === 1 ? 'new notification' : 'new notifications') + '</span> ›</button>';
     if (st.prev) {
       var nw = newSince(st.prev.t), nc = Math.max(0, totalComments() - (st.prev.comments || 0));
@@ -2198,7 +2235,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
   /* ------------------------------ follow, messages, notifications ------------------------------ */
   // Identity without passwords: "I am X" links this phone to X with a secret key (kept here).
   // Another phone joins with a 6-digit code. Chats are private to the two people.
-  var MEMBER_KEY = 'ft_member_v1', NOTIF_SEEN_KEY = 'ft_notif_seen_v1';
+  var MEMBER_KEY = 'ft_member_v1', NOTIF_SEEN_KEY = 'ft_notif_seen_v1', LOGIN_AT_KEY = 'ft_login_at_v1', WELCOME_LATER_KEY = 'ft_welcome_later_v1';
   function member() { try { var m = JSON.parse(localStorage.getItem(MEMBER_KEY) || '{}'); return m && m.id && m.secret ? m : null; } catch (e) { return null; } }
   function setMember(m) { if (m) localStorage.setItem(MEMBER_KEY, JSON.stringify(m)); else localStorage.removeItem(MEMBER_KEY); }
   function socialApi(action, args) {
@@ -2214,41 +2251,83 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
   function hasJoined(id) { return (S.data.members || []).indexOf(id) !== -1; }
 
   /** Make sure this phone knows who you are (and is linked to that name), then run then(member). */
+  /** "son of Abdul Rahman & Fathima · husband of Ayesha": helps people find themselves in the list. */
+  function whoDesc(p) {
+    if (!p) return '';
+    var bits = [], f = S.byId[p.father_id], m = S.byId[p.mother_id];
+    if (f || m) bits.push(trText(p.gender === 'female' ? 'daughter of' : p.gender === 'male' ? 'son of' : 'child of') + ' ' + [f, m].filter(Boolean).map(function (x) { return x.name; }).join(' & '));
+    var sp = (S.unionsOf && S.unionsOf[p.id] || []).map(function (x) { return S.byId[x.spouseId] && S.byId[x.spouseId].name; }).filter(Boolean);
+    if (sp.length) bits.push(trText(p.gender === 'female' ? 'wife of' : p.gender === 'male' ? 'husband of' : 'spouse of') + ' ' + sp.join(', '));
+    return bits.join(' · ');
+  }
+  /** Link this phone to person id ("log in"). then(member) runs after. */
+  function claimAs(id, then, code) {
+    if (!S.byId[id]) { toast('Your name is waiting for the admin to approve it. You can follow and message after that.', true); return; }
+    busy(true, 'Linking…');
+    api('claimMe', { personId: id, code: code || '' }).then(function (r) {
+      setMember({ id: id, secret: r.secret }); setMePerson(id, S.byId[id].name);
+      if (S.data.members && S.data.members.indexOf(id) === -1) S.data.members.push(id);
+      toast('This phone is now linked to ' + S.byId[id].name + '.');
+      localStorage.removeItem(LOGIN_AT_KEY);
+      renderBell(); pollNotifs(); pollActivity();
+      closeSheet();
+      if (then) then(member());
+    }).catch(function (e) {
+      if (/^CLAIMED/.test(e.message) || /already linked|code is wrong/.test(e.message)) pairSheet(id, e.message.replace(/^CLAIMED:\s*/, ''), then);
+      else toast(e.message, true);
+    }).finally(function () { busy(false); });
+  }
+  function pairSheet(id, msg, then) {
+    openSheet('<h2 style="margin:0 36px 4px 0"><span>Is this you,</span> <span class="no-tr">' + esc(S.byId[id].name) + '</span>?</h2>' +
+      '<div class="warnbox">' + esc(msg) + '</div>' +
+      '<p class="small">On your other phone, open <b>🔔</b> and tap <b>Link another phone</b>. Type the 6-digit code here:</p>' +
+      '<input id="pairIn" class="qa-big" inputmode="numeric" maxlength="6" placeholder="6-digit code" autocomplete="one-time-code">' +
+      '<button type="button" class="btn ok qa-main" id="pairGo">Link this phone</button>' +
+      '<p class="muted small">Lost the other phone? Ask the admin to unlink it. Not you? Close this and pick your own name.</p>');
+    $('#pairGo').onclick = function () { var c = $('#pairIn').value.replace(/\D/g, ''); if (c.length !== 6) { toast('Type the 6-digit code.', true); return; } claimAs(id, then, c); };
+  }
+  /** Not in the list: add yourself by saying how you are related ("I am Abdul's son"). */
+  function addMyself(then) {
+    var sub = savedSubmitter();
+    S.addCtx = {
+      self: true, name: sub.name || '',
+      onPickExisting: function (id) { if (S.byId[id]) claimAs(id, then); else { setMePerson(id, personName(id)); closeSheet(); toast('No need to send it again. It will appear once the admin approves it.'); } },
+      onDone: function (res, name) {
+        var id = res && (res.autoApproved ? res.result_id : res.id);
+        if (id) setMePerson(id, name);
+        if (res && res.autoApproved) { load().then(function () { claimAs(id, then); }); }
+        else toast('Welcome! The admin will add you soon. After that you can follow and chat.');
+      }
+    };
+    openAddChooser();
+  }
   function ensureMember(then, why) {
     var m = member();
     if (m && S.byId[m.id]) { then(m); return; }
-    openSheet('<h2 style="margin:0 36px 4px 0">Who are you?</h2>' +
-      '<p class="muted small">' + esc(why || 'Pick your own name once. Then you can follow relatives, send messages and get notifications.') + '</p><div id="meHost"></div>' +
-      (S.byId[mePerson().id] ? '<button type="button" class="btn ok qa-main" id="meGo">✓ <span>Yes, I am</span> <span class="no-tr">' + esc(S.byId[mePerson().id].name) + '</span></button>' : ''));
-    if ($('#meGo')) $('#meGo').onclick = function () { claim(mePerson().id); };
-    whoBox($('#meHost'), {
-      onChange: function (v) { if (v) claim(v); },
-      onAddMe: function () { addMeThen(function () { var me = mePerson(); if (S.byId[me.id]) claim(me.id); else toast('You were sent for approval. After the admin approves you, you can follow and message.'); }); }
-    });
-    function claim(id, code) {
-      if (!S.byId[id]) { toast('Your name is waiting for the admin to approve it. You can follow and message after that.', true); return; }
-      busy(true, 'Linking…');
-      api('claimMe', { personId: id, code: code || '' }).then(function (r) {
-        setMember({ id: id, secret: r.secret }); setMePerson(id, S.byId[id].name);
-        if (S.data.members && S.data.members.indexOf(id) === -1) S.data.members.push(id);
-        toast('This phone is now linked to ' + S.byId[id].name + '.');
-        renderBell(); pollNotifs();
-        closeSheet();
-        then(member());
-      }).catch(function (e) {
-        if (/^CLAIMED/.test(e.message) || /already linked|code is wrong/.test(e.message)) pairSheet(id, e.message.replace(/^CLAIMED:\s*/, ''));
-        else toast(e.message, true);
-      }).finally(function () { busy(false); });
+    openWelcome(then, why);
+  }
+  /** First visit (and whenever a linked name is needed): "Who are you?" with son of / wife of labels. */
+  function openWelcome(then, why) {
+    var cur = S.byId[mePerson().id] ? mePerson().id : '';
+    openSheet('<h2 style="margin:0 36px 4px 0">' + (why ? 'Who are you?' : '👋 Welcome! Who are you?') + '</h2>' +
+      '<p class="muted small">' + esc(why || 'Type your name and pick yourself from the list. It shows whose son, daughter, wife or husband each person is.') + '</p>' +
+      '<div id="wcHost"></div><div id="wcPick"></div>' +
+      '<div class="qa-alt"><button type="button" class="btn light" data-wc-add>＋ <span>I am not in the list: add me</span></button></div>' +
+      (why ? '' : '<div class="qa-alt"><button type="button" class="link small" data-wc-later>Later, just looking</button></div>'));
+    function showPick(id) {
+      var p = S.byId[id]; if (!p) return;
+      $('#wcPick').innerHTML = '<div class="wcard"><span class="av">' + avatarInner(p) + '</span><div><b class="no-tr">' + esc(p.name) + '</b><div class="small muted no-tr">' + esc([lifeText(p), whoDesc(p)].filter(String).join(' · ')) + '</div></div></div>' +
+        '<button type="button" class="btn ok qa-main" data-wc-yes="' + esc(id) + '">✓ <span>Yes, this is me</span></button>';
     }
-    function pairSheet(id, msg) {
-      openSheet('<h2 style="margin:0 36px 4px 0"><span>Is this you,</span> <span class="no-tr">' + esc(S.byId[id].name) + '</span>?</h2>' +
-        '<div class="warnbox">' + esc(msg) + '</div>' +
-        '<p class="small">On your other phone, open <b>🔔</b> and tap <b>Link another phone</b>. Type the 6-digit code here:</p>' +
-        '<input id="pairIn" class="qa-big" inputmode="numeric" maxlength="6" placeholder="6-digit code" autocomplete="one-time-code">' +
-        '<button type="button" class="btn ok qa-main" id="pairGo">Link this phone</button>' +
-        '<p class="muted small">Lost the other phone? Ask the admin to unlink it. Not you? Close this and pick your own name.</p>');
-      $('#pairGo').onclick = function () { var c = $('#pairIn').value.replace(/\D/g, ''); if (c.length !== 6) { toast('Type the 6-digit code.', true); return; } claim(id, c); };
-    }
+    personPicker($('#wcHost'), { placeholder: 'Type your name…', includePending: false, value: cur, onChange: function (v) { if (v) showPick(v); else $('#wcPick').innerHTML = ''; } });
+    if (cur) showPick(cur);
+    setTimeout(function () { var i = $('#wcHost input'); if (i) i.focus(); }, 80);
+    $('#sheetContent').onclick = function (e) {
+      var y = e.target.closest('[data-wc-yes]');
+      if (y) { var id = y.getAttribute('data-wc-yes'); claimAs(id, function (m) { toast('Welcome, ' + S.byId[id].name + '!'); if (S.view === 'family') { S.mainId = id; renderFamilyNav(); } if (then) then(m); }); return; }
+      if (e.target.closest('[data-wc-add]')) { addMyself(then); return; }
+      if (e.target.closest('[data-wc-later]')) { localStorage.setItem(WELCOME_LATER_KEY, String(Date.now())); closeSheet(); }
+    };
   }
 
   /* ---- follow ---- */
@@ -2271,8 +2350,9 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
   function socialRow(id) {
     var m = member(), self = m && m.id === id, me = mePerson();
     var fo = followersOf(id).length, fi = followingOf(id).length, p = S.byId[id];
+    var seenTxt = '';
     var counts = '<button type="button" class="link sc" data-soc="followers" data-id="' + esc(id) + '"><b class="no-tr">' + fo + '</b> <span>' + (fo === 1 ? 'follower' : 'followers') + '</span></button>' +
-      '<button type="button" class="link sc" data-soc="following" data-id="' + esc(id) + '"><b class="no-tr">' + fi + '</b> <span>following</span></button>';
+      '<button type="button" class="link sc" data-soc="following" data-id="' + esc(id) + '"><b class="no-tr">' + fi + '</b> <span>following</span></button>' + seenTxt;
     if (self || (!m && me.id === id)) return '<div class="socrow" data-socrow="' + esc(id) + '"><div class="sccounts">' + counts + '</div><span class="tag">🙋 <span>This is you</span></span></div>';
     var fol = isFollowing(id);
     return '<div class="socrow" data-socrow="' + esc(id) + '"><div class="sccounts">' + counts + '</div><div class="scbtns">' +
@@ -2345,7 +2425,9 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
   function renderBell() { var b = $('#bellBadge'); if (!b) return; var n = member() ? unreadCount() : 0; b.textContent = n > 9 ? '9+' : n; show(b, n > 0); }
   function pollNotifs() {
     if (!member() || !S.data) return Promise.resolve();
-    return socialApi('notifications', {}).then(function (r) { S.notifs = r || { items: [] }; renderBell(); if (S.tab === 'tree' && S.view === 'family' && S.navTrail.length <= 1 && $('.pulse')) { var x = $('[data-pulse="notifs"]'); if (!x && unreadCount()) renderFamilyNav(); } }).catch(function () { /* offline or not linked */ });
+    var start = Date.now() - parseInt(localStorage.getItem(LOGIN_AT_KEY) || '0', 10) > 30 * 60000; // a new visit after 30 minutes away
+    if (start) localStorage.setItem(LOGIN_AT_KEY, String(Date.now()));
+    return socialApi('notifications', { start: start }).then(function (r) { S.notifs = r || { items: [] }; renderBell(); if (S.tab === 'tree' && S.view === 'family' && S.navTrail.length <= 1 && $('.pulse')) { var x = $('[data-pulse="notifs"]'); if (!x && unreadCount()) renderFamilyNav(); } }).catch(function () { /* offline or not linked */ });
   }
   setInterval(function () { if (!document.hidden) pollNotifs(); }, 120000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) pollNotifs(); });
@@ -2409,6 +2491,66 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
         }
       };
     }, 'Pick your own name once to see who follows you, your messages and news about your family.');
+  }
+
+  /* ---- who is online + visits ---- */
+  S.act = { online: [], lastSeen: {}, logins: [] };
+  function isOnline(id) { return S.act.online.indexOf(id) !== -1; }
+  /** Green "Online" pill on profile cards; tapping it opens a chat with them. */
+  function onlinePill(id) {
+    var mm = member();
+    if (mm && mm.id === id) return isOnline(id) ? '<span class="onpill self"><span class="gdot"></span> <span>Online</span></span>' : '';
+    if (isOnline(id)) return '<button type="button" class="onpill" data-soc="message" data-id="' + esc(id) + '"><span class="gdot"></span> <span>Online</span> · 💬</button>';
+    var ls = S.act.lastSeen && S.act.lastSeen[id];
+    return ls ? '<div class="small muted seen">' + esc(agoText(ls)) + '</div>' : '';
+  }
+  function agoText(iso) {
+    if (!iso) return '';
+    var m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+    if (m < 5) return trText('Online now');
+    if (m < 60) return trText('Seen') + ' ' + m + ' ' + trText('min ago');
+    if (m < 1440) return trText('Seen') + ' ' + Math.round(m / 60) + ' ' + trText('h ago');
+    return trText('Seen') + ' ' + fmtDate(iso);
+  }
+  function pollActivity() {
+    if (!S.data) return Promise.resolve();
+    return api('activity', {}).then(function (r) {
+      var before = S.act.online.slice().sort().join(',');
+      S.act = r || S.act;
+      if (S.act.online.slice().sort().join(',') !== before) {
+        if (S.tab === 'tree' && S.view === 'family') renderFamilyNav();
+        setBadge('#liveBadge', S.act.online.length);
+      }
+      if (S.tab === 'live') renderLive();
+    }).catch(function () { /* old Apps Script or offline */ });
+  }
+  setInterval(function () { if (!document.hidden) pollActivity(); }, 120000);
+  function onlineStrip() {
+    var on = S.act.online.filter(function (x) { return S.byId[x]; });
+    if (!on.length) return '';
+    return '<div class="ptop onl"><span class="small"><span class="gdot"></span> <b class="no-tr">' + on.length + '</b> <span>online now</span></span>' +
+      on.slice(0, 8).map(function (x) { return '<button type="button" class="tchip no-tr" data-nav="' + esc(x) + '">' + esc(S.byId[x].name) + '</button>'; }).join('') + '</div>';
+  }
+  function renderLive() {
+    var host = $('#liveBody'); if (!host) return;
+    var on = S.act.online.filter(function (x) { return S.byId[x]; });
+    var seen = Object.keys(S.act.lastSeen || {}).filter(function (x) { return S.byId[x] && S.act.lastSeen[x]; }).sort(function (a, b) { return S.act.lastSeen[a] < S.act.lastSeen[b] ? 1 : -1; });
+    var row = function (id, right) { var p = S.byId[id]; return '<li data-open="' + esc(id) + '"><span class="av' + (isOnline(id) ? ' on' : '') + '">' + avatarInner(p) + '</span><div><div class="nm no-tr">' + esc(p.name) + '</div><div class="sub no-tr">' + esc(whoDesc(p)) + '</div></div><span class="rt small muted">' + right + '</span></li>'; };
+    var html = '<div class="panel"><h3><span class="gdot"></span> <span>Online now</span> <span class="cnt no-tr">' + on.length + '</span></h3>' +
+      (on.length ? '<ul class="people-list compact live">' + on.map(function (x) { return row(x, '<span class="up">●</span>'); }).join('') + '</ul>' : '<p class="muted small">No one else is online right now.</p>') + '</div>';
+    html += '<div class="panel"><h3>Members who joined <span class="cnt no-tr">' + seen.length + '</span></h3><p class="muted small">Everyone who linked their phone, by last visit.</p>' +
+      (seen.length ? '<ul class="people-list compact live">' + seen.slice(0, 50).map(function (x) { return row(x, esc(agoText(S.act.lastSeen[x]))); }).join('') + '</ul>' : '<p class="muted small">No one yet.</p>') +
+      '<button type="button" class="btn small light wa" data-dash="invite" style="margin-top:8px">📲 <span>Invite more family on WhatsApp</span></button></div>';
+    var logs = (S.act.logins || []).filter(function (l) { return l.ts; });
+    var day = '', rows = '';
+    logs.forEach(function (l) {
+      var d = new Date(l.ts), dk = d.toDateString();
+      if (dk !== day) { day = dk; rows += '<tr class="day"><td colspan="2">' + esc(fmtDate(l.ts)) + '</td></tr>'; }
+      rows += '<tr><td class="no-tr">' + (S.byId[l.id] ? '<button type="button" class="link" data-open="' + esc(l.id) + '">' + esc(S.byId[l.id].name) + '</button>' : esc(l.name)) + '</td><td class="tm no-tr">' + esc(d.toLocaleTimeString(LANG === 'ml' ? 'ml-IN' : LANG === 'hi' ? 'hi-IN' : LANG === 'kn' ? 'kn-IN' : undefined, { hour: 'numeric', minute: '2-digit' })) + '</td></tr>';
+    });
+    html += '<div class="panel"><h3>Visits</h3><p class="muted small">Who opened the portal, with date and time (latest first).</p>' +
+      (rows ? '<table class="logtbl"><thead><tr><th>Name</th><th>Time</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<p class="muted small">No visits recorded yet.</p>') + '</div>';
+    host.innerHTML = html;
   }
 
   /** Resize an image file to fit within max x max pixels and return a JPEG data URL. */
@@ -3597,6 +3739,32 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
    ["Nothing new.", "പുതിയതൊന്നുമില്ല.", "कुछ नया नहीं।", "ಹೊಸದೇನೂ ಇಲ್ಲ."]
   ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
   I18N_PATTERNS.unshift([/^(\d+) more to reach (\d+)$/, '$2 ആകാൻ ഇനി $1 പേർ', '$2 तक पहुँचने में $1 और', '$2 ತಲುಪಲು ಇನ್ನೂ $1']);
+  // welcome, online, visits
+  [
+   ["daughter of", "മകൾ:", "की बेटी", "ಮಗಳು:"], ["son of", "മകൻ:", "का बेटा", "ಮಗ:"], ["wife of", "ഭാര്യ:", "की पत्नी", "ಹೆಂಡತಿ:"], ["husband of", "ഭർത്താവ്:", "के पति", "ಗಂಡ:"], ["spouse of", "ജീവിതപങ്കാളി:", "के जीवनसाथी", "ಸಂಗಾತಿ:"],
+   ["👋 Welcome! Who are you?", "👋 സ്വാഗതം! നിങ്ങൾ ആരാണ്?", "👋 स्वागत है! आप कौन हैं?", "👋 ಸ್ವಾಗತ! ನೀವು ಯಾರು?"],
+   ["Type your name and pick yourself from the list. It shows whose son, daughter, wife or husband each person is.", "നിങ്ങളുടെ പേര് ടൈപ്പ് ചെയ്ത് ലിസ്റ്റിൽ നിന്ന് തിരഞ്ഞെടുക്കുക. ഓരോരുത്തരും ആരുടെ മകൻ, മകൾ, ഭാര്യ, ഭർത്താവ് എന്ന് കാണാം.", "अपना नाम लिखें और सूची से खुद को चुनें। हर व्यक्ति किसका बेटा, बेटी, पत्नी या पति है, यह दिखता है।", "ನಿಮ್ಮ ಹೆಸರು ಟೈಪ್ ಮಾಡಿ ಪಟ್ಟಿಯಿಂದ ನಿಮ್ಮನ್ನು ಆರಿಸಿ. ಪ್ರತಿಯೊಬ್ಬರು ಯಾರ ಮಗ, ಮಗಳು, ಹೆಂಡತಿ ಅಥವಾ ಗಂಡ ಎಂದು ಕಾಣುತ್ತದೆ."],
+   ["Type your name…", "നിങ്ങളുടെ പേര് ടൈപ്പ് ചെയ്യുക…", "अपना नाम लिखें…", "ನಿಮ್ಮ ಹೆಸರು ಟೈಪ್ ಮಾಡಿ…"],
+   ["I am not in the list: add me", "ഞാൻ ലിസ്റ്റിൽ ഇല്ല: എന്നെ ചേർക്കുക", "मैं सूची में नहीं हूँ: मुझे जोड़ें", "ನಾನು ಪಟ್ಟಿಯಲ್ಲಿ ಇಲ್ಲ: ನನ್ನನ್ನು ಸೇರಿಸಿ"],
+   ["Later, just looking", "പിന്നീട്, ഇപ്പോൾ നോക്കുന്നു മാത്രം", "बाद में, अभी बस देख रहे हैं", "ನಂತರ, ಈಗ ನೋಡುತ್ತಿದ್ದೇನೆ"],
+   ["Yes, this is me", "അതെ, ഇത് ഞാനാണ്", "हाँ, यह मैं हूँ", "ಹೌದು, ಇದು ನಾನು"],
+   ["Add yourself", "നിങ്ങളെ ചേർക്കുക", "खुद को जोड़ें", "ನಿಮ್ಮನ್ನು ಸೇರಿಸಿ"],
+   ["Who in the tree are you related to? For example your father, mother, husband or wife.", "വൃക്ഷത്തിൽ ആരുമായാണ് നിങ്ങളുടെ ബന്ധം? ഉദാ. അച്ഛൻ, അമ്മ, ഭർത്താവ് അല്ലെങ്കിൽ ഭാര്യ.", "वृक्ष में आप किससे जुड़े हैं? जैसे आपके पिता, माता, पति या पत्नी।", "ವೃಕ್ಷದಲ್ಲಿ ನೀವು ಯಾರಿಗೆ ಸಂಬಂಧಿ? ಉದಾ. ತಂದೆ, ತಾಯಿ, ಗಂಡ ಅಥವಾ ಹೆಂಡತಿ."],
+   ["What are you to", "നിങ്ങൾ ഇവരുടെ ആരാണ്:", "आप इनके क्या हैं:", "ನೀವು ಇವರಿಗೆ ಏನಾಗಬೇಕು:"],
+   ["Your full name", "നിങ്ങളുടെ മുഴുവൻ പേര്", "आपका पूरा नाम", "ನಿಮ್ಮ ಪೂರ್ಣ ಹೆಸರು"],
+   ["Welcome! The admin will add you soon. After that you can follow and chat.", "സ്വാഗതം! അഡ്മിൻ ഉടൻ നിങ്ങളെ ചേർക്കും. അതിനുശേഷം ഫോളോ ചെയ്യാം, ചാറ്റ് ചെയ്യാം.", "स्वागत है! एडमिन जल्द आपको जोड़ेंगे। उसके बाद फ़ॉलो और चैट कर सकते हैं।", "ಸ್ವಾಗತ! ಅಡ್ಮಿನ್ ಶೀಘ್ರವೇ ನಿಮ್ಮನ್ನು ಸೇರಿಸುತ್ತಾರೆ. ನಂತರ ಫಾಲೋ ಮತ್ತು ಚಾಟ್ ಮಾಡಬಹುದು."],
+   ["Online now", "ഇപ്പോൾ ഓൺലൈനിൽ", "अभी ऑनलाइन", "ಈಗ ಆನ್‌ಲೈನ್"], ["Online", "ഓൺലൈൻ", "ऑनलाइन", "ಆನ್‌ಲೈನ್"], ["online now", "പേർ ഇപ്പോൾ ഓൺലൈനിൽ", "अभी ऑनलाइन", "ಈಗ ಆನ್‌ಲೈನ್"],
+   ["Seen", "കണ്ടത്", "देखे गए", "ಕೊನೆಯದಾಗಿ"], ["min ago", "മിനിറ്റ് മുമ്പ്", "मिनट पहले", "ನಿಮಿಷ ಹಿಂದೆ"], ["h ago", "മണിക്കൂർ മുമ്പ്", "घंटे पहले", "ಗಂಟೆ ಹಿಂದೆ"],
+   ["Active", "സജീവം", "सक्रिय", "ಸಕ್ರಿಯ"],
+   ["No one else is online right now.", "ഇപ്പോൾ മറ്റാരും ഓൺലൈനിൽ ഇല്ല.", "अभी कोई और ऑनलाइन नहीं है।", "ಈಗ ಬೇರೆ ಯಾರೂ ಆನ್‌ಲೈನ್ ಇಲ್ಲ."],
+   ["Members who joined", "ചേർന്ന അംഗങ്ങൾ", "जुड़े हुए सदस्य", "ಸೇರಿದ ಸದಸ್ಯರು"],
+   ["Everyone who linked their phone, by last visit.", "ഫോൺ ബന്ധിപ്പിച്ച എല്ലാവരും, അവസാന സന്ദർശനം അനുസരിച്ച്.", "जिन्होंने अपना फ़ोन जोड़ा, आखिरी विज़िट के क्रम में।", "ಫೋನ್ ಜೋಡಿಸಿದ ಎಲ್ಲರೂ, ಕೊನೆಯ ಭೇಟಿಯ ಪ್ರಕಾರ."],
+   ["Visits", "സന്ദർശനങ്ങൾ", "विज़िट", "ಭೇಟಿಗಳು"],
+   ["Who opened the portal, with date and time (latest first).", "ആരൊക്കെ പോർട്ടൽ തുറന്നു, തീയതിയും സമയവും (പുതിയത് ആദ്യം).", "किसने पोर्टल खोला, तारीख और समय के साथ (नया पहले)।", "ಯಾರು ಪೋರ್ಟಲ್ ತೆರೆದರು, ದಿನಾಂಕ ಮತ್ತು ಸಮಯದೊಂದಿಗೆ (ಹೊಸದು ಮೊದಲು)."],
+   ["No visits recorded yet.", "ഇതുവരെ സന്ദർശനങ്ങളില്ല.", "अभी कोई विज़िट दर्ज नहीं।", "ಇನ್ನೂ ಭೇಟಿಗಳು ದಾಖಲಾಗಿಲ್ಲ."],
+   ["Name", "പേര്", "नाम", "ಹೆಸರು"], ["Time", "സമയം", "समय", "ಸಮಯ"]
+  ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
+  I18N_PATTERNS.unshift([/^Welcome, (.+)!$/, 'സ്വാഗതം, $1!', 'स्वागत है, $1!', 'ಸ್ವಾಗತ, $1!']);
   // follow, chats, notifications
   [
    ["Pick your own name once. Then you can follow relatives, send messages and get notifications.", "ഒരിക്കൽ നിങ്ങളുടെ പേര് തിരഞ്ഞെടുക്കുക. പിന്നെ ബന്ധുക്കളെ ഫോളോ ചെയ്യാം, സന്ദേശം അയയ്ക്കാം, അറിയിപ്പുകൾ കിട്ടും.", "एक बार अपना नाम चुनें। फिर रिश्तेदारों को फ़ॉलो कर सकते हैं, संदेश भेज सकते हैं और सूचनाएँ पा सकते हैं।", "ಒಮ್ಮೆ ನಿಮ್ಮ ಹೆಸರು ಆರಿಸಿ. ನಂತರ ಸಂಬಂಧಿಕರನ್ನು ಫಾಲೋ ಮಾಡಬಹುದು, ಸಂದೇಶ ಕಳುಹಿಸಬಹುದು, ಸೂಚನೆಗಳು ಸಿಗುತ್ತವೆ."],
@@ -4590,7 +4758,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
     var img = /^https:\/\//i.test(p.photo_url || '') ? '<img src="' + esc(p.photo_url) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : esc((p.name || '?').trim().charAt(0).toUpperCase());
     var mem = (S.memOf[id] || []).length;
     return '<button type="button" class="ncard ' + (p.gender === 'female' ? 'g-f' : 'g-m') + (isDeceased(p) ? ' dec' : '') + '" data-nav="' + esc(id) + '">' +
-      '<span class="av">' + img + '</span><span class="nt"><b class="no-tr">' + esc(p.name) + '</b><small>' + esc(lifeText(p)) + (mem ? ' · 📷' + mem : '') + '</small>' +
+      '<span class="av' + (isOnline(id) ? ' on' : '') + '">' + img + '</span><span class="nt"><b class="no-tr">' + esc(p.name) + '</b><small>' + esc(lifeText(p)) + (mem ? ' · 📷' + mem : '') + '</small>' +
       (relLine(id) ? '<small class="rl no-tr">' + esc(relLine(id)) + '</small>' : '') +
       (extra ? '<small class="ex">' + extra + '</small>' : '') + '</span></button>';
   }
@@ -4683,8 +4851,8 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
     var stat = function (icon, n, label) { return '<div class="fst"><b class="no-tr">' + icon + ' ' + n + '</b><span>' + esc(label) + '</span></div>'; };
     html += '<div class="nfocus ' + (p.gender === 'female' ? 'g-f' : 'g-m') + '" data-nav-act="details" role="button" tabindex="0" aria-label="Open full details">' +
       '<div class="fhead">' +
-        '<button type="button" class="av big ph-tap" data-nav-act="photo" aria-label="Change photo">' + img + '<span class="ph-edit">' + (hasPh ? '✎' : '📷') + '</span></button>' +
-        '<div class="nt"><h2 class="no-tr">' + esc(p.name) + (isDeceased(p) ? ' †' : '') + '</h2>' +
+        '<button type="button" class="av big ph-tap' + (isOnline(id) ? ' on' : '') + '" data-nav-act="photo" aria-label="Change photo">' + img + '<span class="ph-edit">' + (hasPh ? '✎' : '📷') + '</span></button>' +
+        '<div class="nt"><h2 class="no-tr">' + esc(p.name) + (isDeceased(p) ? ' †' : '') + '</h2>' + onlinePill(id) +
           (p.alt_name && p.alt_name !== p.name ? '<div class="falt no-tr">' + esc(p.alt_name) + '</div>' : '') +
           '<div class="fmeta">' + esc(lifeText(p)) + (S.gen[id] ? ' · ' + esc(trText('Generation ' + S.gen[id])) : '') + '</div>' +
           (p.place ? '<div class="fmeta no-tr">📍 ' + esc(p.place) + '</div>' : '') +
@@ -4767,7 +4935,8 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
   function switchTab(tab) {
     S.tab = tab;
     $$('.bottomnav button').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === tab); });
-    ['tree', 'memories', 'people', 'stats', 'mine', 'admin'].forEach(function (t) { show('#tab-' + t, t === tab); });
+    ['tree', 'memories', 'people', 'stats', 'live', 'mine', 'admin'].forEach(function (t) { show('#tab-' + t, t === tab); });
+    if (tab === 'live') { renderLive(); pollActivity(); }
     $('#fab').textContent = tab === 'memories' ? '📷' : '＋';
     $('#fab').setAttribute('aria-label', tab === 'memories' ? 'Share a memory' : 'Add a person');
     if (tab === 'memories') { renderMemories(); S.memBadgeSeen = true; setBadge('#memNewBadge', 0); }
@@ -4788,11 +4957,12 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
   function wire() {
     $$('.bottomnav button').forEach(function (b) { b.onclick = function () { switchTab(b.getAttribute('data-tab')); }; });
     $$('#adminSeg button').forEach(function (b) { b.onclick = function () { setAdminSeg(b.getAttribute('data-a')); }; });
-    $('#fab').onclick = function () { if (S.tab === 'memories') openMemoryForm(); else openAddChooser(); };
+    $('#fab').onclick = function () { if (S.tab === 'memories') openMemoryForm(); else { S.addCtx = null; openAddChooser(); } };
     $('#memShareBtn').onclick = function () { openMemoryForm(); };
     $('#chatFab').onclick = openChat;
     $('#bellBtn').onclick = function () { openInbox(S.notifs.unreadMessages ? 'chats' : 'act'); };
     $('#tab-stats').addEventListener('click', dashClick);
+    $('#tab-live').addEventListener('click', dashClick);
     $$('#viewSeg button').forEach(function (b) { b.onclick = function () { setView(b.getAttribute('data-v')); }; });
     $('#FamilyNav').addEventListener('click', navClick);
     $('#FamilyNav').addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches && e.target.matches('.nfocus')) openPerson(S.mainId); });
