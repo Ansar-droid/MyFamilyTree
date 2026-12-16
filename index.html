@@ -243,6 +243,12 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
 .mem.post .mem-bar button { flex: 0 0 auto; min-width: 64px; display: inline-flex; align-items: center; gap: 6px; justify-content: center; font-size: 16px; color: #4b5563; }
 .mem.post .mem-bar .ic { font-size: 20px; }
 .mem.post .mem-photo img { max-height: min(560px, 70vh); }
+.igb { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 8px; background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%); vertical-align: middle; flex: 0 0 auto; }
+.igb.big { width: 30px; height: 30px; }
+.igb.onav { position: absolute; left: 2px; bottom: 2px; width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; z-index: 2; }
+.igpill { display: inline-flex; align-items: center; gap: 4px; color: #c13584; font-weight: 700; font-size: 13px; text-decoration: none; padding: 2px 8px; border-radius: 999px; background: #fdf0f7; }
+.igpill svg { width: 14px; height: 14px; }
+.socrow .igc { margin-left: auto; }
 .sh-photo { align-items: center; }
 .sh-photo .sh-th { width: 64px; height: 64px; border-radius: 10px; overflow: hidden; flex: 0 0 auto; background: #eef2f7; }
 .sh-photo .sh-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -1662,9 +1668,10 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
       '<button type="button" class="link small' + (isEdit && orig.photo_url ? '' : ' hidden') + '" id="phRemove" style="margin-left:8px">Remove photo</button>' +
       '<button type="button" class="link small hidden" id="phAdjust" style="margin-left:8px">✂️ Adjust crop</button>' +
       '<div class="muted small" id="phInfo">A clear face photo works best. It is resized automatically.</div></div></div>' +
-      '<details' + (isEdit && (orig.phone || orig.email || orig.notes) ? ' open' : '') + '><summary class="small muted">Contact and notes</summary>' +
+      '<details' + (isEdit && (orig.phone || orig.email || orig.notes || orig.instagram) ? ' open' : '') + '><summary class="small muted">Contact and notes</summary>' +
       '<div class="grid2"><div><label>Phone</label><input name="phone" type="tel" value="' + v('phone') + '"></div>' +
       '<div><label>Email</label><input name="email" type="email" value="' + v('email') + '"></div></div>' +
+      '<label>Instagram (optional)</label><input name="instagram" placeholder="@username" autocapitalize="none" autocomplete="off" value="' + v('instagram') + '">' +
       '<label>Notes</label><textarea name="notes">' + v('notes') + '</textarea></details>' +
       '<fieldset><legend>About you</legend>' +
       '<div class="grid2"><div><label>Your name *</label><input name="sub_name" value="' + esc(sub.name || '') + '" autocomplete="name"></div>' +
@@ -1798,7 +1805,8 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
         place: form.place.value.trim(), father_id: fatherPick.get(), mother_id: motherPick.get(),
         father_type: fatherPick.get() ? (form.father_type.value || 'biological') : '',
         mother_type: motherPick.get() ? (form.mother_type.value || 'biological') : '',
-        phone: form.phone.value.trim(), email: form.email.value.trim(), notes: form.notes.value.trim()
+        phone: form.phone.value.trim(), email: form.email.value.trim(), notes: form.notes.value.trim(),
+        instagram: igHandle(form.instagram.value)
       };
       if (person.death_date) person.is_living = 'NO';
       if (!person.name) { err.textContent = 'Please enter the full name.'; return; }
@@ -2097,7 +2105,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
       var l = [];
       var base = E.only || ['living', 'birth', 'photo', 'place', 'alt'];
       base.forEach(function (s) { l.push(s); if (s === 'living' && E.ans.is_living === 'NO') l.push('death'); });
-      if (!E.only && E.ans.is_living === 'YES') l.push('phone');
+      if (!E.only && E.ans.is_living === 'YES') { l.push('phone'); l.push('insta'); }
       if (E.needWho) l.push('who'); // asked last, only once: answering first feels easier
       return l;
     };
@@ -2187,6 +2195,9 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
       } else if (step === 'alt') {
         h = head(step) + '<div class="qa-q big">Name in your language</div><p class="muted small">For example in Malayalam, Hindi or Kannada letters. Shown to people who read in that language.</p>' +
           '<input class="qa-big" id="qaIn" value="' + esc(E.ans.alt_name || '') + '">' + foot;
+      } else if (step === 'insta') {
+        h = head(step) + '<div class="qa-q big">' + (E.gender === 'female' ? 'Her Instagram?' : 'His Instagram?') + '</div><p class="muted small">Optional. A small Instagram icon on the card will open the profile.</p>' +
+          '<input class="qa-big" id="qaIn" placeholder="@username" autocapitalize="none" autocomplete="off" value="' + esc(E.ans.instagram || '') + '">' + foot;
       } else if (step === 'phone') {
         h = head(step) + '<div class="qa-q big">' + (E.gender === 'female' ? 'Her phone number?' : 'His phone number?') + '</div><p class="muted small">Optional. Everyone in the family can see it.</p>' +
           '<input class="qa-big" id="qaIn" type="tel" inputmode="tel" value="' + esc(E.ans.phone || '') + '">' + foot;
@@ -2233,8 +2244,9 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
         if (advance) next(); return;
       }
       var inp = $('#qaIn'), v = inp ? inp.value.trim() : '';
-      var key = { death: 'death_date', birth: 'birth_date', place: 'place', alt: 'alt_name', phone: 'phone' }[step];
+      var key = { death: 'death_date', birth: 'birth_date', place: 'place', alt: 'alt_name', phone: 'phone', insta: 'instagram' }[step];
       if (key && (key === 'birth_date' || key === 'death_date') && v && !QA_DATE_RE.test(v)) { $('#qaErr').textContent = 'Write the year (1965) or full date (1965-04-23).'; return; }
+      if (key === 'instagram' && v) v = igHandle(v) || v;
       if (key) { if (v) E.ans[key] = v; else delete E.ans[key]; }
       if (advance) next();
     }
@@ -2245,8 +2257,8 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
       var pc = e.target.closest('[data-qa-place]');
       if (pc) { E.ans.place = pc.getAttribute('data-qa-place'); next(); return; }
       if (e.target.closest('[data-qa-next]')) { save(cur, true); return; }
-      if (e.target.closest('[data-qa-skip]')) { if (cur !== 'photo' && cur !== 'living') { var key = { death: 'death_date', birth: 'birth_date', place: 'place', alt: 'alt_name', phone: 'phone' }[cur]; if (key) delete E.ans[key]; } next(); return; }
-      if (e.target.closest('[data-qa-finish]')) { if (cur !== 'living' && cur !== 'photo') { var inp = $('#qaIn'), v = inp ? inp.value.trim() : '', k2 = { death: 'death_date', birth: 'birth_date', place: 'place', alt: 'alt_name', phone: 'phone' }[cur]; if (k2 && v && (!/date/.test(k2) || QA_DATE_RE.test(v))) E.ans[k2] = v; } finish(); return; }
+      if (e.target.closest('[data-qa-skip]')) { if (cur !== 'photo' && cur !== 'living') { var key = { death: 'death_date', birth: 'birth_date', place: 'place', alt: 'alt_name', phone: 'phone', insta: 'instagram' }[cur]; if (key) delete E.ans[key]; } next(); return; }
+      if (e.target.closest('[data-qa-finish]')) { if (cur !== 'living' && cur !== 'photo') { var inp = $('#qaIn'), v = inp ? inp.value.trim() : '', k2 = { death: 'death_date', birth: 'birth_date', place: 'place', alt: 'alt_name', phone: 'phone', insta: 'instagram' }[cur]; if (k2 && v && (!/date/.test(k2) || QA_DATE_RE.test(v))) E.ans[k2] = v; } finish(); return; }
       if (e.target.closest('[data-qa-wa]')) { waShare(complete ? askText(E.ref) : addedText(E)); return; }
       var np = e.target.closest('[data-qa-nextp]');
       if (np) { openComplete(np.getAttribute('data-qa-nextp')); return; }
@@ -2595,13 +2607,54 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
       });
     }, 'Pick your own name once, so ' + (S.byId[id] ? S.byId[id].name : 'they') + ' can see who follows them.');
   }
+  /* ---- Instagram on the member card ---- */
+  var IG_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="#fff" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.3" fill="#fff"/></svg>';
+  function igHandle(v) {
+    var h = String(v || '').trim().replace(/^https?:\/\/(www\.|m\.)?instagram\.com\//i, '').replace(/^@/, '').split(/[/?#\s]/)[0];
+    return /^[A-Za-z0-9._]{1,30}$/.test(h) ? h.toLowerCase() : '';
+  }
+  function igUrl(h) { return 'https://www.instagram.com/' + encodeURIComponent(h) + '/'; }
+  function igIcon(id, cls) {
+    var p = S.byId[id], h = p && igHandle(p.instagram); if (!h) return '';
+    return '<a class="igb ' + (cls || '') + '" href="' + esc(igUrl(h)) + '" target="_blank" rel="noopener" data-ig-open aria-label="Instagram @' + esc(h) + '">' + IG_SVG + '</a>';
+  }
+  function canSetIg(id) { var m = member(); return (m && m.id === id) || (S.me && S.me.isAdmin); }
+  function openIgConnect(id) {
+    var p = S.byId[id]; if (!p) return;
+    if (!canSetIg(id)) { ensureMember(function () { if (canSetIg(id)) openIgConnect(id); else toast('Only ' + p.name + ' can connect their own Instagram.', true); }, 'Pick your own name once to connect your Instagram.'); return; }
+    var cur = igHandle(p.instagram);
+    openSheet('<h2 style="margin:0 36px 4px 0"><span class="igb big">' + IG_SVG + '</span> <span>Connect Instagram</span></h2>' +
+      '<p class="muted small">Paste your Instagram username or profile link. Relatives tap the Instagram icon on your card to open your profile. No Instagram password is needed.</p>' +
+      '<input id="igIn" class="qa-big" placeholder="@username or instagram.com/username" autocapitalize="none" autocomplete="off" spellcheck="false" value="' + esc(cur ? '@' + cur : '') + '">' +
+      '<div id="igPrev" class="small muted" style="margin:6px 2px"></div><div id="igErr" class="error small"></div>' +
+      '<button type="button" class="btn ok qa-main" id="igSave">✓ <span>Save</span></button>' +
+      (cur ? '<div class="qa-alt"><button type="button" class="link small" id="igDel">Remove Instagram from my card</button></div>' : '') +
+      '<p class="muted small">Tip: in Instagram, open your profile → ⋯ → Copy profile URL, then paste it here.</p>');
+    var inp = $('#igIn');
+    var prev = function () { var h = igHandle(inp.value); $('#igPrev').innerHTML = h ? '✓ <span>Will open</span> <b class="no-tr">instagram.com/' + esc(h) + '</b>' : ''; };
+    inp.addEventListener('input', prev); prev();
+    var save = function (h) {
+      var m = member();
+      busy(true, 'Saving…');
+      api('setInstagram', { me: m && m.id, secret: m && m.secret, personId: id, handle: h }).then(function (r) {
+        p.instagram = r.instagram; closeSheet(); toast(r.instagram ? 'Instagram connected.' : 'Instagram removed.');
+        refreshSocialUi(id); if (S.tab === 'tree' && S.view === 'family') renderFamilyNav(); if (S.tab === 'people') renderPeople();
+      }).catch(function (e) { $('#igErr').textContent = e.message; }).finally(function () { busy(false); });
+    };
+    $('#igSave').onclick = function () { var h = igHandle(inp.value); if (!h) { $('#igErr').textContent = trText('That does not look like an Instagram username. Example: ansar.kp'); return; } save(h); };
+    if ($('#igDel')) $('#igDel').onclick = function () { save(''); };
+    setTimeout(function () { inp.focus(); }, 80);
+  }
   function socialRow(id) {
     var m = member(), self = m && m.id === id, me = mePerson();
     var fo = followersOf(id).length, fi = followingOf(id).length, p = S.byId[id];
     var seenTxt = '';
     var counts = '<button type="button" class="link sc" data-soc="followers" data-id="' + esc(id) + '"><b class="no-tr">' + fo + '</b> <span>' + (fo === 1 ? 'follower' : 'followers') + '</span></button>' +
       '<button type="button" class="link sc" data-soc="following" data-id="' + esc(id) + '"><b class="no-tr">' + fi + '</b> <span>following</span></button>' + seenTxt;
-    if (self || (!m && me.id === id)) return '<div class="socrow" data-socrow="' + esc(id) + '"><div class="sccounts">' + counts + '</div><span class="tag">🙋 <span>This is you</span></span></div>';
+    var ig = igHandle(p.instagram);
+    counts += ig ? '<a class="igpill" href="' + esc(igUrl(ig)) + '" target="_blank" rel="noopener" data-ig-open>' + IG_SVG.replace(/#fff/g, 'currentColor') + ' <span class="no-tr">@' + esc(ig) + '</span></a>' : '';
+    if (self || (!m && me.id === id)) return '<div class="socrow" data-socrow="' + esc(id) + '"><div class="sccounts">' + counts + '</div><span class="tag">🙋 <span>This is you</span></span>' +
+      (self ? '<button type="button" class="btn small light igc" data-soc="ig" data-id="' + esc(id) + '">' + (ig ? '✎ Instagram' : '＋ <span>Connect Instagram</span>') + '</button>' : '') + '</div>';
     var fol = isFollowing(id);
     return '<div class="socrow" data-socrow="' + esc(id) + '"><div class="sccounts">' + counts + '</div><div class="scbtns">' +
       '<button type="button" class="btn small ' + (fol ? 'light' : 'ok') + '" data-soc="follow" data-id="' + esc(id) + '">' + (fol ? '✓ Following' : '＋ Follow') + '</button>' +
@@ -2619,11 +2672,13 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
   }
   /** Clicks on follow / message / counts anywhere (profile sheet, family view). Returns true when handled. */
   function socialClick(e) {
+    if (e.target.closest('[data-ig-open]')) { e.stopPropagation(); return true; } // the browser opens Instagram (the app on phones)
     var b = e.target.closest('[data-soc]'); if (!b) return false;
     e.stopPropagation();
     var k = b.getAttribute('data-soc'), id = b.getAttribute('data-id'), p = S.byId[id];
     if (k === 'follow') toggleFollow(id, b);
     if (k === 'message') openChatWith(id);
+    if (k === 'ig') openIgConnect(id);
     if (k === 'followers') peopleListSheet(trText('Followers of') + ' ' + p.name, followersOf(id));
     if (k === 'following') peopleListSheet(p.name + ' ' + trText('follows'), followingOf(id));
     return true;
@@ -4241,6 +4296,16 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
    ["Share photo + link", "ഫോട്ടോ + ലിങ്ക് പങ്കിടുക", "फ़ोटो + लिंक भेजें", "ಫೋಟೋ + ಲಿಂಕ್ ಹಂಚಿ"],
    ["Sends the photo on WhatsApp, with the link under it", "ഫോട്ടോ വാട്ട്‌സ്ആപ്പിൽ അയയ്ക്കുന്നു, താഴെ ലിങ്കും", "फ़ोटो व्हाट्सऐप पर जाती है, नीचे लिंक के साथ", "ಫೋಟೋ ವಾಟ್ಸಾಪ್‌ಗೆ, ಕೆಳಗೆ ಲಿಂಕ್ ಜೊತೆ"],
    ["Share link on WhatsApp", "ലിങ്ക് വാട്ട്‌സ്ആപ്പിൽ പങ്കിടുക", "लिंक व्हाट्सऐप पर भेजें", "ಲಿಂಕ್ ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಹಂಚಿ"],
+   ["Connect Instagram", "ഇൻസ്റ്റാഗ്രാം ബന്ധിപ്പിക്കുക", "इंस्टाग्राम जोड़ें", "ಇನ್‌ಸ್ಟಾಗ್ರಾಮ್ ಜೋಡಿಸಿ"],
+   ["Paste your Instagram username or profile link. Relatives tap the Instagram icon on your card to open your profile. No Instagram password is needed.", "നിങ്ങളുടെ ഇൻസ്റ്റാഗ്രാം യൂസർനെയിം അല്ലെങ്കിൽ പ്രൊഫൈൽ ലിങ്ക് ഒട്ടിക്കുക. നിങ്ങളുടെ കാർഡിലെ ഇൻസ്റ്റാഗ്രാം ഐക്കൺ ടാപ്പ് ചെയ്താൽ ബന്ധുക്കൾക്ക് പ്രൊഫൈൽ തുറക്കാം. പാസ്‌വേഡ് വേണ്ട.", "अपना इंस्टाग्राम यूज़रनेम या प्रोफ़ाइल लिंक पेस्ट करें। रिश्तेदार आपके कार्ड पर इंस्टाग्राम आइकन टैप करके प्रोफ़ाइल खोल सकते हैं। पासवर्ड की ज़रूरत नहीं।", "ನಿಮ್ಮ ಇನ್‌ಸ್ಟಾಗ್ರಾಮ್ ಯೂಸರ್‌ನೇಮ್ ಅಥವಾ ಪ್ರೊಫೈಲ್ ಲಿಂಕ್ ಅಂಟಿಸಿ. ಸಂಬಂಧಿಕರು ನಿಮ್ಮ ಕಾರ್ಡ್‌ನ ಇನ್‌ಸ್ಟಾಗ್ರಾಮ್ ಐಕಾನ್ ಟ್ಯಾಪ್ ಮಾಡಿ ಪ್ರೊಫೈಲ್ ತೆರೆಯಬಹುದು. ಪಾಸ್‌ವರ್ಡ್ ಬೇಡ."],
+   ["Will open", "തുറക്കുന്നത്", "खुलेगा", "ತೆರೆಯುವುದು"], ["Save", "സേവ് ചെയ്യുക", "सेव करें", "ಉಳಿಸಿ"],
+   ["Remove Instagram from my card", "എന്റെ കാർഡിൽ നിന്ന് ഇൻസ്റ്റാഗ്രാം നീക്കുക", "मेरे कार्ड से इंस्टाग्राम हटाएँ", "ನನ್ನ ಕಾರ್ಡ್‌ನಿಂದ ಇನ್‌ಸ್ಟಾಗ್ರಾಮ್ ತೆಗೆಯಿರಿ"],
+   ["Tip: in Instagram, open your profile → ⋯ → Copy profile URL, then paste it here.", "ടിപ്പ്: ഇൻസ്റ്റാഗ്രാമിൽ പ്രൊഫൈൽ തുറന്ന് → ⋯ → Copy profile URL, എന്നിട്ട് ഇവിടെ ഒട്ടിക്കുക.", "टिप: इंस्टाग्राम में अपनी प्रोफ़ाइल खोलें → ⋯ → Copy profile URL, फिर यहाँ पेस्ट करें।", "ಸಲಹೆ: ಇನ್‌ಸ್ಟಾಗ್ರಾಮ್‌ನಲ್ಲಿ ಪ್ರೊಫೈಲ್ ತೆರೆಯಿರಿ → ⋯ → Copy profile URL, ನಂತರ ಇಲ್ಲಿ ಅಂಟಿಸಿ."],
+   ["Instagram connected.", "ഇൻസ്റ്റാഗ്രാം ബന്ധിപ്പിച്ചു.", "इंस्टाग्राम जुड़ गया।", "ಇನ್‌ಸ್ಟಾಗ್ರಾಮ್ ಜೋಡಿಸಲಾಗಿದೆ."], ["Instagram removed.", "ഇൻസ്റ്റാഗ്രാം നീക്കി.", "इंस्टाग्राम हटाया गया।", "ಇನ್‌ಸ್ಟಾಗ್ರಾಮ್ ತೆಗೆಯಲಾಗಿದೆ."],
+   ["Her Instagram?", "അവരുടെ ഇൻസ്റ്റാഗ്രാം?", "उनका इंस्टाग्राम?", "ಅವರ ಇನ್‌ಸ್ಟಾಗ್ರಾಮ್?"], ["His Instagram?", "അദ്ദേഹത്തിന്റെ ഇൻസ്റ്റാഗ്രാം?", "उनका इंस्टाग्राम?", "ಅವರ ಇನ್‌ಸ್ಟಾಗ್ರಾಮ್?"],
+   ["Optional. A small Instagram icon on the card will open the profile.", "ഓപ്ഷണൽ. കാർഡിലെ ചെറിയ ഇൻസ്റ്റാഗ്രാം ഐക്കൺ പ്രൊഫൈൽ തുറക്കും.", "वैकल्पिक। कार्ड पर छोटा इंस्टाग्राम आइकन प्रोफ़ाइल खोलेगा।", "ಐಚ್ಛಿಕ. ಕಾರ್ಡ್‌ನ ಸಣ್ಣ ಇನ್‌ಸ್ಟಾಗ್ರಾಮ್ ಐಕಾನ್ ಪ್ರೊಫೈಲ್ ತೆರೆಯುತ್ತದೆ."],
+   ["Instagram (optional)", "ഇൻസ്റ്റാഗ്രാം (ഓപ്ഷണൽ)", "इंस्टाग्राम (वैकल्पिक)", "ಇನ್‌ಸ್ಟಾಗ್ರಾಮ್ (ಐಚ್ಛಿಕ)"],
+   ["That does not look like an Instagram username. Example: ansar.kp", "ഇതൊരു ഇൻസ്റ്റാഗ്രാം യൂസർനെയിം പോലെയല്ല. ഉദാ: ansar.kp", "यह इंस्टाग्राम यूज़रनेम जैसा नहीं लगता। उदाहरण: ansar.kp", "ಇದು ಇನ್‌ಸ್ಟಾಗ್ರಾಮ್ ಯೂಸರ್‌ನೇಮ್ ತರಹ ಕಾಣುತ್ತಿಲ್ಲ. ಉದಾ: ansar.kp"],
    ["m", "മി", "मि", "ನಿ"], ["h", "മ", "घं", "ಗಂ"], ["d", "ദി", "दि", "ದಿ"], ["w", "ആ", "स", "ವಾ"], ["mo", "മാ", "मा", "ತಿ"], ["y", "വ", "व", "ವ"]
   ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
   // welcome, online, visits
@@ -5312,7 +5377,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
       mut = '<div class="pc-mut"><span class="mav">' + avatarInner(f0) + '</span><span class="t"><b class="no-tr">' + esc(f0.name.split(/\s+/)[0]) + '</b> ' +
         (fo.length > 1 ? '<span>and</span> <span class="no-tr">' + (fo.length - 1) + '</span> <span>' + (fo.length === 2 ? 'other relative follows' : 'other relatives follow') + '</span>' : '<span>follows</span>') + '</span></div>';
     }
-    var btn = self ? '<button type="button" class="pc-btn me" tabindex="-1">🙋 <span>This is you</span></button>'
+    var btn = self ? (m && m.id === id && !igHandle(p.instagram) ? '<button type="button" class="pc-btn" data-soc="ig" data-id="' + esc(id) + '">＋ <span>Connect Instagram</span></button>' : '<button type="button" class="pc-btn me" tabindex="-1">🙋 <span>This is you</span></button>')
       : dead ? '<button type="button" class="pc-btn mem" data-pc-mem="' + esc(id) + '">🕯️ <span>Remember</span></button>'
       : '<button type="button" class="pc-btn' + (isFollowing(id) ? ' on' : '') + '" data-soc="follow" data-id="' + esc(id) + '">' + (isFollowing(id) ? '✓ <span>Following</span>' : '＋ <span>Follow</span>') + '</button>';
     var attr = o.open ? 'data-open="' + esc(id) + '"' : 'data-nav="' + esc(id) + '"';
@@ -5320,7 +5385,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
       '<div class="pc-ban"></div>' +
       (o.dismiss ? '<button type="button" class="pc-x" data-pc-x="' + esc(id) + '" aria-label="Hide">✕</button>' : '') +
       (!self && !dead ? '<button type="button" class="pc-msg" data-soc="message" data-id="' + esc(id) + '" aria-label="Message">💬</button>' : '') +
-      '<span class="pc-av' + (isOnline(id) ? ' on' : '') + '">' + img + '</span>' +
+      '<span class="pc-av' + (isOnline(id) ? ' on' : '') + '">' + img + igIcon(id, 'onav') + '</span>' +
       '<div class="pc-nm no-tr">' + esc(p.name) + (dead ? ' †' : '') + '</div>' +
       '<div class="pc-sub no-tr">' + esc(sub) + '</div>' +
       (meta && meta !== sub ? '<div class="pc-meta no-tr">' + esc(meta) + '</div>' : '') +
