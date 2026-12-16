@@ -506,6 +506,42 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
 .sprev h2 { margin: 4px 0; }
 .spin { width: 28px; height: 28px; margin: 16px auto 6px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--brand-2); animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---- follow / chats / notifications ---- */
+.bell { position: relative; font-size: 18px; }
+.bell .badge { position: absolute; top: -2px; right: -4px; }
+.nlist .badge { position: static; align-self: center; }
+.socrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 10px 0 2px; }
+.sccounts { display: flex; gap: 12px; }
+.sccounts .sc { text-decoration: none; color: var(--text); font-size: 14px; }
+.scbtns { display: flex; gap: 6px; }
+.scbtns .btn { margin: 0; min-height: 38px; }
+.ibseg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #eef2f7; padding: 4px; border-radius: 12px; margin-bottom: 8px; }
+.ibseg button { border: 0; background: none; padding: 9px; border-radius: 9px; font: inherit; font-weight: 600; color: var(--muted); cursor: pointer; position: relative; }
+.ibseg button.active { background: #fff; color: var(--brand); box-shadow: 0 1px 3px rgba(16,24,40,.12); }
+.ibseg .badge { position: static; display: inline-block; }
+.nlist { list-style: none; margin: 0; padding: 0; }
+.nlist li { border-bottom: 1px solid var(--line); }
+.nlist li.new { background: #f0f7ff; }
+.nlist li > button { display: flex; gap: 10px; align-items: flex-start; width: 100%; padding: 10px 6px; border: 0; background: none; text-align: left; font: inherit; color: var(--text); cursor: pointer; }
+.ni { font-size: 22px; width: 30px; text-align: center; flex: none; }
+.nb { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; font-size: 14px; }
+.nq { color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nlist .av, .chathead .av { width: 40px; height: 40px; border-radius: 50%; background: var(--male); display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--brand); overflow: hidden; flex: none; }
+.nlist .av img, .chathead .av img { width: 100%; height: 100%; object-fit: cover; }
+.ibfoot { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.chathead { display: flex; align-items: center; gap: 10px; margin-right: 40px; }
+.chathead .link { font-size: 28px; text-decoration: none; padding: 0 4px; }
+.chatlist { height: min(52dvh, 460px); overflow-y: auto; background: #f4f6f9; border-radius: 12px; padding: 10px; margin: 8px 0; display: flex; flex-direction: column; gap: 6px; }
+.bub { max-width: 80%; padding: 8px 11px; border-radius: 14px; font-size: 15px; white-space: pre-wrap; word-wrap: break-word; }
+.bub.me { align-self: flex-end; background: #d9fdd3; border-bottom-right-radius: 4px; }
+.bub.them { align-self: flex-start; background: #fff; border-bottom-left-radius: 4px; }
+.bub .tm { font-size: 11px; color: var(--muted); text-align: right; margin-top: 2px; }
+.chatform { display: flex; gap: 8px; align-items: flex-end; }
+.chatform textarea { min-height: 46px; max-height: 120px; resize: none; border-radius: 22px; padding: 12px 14px; }
+.chatform .btn { width: 48px; height: 48px; border-radius: 50%; padding: 0; font-size: 18px; flex: none; }
+.paircode { font-size: 40px; font-weight: 800; letter-spacing: 6px; text-align: center; padding: 18px; background: #eef5ff; border-radius: 14px; margin: 10px 0; color: var(--brand); }
+.nbit { background: #fff3e0 !important; font-weight: 600; margin-bottom: 8px; }
 </style>
 </head>
 <body>
@@ -533,6 +569,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
       <div class="title"><span>🌳</span> <span id="familyName">Family Tree</span></div>
       <div class="me">
         <button id="langBtn" class="chip no-tr" aria-label="Language">🌐 EN</button>
+        <button id="bellBtn" class="icon-btn bell" title="Notifications" aria-label="Notifications">🔔<b id="bellBadge" class="badge hidden"></b></button>
         <button id="refreshBtn" class="icon-btn" title="Refresh" aria-label="Refresh">⟳</button>
         <button id="meBtn" class="chip" aria-label="Admin login">Admin</button>
       </div>
@@ -619,6 +656,12 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
         <div id="admin-memq"></div>
         <div id="admin-queue"></div>
         <div id="admin-tools" class="hidden">
+          <div class="panel">
+            <h3>Unlink a lost phone</h3>
+            <p class="muted small">Each person's name is linked to their phone(s) for follows and private chats. If someone lost their phone or picked the wrong name, unlink it. The next phone that picks the name gets it.</p>
+            <div class="picker-host" id="unlinkHost"></div>
+            <div class="actions"><button class="btn danger small" id="unlinkBtn" type="button">Unlink phone</button></div>
+          </div>
           <div class="panel">
             <h3>Merge duplicates</h3>
             <p class="muted small">Moves children and marriages from the duplicate to the person you keep, fills blank details, then removes the duplicate.</p>
@@ -856,6 +899,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
     if (S.tab === 'people') renderPeople();
     if (S.tab === 'stats') renderStats();
     if (S.tab === 'memories') renderMemories();
+    if (!fromCache) setTimeout(function () { renderBell(); pollNotifs(); }, 0);
     if (!fromCache && !S.loadedOnce) {
       S.loadedOnce = true;
       if (!S.hashDone) handleHash();
@@ -1119,6 +1163,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
     if (p.email) kv.push(['Email', '<a href="mailto:' + esc(p.email) + '">' + esc(p.email) + '</a>', true]);
     if (p.notes) kv.push(['Notes', p.notes]);
     if (kv.length) html += '<div class="kv">' + kv.map(function (r) { return '<div class="k">' + esc(r[0]) + '</div><div>' + (r[2] ? r[1] : esc(r[1])) + '</div>'; }).join('') + '</div>';
+    html += socialRow(id);
     html += completeBox(id, 'data-act');
 
     // Parents
@@ -1192,6 +1237,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
 
     var sc = $('#sheetContent');
     sc.onclick = function (e) {
+      if (socialClick(e)) return;
       var o = e.target.closest('[data-open]');
       if (o) { openPerson(o.getAttribute('data-open')); return; }
       var mo = e.target.closest('[data-mem-open]');
@@ -2123,7 +2169,8 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
   function nextGoal(n) { var g = [10, 25, 50, 75, 100, 150, 200, 300, 500, 750, 1000]; for (var i = 0; i < g.length; i++) if (n < g[i]) return g[i]; return Math.ceil((n + 1) / 500) * 500; }
   function pulseHtml() {
     var n = S.data.people.length, goal = nextGoal(n), prevGoal = [0, 10, 25, 50, 75, 100, 150, 200, 300, 500, 750].filter(function (g) { return g <= n; }).pop() || 0;
-    var st = seenState(), html = '<div class="pulse">';
+    var st = seenState(), html = '<div class="pulse">', un = member() ? unreadCount() : 0;
+    if (un) html += '<button type="button" class="pbit nbit" data-pulse="notifs">🔔 <b class="no-tr">' + un + '</b> <span>' + (un === 1 ? 'new notification' : 'new notifications') + '</span> ›</button>';
     if (st.prev) {
       var nw = newSince(st.prev.t), nc = Math.max(0, totalComments() - (st.prev.comments || 0));
       var bits = [];
@@ -2146,6 +2193,222 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
     openSheet('<h2 style="margin:0 36px 8px 0">New in the family tree</h2>' + (list.length ? '<ul class="plist">' + list.map(function (p) {
       return '<li><button type="button" class="link no-tr" data-open="' + esc(p.id) + '">' + esc(p.name) + '</button> <span class="muted small no-tr">' + esc(relDesc(p)) + '</span></li>'; }).join('') + '</ul>' : '<p class="muted">Nothing new.</p>'));
     $('#sheetContent').onclick = function (e) { var o = e.target.closest('[data-open]'); if (o) openPerson(o.getAttribute('data-open')); };
+  }
+
+  /* ------------------------------ follow, messages, notifications ------------------------------ */
+  // Identity without passwords: "I am X" links this phone to X with a secret key (kept here).
+  // Another phone joins with a 6-digit code. Chats are private to the two people.
+  var MEMBER_KEY = 'ft_member_v1', NOTIF_SEEN_KEY = 'ft_notif_seen_v1';
+  function member() { try { var m = JSON.parse(localStorage.getItem(MEMBER_KEY) || '{}'); return m && m.id && m.secret ? m : null; } catch (e) { return null; } }
+  function setMember(m) { if (m) localStorage.setItem(MEMBER_KEY, JSON.stringify(m)); else localStorage.removeItem(MEMBER_KEY); }
+  function socialApi(action, args) {
+    var m = member();
+    return api(action, Object.assign({ me: m && m.id, secret: m && m.secret }, args || {})).catch(function (e) {
+      if (/This phone is no longer linked|Choose who you are first/.test(e.message)) { setMember(null); renderBell(); }
+      throw e;
+    });
+  }
+  function followersOf(id) { return (S.data.follows || []).filter(function (f) { return f[1] === id; }).map(function (f) { return f[0]; }).filter(function (x) { return S.byId[x]; }); }
+  function followingOf(id) { return (S.data.follows || []).filter(function (f) { return f[0] === id; }).map(function (f) { return f[1]; }).filter(function (x) { return S.byId[x]; }); }
+  function isFollowing(id) { var m = member(); return !!m && (S.data.follows || []).some(function (f) { return f[0] === m.id && f[1] === id; }); }
+  function hasJoined(id) { return (S.data.members || []).indexOf(id) !== -1; }
+
+  /** Make sure this phone knows who you are (and is linked to that name), then run then(member). */
+  function ensureMember(then, why) {
+    var m = member();
+    if (m && S.byId[m.id]) { then(m); return; }
+    openSheet('<h2 style="margin:0 36px 4px 0">Who are you?</h2>' +
+      '<p class="muted small">' + esc(why || 'Pick your own name once. Then you can follow relatives, send messages and get notifications.') + '</p><div id="meHost"></div>' +
+      (S.byId[mePerson().id] ? '<button type="button" class="btn ok qa-main" id="meGo">✓ <span>Yes, I am</span> <span class="no-tr">' + esc(S.byId[mePerson().id].name) + '</span></button>' : ''));
+    if ($('#meGo')) $('#meGo').onclick = function () { claim(mePerson().id); };
+    whoBox($('#meHost'), {
+      onChange: function (v) { if (v) claim(v); },
+      onAddMe: function () { addMeThen(function () { var me = mePerson(); if (S.byId[me.id]) claim(me.id); else toast('You were sent for approval. After the admin approves you, you can follow and message.'); }); }
+    });
+    function claim(id, code) {
+      if (!S.byId[id]) { toast('Your name is waiting for the admin to approve it. You can follow and message after that.', true); return; }
+      busy(true, 'Linking…');
+      api('claimMe', { personId: id, code: code || '' }).then(function (r) {
+        setMember({ id: id, secret: r.secret }); setMePerson(id, S.byId[id].name);
+        if (S.data.members && S.data.members.indexOf(id) === -1) S.data.members.push(id);
+        toast('This phone is now linked to ' + S.byId[id].name + '.');
+        renderBell(); pollNotifs();
+        closeSheet();
+        then(member());
+      }).catch(function (e) {
+        if (/^CLAIMED/.test(e.message) || /already linked|code is wrong/.test(e.message)) pairSheet(id, e.message.replace(/^CLAIMED:\s*/, ''));
+        else toast(e.message, true);
+      }).finally(function () { busy(false); });
+    }
+    function pairSheet(id, msg) {
+      openSheet('<h2 style="margin:0 36px 4px 0"><span>Is this you,</span> <span class="no-tr">' + esc(S.byId[id].name) + '</span>?</h2>' +
+        '<div class="warnbox">' + esc(msg) + '</div>' +
+        '<p class="small">On your other phone, open <b>🔔</b> and tap <b>Link another phone</b>. Type the 6-digit code here:</p>' +
+        '<input id="pairIn" class="qa-big" inputmode="numeric" maxlength="6" placeholder="6-digit code" autocomplete="one-time-code">' +
+        '<button type="button" class="btn ok qa-main" id="pairGo">Link this phone</button>' +
+        '<p class="muted small">Lost the other phone? Ask the admin to unlink it. Not you? Close this and pick your own name.</p>');
+      $('#pairGo').onclick = function () { var c = $('#pairIn').value.replace(/\D/g, ''); if (c.length !== 6) { toast('Type the 6-digit code.', true); return; } claim(id, c); };
+    }
+  }
+
+  /* ---- follow ---- */
+  function toggleFollow(id, btn) {
+    ensureMember(function (m) {
+      if (m.id === id) { toast('This is you.'); return; }
+      var on = !isFollowing(id);
+      var f = S.data.follows = S.data.follows || [];
+      if (on) f.push([m.id, id]); else S.data.follows = f.filter(function (x) { return !(x[0] === m.id && x[1] === id); });
+      refreshSocialUi(id);
+      if (!$('[data-socrow="' + id + '"]')) openPerson(id); // came back from "Who are you?": show the profile again
+      socialApi('follow', { target: id, on: on }).then(function () {
+        if (on) toast('Following ' + S.byId[id].name + '. Their memories and news will show in 🔔.');
+      }).catch(function (e) {
+        if (on) S.data.follows = S.data.follows.filter(function (x) { return !(x[0] === m.id && x[1] === id); }); else S.data.follows.push([m.id, id]);
+        refreshSocialUi(id); toast(e.message, true);
+      });
+    }, 'Pick your own name once, so ' + (S.byId[id] ? S.byId[id].name : 'they') + ' can see who follows them.');
+  }
+  function socialRow(id) {
+    var m = member(), self = m && m.id === id, me = mePerson();
+    var fo = followersOf(id).length, fi = followingOf(id).length, p = S.byId[id];
+    var counts = '<button type="button" class="link sc" data-soc="followers" data-id="' + esc(id) + '"><b class="no-tr">' + fo + '</b> <span>' + (fo === 1 ? 'follower' : 'followers') + '</span></button>' +
+      '<button type="button" class="link sc" data-soc="following" data-id="' + esc(id) + '"><b class="no-tr">' + fi + '</b> <span>following</span></button>';
+    if (self || (!m && me.id === id)) return '<div class="socrow" data-socrow="' + esc(id) + '"><div class="sccounts">' + counts + '</div><span class="tag">🙋 <span>This is you</span></span></div>';
+    var fol = isFollowing(id);
+    return '<div class="socrow" data-socrow="' + esc(id) + '"><div class="sccounts">' + counts + '</div><div class="scbtns">' +
+      '<button type="button" class="btn small ' + (fol ? 'light' : 'ok') + '" data-soc="follow" data-id="' + esc(id) + '">' + (fol ? '✓ Following' : '＋ Follow') + '</button>' +
+      (isDeceased(p) ? '' : '<button type="button" class="btn small light" data-soc="message" data-id="' + esc(id) + '">💬 Message</button>') + '</div></div>';
+  }
+  function refreshSocialUi(id) { $$('[data-socrow="' + id + '"]').forEach(function (el) { el.outerHTML = socialRow(id); }); }
+  function peopleListSheet(title, ids) {
+    openSheet('<h2 style="margin:0 36px 8px 0">' + esc(title) + '</h2>' + (ids.length ? '<ul class="people-list compact">' + ids.map(function (x) { return personRow(S.byId[x]); }).join('') + '</ul>' : '<p class="muted">No one yet.</p>'));
+    $('#sheetContent').onclick = function (e) { var o = e.target.closest('[data-open]'); if (o) openPerson(o.getAttribute('data-open')); };
+  }
+  /** Clicks on follow / message / counts anywhere (profile sheet, family view). Returns true when handled. */
+  function socialClick(e) {
+    var b = e.target.closest('[data-soc]'); if (!b) return false;
+    e.stopPropagation();
+    var k = b.getAttribute('data-soc'), id = b.getAttribute('data-id'), p = S.byId[id];
+    if (k === 'follow') toggleFollow(id, b);
+    if (k === 'message') openChatWith(id);
+    if (k === 'followers') peopleListSheet(trText('Followers of') + ' ' + p.name, followersOf(id));
+    if (k === 'following') peopleListSheet(p.name + ' ' + trText('follows'), followingOf(id));
+    return true;
+  }
+
+  /* ---- chats ---- */
+  function openChatWith(id) {
+    ensureMember(function (m) {
+      if (m.id === id) { toast('This is you.'); return; }
+      var p = S.byId[id]; if (!p) return;
+      var joined = hasJoined(id);
+      openSheet('<div class="chathead"><button type="button" class="link" data-chat-back>‹</button><span class="av">' + avatarInner(p) + '</span><div><b class="no-tr">' + esc(p.name) + '</b>' +
+        '<div class="small muted">' + (joined ? 'Private chat. Only you two can read it.' : 'Not on the portal yet. They will see your message when they join.') + '</div></div></div>' +
+        (joined ? '' : '<button type="button" class="btn small light wa" data-chat-invite style="margin:6px 0">📲 <span>Invite them on WhatsApp</span></button>') +
+        '<div id="chatList" class="chatlist"><div class="spin"></div></div>' +
+        '<form id="chatForm" class="chatform"><textarea id="chatIn" rows="1" placeholder="Write a message…" maxlength="1000"></textarea><button class="btn ok" type="submit" aria-label="Send">➤</button></form>');
+      var list = $('#chatList'), stop = false;
+      function draw(msgs) {
+        if (!list.isConnected) return;
+        list.innerHTML = msgs.length ? msgs.map(function (x) {
+          return '<div class="bub ' + (x.from === m.id ? 'me' : 'them') + '"><div class="t no-tr">' + esc(x.text) + '</div><div class="tm">' + esc(fmtDate(x.at)) + ' ' + esc(new Date(x.at).toTimeString().slice(0, 5)) + (x.pending ? ' ⏳' : '') + '</div></div>';
+        }).join('') : '<div class="muted small center" style="padding:20px 0">Say hello 👋</div>';
+        list.scrollTop = list.scrollHeight;
+      }
+      var msgs = [];
+      function refresh() { return socialApi('chat', { other: id }).then(function (r) { msgs = r; draw(msgs); pollNotifs(); }).catch(function (e) { list.innerHTML = '<div class="error small">' + esc(e.message) + '</div>'; }); }
+      refresh();
+      var t = setInterval(function () { if (!list.isConnected || stop) { clearInterval(t); return; } if (!document.hidden) refresh(); }, 15000);
+      var inp = $('#chatIn');
+      inp.addEventListener('input', function () { inp.style.height = 'auto'; inp.style.height = Math.min(120, inp.scrollHeight) + 'px'; });
+      $('#chatForm').onsubmit = function (e) {
+        e.preventDefault();
+        var text = inp.value.trim(); if (!text) return;
+        var temp = { from: m.id, text: text, at: new Date().toISOString(), pending: true };
+        msgs.push(temp); draw(msgs); inp.value = ''; inp.style.height = '';
+        socialApi('sendMessage', { to: id, text: text }).then(function () { temp.pending = false; draw(msgs); })
+          .catch(function (er) { msgs.splice(msgs.indexOf(temp), 1); draw(msgs); inp.value = text; toast(er.message, true); });
+      };
+      $('#sheetContent').onclick = function (e) {
+        if (e.target.closest('[data-chat-back]')) { stop = true; openInbox('chats'); return; }
+        if (e.target.closest('[data-chat-invite]')) waShare('🌳 ' + (S.byId[m.id] ? S.byId[m.id].name : 'A relative') + ' sent you a message on our family tree. Open the site, tap 🔔 and pick your name to read it (no login needed): ' + siteUrl(m.id));
+      };
+      setTimeout(function () { if (inp.isConnected) inp.focus(); }, 80);
+    }, 'Pick your own name once, so ' + (S.byId[id] ? S.byId[id].name : 'they') + ' knows who the message is from.');
+  }
+  function avatarInner(p) { return /^https:\/\//i.test(p.photo_url || '') ? '<img src="' + esc(p.photo_url) + '" alt="" referrerpolicy="no-referrer">' : esc((p.name || '?').trim().charAt(0).toUpperCase()); }
+
+  /* ---- 🔔 notifications + chats ---- */
+  S.notifs = { items: [], unreadMessages: 0 };
+  function notifSeen() { return localStorage.getItem(NOTIF_SEEN_KEY) || ''; }
+  function unreadCount() { var s = notifSeen(); return S.notifs.items.filter(function (n) { return n.at > s && n.type !== 'message'; }).length + (S.notifs.unreadMessages || 0); }
+  function renderBell() { var b = $('#bellBadge'); if (!b) return; var n = member() ? unreadCount() : 0; b.textContent = n > 9 ? '9+' : n; show(b, n > 0); }
+  function pollNotifs() {
+    if (!member() || !S.data) return Promise.resolve();
+    return socialApi('notifications', {}).then(function (r) { S.notifs = r || { items: [] }; renderBell(); if (S.tab === 'tree' && S.view === 'family' && S.navTrail.length <= 1 && $('.pulse')) { var x = $('[data-pulse="notifs"]'); if (!x && unreadCount()) renderFamilyNav(); } }).catch(function () { /* offline or not linked */ });
+  }
+  setInterval(function () { if (!document.hidden) pollNotifs(); }, 120000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) pollNotifs(); });
+
+  function notifText(n) {
+    var nm = function (id, fb) { return '<b class="no-tr">' + esc(S.byId[id] ? S.byId[id].name : (fb || '?')) + '</b>'; };
+    switch (n.type) {
+      case 'follow': return ['👥', nm(n.who) + ' <span>started following you</span>'];
+      case 'message': return ['💬', nm(n.who) + ' <span>sent you a message</span>', n.text];
+      case 'tag': return ['🏷️', nm(n.who, n.name) + ' <span>tagged you in a memory</span>', n.text];
+      case 'about': return ['💐', nm(n.who, n.name) + ' <span>wrote about you</span>', n.text];
+      case 'comment': return ['💭', nm(n.who, n.name) + ' <span>commented on your memory</span>', n.text];
+      case 'followed': return ['📸', nm(n.who, n.name) + ' <span>shared a new memory</span>' + (n.about && S.byId[n.about] ? ' · ' + nm(n.about) : ''), n.text];
+      case 'relative': return ['🌳', nm(n.person) + ' <span>' + (n.rel === 'spouse' ? 'was added as your spouse' : 'was added as your child') + '</span>'];
+    }
+    return ['🔔', ''];
+  }
+  function openInbox(tab) {
+    ensureMember(function (m) {
+      var seen = notifSeen();
+      openSheet('<h2 style="margin:0 36px 8px 0">🔔 <span>Notifications</span></h2>' +
+        '<div class="seg ibseg"><button type="button" data-ib="act" class="' + (tab !== 'chats' ? 'active' : '') + '">🔔 <span>Activity</span></button><button type="button" data-ib="chats" class="' + (tab === 'chats' ? 'active' : '') + '">💬 <span>Chats</span>' + (S.notifs.unreadMessages ? ' <b class="badge">' + S.notifs.unreadMessages + '</b>' : '') + '</button></div>' +
+        '<div id="ibBody"><div class="spin"></div></div>' +
+        '<div class="ibfoot"><span class="small muted"><span>Linked to</span> <b class="no-tr">' + esc(S.byId[m.id] ? S.byId[m.id].name : '') + '</b></span>' +
+        '<button type="button" class="link small" data-ib-pair>📱 Link another phone</button></div>');
+      function act() {
+        var items = S.notifs.items || [];
+        $('#ibBody').innerHTML = items.length ? '<ul class="nlist">' + items.map(function (n) {
+          var t = notifText(n), target = n.mem ? 'data-mem-open="' + esc(n.mem) + '"' : n.type === 'message' ? 'data-chat="' + esc(n.who) + '"' : 'data-open="' + esc(n.person || n.who) + '"';
+          return '<li class="' + (n.at > seen && n.type !== 'message' || n.unread ? 'new' : '') + '"><button type="button" ' + target + '><span class="ni">' + t[0] + '</span><span class="nb"><span>' + t[1] + '</span>' +
+            (t[2] ? '<span class="nq no-tr">' + esc(t[2]) + '</span>' : '') + '<span class="small muted">' + esc(fmtDate(n.at)) + '</span></span></button></li>';
+        }).join('') + '</ul>' : '<div class="empty small">No news yet. Follow relatives and share memories to see activity here.</div>';
+        localStorage.setItem(NOTIF_SEEN_KEY, new Date().toISOString()); renderBell();
+      }
+      function chats() {
+        $('#ibBody').innerHTML = '<div class="spin"></div>';
+        socialApi('inbox', {}).then(function (list) {
+          var fol = followingOf(m.id).filter(function (x) { return !list.some(function (c) { return c.other === x; }); }).slice(0, 8);
+          $('#ibBody').innerHTML = (list.length ? '<ul class="nlist">' + list.filter(function (c) { return S.byId[c.other]; }).map(function (c) {
+            var p = S.byId[c.other];
+            return '<li class="' + (c.unread ? 'new' : '') + '"><button type="button" data-chat="' + esc(c.other) + '"><span class="av">' + avatarInner(p) + '</span><span class="nb"><b class="no-tr">' + esc(p.name) + '</b>' +
+              '<span class="nq no-tr">' + (c.mine ? '✓ ' : '') + esc(c.last) + '</span><span class="small muted">' + esc(fmtDate(c.at)) + '</span></span>' + (c.unread ? '<b class="badge">' + c.unread + '</b>' : '') + '</button></li>';
+          }).join('') + '</ul>' : '<div class="empty small">No chats yet. Open any relative\'s profile and tap 💬 Message.</div>') +
+          (fol.length ? '<div class="small muted" style="margin-top:10px">Start a chat with someone you follow</div><div class="qa-quick">' + fol.map(function (x) { return '<button type="button" class="qa-pchip no-tr" data-chat="' + esc(x) + '">💬 ' + esc(S.byId[x].name) + '</button>'; }).join('') + '</div>' : '');
+        }).catch(function (e) { $('#ibBody').innerHTML = '<div class="error small">' + esc(e.message) + '</div>'; });
+      }
+      var setTab = function (t) { $$('[data-ib]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-ib') === t); }); if (t === 'chats') chats(); else act(); };
+      setTab(tab === 'chats' ? 'chats' : 'act');
+      pollNotifs().then(function () { if ($('#ibBody') && $('[data-ib="act"].active')) act(); });
+      $('#sheetContent').onclick = function (e) {
+        var t = e.target.closest('[data-ib]'); if (t) { setTab(t.getAttribute('data-ib')); return; }
+        var c = e.target.closest('[data-chat]'); if (c) { openChatWith(c.getAttribute('data-chat')); return; }
+        var mo = e.target.closest('[data-mem-open]'); if (mo) { openMemory(mo.getAttribute('data-mem-open')); return; }
+        var o = e.target.closest('[data-open]'); if (o) { openPerson(o.getAttribute('data-open')); return; }
+        if (e.target.closest('[data-ib-pair]')) {
+          busy(true, 'Please wait…');
+          socialApi('pairCode', {}).then(function (r) {
+            openSheet('<h2 style="margin:0 36px 4px 0">Link another phone</h2><p class="small">On the other phone, open this website, tap 🔔, pick your name, and type this code:</p>' +
+              '<div class="paircode no-tr">' + esc(r.code.slice(0, 3) + ' ' + r.code.slice(3)) + '</div><p class="muted small">The code works for 10 minutes.</p>');
+          }).catch(function (er) { toast(er.message, true); }).finally(function () { busy(false); });
+        }
+      };
+    }, 'Pick your own name once to see who follows you, your messages and news about your family.');
   }
 
   /** Resize an image file to fit within max x max pixels and return a JPEG data URL. */
@@ -2498,6 +2761,12 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
 
   var mergeKeep, mergeDup, unionPerson;
   function renderAdminTools() {
+    var unlinkPick = personPicker($('#unlinkHost'), { placeholder: 'Pick a person…' });
+    $('#unlinkBtn').onclick = function () {
+      var id = unlinkPick.get(); if (!id) { toast('Pick a person first.', true); return; }
+      if (!confirm('Unlink the phone(s) of ' + S.byId[id].name + '?')) return;
+      api('adminResetMember', { personId: id }).then(function (r) { toast(r.reset ? 'Unlinked.' : 'That person has not linked a phone yet.'); }).catch(function (e) { toast(e.message, true); });
+    };
     mergeKeep = personPicker($('#mergeKeepHost'), { placeholder: 'Person to keep…' });
     mergeDup = personPicker($('#mergeDupHost'), { placeholder: 'Duplicate to remove…' });
     unionPerson = personPicker($('#unionPersonHost'), { placeholder: 'Pick a person…', onChange: renderUnionEditor });
@@ -3328,6 +3597,51 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
    ["Nothing new.", "പുതിയതൊന്നുമില്ല.", "कुछ नया नहीं।", "ಹೊಸದೇನೂ ಇಲ್ಲ."]
   ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
   I18N_PATTERNS.unshift([/^(\d+) more to reach (\d+)$/, '$2 ആകാൻ ഇനി $1 പേർ', '$2 तक पहुँचने में $1 और', '$2 ತಲುಪಲು ಇನ್ನೂ $1']);
+  // follow, chats, notifications
+  [
+   ["Pick your own name once. Then you can follow relatives, send messages and get notifications.", "ഒരിക്കൽ നിങ്ങളുടെ പേര് തിരഞ്ഞെടുക്കുക. പിന്നെ ബന്ധുക്കളെ ഫോളോ ചെയ്യാം, സന്ദേശം അയയ്ക്കാം, അറിയിപ്പുകൾ കിട്ടും.", "एक बार अपना नाम चुनें। फिर रिश्तेदारों को फ़ॉलो कर सकते हैं, संदेश भेज सकते हैं और सूचनाएँ पा सकते हैं।", "ಒಮ್ಮೆ ನಿಮ್ಮ ಹೆಸರು ಆರಿಸಿ. ನಂತರ ಸಂಬಂಧಿಕರನ್ನು ಫಾಲೋ ಮಾಡಬಹುದು, ಸಂದೇಶ ಕಳುಹಿಸಬಹುದು, ಸೂಚನೆಗಳು ಸಿಗುತ್ತವೆ."],
+   ["Pick your own name once to see who follows you, your messages and news about your family.", "നിങ്ങളെ ആര് ഫോളോ ചെയ്യുന്നു, സന്ദേശങ്ങൾ, കുടുംബ വാർത്തകൾ കാണാൻ ഒരിക്കൽ നിങ്ങളുടെ പേര് തിരഞ്ഞെടുക്കുക.", "कौन आपको फ़ॉलो करता है, आपके संदेश और परिवार की खबरें देखने के लिए एक बार अपना नाम चुनें।", "ನಿಮ್ಮನ್ನು ಯಾರು ಫಾಲೋ ಮಾಡುತ್ತಾರೆ, ಸಂದೇಶಗಳು ಮತ್ತು ಕುಟುಂಬದ ಸುದ್ದಿ ನೋಡಲು ಒಮ್ಮೆ ನಿಮ್ಮ ಹೆಸರು ಆರಿಸಿ."],
+   ["Linking…", "ബന്ധിപ്പിക്കുന്നു…", "जोड़ रहे हैं…", "ಜೋಡಿಸಲಾಗುತ್ತಿದೆ…"],
+   ["Is this you,", "ഇത് നിങ്ങളാണോ,", "क्या यह आप हैं,", "ಇದು ನೀವೇ,"],
+   ["Link this phone", "ഈ ഫോൺ ബന്ധിപ്പിക്കുക", "यह फ़ोन जोड़ें", "ಈ ಫೋನ್ ಜೋಡಿಸಿ"],
+   ["6-digit code", "6 അക്ക കോഡ്", "6 अंकों का कोड", "6 ಅಂಕಿಯ ಕೋಡ್"],
+   ["Type the 6-digit code.", "6 അക്ക കോഡ് ടൈപ്പ് ചെയ്യുക.", "6 अंकों का कोड लिखें।", "6 ಅಂಕಿಯ ಕೋಡ್ ಟೈಪ್ ಮಾಡಿ."],
+   ["Lost the other phone? Ask the admin to unlink it. Not you? Close this and pick your own name.", "മറ്റേ ഫോൺ നഷ്ടപ്പെട്ടോ? അഡ്മിനോട് അൺലിങ്ക് ചെയ്യാൻ പറയൂ. നിങ്ങളല്ലേ? ഇത് അടച്ച് സ്വന്തം പേര് തിരഞ്ഞെടുക്കുക.", "दूसरा फ़ोन खो गया? एडमिन से अनलिंक करवाएँ। आप नहीं हैं? इसे बंद करके अपना नाम चुनें।", "ಇನ್ನೊಂದು ಫೋನ್ ಕಳೆದುಹೋಯಿತೇ? ಅಡ್ಮಿನ್‌ಗೆ ಅನ್‌ಲಿಂಕ್ ಮಾಡಲು ಹೇಳಿ. ನೀವಲ್ಲವೇ? ಇದನ್ನು ಮುಚ್ಚಿ ನಿಮ್ಮ ಹೆಸರು ಆರಿಸಿ."],
+   ["follower", "ഫോളോവർ", "फ़ॉलोअर", "ಫಾಲೋವರ್"], ["followers", "ഫോളോവർമാർ", "फ़ॉलोअर", "ಫಾಲೋವರ್‌ಗಳು"], ["following", "ഫോളോ ചെയ്യുന്നു", "फ़ॉलो कर रहे", "ಫಾಲೋ ಮಾಡುತ್ತಿದ್ದಾರೆ"],
+   ["This is you", "ഇത് നിങ്ങളാണ്", "यह आप हैं", "ಇದು ನೀವು"],
+   ["＋ Follow", "＋ ഫോളോ", "＋ फ़ॉलो करें", "＋ ಫಾಲೋ"], ["✓ Following", "✓ ഫോളോ ചെയ്യുന്നു", "✓ फ़ॉलो कर रहे", "✓ ಫಾಲೋ ಮಾಡುತ್ತಿದ್ದೀರಿ"],
+   ["💬 Message", "💬 സന്ദേശം", "💬 संदेश", "💬 ಸಂದೇಶ"],
+   ["Followers of", "ഫോളോവർമാർ:", "इनके फ़ॉलोअर:", "ಇವರ ಫಾಲೋವರ್‌ಗಳು:"], ["follows", "ഫോളോ ചെയ്യുന്നവർ", "इन्हें फ़ॉलो करते हैं", "ಫಾಲೋ ಮಾಡುತ್ತಾರೆ"],
+   ["No one yet.", "ഇതുവരെ ആരുമില്ല.", "अभी कोई नहीं।", "ಇನ್ನೂ ಯಾರೂ ಇಲ್ಲ."],
+   ["Private chat. Only you two can read it.", "സ്വകാര്യ ചാറ്റ്. നിങ്ങൾ രണ്ടുപേർക്ക് മാത്രം വായിക്കാം.", "निजी चैट। सिर्फ़ आप दोनों पढ़ सकते हैं।", "ಖಾಸಗಿ ಚಾಟ್. ನೀವಿಬ್ಬರು ಮಾತ್ರ ಓದಬಹುದು."],
+   ["Not on the portal yet. They will see your message when they join.", "ഇതുവരെ പോർട്ടലിൽ ഇല്ല. ചേരുമ്പോൾ സന്ദേശം കാണും.", "अभी पोर्टल पर नहीं हैं। जुड़ने पर संदेश देखेंगे।", "ಇನ್ನೂ ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ಇಲ್ಲ. ಸೇರಿದಾಗ ಸಂದೇಶ ನೋಡುತ್ತಾರೆ."],
+   ["Invite them on WhatsApp", "വാട്ട്‌സ്ആപ്പിൽ ക്ഷണിക്കൂ", "WhatsApp पर बुलाएँ", "ವಾಟ್ಸ್‌ಆ್ಯಪ್‌ನಲ್ಲಿ ಆಹ್ವಾನಿಸಿ"],
+   ["Write a message…", "സന്ദേശം എഴുതുക…", "संदेश लिखें…", "ಸಂದೇಶ ಬರೆಯಿರಿ…"],
+   ["Say hello 👋", "ഹലോ പറയൂ 👋", "नमस्ते कहें 👋", "ಹಲೋ ಹೇಳಿ 👋"],
+   ["Notifications", "അറിയിപ്പുകൾ", "सूचनाएँ", "ಸೂಚನೆಗಳು"], ["Activity", "പ്രവർത്തനം", "गतिविधि", "ಚಟುವಟಿಕೆ"], ["Chats", "ചാറ്റുകൾ", "चैट", "ಚಾಟ್‌ಗಳು"],
+   ["Linked to", "ബന്ധിപ്പിച്ചത്:", "जुड़ा है:", "ಜೋಡಿಸಲಾಗಿದೆ:"],
+   ["📱 Link another phone", "📱 മറ്റൊരു ഫോൺ ബന്ധിപ്പിക്കുക", "📱 दूसरा फ़ोन जोड़ें", "📱 ಇನ್ನೊಂದು ಫೋನ್ ಜೋಡಿಸಿ"],
+   ["Link another phone", "മറ്റൊരു ഫോൺ ബന്ധിപ്പിക്കുക", "दूसरा फ़ोन जोड़ें", "ಇನ್ನೊಂದು ಫೋನ್ ಜೋಡಿಸಿ"],
+   ["On the other phone, open this website, tap 🔔, pick your name, and type this code:", "മറ്റേ ഫോണിൽ ഈ വെബ്സൈറ്റ് തുറന്ന് 🔔 ടാപ്പ് ചെയ്ത് നിങ്ങളുടെ പേര് തിരഞ്ഞെടുത്ത് ഈ കോഡ് ടൈപ്പ് ചെയ്യുക:", "दूसरे फ़ोन पर यह वेबसाइट खोलें, 🔔 दबाएँ, अपना नाम चुनें और यह कोड लिखें:", "ಇನ್ನೊಂದು ಫೋನ್‌ನಲ್ಲಿ ಈ ವೆಬ್‌ಸೈಟ್ ತೆರೆಯಿರಿ, 🔔 ಟ್ಯಾಪ್ ಮಾಡಿ, ನಿಮ್ಮ ಹೆಸರು ಆರಿಸಿ ಮತ್ತು ಈ ಕೋಡ್ ಟೈಪ್ ಮಾಡಿ:"],
+   ["The code works for 10 minutes.", "കോഡ് 10 മിനിറ്റ് പ്രവർത്തിക്കും.", "कोड 10 मिनट तक चलेगा।", "ಕೋಡ್ 10 ನಿಮಿಷ ಕೆಲಸ ಮಾಡುತ್ತದೆ."],
+   ["started following you", "നിങ്ങളെ ഫോളോ ചെയ്യാൻ തുടങ്ങി", "ने आपको फ़ॉलो करना शुरू किया", "ನಿಮ್ಮನ್ನು ಫಾಲೋ ಮಾಡಲು ಆರಂಭಿಸಿದರು"],
+   ["sent you a message", "നിങ്ങൾക്ക് സന്ദേശം അയച്ചു", "ने आपको संदेश भेजा", "ನಿಮಗೆ ಸಂದೇಶ ಕಳುಹಿಸಿದರು"],
+   ["tagged you in a memory", "ഒരു ഓർമ്മയിൽ നിങ്ങളെ ടാഗ് ചെയ്തു", "ने एक याद में आपको टैग किया", "ಒಂದು ನೆನಪಿನಲ್ಲಿ ನಿಮ್ಮನ್ನು ಟ್ಯಾಗ್ ಮಾಡಿದರು"],
+   ["wrote about you", "നിങ്ങളെക്കുറിച്ച് എഴുതി", "ने आपके बारे में लिखा", "ನಿಮ್ಮ ಬಗ್ಗೆ ಬರೆದರು"],
+   ["commented on your memory", "നിങ്ങളുടെ ഓർമ്മയിൽ കമന്റ് ചെയ്തു", "ने आपकी याद पर टिप्पणी की", "ನಿಮ್ಮ ನೆನಪಿಗೆ ಕಾಮೆಂಟ್ ಮಾಡಿದರು"],
+   ["shared a new memory", "പുതിയ ഓർമ്മ പങ്കിട്ടു", "ने नई याद साझा की", "ಹೊಸ ನೆನಪು ಹಂಚಿದರು"],
+   ["was added as your spouse", "നിങ്ങളുടെ ജീവിതപങ്കാളിയായി ചേർത്തു", "आपके जीवनसाथी के रूप में जोड़े गए", "ನಿಮ್ಮ ಸಂಗಾತಿಯಾಗಿ ಸೇರಿಸಲಾಗಿದೆ"],
+   ["was added as your child", "നിങ്ങളുടെ കുട്ടിയായി ചേർത്തു", "आपके बच्चे के रूप में जोड़े गए", "ನಿಮ್ಮ ಮಗುವಾಗಿ ಸೇರಿಸಲಾಗಿದೆ"],
+   ["No news yet. Follow relatives and share memories to see activity here.", "ഇതുവരെ വാർത്തകളില്ല. ബന്ധുക്കളെ ഫോളോ ചെയ്യൂ, ഓർമ്മകൾ പങ്കിടൂ.", "अभी कोई खबर नहीं। रिश्तेदारों को फ़ॉलो करें और यादें साझा करें।", "ಇನ್ನೂ ಸುದ್ದಿ ಇಲ್ಲ. ಸಂಬಂಧಿಕರನ್ನು ಫಾಲೋ ಮಾಡಿ, ನೆನಪು ಹಂಚಿ."],
+   ["No chats yet. Open any relative's profile and tap 💬 Message.", "ഇതുവരെ ചാറ്റുകളില്ല. ഏതെങ്കിലും ബന്ധുവിന്റെ പ്രൊഫൈൽ തുറന്ന് 💬 സന്ദേശം ടാപ്പ് ചെയ്യൂ.", "अभी कोई चैट नहीं। किसी रिश्तेदार की प्रोफ़ाइल खोलकर 💬 संदेश दबाएँ।", "ಇನ್ನೂ ಚಾಟ್ ಇಲ್ಲ. ಯಾವುದೇ ಸಂಬಂಧಿಕರ ಪ್ರೊಫೈಲ್ ತೆರೆದು 💬 ಸಂದೇಶ ಟ್ಯಾಪ್ ಮಾಡಿ."],
+   ["Start a chat with someone you follow", "നിങ്ങൾ ഫോളോ ചെയ്യുന്നവരുമായി ചാറ്റ് തുടങ്ങൂ", "जिन्हें फ़ॉलो करते हैं उनसे चैट शुरू करें", "ನೀವು ಫಾಲೋ ಮಾಡುವವರ ಜೊತೆ ಚಾಟ್ ಆರಂಭಿಸಿ"],
+   ["new notification", "പുതിയ അറിയിപ്പ്", "नई सूचना", "ಹೊಸ ಸೂಚನೆ"], ["new notifications", "പുതിയ അറിയിപ്പുകൾ", "नई सूचनाएँ", "ಹೊಸ ಸೂಚನೆಗಳು"],
+   ["Unlink a lost phone", "നഷ്ടപ്പെട്ട ഫോൺ അൺലിങ്ക് ചെയ്യുക", "खोया फ़ोन अनलिंक करें", "ಕಳೆದ ಫೋನ್ ಅನ್‌ಲಿಂಕ್ ಮಾಡಿ"],
+   ["Yes, I am", "അതെ, ഞാൻ", "हाँ, मैं हूँ", "ಹೌದು, ನಾನು"],
+   ["Unlink phone", "ഫോൺ അൺലിങ്ക് ചെയ്യുക", "फ़ोन अनलिंक करें", "ಫೋನ್ ಅನ್‌ಲಿಂಕ್ ಮಾಡಿ"]
+  ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
+  I18N_PATTERNS.unshift([/^Following (.+)\. Their memories and news will show in 🔔\.$/, '$1-നെ ഫോളോ ചെയ്യുന്നു. അവരുടെ ഓർമ്മകളും വാർത്തകളും 🔔-ൽ കാണാം.', '$1 को फ़ॉलो कर रहे हैं। उनकी यादें और खबरें 🔔 में दिखेंगी।', '$1 ಅವರನ್ನು ಫಾಲೋ ಮಾಡುತ್ತಿದ್ದೀರಿ. ಅವರ ನೆನಪು ಮತ್ತು ಸುದ್ದಿ 🔔 ನಲ್ಲಿ ಕಾಣುತ್ತದೆ.']);
+  I18N_PATTERNS.unshift([/^This phone is now linked to (.+)\.$/, 'ഈ ഫോൺ ഇപ്പോൾ $1-മായി ബന്ധിപ്പിച്ചു.', 'यह फ़ोन अब $1 से जुड़ गया।', 'ಈ ಫೋನ್ ಈಗ $1 ಅವರಿಗೆ ಜೋಡಿಸಲಾಗಿದೆ.']);
   // shared links + share sheet
   [
    ["The family is asking for your help", "കുടുംബം നിങ്ങളുടെ സഹായം ചോദിക്കുന്നു", "परिवार आपकी मदद माँग रहा है", "ಕುಟುಂಬ ನಿಮ್ಮ ಸಹಾಯ ಕೇಳುತ್ತಿದೆ"],
@@ -4378,7 +4692,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
       '<div class="fstats3">' + stat('👶', kids.length, 'Children') + stat('💍', unions.length, 'Marriages') + stat('📷', memN, 'Memories') + '</div>' +
       (spIds.length ? '<div class="fsec"><div class="fsl">💍 <span>' + (spIds.length > 1 ? 'Spouses' : 'Spouse') + '</span></div><div class="frel">' + spIds.map(chip).join('') + '</div></div>' : '') +
       (kids.length ? '<div class="fsec"><div class="fsl">👶 <span>Children</span> <span class="cnt no-tr">' + kids.length + '</span></div><div class="frel">' + kids.slice(0, 12).map(chip).join('') + (kids.length > 12 ? '<span class="muted small no-tr">+' + (kids.length - 12) + '</span>' : '') + '</div></div>' : '') +
-      completeBox(id, 'data-nav-act') +
+      socialRow(id) + completeBox(id, 'data-nav-act') +
       '<div class="ffoot"><button type="button" class="btn small light" data-nav-act="memory">' + (isDeceased(p) ? '🕯️ Remember' : '💐 Say something nice') + '</button>' +
         '<span class="fhint">Full details ›</span></div></div>';
 
@@ -4412,8 +4726,9 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
   }
 
   function navClick(e) { // like / memory clicks are handled by the page-wide handler
+    if (socialClick(e)) return;
     var pu = e.target.closest('[data-pulse]');
-    if (pu) { if (pu.getAttribute('data-pulse') === 'people') openNewPeople(); else openAddChooser(); return; }
+    if (pu) { var pk = pu.getAttribute('data-pulse'); if (pk === 'people') openNewPeople(); else if (pk === 'notifs') openInbox(); else openAddChooser(); return; }
     var hy = e.target.closest('[data-help-yes]');
     if (hy) { openComplete(hy.getAttribute('data-help-yes'), hy.getAttribute('data-k')); return; }
     var hw = e.target.closest('[data-help-wa]');
@@ -4476,6 +4791,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
     $('#fab').onclick = function () { if (S.tab === 'memories') openMemoryForm(); else openAddChooser(); };
     $('#memShareBtn').onclick = function () { openMemoryForm(); };
     $('#chatFab').onclick = openChat;
+    $('#bellBtn').onclick = function () { openInbox(S.notifs.unreadMessages ? 'chats' : 'act'); };
     $('#tab-stats').addEventListener('click', dashClick);
     $$('#viewSeg button').forEach(function (b) { b.onclick = function () { setView(b.getAttribute('data-v')); }; });
     $('#FamilyNav').addEventListener('click', navClick);
