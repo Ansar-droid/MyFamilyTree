@@ -198,6 +198,7 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
 .chatpop .cpq { background: #f3f8f5; border-radius: 12px; padding: 8px 10px; margin: 10px 0; font-size: 15px; max-height: 4.8em; overflow: hidden; }
 .chatpop .cpb { display: flex; gap: 8px; }
 .chatpop .cpb .btn { flex: 1; }
+.bub .tm .rd { color: #22c55e; font-weight: 700; }
 .chatpop .cpx { position: absolute; top: 6px; right: 8px; border: 0; background: none; font-size: 20px; color: var(--muted); cursor: pointer; }
 .loading { position: fixed; inset: 0; background: rgba(255,255,255,.7); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; z-index: 40; }
 .spinner { width: 36px; height: 36px; border: 4px solid #d0d9e4; border-top-color: var(--brand); border-radius: 50%; animation: spin 1s linear infinite; }
@@ -2419,20 +2420,46 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
       openSheet('<div class="chathead"><button type="button" class="link" data-chat-back>‹</button><span class="av">' + avatarInner(p) + '</span><div><b class="no-tr">' + esc(p.name) + '</b>' +
         '<div class="small muted">' + (joined ? 'Private chat. Only you two can read it.' : 'Not on the portal yet. They will see your message when they join.') + '</div></div></div>' +
         (joined ? '' : '<button type="button" class="btn small light wa" data-chat-invite style="margin:6px 0">📲 <span>Invite them on WhatsApp</span></button>') +
-        '<div id="chatList" class="chatlist"><div class="spin"></div></div>' +
+        '<div id="chatList" class="chatlist"></div>' +
         '<form id="chatForm" class="chatform"><textarea id="chatIn" rows="1" placeholder="Write a message…" maxlength="1000"></textarea><button class="btn ok" type="submit" aria-label="Send">➤</button></form>');
-      var list = $('#chatList'), stop = false;
+      var list = $('#chatList'), stop = false, ckey = 'ft_chat_v1_' + m.id + '_' + id;
       function draw(msgs) {
         if (!list.isConnected) return;
         list.innerHTML = msgs.length ? msgs.map(function (x) {
-          return '<div class="bub ' + (x.from === m.id ? 'me' : 'them') + '"><div class="t no-tr">' + esc(x.text) + '</div><div class="tm">' + esc(fmtDate(x.at)) + ' ' + esc(new Date(x.at).toTimeString().slice(0, 5)) + (x.pending ? ' ⏳' : '') + '</div></div>';
+          return '<div class="bub ' + (x.from === m.id ? 'me' : 'them') + '"><div class="t no-tr">' + esc(x.text) + '</div><div class="tm">' + esc(fmtDate(x.at)) + ' ' + esc(new Date(x.at).toTimeString().slice(0, 5)) + (x.pending ? ' ⏳' : x.from === m.id ? (x.read ? ' <span class="rd">✓✓</span>' : ' ✓') : '') + '</div></div>';
         }).join('') : '<div class="muted small center" style="padding:20px 0">Say hello 👋</div>';
         list.scrollTop = list.scrollHeight;
       }
+      // Past chats are kept on this phone: the chat opens at once, then only new messages are fetched.
       var msgs = [];
-      function refresh() { return socialApi('chat', { other: id }).then(function (r) { msgs = r; draw(msgs); pollNotifs(); }).catch(function (e) { list.innerHTML = '<div class="error small">' + esc(e.message) + '</div>'; }); }
-      refresh();
-      var t = setInterval(function () { if (!list.isConnected || stop) { clearInterval(t); return; } if (!document.hidden) refresh(); }, 15000);
+      try { msgs = JSON.parse(localStorage.getItem(ckey) || '[]'); } catch (e) { msgs = []; }
+      if (msgs.length) draw(msgs); else list.innerHTML = '<div class="spin"></div>';
+      function save() { try { localStorage.setItem(ckey, JSON.stringify(msgs.filter(function (x) { return !x.pending; }).slice(-200))); } catch (e) { /* full */ } }
+      function lastAt() { for (var i = msgs.length - 1; i >= 0; i--) if (!msgs[i].pending && msgs[i].id) return msgs[i].at; return ''; }
+      var busyRefresh = false, roomT = '';
+      function refresh(full) {
+        if (busyRefresh) return Promise.resolve(); busyRefresh = true;
+        var since = full ? '' : lastAt();
+        return socialApi('chat', { other: id, since: since }).then(function (r) {
+          if (!since) msgs = msgs.filter(function (x) { return x.pending; }).concat(r);
+          else r.forEach(function (x) { if (!msgs.some(function (y) { return y.id === x.id; })) msgs.splice(msgs.length - msgs.filter(function (y) { return y.pending; }).length, 0, x); });
+          if (since) markReadMine();
+          save(); draw(msgs); markChatRead(id);
+        }).catch(function (e) { if (!msgs.length) list.innerHTML = '<div class="error small">' + esc(e.message) + '</div>'; }).finally(function () { busyRefresh = false; });
+      }
+      // ✓✓ once they have opened the chat (the read mark comes through the fast check)
+      function markReadMine() { if (S.readUpTo && S.readUpTo[id]) msgs.forEach(function (x) { if (x.from === m.id && x.at <= S.readUpTo[id]) x.read = true; }); }
+      refresh(!msgs.length);
+      var t = setInterval(function () {
+        if (!list.isConnected || stop) { clearInterval(t); S.chatWith = null; return; }
+        if (document.hidden) return;
+        api('ping', { me: m.id, other: id }).then(function (r) {
+          if (r && r.room && r.room !== roomT) {
+            var first = !roomT; roomT = r.room;
+            if (!first || r.room > lastAt()) { (S.readUpTo = S.readUpTo || {})[id] = r.room; markReadMine(); draw(msgs); refresh(); }
+          }
+        }).catch(function () { /* offline */ });
+      }, 3000);
       var inp = $('#chatIn');
       inp.addEventListener('input', function () { inp.style.height = 'auto'; inp.style.height = Math.min(120, inp.scrollHeight) + 'px'; });
       $('#chatForm').onsubmit = function (e) {
@@ -2440,7 +2467,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
         var text = inp.value.trim(); if (!text) return;
         var temp = { from: m.id, text: text, at: new Date().toISOString(), pending: true };
         msgs.push(temp); draw(msgs); inp.value = ''; inp.style.height = '';
-        socialApi('sendMessage', { to: id, text: text }).then(function () { temp.pending = false; draw(msgs); })
+        socialApi('sendMessage', { to: id, text: text }).then(function (r) { temp.pending = false; temp.id = r.id; temp.at = r.created_at || temp.at; roomT = temp.at; save(); draw(msgs); })
           .catch(function (er) { msgs.splice(msgs.indexOf(temp), 1); draw(msgs); inp.value = text; toast(er.message, true); });
       };
       $('#sheetContent').onclick = function (e) {
@@ -2461,7 +2488,38 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
     if (!member() || !S.data) return Promise.resolve();
     return socialApi('notifications', {}).then(function (r) { S.notifs = r || { items: [] }; renderBell(); chatPopCheck(); if (S.tab === 'tree' && S.view === 'family' && S.navTrail.length <= 1 && $('.pulse')) { var x = $('[data-pulse="notifs"]'); if (!x && unreadCount()) renderFamilyNav(); } }).catch(function () { /* offline or not linked */ });
   }
-  setInterval(function () { if (!document.hidden) pollNotifs(); }, 60000); // every minute while the portal is open, so a new chat pops up quickly
+  setInterval(function () { if (!document.hidden) pollNotifs(); }, 120000); // the full news list; new chats come through the fast check below
+
+  /* ---- fast check for new messages: every 5 seconds while the portal is open (reads no sheet, so it is cheap) ---- */
+  var INB_KEY = 'ft_inb_seen_v1';
+  function fastPing() {
+    var m = member(); if (!m || !S.data || document.hidden || S.pinging) return;
+    S.pinging = true;
+    api('ping', { me: m.id }).then(function (r) {
+      var v = r && r.inb; if (!v) return;
+      if (v === localStorage.getItem(INB_KEY)) return;
+      localStorage.setItem(INB_KEY, v);
+      var from = v.split('|')[1];
+      if (S.chatWith === from && $('#chatList')) return; // that chat is open: it updates itself
+      return refreshUnread();
+    }).catch(function () { /* offline */ }).finally(function () { S.pinging = false; });
+  }
+  function refreshUnread() {
+    return socialApi('unreadChats', {}).then(function (r) {
+      S.notifs.items = (S.notifs.items || []).filter(function (n) { return n.type !== 'message'; }).concat(r.items || []).sort(function (a, b) { return a.at < b.at ? 1 : -1; });
+      S.notifs.unreadMessages = r.unreadMessages || 0;
+      renderBell(); chatPopCheck();
+    });
+  }
+  /** After reading a chat, drop its unread mark at once (no waiting for the next check). */
+  function markChatRead(other) {
+    var ch = false;
+    (S.notifs.items || []).forEach(function (n) { if (n.type === 'message' && n.who === other && n.unread) { n.unread = false; ch = true; } });
+    if (ch) { S.notifs.unreadMessages = Math.max(0, (S.notifs.unreadMessages || 0) - 1); renderBell(); }
+  }
+  setInterval(fastPing, 5000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(fastPing, 300); });
+  window.addEventListener('focus', function () { setTimeout(fastPing, 300); });
 
   /* ---- pop-up: "Ansar wants to chat with you" ---- */
   var CHATPOP_KEY = 'ft_chatpop_v1';
