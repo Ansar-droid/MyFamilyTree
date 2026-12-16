@@ -453,6 +453,20 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
 .cbar i { display: block; height: 100%; background: linear-gradient(90deg, #f59e0b, var(--ok)); border-radius: 6px; }
 .cchips { display: flex; flex-wrap: wrap; gap: 6px; }
 .cchip { border: 1px dashed #9fb3c8; background: #fff; color: var(--brand-2); border-radius: 999px; padding: 6px 10px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; min-height: 34px; }
+.newscard { margin: 10px 0; padding: 12px; border-radius: 14px; background: linear-gradient(135deg, #f4f0ff, #fff); border: 1px solid #ddd3f7; }
+.newscard .nc-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.newscard .nc-h b { font-size: 15px; }
+.nnew { background: #7c3aed; color: #fff; border-radius: 999px; padding: 1px 8px; font-size: 12px; font-weight: 700; }
+.nitem { display: block; width: 100%; text-align: left; border: 0; background: none; font: inherit; padding: 8px 0; border-bottom: 1px solid #ece7fb; cursor: pointer; color: inherit; }
+.nitem:last-child { border-bottom: 0; }
+.nitem .nt { font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.nitem .nm { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.nitem.fresh .nt::before { content: '● '; color: #7c3aed; }
+.nplace { display: inline-block; background: #e7f6ee; color: var(--ok); border-radius: 999px; padding: 1px 8px; font-size: 12px; font-weight: 600; margin-top: 3px; }
+.nc-f { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.nlist .nrow { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.nlist .nrow .nitem { padding: 0; border: 0; }
+.nlist .nacts { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
 .helpcard { margin: 10px 0; padding: 12px; border-radius: 14px; background: linear-gradient(135deg, #fff7e6, #fff); border: 1px solid #f6d58e; }
 .hc-top { display: flex; gap: 10px; align-items: flex-start; }
 .hc-ico { font-size: 28px; }
@@ -872,6 +886,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
     show('#signin', false); show('#app', true);
     var cached = null;
     try { cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch (e) { cached = null; }
+    try { var nc = JSON.parse(localStorage.getItem(newsKey()) || 'null'); if (nc && nc.data) S.news = nc.data; } catch (e) { /* none */ }
     if (cached && cached.people) setData(cached, true);
     var hp = hashParams();
     if (hp.p && S.byId && S.byId[hp.p]) { handleHash(); S.hashDone = true; } // opened from a shared link: show it at once from this phone's copy
@@ -957,7 +972,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
     if (S.tab === 'people') renderPeople();
     if (S.tab === 'stats') renderStats();
     if (S.tab === 'memories') renderMemories();
-    if (!fromCache) setTimeout(function () { renderBell(); logVisit('open').then(function () { pollNotifs(); }); }, 0);
+    if (!fromCache) setTimeout(function () { loadNews(); renderBell(); logVisit('open').then(function () { pollNotifs(); }); }, 0);
     if (!fromCache && !S.loadedOnce) {
       S.loadedOnce = true;
       if (!S.hashDone) handleHash();
@@ -2239,6 +2254,90 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
     };
   }
   function nextGoal(n) { var g = [10, 25, 50, 75, 100, 150, 200, 300, 500, 750, 1000]; for (var i = 0; i < g.length; i++) if (n < g[i]) return g[i]; return Math.ceil((n + 1) / 500) * 500; }
+  /* ------------------------------ local news (Settings → NEWS_TOPICS, default Virajpet) ------------------------------ */
+  var NEWS_SEEN_KEY = 'ft_news_seen_v1';
+  S.news = null;
+  function newsKey() { return 'ft_news_v1_' + (LANG || 'en'); }
+  function loadNews(force) {
+    var c = null; try { c = JSON.parse(localStorage.getItem(newsKey()) || 'null'); } catch (e) { c = null; }
+    if (c && c.data) { S.news = c.data; }
+    if (!force && c && Date.now() - c.t < 30 * 60000) return Promise.resolve(S.news);
+    return api('news', { lang: LANG || 'en' }).then(function (d) {
+      S.news = d; try { localStorage.setItem(newsKey(), JSON.stringify({ t: Date.now(), data: d })); } catch (e) { /* full */ }
+      refreshNewsCard(); return d;
+    }).catch(function () { return S.news; }); // old Apps Script or offline: no news card
+  }
+  setInterval(function () { if (!document.hidden && S.data) loadNews(); }, 10 * 60000);
+  function refreshNewsCard() { var c = $('#newsCard'); if (c) c.outerHTML = newsCardHtml() || '<div id="newsCard"></div>'; else if (S.tab === 'tree' && S.view === 'family' && S.navTrail.length <= 1 && $('.pulse')) renderFamilyNav(); }
+  function newsAgo(iso) {
+    if (!iso) return '';
+    var m = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+    if (m < 60) return m + ' ' + trText('min ago');
+    if (m < 1440) return Math.round(m / 60) + ' ' + trText('h ago');
+    var d = Math.round(m / 1440); return d === 1 ? trText('Yesterday') : d + ' ' + trText('days ago');
+  }
+  /** Places where relatives live (from their profiles), to flag headlines about them. */
+  function relPlaces() {
+    if (S._places && S._places.n === S.data.people.length) return S._places.map;
+    var map = {}, topics = ((S.news && S.news.topics) || []).map(function (t) { return t.toLowerCase(); });
+    S.data.people.forEach(function (p) {
+      if (isDeceased(p)) return;
+      String(p.place || '').split(/[,/;]+/).forEach(function (w) {
+        var k = w.trim().toLowerCase(); if (k.length < 4 || topics.indexOf(k) !== -1) return;
+        (map[k] = map[k] || { name: w.trim(), n: 0 }).n++;
+      });
+    });
+    S._places = { n: S.data.people.length, map: map }; return map;
+  }
+  function placeBadge(it) {
+    var map = relPlaces(), t = it.title.toLowerCase(), hit = null;
+    Object.keys(map).forEach(function (k) { if (t.indexOf(k) !== -1 && (!hit || map[k].n > hit.n)) hit = map[k]; });
+    return hit ? '<span class="nplace">📍 <span class="no-tr">' + esc(hit.name) + '</span> · <b class="no-tr">' + hit.n + '</b> <span>' + (hit.n === 1 ? 'relative lives here' : 'relatives live here') + '</span></span>' : '';
+  }
+  function newsItemHtml(it, i, seen) {
+    return '<button type="button" class="nitem' + (seen && it.at > seen ? ' fresh' : '') + '" data-news-open="' + i + '"><div class="nt no-tr">' + esc(it.title) + '</div>' +
+      '<div class="nm"><span class="no-tr">' + esc(it.source || '') + '</span>' + (it.at ? ' · ' + esc(newsAgo(it.at)) : '') + '</div>' + placeBadge(it) + '</button>';
+  }
+  function newsTitle() { var t = (S.news && S.news.topics) || []; return '📰 <span class="no-tr">' + esc(t[0] || '') + '</span> <span>news</span>'; }
+  function newsCardHtml() {
+    var items = S.news && S.news.items || []; if (!items.length) return '';
+    var seen = localStorage.getItem(NEWS_SEEN_KEY) || '', fresh = items.filter(function (x) { return x.at > seen; }).length;
+    return '<div class="newscard" id="newsCard"><div class="nc-h"><b>' + newsTitle() + '</b>' + (seen && fresh ? '<span class="nnew"><span class="no-tr">' + fresh + '</span> <span>new</span></span>' : '') + '</div>' +
+      items.slice(0, 3).map(function (it, i) { return newsItemHtml(it, i, seen); }).join('') +
+      '<div class="nc-f"><button type="button" class="btn small" data-news-all>📰 <span>All news</span> (<span class="no-tr">' + items.length + '</span>)</button>' +
+      '<button type="button" class="btn small light wa" data-news-wa="0">📲 <span>Share on WhatsApp</span></button></div></div>';
+  }
+  function newsShareText(it) { return '📰 ' + it.title + (it.source ? ' (' + it.source + ')' : '') + '\n' + it.link + '\n\n🌳 ' + trText('Talk about it with the family') + ': ' + siteUrl(); }
+  function openNewsSheet() {
+    var d = S.news || { items: [], topics: [] }, seen = localStorage.getItem(NEWS_SEEN_KEY) || '', topic = '';
+    localStorage.setItem(NEWS_SEEN_KEY, d.items.length ? d.items[0].at : new Date().toISOString());
+    function draw() {
+      var list = d.items.map(function (it, i) { return [it, i]; }).filter(function (x) { return !topic || x[0].topic === topic; });
+      openSheet('<h2 style="margin:0 36px 4px 0">' + newsTitle() + '</h2><p class="muted small">Latest news about our places. Tap a headline to read it. Share it with the family or post it to Memories to talk about it.</p>' +
+        (d.topics.length > 1 ? '<div class="qa-quick">' + ['', ].concat(d.topics).map(function (t) { return '<button type="button" class="qa-pchip' + (t === topic ? ' on' : '') + '" data-news-topic="' + esc(t) + '">' + (t ? '<span class="no-tr">' + esc(t) + '</span>' : '<span>All</span>') + '</button>'; }).join('') + '</div>' : '') +
+        '<div class="nlist">' + list.map(function (x) {
+          return '<div class="nrow">' + newsItemHtml(x[0], x[1], seen) + '<div class="nacts"><button type="button" class="btn small light wa" data-news-wa="' + x[1] + '">📲 <span>WhatsApp</span></button>' +
+            '<button type="button" class="btn small light" data-news-post="' + x[1] + '">💬 <span>Post to family</span></button></div></div>';
+        }).join('') + '</div>' +
+        (S.me && S.me.isAdmin ? '<p class="muted small">Admin: change the places in the Sheet → Settings → NEWS_TOPICS (e.g. Virajpet, Kodagu, Madikeri).</p>' : '') +
+        '<p class="muted small">From Google News. Updated every 30 minutes.</p>');
+      $('#sheetContent').onclick = function (e) {
+        var tp = e.target.closest('[data-news-topic]'); if (tp) { topic = tp.getAttribute('data-news-topic'); draw(); return; }
+        newsClick(e);
+      };
+    }
+    draw();
+    var c = $('#newsCard .nnew'); if (c) c.remove();
+  }
+  function newsClick(e) {
+    var d = S.news; if (!d) return false;
+    var o = e.target.closest('[data-news-open]'); if (o) { var it = d.items[+o.getAttribute('data-news-open')]; if (it) window.open(it.link, '_blank', 'noopener'); return true; }
+    var w = e.target.closest('[data-news-wa]'); if (w) { var it2 = d.items[+w.getAttribute('data-news-wa')]; if (it2) waShare(newsShareText(it2)); return true; }
+    var po = e.target.closest('[data-news-post]'); if (po) { var it3 = d.items[+po.getAttribute('data-news-post')]; if (it3) openMemoryForm({ caption: '📰 ' + it3.title + '\n' + it3.link }); return true; }
+    if (e.target.closest('[data-news-all]')) { openNewsSheet(); return true; }
+    return false;
+  }
+
   function pulseHtml() {
     var n = S.data.people.length, goal = nextGoal(n), prevGoal = [0, 10, 25, 50, 75, 100, 150, 200, 300, 500, 750].filter(function (g) { return g <= n; }).pop() || 0;
     var st = seenState(), html = '<div class="pulse">' + onlineStrip(), un = member() ? unreadCount() : 0;
@@ -3987,7 +4086,19 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
    ["wants to chat with you", "നിങ്ങളോട് ചാറ്റ് ചെയ്യാൻ ആഗ്രഹിക്കുന്നു", "आपसे चैट करना चाहते हैं", "ನಿಮ್ಮೊಂದಿಗೆ ಚಾಟ್ ಮಾಡಲು ಬಯಸುತ್ತಾರೆ"],
    ["Reply", "മറുപടി", "जवाब दें", "ಉತ್ತರಿಸಿ"],
    ["Later", "പിന്നീട്", "बाद में", "ನಂತರ"],
-   ["more chats", "കൂടുതൽ ചാറ്റുകൾ", "और चैट", "ಇನ್ನಷ್ಟು ಚಾಟ್‌ಗಳು"]
+   ["more chats", "കൂടുതൽ ചാറ്റുകൾ", "और चैट", "ಇನ್ನಷ್ಟು ಚಾಟ್‌ಗಳು"],
+   ["news", "വാർത്തകൾ", "समाचार", "ಸುದ್ದಿ"], ["new", "പുതിയത്", "नई", "ಹೊಸ"],
+   ["All news", "എല്ലാ വാർത്തകളും", "सभी समाचार", "ಎಲ್ಲಾ ಸುದ್ದಿ"],
+   ["Share on WhatsApp", "വാട്ട്‌സ്ആപ്പിൽ പങ്കിടുക", "व्हाट्सऐप पर भेजें", "ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಹಂಚಿ"],
+   ["WhatsApp", "വാട്ട്‌സ്ആപ്പ്", "व्हाट्सऐप", "ವಾಟ್ಸಾಪ್"],
+   ["Post to family", "കുടുംബത്തിൽ പോസ്റ്റ് ചെയ്യുക", "परिवार में पोस्ट करें", "ಕುಟುಂಬಕ್ಕೆ ಪೋಸ್ಟ್ ಮಾಡಿ"],
+   ["All", "എല്ലാം", "सभी", "ಎಲ್ಲಾ"],
+   ["relative lives here", "ബന്ധു ഇവിടെ താമസിക്കുന്നു", "रिश्तेदार यहाँ रहते हैं", "ಸಂಬಂಧಿಕರು ಇಲ್ಲಿ ವಾಸಿಸುತ್ತಾರೆ"],
+   ["relatives live here", "ബന്ധുക്കൾ ഇവിടെ താമസിക്കുന്നു", "रिश्तेदार यहाँ रहते हैं", "ಸಂಬಂಧಿಕರು ಇಲ್ಲಿ ವಾಸಿಸುತ್ತಾರೆ"],
+   ["Yesterday", "ഇന്നലെ", "कल", "ನಿನ್ನೆ"], ["days ago", "ദിവസം മുമ്പ്", "दिन पहले", "ದಿನಗಳ ಹಿಂದೆ"],
+   ["Talk about it with the family", "കുടുംബത്തോടൊപ്പം ഇതിനെക്കുറിച്ച് സംസാരിക്കാം", "परिवार के साथ इस पर बात करें", "ಕುಟುಂಬದೊಂದಿಗೆ ಇದರ ಬಗ್ಗೆ ಮಾತನಾಡಿ"],
+   ["Latest news about our places. Tap a headline to read it. Share it with the family or post it to Memories to talk about it.", "നമ്മുടെ നാടുകളിലെ പുതിയ വാർത്തകൾ. വായിക്കാൻ തലക്കെട്ടിൽ ടാപ്പ് ചെയ്യുക. കുടുംബത്തോട് പങ്കിടുക, അല്ലെങ്കിൽ ഓർമ്മകളിൽ പോസ്റ്റ് ചെയ്ത് ചർച്ച ചെയ്യുക.", "हमारे इलाकों की ताज़ा खबरें। पढ़ने के लिए शीर्षक पर टैप करें। परिवार से साझा करें या यादों में पोस्ट करके बात करें।", "ನಮ್ಮ ಊರುಗಳ ಇತ್ತೀಚಿನ ಸುದ್ದಿ. ಓದಲು ಶೀರ್ಷಿಕೆ ಟ್ಯಾಪ್ ಮಾಡಿ. ಕುಟುಂಬದೊಂದಿಗೆ ಹಂಚಿ ಅಥವಾ ನೆನಪುಗಳಲ್ಲಿ ಪೋಸ್ಟ್ ಮಾಡಿ ಮಾತನಾಡಿ."],
+   ["From Google News. Updated every 30 minutes.", "Google News-ൽ നിന്ന്. ഓരോ 30 മിനിറ്റിലും പുതുക്കുന്നു.", "Google News से। हर 30 मिनट में अपडेट।", "Google News ನಿಂದ. ಪ್ರತಿ 30 ನಿಮಿಷಕ್ಕೆ ನವೀಕರಣ."]
   ].forEach(function (r) { I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
   // welcome, online, visits
   [
@@ -4448,7 +4559,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
 
     // who is uploading
     var me = mePerson();
-    d.uploader = me.id && (S.byId[me.id] || S.pendingById[me.id]) ? me.id : '';
+    d.uploader = member() && S.byId[member().id] ? member().id : me.id && (S.byId[me.id] || S.pendingById[me.id]) ? me.id : ''; // the linked name first
     whoBox($('#mWho'), {
       onChange: function (v) { d.uploader = v; renderSugg(); },
       onAddMe: function () { keep(); addMeThen(function () { openMemoryForm(d); }); }
@@ -5051,7 +5162,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
       '<button type="button" class="qbtn wa" data-nav-act="invite">📲 <span>Invite</span></button>' +
       '<span class="qstat no-tr">👥 ' + S.data.people.length + '</span></div>';
     if (S.navTrail.length <= 1) { // only on the first screen, so moving around stays compact
-      html += pulseHtml() + helpCardHtml();
+      html += pulseHtml() + helpCardHtml() + newsCardHtml();
       var ev = upcomingEvents();
       if (ev.length) {
         html += '<div class="events">' + ev.map(function (x) {
@@ -5145,6 +5256,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
 
   function navClick(e) { // like / memory clicks are handled by the page-wide handler
     if (socialClick(e)) return;
+    if (newsClick(e)) return;
     var pu = e.target.closest('[data-pulse]');
     if (pu) { var pk = pu.getAttribute('data-pulse'); if (pk === 'people') openNewPeople(); else if (pk === 'notifs') openInbox(); else openAddChooser(); return; }
     var hy = e.target.closest('[data-help-yes]');
