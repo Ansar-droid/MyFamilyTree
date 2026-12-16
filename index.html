@@ -222,7 +222,33 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
 .pchip.on { background: var(--brand); color: #fff; }
 .mem-bar { display: flex; border-top: 1px solid var(--line); }
 .mem-bar button { flex: 1; border: 0; background: none; font: inherit; font-size: 14px; padding: 10px 4px; color: var(--muted); cursor: pointer; }
-.mem-bar button.liked { color: #d92d20; font-weight: 700; }
+.mem-bar button.liked { color: var(--brand-2); font-weight: 700; }
+.mem.post { border-radius: 0; border-left: 0; border-right: 0; margin: 0 -12px 8px; box-shadow: none; }
+.mem.post .mem-head { align-items: flex-start; padding: 12px 12px 6px; }
+.mem.post .pav { width: 48px; height: 48px; font-size: 20px; flex: 0 0 auto; cursor: pointer; position: relative; }
+.mem.post .pav.on::after { content: ''; position: absolute; right: 0; bottom: 0; width: 12px; height: 12px; border-radius: 50%; background: #22c55e; border: 2px solid #fff; }
+.mem.post .ph-who { flex: 1 1 auto; min-width: 0; }
+.mem.post .pnm { font-weight: 700; font-size: 16px; color: var(--text); text-decoration: none; padding: 0; }
+.mem.post .psub { font-size: 13px; color: #5b6470; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.35; }
+.mem.post .ph-acts { display: flex; gap: 2px; flex: 0 0 auto; }
+.mem.post .pic { border: 0; background: none; font-size: 20px; color: #5b6470; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; line-height: 1; }
+.mem.post .pic:active { background: #eef1f4; }
+.mem.post .mem-cap { padding: 2px 12px 8px; font-size: 15px; line-height: 1.45; }
+.mem.post [data-like]:not(.liked) .ic { filter: grayscale(1); opacity: .75; }
+.mem.post .mem-cap.clamp { padding-bottom: 0; margin-bottom: 2px; }
+.mem.post .clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; }
+.mem.post .mem-quote.clamp { -webkit-line-clamp: 6; }
+.mem-more { border: 0; background: none; color: #5b6470; font: inherit; font-size: 15px; padding: 0 12px 8px; cursor: pointer; display: block; margin: 0 0 0 auto; }
+.mem.post .mem-bar { border-top: 0; justify-content: flex-start; gap: 4px; padding: 2px 6px 4px; }
+.mem.post .mem-bar button { flex: 0 0 auto; min-width: 64px; display: inline-flex; align-items: center; gap: 6px; justify-content: center; font-size: 16px; color: #4b5563; }
+.mem.post .mem-bar .ic { font-size: 20px; }
+.mem.post .mem-photo img { max-height: min(560px, 70vh); }
+.sh-photo { align-items: center; }
+.sh-photo .sh-th { width: 64px; height: 64px; border-radius: 10px; overflow: hidden; flex: 0 0 auto; background: #eef2f7; }
+.sh-photo .sh-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.qa-choice.wait { opacity: .6; }
+.plink { color: var(--brand-2); font-weight: 600; word-break: break-all; }
+#memFeed { margin-top: 4px; }
 .mem-full .mem-photo img { max-height: 70vh; object-fit: contain; background: #111; }
 .mem-full { margin: 0 -4px; }
 .cmt { padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
@@ -411,6 +437,39 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .ffoot .btn { margin: 0; }
 .ffoot .fhint { margin: 0; font-size: 14px; }
 .ncard.add .nt b { white-space: nowrap; }
+/* ---- network-style people cards (banner, big round photo, name, relation, followers, Follow pill) ---- */
+.pgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.pcard { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; background: #fff; border: 1px solid #e3e6ea; border-radius: 14px; overflow: hidden; cursor: pointer; min-width: 0; padding: 0 10px 12px; box-shadow: 0 1px 2px rgba(0,0,0,.04); color: var(--text); }
+.pcard:active { transform: scale(.985); }
+.pcard .pc-ban { position: absolute; left: 0; right: 0; top: 0; height: 58px; background: linear-gradient(120deg, #a9c4d6, #cfe0ea); overflow: hidden; }
+.pcard .pc-ban::after { content: ''; position: absolute; right: -30px; top: -40px; width: 120px; height: 120px; border-radius: 50%; background: rgba(255,255,255,.35); }
+.pcard.g-f .pc-ban { background: linear-gradient(120deg, #e6b3c1, #f6dce4); }
+.pcard.dec .pc-ban { background: linear-gradient(120deg, #b8bec7, #dde1e6); }
+.pcard .pc-av { position: relative; z-index: 1; margin-top: 14px; width: 92px; height: 92px; border-radius: 50%; border: 3px solid #fff; background: #e8edf2; color: #6b7b8c; font-size: 34px; font-weight: 700; display: flex; align-items: center; justify-content: center; overflow: visible; flex: 0 0 auto; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.pcard .pc-av img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.pcard .pc-av.on::after { content: ''; position: absolute; right: 6px; bottom: 6px; width: 16px; height: 16px; border-radius: 50%; background: #22c55e; border: 3px solid #fff; }
+.pcard .pc-x, .pcard .pc-msg { position: absolute; z-index: 2; top: 8px; width: 32px; height: 32px; border-radius: 50%; border: 0; background: rgba(17,24,39,.78); color: #fff; font-size: 16px; line-height: 32px; cursor: pointer; padding: 0; }
+.pcard .pc-x { right: 8px; } .pcard .pc-msg { left: 8px; background: rgba(255,255,255,.9); color: var(--brand); font-size: 15px; }
+.pcard .pc-nm { margin-top: 8px; font-size: 16px; font-weight: 700; line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.pcard .pc-sub { margin-top: 3px; font-size: 13px; color: #5b6470; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; min-height: 2.6em; overflow-wrap: anywhere; }
+.pcard .pc-meta { font-size: 12px; color: var(--muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.pcard .pc-tag { display: inline-block; font-size: 11px; font-weight: 700; color: var(--brand-2); background: #eef4fb; border-radius: 999px; padding: 1px 8px; margin-top: 4px; }
+.pcard .pc-fol { margin-top: 8px; font-size: 13px; color: #5b6470; }
+.pcard .pc-mut { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 12px; color: #5b6470; text-align: left; line-height: 1.25; min-height: 30px; }
+.pcard .pc-mut .mav { width: 24px; height: 24px; border-radius: 50%; background: #e8edf2; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; overflow: hidden; flex: 0 0 auto; }
+.pcard .pc-mut .mav img { width: 100%; height: 100%; object-fit: cover; }
+.pcard .pc-mut span.t { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.pcard .pc-btn { margin-top: auto; width: 100%; border: 1.5px solid var(--brand-2); color: var(--brand-2); background: #fff; border-radius: 999px; padding: 7px 6px; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pcard .pc-btn.on { border-color: #9aa4b1; color: #5b6470; }
+.pcard .pc-btn.me { border-style: dashed; color: var(--ok); border-color: #86efac; cursor: default; }
+.pcard .pc-btn.mem { border-color: #c9b17a; color: #7a5b14; }
+.pcard .pc-gap { flex: 1 1 auto; min-height: 10px; }
+.nrow.scroll .pcard { flex: 0 0 auto; width: 168px; }
+.ngrid .ncard.add, .nrow.scroll .ncard.add { min-height: 120px; border-radius: 14px; }
+.grow { background: #fff; border: 1px solid #e3e6ea; border-radius: 14px; padding: 12px; margin: 0 0 12px; }
+.grow h3 { margin: 0 0 2px; font-size: 16px; }
+.pgrid-list { list-style: none; padding: 0; margin: 6px 0; }
+@media (max-width: 340px) { .pcard { padding: 0 7px 10px; } .pcard .pc-av { width: 76px; height: 76px; font-size: 28px; } .pcard .pc-nm { font-size: 15px; } .pcard .pc-btn { font-size: 14px; } .nrow.scroll .pcard { width: 150px; } }
 
 /* ---- quick add: name first, then optional one-question cards ---- */
 .qa-lbl { font-size: 14px; color: var(--text); font-weight: 600; }
@@ -617,7 +676,9 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
        ===================================================================== -->
   <script>
     window.FT_CONFIG = {
-      API_URL: 'https://script.google.com/macros/s/AKfycbyj-R5HvjTlCNJbxdweLx5wvVz_76HN-Gw4s22dS-4UnLInvrlKaP5Uqbbbp1uAcXFJSw/exec'
+      API_URL: 'https://script.google.com/macros/s/AKfycbyj-R5HvjTlCNJbxdweLx5wvVz_76HN-Gw4s22dS-4UnLInvrlKaP5Uqbbbp1uAcXFJSw/exec',
+      // Optional: the address of the free share-link worker (see SETUP.md, "Photo previews in WhatsApp links"). Leave '' if not set up.
+      SHARE_URL: ''
     };
   </script>
 
@@ -677,7 +738,8 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
           </select>
         </div>
         <div id="peopleCount" class="muted small"></div>
-        <ul id="peopleList" class="people-list"></ul>
+        <div id="growHost"></div>
+        <ul id="peopleList" class="pgrid pgrid-list"></ul>
         <button id="peopleMore" class="btn ghost hidden">Show more</button>
       </div>
 
@@ -1457,11 +1519,63 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
   }
 
   /** Share a profile: WhatsApp first, plus "ask the family to fill what is missing" (the link opens the questions directly). */
+  /** The link to share: through the preview worker when it is set up (WhatsApp then shows the photo), else straight to the site. */
+  function shareLink(kind, id) {
+    if (CFG.SHARE_URL) return CFG.SHARE_URL.replace(/\/+$/, '') + '/' + kind + '/' + encodeURIComponent(id) + (LANG ? '?l=' + LANG : '');
+    return kind === 'p' ? siteUrl(id) : location.origin + location.pathname + '#m=' + encodeURIComponent(id) + (LANG ? '&l=' + LANG : '');
+  }
+  /** Gets the photo as a file (through the Apps Script, which can read Drive), so it can be shared as a picture. */
+  S.shareFiles = {};
+  function shareFile(kind, id) {
+    var k = kind + id;
+    if (!S.shareFiles[k]) S.shareFiles[k] = api('shareImage', { kind: kind, id: id }).then(function (r) {
+      if (!r || r.none || !r.b64) return null;
+      var bin = atob(r.b64), arr = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      var f = new File([arr], (kind === 'm' ? 'family-memory' : 'family-tree') + '.jpg', { type: r.mime || 'image/jpeg' });
+      return navigator.canShare && navigator.canShare({ files: [f] }) ? f : null;
+    }).catch(function () { return null; });
+    return S.shareFiles[k];
+  }
+  function canShareFiles() { try { return !!(navigator.canShare && navigator.share && navigator.canShare({ files: [new File([new Uint8Array(1)], 'x.jpg', { type: 'image/jpeg' })] })); } catch (e) { return false; } }
+  /** Share sheet with a picture: "Photo + link" sends the photo itself to WhatsApp with the text as its caption. */
+  function photoShareButton(kind, id, img) {
+    if (!img || !canShareFiles()) return '';
+    shareFile(kind, id); // start getting it now, so the tap is instant
+    return '<button type="button" class="qa-choice wa sh-photo" data-sh="photo"><span class="sh-th"><img src="' + esc(img) + '" alt="" referrerpolicy="no-referrer"></span><span><b>Share photo + link</b><br><span class="small muted">Sends the photo on WhatsApp, with the link under it</span></span></button>';
+  }
+  function sharePhoto(kind, id, text, btn) {
+    if (btn) { btn.disabled = true; btn.classList.add('wait'); }
+    shareFile(kind, id).then(function (f) {
+      if (!f) { waShare(text); return; }
+      return navigator.share({ files: [f], text: text }).catch(function (e) { if (e && e.name !== 'AbortError') waShare(text); });
+    }).finally(function () { if (btn) { btn.disabled = false; btn.classList.remove('wait'); } });
+  }
+  function openMemoryShare(id) {
+    var m = S.memById[id]; if (!m) return;
+    var url = shareLink('m', id), who = personName(m.uploader_id, m.uploader_name);
+    var text = '📸 ' + (who ? who + ': ' : '') + String(m.caption || trText('A family memory')).slice(0, 160) + '\n' + url;
+    var img = m.thumb_url || m.photo_url;
+    openSheet('<h2 style="margin:0 36px 4px 0">Share this memory</h2><p class="muted small">Relatives can open it straight away. No login needed.</p><div class="qa-grid one">' +
+      photoShareButton('m', id, img) +
+      '<button type="button" class="qa-choice wa" data-sh="wa"><span class="qa-ico">📲</span><span>Share link on WhatsApp</span></button>' +
+      (navigator.share ? '<button type="button" class="qa-choice" data-sh="more"><span class="qa-ico">↗</span><span>Other apps</span></button>' : '') +
+      '<button type="button" class="qa-choice" data-sh="copy"><span class="qa-ico">🔗</span><span>Copy link</span></button></div>');
+    $('#sheetContent').onclick = function (e) {
+      var b = e.target.closest('[data-sh]'); if (!b) return;
+      var k = b.getAttribute('data-sh');
+      if (k === 'photo') sharePhoto('m', id, text, b);
+      if (k === 'wa') waShare(text);
+      if (k === 'more') navigator.share({ title: trText('A family memory'), text: text }).catch(function () { /* cancelled */ });
+      if (k === 'copy') (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { toast('Link copied. Paste it in WhatsApp.'); }, function () { prompt('Copy this link:', url); });
+    };
+  }
   function sharePerson(p) {
-    var miss = missingOf(p), url = siteUrl(p.id);
+    var miss = missingOf(p), url = shareLink('p', p.id);
     var text = '🌳 ' + p.name + (relDesc(p) ? ' (' + relDesc(p) + ')' : '') + ' in our family tree. See the family, photos and memories:\n' + url;
     openSheet('<h2 style="margin:0 36px 4px 0"><span>Share</span> <span class="no-tr">' + esc(p.name) + '</span></h2>' +
       '<p class="muted small">The link opens this profile straight away. No login needed.</p><div class="qa-grid one">' +
+      photoShareButton('p', p.id, /^https:\/\//i.test(p.photo_url || '') ? p.photo_url : '') +
       '<button type="button" class="qa-choice wa" data-sh="wa"><span class="qa-ico">📲</span><span>Share on WhatsApp</span></button>' +
       (miss.length ? '<button type="button" class="qa-choice wa" data-sh="ask"><span class="qa-ico">🧩</span><span><span>Ask the family to fill the missing details</span><br><span class="small muted">' + esc(miss.map(function (k) { return trText(MISS_LABEL[k]); }).join(' · ')) + '</span></span></button>' : '') +
       (navigator.share ? '<button type="button" class="qa-choice" data-sh="more"><span class="qa-ico">↗</span><span>Other apps</span></button>' : '') +
@@ -1469,6 +1583,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
     $('#sheetContent').onclick = function (e) {
       var b = e.target.closest('[data-sh]'); if (!b) return;
       var k = b.getAttribute('data-sh');
+      if (k === 'photo') sharePhoto('p', p.id, text, b);
       if (k === 'wa') waShare(text);
       if (k === 'ask') waShare(askText(p.id));
       if (k === 'more') navigator.share({ title: p.name, text: text }).catch(function () { /* cancelled */ });
@@ -2492,7 +2607,12 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
       '<button type="button" class="btn small ' + (fol ? 'light' : 'ok') + '" data-soc="follow" data-id="' + esc(id) + '">' + (fol ? '✓ Following' : '＋ Follow') + '</button>' +
       (isDeceased(p) ? '' : '<button type="button" class="btn small light" data-soc="message" data-id="' + esc(id) + '">💬 Message</button>') + '</div></div>';
   }
-  function refreshSocialUi(id) { $$('[data-socrow="' + id + '"]').forEach(function (el) { el.outerHTML = socialRow(id); }); }
+  function refreshSocialUi(id) {
+    $$('[data-socrow="' + id + '"]').forEach(function (el) {
+      if (el.classList.contains('pcard')) { var k = el.getAttribute('data-pc') || ''; el.outerHTML = netCard(id, { open: /open/.test(k), dismiss: /dismiss/.test(k), extra: (el.querySelector('.pc-tag') || {}).innerHTML || '' }); }
+      else el.outerHTML = socialRow(id);
+    });
+  }
   function peopleListSheet(title, ids) {
     openSheet('<h2 style="margin:0 36px 8px 0">' + esc(title) + '</h2>' + (ids.length ? '<ul class="people-list compact">' + ids.map(function (x) { return personRow(S.byId[x]); }).join('') + '</ul>' : '<p class="muted">No one yet.</p>'));
     $('#sheetContent').onclick = function (e) { var o = e.target.closest('[data-open]'); if (o) openPerson(o.getAttribute('data-open')); };
@@ -3056,7 +3176,10 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
       return q.every(function (t) { return hay.indexOf(t) !== -1; });
     }).sort(function (a, b) { return a.name.localeCompare(b.name); });
     $('#peopleCount').textContent = list.length + ' of ' + S.data.people.length + ' people';
-    $('#peopleList').innerHTML = list.length ? list.slice(0, S.peopleLimit).map(personRow).join('') : '<li class="empty">No one found.</li>';
+    $('#peopleList').innerHTML = list.length ? list.slice(0, S.peopleLimit).map(function (p) { return '<li style="display:contents">' + netCard(p.id, { open: true }) + '</li>'; }).join('') : '<li class="empty" style="grid-column:1/-1">No one found.</li>';
+    var grow = !q.length && f === 'all' ? growSuggestions(6) : [];
+    $('#growHost').innerHTML = !q.length && f === 'all' ? (member() ? (grow.length ? '<div class="grow"><h3>👥 <span>Relatives you may know</span></h3><p class="muted small">Follow them to see their memories and news in 🔔.</p><div class="pgrid" id="growGrid">' + grow.map(function (id) { return netCard(id, { open: true, dismiss: true }); }).join('') + '</div></div>' : '')
+      : '<div class="grow"><h3>👥 <span>Grow your family network</span></h3><p class="muted small">Pick your name once to follow relatives, message them and see who is online.</p><button type="button" class="btn ok" data-grow-pick>🙋 <span>Pick my name</span></button></div>') : '';
     show('#peopleMore', list.length > S.peopleLimit);
   }
   function personRow(p) {
@@ -4100,6 +4223,26 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
    ["Latest news about our places. Tap a headline to read it. Share it with the family or post it to Memories to talk about it.", "നമ്മുടെ നാടുകളിലെ പുതിയ വാർത്തകൾ. വായിക്കാൻ തലക്കെട്ടിൽ ടാപ്പ് ചെയ്യുക. കുടുംബത്തോട് പങ്കിടുക, അല്ലെങ്കിൽ ഓർമ്മകളിൽ പോസ്റ്റ് ചെയ്ത് ചർച്ച ചെയ്യുക.", "हमारे इलाकों की ताज़ा खबरें। पढ़ने के लिए शीर्षक पर टैप करें। परिवार से साझा करें या यादों में पोस्ट करके बात करें।", "ನಮ್ಮ ಊರುಗಳ ಇತ್ತೀಚಿನ ಸುದ್ದಿ. ಓದಲು ಶೀರ್ಷಿಕೆ ಟ್ಯಾಪ್ ಮಾಡಿ. ಕುಟುಂಬದೊಂದಿಗೆ ಹಂಚಿ ಅಥವಾ ನೆನಪುಗಳಲ್ಲಿ ಪೋಸ್ಟ್ ಮಾಡಿ ಮಾತನಾಡಿ."],
    ["From Google News. Updated every 30 minutes.", "Google News-ൽ നിന്ന്. ഓരോ 30 മിനിറ്റിലും പുതുക്കുന്നു.", "Google News से। हर 30 मिनट में अपडेट।", "Google News ನಿಂದ. ಪ್ರತಿ 30 ನಿಮಿಷಕ್ಕೆ ನವೀಕರಣ."]
   ].forEach(function (r) { I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
+  // network-style cards and posts (Dec 16)
+  [
+   ["Relatives you may know", "നിങ്ങൾക്ക് അറിയാവുന്ന ബന്ധുക്കൾ", "रिश्तेदार जिन्हें आप जानते होंगे", "ನಿಮಗೆ ಗೊತ್ತಿರಬಹುದಾದ ಸಂಬಂಧಿಕರು"],
+   ["Follow them to see their memories and news in 🔔.", "അവരുടെ ഓർമ്മകളും വാർത്തകളും 🔔-ൽ കാണാൻ ഫോളോ ചെയ്യുക.", "उनकी यादें और खबरें 🔔 में देखने के लिए फ़ॉलो करें।", "ಅವರ ನೆನಪುಗಳು ಮತ್ತು ಸುದ್ದಿಯನ್ನು 🔔 ನಲ್ಲಿ ನೋಡಲು ಫಾಲೋ ಮಾಡಿ."],
+   ["Grow your family network", "നിങ്ങളുടെ കുടുംബ ശൃംഖല വളർത്തുക", "अपना पारिवारिक नेटवर्क बढ़ाएँ", "ನಿಮ್ಮ ಕುಟುಂಬ ಜಾಲ ಬೆಳೆಸಿ"],
+   ["Pick your name once to follow relatives, message them and see who is online.", "ബന്ധുക്കളെ ഫോളോ ചെയ്യാനും സന്ദേശം അയയ്ക്കാനും ആരൊക്കെ ഓൺലൈനിലുണ്ടെന്ന് കാണാനും ഒരിക്കൽ പേര് തിരഞ്ഞെടുക്കുക.", "रिश्तेदारों को फ़ॉलो करने, मैसेज करने और कौन ऑनलाइन है देखने के लिए एक बार अपना नाम चुनें।", "ಸಂಬಂಧಿಕರನ್ನು ಫಾಲೋ ಮಾಡಲು, ಸಂದೇಶ ಕಳುಹಿಸಲು ಮತ್ತು ಯಾರು ಆನ್‌ಲೈನ್ ಇದ್ದಾರೆ ಎಂದು ನೋಡಲು ಒಮ್ಮೆ ಹೆಸರು ಆರಿಸಿ."],
+   ["Remember", "ഓർക്കുക", "याद करें", "ನೆನಪಿಸಿ"], ["Follow", "ഫോളോ", "फ़ॉलो", "ಫಾಲೋ"], ["Following", "ഫോളോ ചെയ്യുന്നു", "फ़ॉलो कर रहे", "ಫಾಲೋ ಮಾಡುತ್ತಿದ್ದೀರಿ"],
+   ["This is you", "ഇത് നിങ്ങളാണ്", "यह आप हैं", "ಇದು ನೀವು"], ["follower", "ഫോളോവർ", "फ़ॉलोअर", "ಫಾಲೋವರ್"],
+   ["and", "കൂടാതെ", "और", "ಮತ್ತು"], ["follows", "ഫോളോ ചെയ്യുന്നു", "फ़ॉलो करते हैं", "ಫಾಲೋ ಮಾಡುತ್ತಾರೆ"],
+   ["other relative follows", "ബന്ധുവും ഫോളോ ചെയ്യുന്നു", "अन्य रिश्तेदार फ़ॉलो करते हैं", "ಇತರ ಸಂಬಂಧಿಕರು ಫಾಲೋ ಮಾಡುತ್ತಾರೆ"],
+   ["other relatives follow", "ബന്ധുക്കളും ഫോളോ ചെയ്യുന്നു", "अन्य रिश्तेदार फ़ॉलो करते हैं", "ಇತರ ಸಂಬಂಧಿಕರು ಫಾಲೋ ಮಾಡುತ್ತಾರೆ"],
+   ["more", "കൂടുതൽ", "और", "ಇನ್ನಷ್ಟು"], ["Hidden from your feed.", "നിങ്ങളുടെ ഫീഡിൽ നിന്ന് മറച്ചു.", "आपकी फ़ीड से छिपा दिया।", "ನಿಮ್ಮ ಫೀಡ್‌ನಿಂದ ಮರೆಮಾಡಲಾಗಿದೆ."],
+   ["A family memory", "ഒരു കുടുംബ ഓർമ്മ", "एक पारिवारिक याद", "ಒಂದು ಕುಟುಂಬದ ನೆನಪು"],
+   ["Share this memory", "ഈ ഓർമ്മ പങ്കിടുക", "यह याद साझा करें", "ಈ ನೆನಪು ಹಂಚಿ"],
+   ["Relatives can open it straight away. No login needed.", "ബന്ധുക്കൾക്ക് ഉടനെ തുറക്കാം. ലോഗിൻ വേണ്ട.", "रिश्तेदार इसे तुरंत खोल सकते हैं। लॉगिन की ज़रूरत नहीं।", "ಸಂಬಂಧಿಕರು ತಕ್ಷಣ ತೆರೆಯಬಹುದು. ಲಾಗಿನ್ ಬೇಡ."],
+   ["Share photo + link", "ഫോട്ടോ + ലിങ്ക് പങ്കിടുക", "फ़ोटो + लिंक भेजें", "ಫೋಟೋ + ಲಿಂಕ್ ಹಂಚಿ"],
+   ["Sends the photo on WhatsApp, with the link under it", "ഫോട്ടോ വാട്ട്‌സ്ആപ്പിൽ അയയ്ക്കുന്നു, താഴെ ലിങ്കും", "फ़ोटो व्हाट्सऐप पर जाती है, नीचे लिंक के साथ", "ಫೋಟೋ ವಾಟ್ಸಾಪ್‌ಗೆ, ಕೆಳಗೆ ಲಿಂಕ್ ಜೊತೆ"],
+   ["Share link on WhatsApp", "ലിങ്ക് വാട്ട്‌സ്ആപ്പിൽ പങ്കിടുക", "लिंक व्हाट्सऐप पर भेजें", "ಲಿಂಕ್ ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಹಂಚಿ"],
+   ["m", "മി", "मि", "ನಿ"], ["h", "മ", "घं", "ಗಂ"], ["d", "ദി", "दि", "ದಿ"], ["w", "ആ", "स", "ವಾ"], ["mo", "മാ", "मा", "ತಿ"], ["y", "വ", "व", "ವ"]
+  ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
   // welcome, online, visits
   [
    ["daughter of", "മകൾ:", "की बेटी", "ಮಗಳು:"], ["son of", "മകൻ:", "का बेटा", "ಮಗ:"], ["wife of", "ഭാര്യ:", "की पत्नी", "ಹೆಂಡತಿ:"], ["husband of", "ഭർത്താവ്:", "के पति", "ಗಂಡ:"], ["spouse of", "ജീവിതപങ്കാളി:", "के जीवनसाथी", "ಸಂಗಾತಿ:"],
@@ -4381,34 +4524,54 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
     return '<span class="qt' + (m.kind === 'tribute' ? ' tribute' : '') + '">' + (m.kind === 'tribute' ? '💐 ' : '“') + esc(t.length > 70 ? t.slice(0, 68) + '…' : t) + '</span>';
   }
 
+  /** "5m", "3h", "2d", "3w", "4mo", "2y": short age of a post, like social feeds. */
+  function shortAgo(iso) {
+    var t = new Date(iso).getTime(); if (!t) return '';
+    var m = Math.max(1, Math.round((Date.now() - t) / 60000));
+    if (m < 60) return m + trText('m'); var h = Math.round(m / 60); if (h < 24) return h + trText('h');
+    var d = Math.round(h / 24); if (d < 7) return d + trText('d'); if (d < 35) return Math.round(d / 7) + trText('w');
+    if (d < 365) return Math.round(d / 30) + trText('mo'); return Math.round(d / 365) + trText('y');
+  }
+  var HIDDEN_MEM_KEY = 'ft_hidden_mem_v1';
+  function hiddenMems() { try { return JSON.parse(localStorage.getItem(HIDDEN_MEM_KEY) || '{}'); } catch (e) { return {}; } }
+  function likeInner(m, liked) { return '<span class="ic">' + '👍' + '</span> <span class="no-tr">' + esc(m.likes || 0) + '</span>'; }
   function memCardHtml(m, full) {
-    var up = personName(m.uploader_id, m.uploader_name);
+    var up = personName(m.uploader_id, m.uploader_name), upP = S.byId[m.uploader_id];
     var liked = !!likedSet()[m.id];
     var about = m.about_id && S.byId[m.about_id] ? m.about_id : '';
     var tags = m.tagged_ids.filter(function (t) { return (S.byId[t] || S.pendingById[t]) && t !== about; });
     var hasPhoto = !!(m.photo_url || m.thumb_url);
-    var when = [fmtDate(m.created_at)];
+    var when = [shortAgo(m.created_at)];
     if (m.memory_date) when.push('🗓 ' + m.memory_date);
     if (m.place) when.push('📍 ' + m.place);
-    return '<article class="mem' + (full ? ' mem-full' : '') + '" data-mem="' + esc(m.id) + '">' +
-      '<div class="mem-head">' + avatarHtml(m.uploader_id, up) + '<div style="min-width:0">' +
-        (S.byId[m.uploader_id] ? '<button class="link" data-open="' + esc(m.uploader_id) + '">' + esc(up) + '</button>' : '<b>' + esc(up) + '</b>') +
-        '<div class="muted small">' + esc(when.join(' · ')) + '</div></div></div>' +
+    var cap = String(m.caption || ''), long = cap.length > 160 || (cap.match(/\n/g) || []).length > 2;
+    var av = upP && /^https:\/\//i.test(upP.photo_url || '') ? '<img src="' + esc(upP.photo_url) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : esc((String(up || '?').trim().charAt(0) || '?').toUpperCase());
+    var capHtml = function (cls) { return '<div class="' + cls + (long && !full ? ' clamp' : '') + '">' + linkify(cap) + '</div>' + (long && !full ? '<button type="button" class="mem-more" data-more><span>more</span></button>' : ''); };
+    return '<article class="mem post' + (full ? ' mem-full' : '') + '" data-mem="' + esc(m.id) + '">' +
+      '<div class="mem-head"><span class="av pav' + (upP && isOnline(upP.id) ? ' on' : '') + '"' + (upP ? ' data-open="' + esc(upP.id) + '" role="button"' : '') + '>' + av + '</span><div class="ph-who">' +
+        (upP ? '<button class="link pnm no-tr" data-open="' + esc(m.uploader_id) + '">' + esc(up) + '</button>' : '<b class="pnm no-tr">' + esc(up) + '</b>') +
+        (upP && whoDesc(upP) ? '<div class="psub no-tr">' + esc(whoDesc(upP)) + '</div>' : '') +
+        '<div class="psub">' + esc(when.join(' · ')) + ' · 🌳</div></div>' +
+        '<div class="ph-acts"><button type="button" class="pic" data-mem-open="' + esc(m.id) + '" aria-label="More">⋮</button>' + (full ? '' : '<button type="button" class="pic" data-mem-hide="' + esc(m.id) + '" aria-label="Hide">✕</button>') + '</div></div>' +
       (about ? '<div class="mem-about">' + aboutLabel(m) + ' <button class="link no-tr" data-open="' + esc(about) + '">' + esc(S.byId[about].name) + '</button></div>' : '') +
       (hasPhoto
-        ? '<button class="mem-photo" data-mem-open="' + esc(m.id) + '" aria-label="Open memory"><img src="' + esc(full ? m.photo_url : (m.thumb_url || m.photo_url)) + '" alt="' + esc(m.caption) + '" loading="lazy" referrerpolicy="no-referrer"></button>' +
-          '<div class="mem-cap">' + esc(m.caption) + '</div>'
-        : (full ? '<div class="mem-quote' + (m.kind === 'tribute' ? ' tribute' : '') + '">' + esc(m.caption) + '</div>'
-                : '<button class="mem-quote' + (m.kind === 'tribute' ? ' tribute' : '') + '" data-mem-open="' + esc(m.id) + '">' + esc(m.caption) + '</button>')) +
+        ? (cap ? capHtml('mem-cap') : '') + '<button class="mem-photo" data-mem-open="' + esc(m.id) + '" aria-label="Open memory"><img src="' + esc(full ? m.photo_url : (m.thumb_url || m.photo_url)) + '" alt="' + esc(m.caption) + '" loading="lazy" referrerpolicy="no-referrer"></button>'
+        : (full ? '<div class="mem-quote' + (m.kind === 'tribute' ? ' tribute' : '') + '">' + linkify(cap) + '</div>'
+                : '<div class="mem-quote' + (m.kind === 'tribute' ? ' tribute' : '') + '" data-mem-open="' + esc(m.id) + '" role="button">' + linkify(cap) + '</div>')) +
       trButton(m.caption) +
       (tags.length ? '<div class="mem-tags"><span class="muted">With</span>' + tags.map(function (t) {
         return S.byId[t] ? '<button class="pchip" data-open="' + esc(t) + '">' + esc(S.byId[t].name) + '</button>' : '<span class="pchip">' + esc(S.pendingById[t].name) + '</span>';
       }).join('') + '</div>' : '') +
       '<div class="mem-bar">' +
-        '<button data-like="' + esc(m.id) + '" class="' + (liked ? 'liked' : '') + '">' + (liked ? '❤️' : '🤍') + ' <span>' + esc(m.likes || 0) + '</span></button>' +
-        '<button data-mem-open="' + esc(m.id) + '">💬 ' + esc(m.comment_count || 0) + '</button>' +
-        '<button data-mem-share="' + esc(m.id) + '">↗ Share</button>' +
+        '<button data-like="' + esc(m.id) + '" class="' + (liked ? 'liked' : '') + '" aria-label="Like">' + likeInner(m, liked) + '</button>' +
+        '<button data-mem-open="' + esc(m.id) + '" aria-label="Comments"><span class="ic">💬</span> <span class="no-tr">' + esc(m.comment_count || 0) + '</span></button>' +
+        '<button data-mem-share="' + esc(m.id) + '" aria-label="Share"><span class="ic">🔁</span></button>' +
+        '<button data-mem-wa="' + esc(m.id) + '" aria-label="Send on WhatsApp"><span class="ic">➤</span></button>' +
       '</div></article>';
+  }
+  /** Turns web links in a post into tappable links (the rest stays plain text). */
+  function linkify(t) {
+    return esc(t).replace(/(https:\/\/[^\s<]+)/g, function (u) { var short = u.replace(/^https:\/\/(www\.)?/, '').slice(0, 38); return '<a href="' + u + '" target="_blank" rel="noopener" class="plink">' + short + (u.length > 46 ? '…' : '') + '</a>'; });
   }
 
   function renderMemories() {
@@ -4418,7 +4581,8 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
       host.innerHTML = '<div class="empty">No memories yet.<br>Be the first: share an old family photo and a few words about it. 📷</div>';
       show('#memMore', false); return;
     }
-    host.innerHTML = list.slice(0, S.memLimit).map(function (m) { return memCardHtml(m); }).join('');
+    var hid = hiddenMems();
+    host.innerHTML = list.filter(function (m) { return !hid[m.id]; }).slice(0, S.memLimit).map(function (m) { return memCardHtml(m); }).join('');
     show('#memMore', list.length > S.memLimit);
   }
 
@@ -4429,7 +4593,14 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
     b = e.target.closest('[data-like]');
     if (b) { toggleLike(b.getAttribute('data-like')); return true; }
     b = e.target.closest('[data-mem-share]');
-    if (b) { shareMemory(b.getAttribute('data-mem-share')); return true; }
+    if (b) { openMemoryShare(b.getAttribute('data-mem-share')); return true; }
+    if (e.target.closest('a.plink')) { e.stopPropagation(); return true; } // a link inside a post: let the browser open it
+    b = e.target.closest('[data-more]');
+    if (b) { var art = b.closest('.mem'); var c = art && art.querySelector('.clamp'); if (c) c.classList.remove('clamp'); b.remove(); return true; }
+    b = e.target.closest('[data-mem-wa]');
+    if (b) { openMemoryShare(b.getAttribute('data-mem-wa')); return true; }
+    b = e.target.closest('[data-mem-hide]');
+    if (b) { var hm = hiddenMems(); hm[b.getAttribute('data-mem-hide')] = 1; localStorage.setItem(HIDDEN_MEM_KEY, JSON.stringify(hm)); var a2 = b.closest('.mem'); if (a2) a2.remove(); toast('Hidden from your feed.'); return true; }
     b = e.target.closest('[data-mem-open]');
     if (b && !e.target.closest('#sheet')) { openMemory(b.getAttribute('data-mem-open')); return true; }
     return false;
@@ -4441,7 +4612,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
     var paint = function () {
       $$('[data-like="' + id + '"]').forEach(function (btn) {
         btn.classList.toggle('liked', !!likedSet()[id]);
-        btn.innerHTML = (likedSet()[id] ? '❤️' : '🤍') + ' <span>' + esc(m.likes || 0) + '</span>';
+        btn.innerHTML = likeInner(m, !!likedSet()[id]);
       });
     };
     var save = function (v) { var st = likedSet(); if (v) st[id] = 1; else delete st[id]; localStorage.setItem(LIKES_KEY, JSON.stringify(st)); };
@@ -5123,6 +5294,63 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
       (relLine(id) ? '<small class="rl no-tr">' + esc(relLine(id)) + '</small>' : '') +
       (extra ? '<small class="ex">' + extra + '</small>' : '') + '</span></button>';
   }
+  /** Network-style card: banner, big round photo, name, relation line, followers, who follows, Follow pill. */
+  var DISMISS_KEY = 'ft_dismiss_v1';
+  function dismissed() { try { return JSON.parse(localStorage.getItem(DISMISS_KEY) || '{}'); } catch (e) { return {}; } }
+  function netCard(id, o) {
+    o = o || {};
+    var p = S.byId[id]; if (!p) return '';
+    var m = member(), self = (m && m.id === id) || (!m && mePerson().id === id), dead = isDeceased(p);
+    var img = /^https:\/\//i.test(p.photo_url || '') ? '<img src="' + esc(p.photo_url) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : esc((p.name || '?').trim().charAt(0).toUpperCase());
+    var sub = whoDesc(p) || relLine(id) || lifeText(p);
+    var meta = [lifeText(p), p.place ? '📍 ' + p.place : ''].filter(String).join(' · ');
+    var fo = followersOf(id), mine = m ? followingOf(m.id) : [];
+    fo.sort(function (a, b) { return (mine.indexOf(b) !== -1) - (mine.indexOf(a) !== -1); });
+    var mut = '';
+    if (fo.length) {
+      var f0 = S.byId[fo[0]];
+      mut = '<div class="pc-mut"><span class="mav">' + avatarInner(f0) + '</span><span class="t"><b class="no-tr">' + esc(f0.name.split(/\s+/)[0]) + '</b> ' +
+        (fo.length > 1 ? '<span>and</span> <span class="no-tr">' + (fo.length - 1) + '</span> <span>' + (fo.length === 2 ? 'other relative follows' : 'other relatives follow') + '</span>' : '<span>follows</span>') + '</span></div>';
+    }
+    var btn = self ? '<button type="button" class="pc-btn me" tabindex="-1">🙋 <span>This is you</span></button>'
+      : dead ? '<button type="button" class="pc-btn mem" data-pc-mem="' + esc(id) + '">🕯️ <span>Remember</span></button>'
+      : '<button type="button" class="pc-btn' + (isFollowing(id) ? ' on' : '') + '" data-soc="follow" data-id="' + esc(id) + '">' + (isFollowing(id) ? '✓ <span>Following</span>' : '＋ <span>Follow</span>') + '</button>';
+    var attr = o.open ? 'data-open="' + esc(id) + '"' : 'data-nav="' + esc(id) + '"';
+    return '<div class="pcard ' + (p.gender === 'female' ? 'g-f' : 'g-m') + (dead ? ' dec' : '') + '" ' + attr + ' data-socrow="' + esc(id) + '" data-pc="' + (o.open ? 'open' : 'nav') + (o.dismiss ? ' dismiss' : '') + '" role="button" tabindex="0">' +
+      '<div class="pc-ban"></div>' +
+      (o.dismiss ? '<button type="button" class="pc-x" data-pc-x="' + esc(id) + '" aria-label="Hide">✕</button>' : '') +
+      (!self && !dead ? '<button type="button" class="pc-msg" data-soc="message" data-id="' + esc(id) + '" aria-label="Message">💬</button>' : '') +
+      '<span class="pc-av' + (isOnline(id) ? ' on' : '') + '">' + img + '</span>' +
+      '<div class="pc-nm no-tr">' + esc(p.name) + (dead ? ' †' : '') + '</div>' +
+      '<div class="pc-sub no-tr">' + esc(sub) + '</div>' +
+      (meta && meta !== sub ? '<div class="pc-meta no-tr">' + esc(meta) + '</div>' : '') +
+      (o.extra ? '<span class="pc-tag">' + o.extra + '</span>' : '') +
+      '<div class="pc-fol"><b class="no-tr">' + fo.length + '</b> <span>' + (fo.length === 1 ? 'follower' : 'followers') + '</span></div>' +
+      mut + '<div class="pc-gap"></div>' + btn + '</div>';
+  }
+  /** Click handling shared by every place that shows these cards. Returns true when handled. */
+  function pcardClick(e) {
+    var x = e.target.closest('[data-pc-x]');
+    if (x) { e.stopPropagation(); var d = dismissed(); d[x.getAttribute('data-pc-x')] = Date.now(); localStorage.setItem(DISMISS_KEY, JSON.stringify(d)); var c = x.closest('.pcard'); if (c) c.remove(); if (!$$('#growGrid .pcard').length) renderPeople(); return true; }
+    var mm = e.target.closest('[data-pc-mem]');
+    if (mm) { e.stopPropagation(); openMemoryForm({ about: mm.getAttribute('data-pc-mem'), kind: 'memory' }); return true; }
+    if (e.target.closest('.pc-btn.me')) { e.stopPropagation(); return true; }
+    return false;
+  }
+  /** Relatives to follow: close family first, then people who joined, then the most followed. */
+  function growSuggestions(n) {
+    var m = member(); if (!m || !S.byId[m.id]) return [];
+    var me = m.id, dis = dismissed(), score = {};
+    var add = function (id, s) { if (S.byId[id] && id !== me) score[id] = Math.max(score[id] || 0, s); };
+    parentsOf(me).forEach(function (x) { add(x, 50); parentsOf(x).forEach(function (g) { add(g, 30); }); kidsOf(x).forEach(function (s2) { add(s2, 45); kidsOf(s2).forEach(function (n2) { add(n2, 25); }); }); });
+    kidsOf(me).forEach(function (x) { add(x, 50); kidsOf(x).forEach(function (g) { add(g, 35); }); });
+    (S.unionsOf[me] || []).forEach(function (u) { add(u.spouseId, 55); parentsOf(u.spouseId).forEach(function (x) { add(x, 30); }); });
+    parentsOf(me).forEach(function (x) { parentsOf(x).forEach(function (g) { kidsOf(g).forEach(function (au) { add(au, 22); kidsOf(au).forEach(function (c) { add(c, 20); }); }); }); });
+    S.data.people.forEach(function (p) { add(p.id, 1); });
+    return Object.keys(score).filter(function (id) { var p = S.byId[id]; return !isDeceased(p) && !isFollowing(id) && !dis[id]; })
+      .sort(function (a, b) { var sa = score[a] + (hasJoined(a) ? 15 : 0) + (isOnline(a) ? 10 : 0) + followersOf(a).length, sb = score[b] + (hasJoined(b) ? 15 : 0) + (isOnline(b) ? 10 : 0) + followersOf(b).length; return sb - sa; })
+      .slice(0, n || 6);
+  }
   function addCard(label, act, attrs) { return '<button type="button" class="ncard add" data-nav-act="' + act + '"' + (attrs || '') + '><span class="nt"><b>' + esc(label) + '</b></span></button>'; }
 
   /** Birthdays and wedding anniversaries in the next 7 days (needs a full date like 1987-03-21). */
@@ -5193,12 +5421,12 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
     // grandparents
     var gps = [];
     parentsOf(id).forEach(function (par) { parentsOf(par).forEach(function (g) { if (gps.indexOf(g) === -1) gps.push(g); }); });
-    if (gps.length) html += '<div class="nsec"><div class="nh">Grandparents</div><div class="nrow scroll">' + gps.map(function (g) { return navCard(g); }).join('') + '</div></div>';
+    if (gps.length) html += '<div class="nsec"><div class="nh">Grandparents</div><div class="nrow scroll">' + gps.map(function (g) { return netCard(g); }).join('') + '</div></div>';
 
     // parents (with "add" boxes when missing)
     html += '<div class="nsec"><div class="nh">Parents</div><div class="ngrid two">' +
-      (S.byId[p.father_id] ? navCard(p.father_id) : addCard('＋ Add father', 'addfather')) +
-      (S.byId[p.mother_id] ? navCard(p.mother_id) : addCard('＋ Add mother', 'addmother')) + '</div></div>';
+      (S.byId[p.father_id] ? netCard(p.father_id) : addCard('＋ Add father', 'addfather')) +
+      (S.byId[p.mother_id] ? netCard(p.mother_id) : addCard('＋ Add mother', 'addmother')) + '</div></div>';
     html += '<div class="nline"></div>';
 
     // the person
@@ -5229,7 +5457,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
     var sib = siblingsOf(p);
     var sibs = sib.full.concat(sib.half.map(function (h) { return h.id; }));
     html += '<div class="nsec"><div class="nh">Brothers & sisters <span class="cnt">' + sibs.length + '</span></div>' + (sibs.length
-      ? '<div class="nrow scroll">' + sibs.map(function (s) { return navCard(s, sib.half.some(function (h) { return h.id === s; }) ? esc(trText('Half')) : ''); }).join('') +
+      ? '<div class="nrow scroll">' + sibs.map(function (s) { return netCard(s, { extra: sib.half.some(function (h) { return h.id === s; }) ? esc(trText('Half')) : '' }); }).join('') +
         addCard('＋ Add brother / sister', 'addsibling') + '</div>'
       : '<div class="ngrid one">' + addCard('＋ Add brother / sister', 'addsibling') + '</div>') + '</div>';
 
@@ -5240,14 +5468,14 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
       k.forEach(function (c) { shown[c] = 1; });
       var title = unions.length > 1 ? ordinal(i + 1) + ' marriage:' : 'Spouse:';
       html += '<div class="nsec marr"><div class="nh"><span>💍</span> <span>' + esc(title) + '</span>' + (u.union.status && u.union.status !== 'married' && u.union.status !== 'unknown' ? ' <span class="tag">' + esc(u.union.status) + '</span>' : '') + '</div>' +
-        '<div class="ngrid one">' + navCard(u.spouseId) + '</div>' +
-        '<div class="nh sub">Children <span class="cnt">' + k.length + '</span></div><div class="ngrid">' + k.map(function (c) { return navCard(c); }).join('') +
+        '<div class="ngrid">' + netCard(u.spouseId) + '</div>' +
+        '<div class="nh sub">Children <span class="cnt">' + k.length + '</span></div><div class="ngrid">' + k.map(function (c) { return netCard(c); }).join('') +
         addCard('＋ Add child', 'addchild', ' data-sp="' + esc(u.spouseId) + '"') + '</div></div>';
     });
     var others = kids.filter(function (c) { return !shown[c]; });
     if (others.length || !unions.length) {
       html += '<div class="nsec marr"><div class="nh">' + (unions.length ? 'Children (other parent not recorded):' : 'Children') + ' <span class="cnt">' + others.length + '</span></div><div class="ngrid">' +
-        others.map(function (c) { return navCard(c); }).join('') + addCard('＋ Add child', 'addchild', ' data-sp=""') + '</div></div>';
+        others.map(function (c) { return netCard(c); }).join('') + addCard('＋ Add child', 'addchild', ' data-sp=""') + '</div></div>';
     }
     html += '<div class="nsec"><div class="ngrid one">' + addCard('＋ Add marriage', 'addspouse') + '</div></div>';
     html += '<p class="muted small center">Tap a person to move through the family.</p>';
@@ -5255,6 +5483,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
   }
 
   function navClick(e) { // like / memory clicks are handled by the page-wide handler
+    if (pcardClick(e)) return;
     if (socialClick(e)) return;
     if (newsClick(e)) return;
     var pu = e.target.closest('[data-pulse]');
@@ -5349,6 +5578,10 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
     $('#peopleSearch').addEventListener('input', debounce(function () { S.peopleLimit = 100; renderPeople(); }, 200));
     $('#peopleFilter').onchange = function () { S.peopleLimit = 100; renderPeople(); };
     $('#peopleMore').onclick = function () { S.peopleLimit += 200; renderPeople(); };
+    $('#tab-people').addEventListener('click', function (e) { // follow / message / hide on the cards, before the page-wide "open profile"
+      if (pcardClick(e) || socialClick(e)) { e.stopPropagation(); return; }
+      if (e.target.closest('[data-grow-pick]')) { e.stopPropagation(); openWelcome(); }
+    });
     document.addEventListener('click', function (e) {
       var li = e.target.closest('main [data-open]');
       if (li) openPerson(li.getAttribute('data-open'));
