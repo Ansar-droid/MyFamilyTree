@@ -190,6 +190,15 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
 /* Misc */
 .toast { position: fixed; left: 50%; bottom: calc(var(--nav-h) + 24px); transform: translateX(-50%); background: #111827; color: #fff; padding: 10px 16px; border-radius: 10px; z-index: 50; max-width: 90vw; font-size: 14px; }
 .toast.bad { background: var(--bad); }
+.chatpop { position: fixed; left: 50%; top: calc(10px + env(safe-area-inset-top)); transform: translateX(-50%); width: min(420px, calc(100vw - 20px)); background: #fff; border-radius: 18px; box-shadow: 0 12px 40px rgba(0,0,0,.28); z-index: 80; padding: 14px; border: 2px solid #86efac; animation: popin .35s ease-out; }
+@keyframes popin { from { transform: translate(-50%, -30px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+.chatpop .cph { display: flex; gap: 10px; align-items: center; }
+.chatpop .av { width: 46px; height: 46px; font-size: 20px; flex: 0 0 auto; }
+.chatpop .cpt { font-size: 15px; line-height: 1.3; padding-right: 18px; }
+.chatpop .cpq { background: #f3f8f5; border-radius: 12px; padding: 8px 10px; margin: 10px 0; font-size: 15px; max-height: 4.8em; overflow: hidden; }
+.chatpop .cpb { display: flex; gap: 8px; }
+.chatpop .cpb .btn { flex: 1; }
+.chatpop .cpx { position: absolute; top: 6px; right: 8px; border: 0; background: none; font-size: 20px; color: var(--muted); cursor: pointer; }
 .loading { position: fixed; inset: 0; background: rgba(255,255,255,.7); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; z-index: 40; }
 .spinner { width: 36px; height: 36px; border: 4px solid #d0d9e4; border-top-color: var(--brand); border-radius: 50%; animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -759,6 +768,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
   </div>
 
   <div id="toast" class="toast hidden"></div>
+  <div id="chatPop" class="chatpop hidden" role="alertdialog" aria-live="assertive"></div>
   <div id="loading" class="loading hidden"><div class="spinner"></div><div id="loadingText">Loading…</div></div>
 
   <!-- d3 + family-chart are loaded only when the full tree view is opened (see loadChartLibs), so shared links open fast -->
@@ -2401,6 +2411,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
 
   /* ---- chats ---- */
   function openChatWith(id) {
+    S.chatWith = id; var cp = $('#chatPop'); if (cp) show(cp, false);
     ensureMember(function (m) {
       if (m.id === id) { toast('This is you.'); return; }
       var p = S.byId[id]; if (!p) return;
@@ -2448,9 +2459,54 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
   function renderBell() { var b = $('#bellBadge'); if (!b) return; var n = member() ? unreadCount() : 0; b.textContent = n > 9 ? '9+' : n; show(b, n > 0); }
   function pollNotifs() {
     if (!member() || !S.data) return Promise.resolve();
-    return socialApi('notifications', {}).then(function (r) { S.notifs = r || { items: [] }; renderBell(); if (S.tab === 'tree' && S.view === 'family' && S.navTrail.length <= 1 && $('.pulse')) { var x = $('[data-pulse="notifs"]'); if (!x && unreadCount()) renderFamilyNav(); } }).catch(function () { /* offline or not linked */ });
+    return socialApi('notifications', {}).then(function (r) { S.notifs = r || { items: [] }; renderBell(); chatPopCheck(); if (S.tab === 'tree' && S.view === 'family' && S.navTrail.length <= 1 && $('.pulse')) { var x = $('[data-pulse="notifs"]'); if (!x && unreadCount()) renderFamilyNav(); } }).catch(function () { /* offline or not linked */ });
   }
-  setInterval(function () { if (!document.hidden) pollNotifs(); }, 120000);
+  setInterval(function () { if (!document.hidden) pollNotifs(); }, 60000); // every minute while the portal is open, so a new chat pops up quickly
+
+  /* ---- pop-up: "Ansar wants to chat with you" ---- */
+  var CHATPOP_KEY = 'ft_chatpop_v1';
+  // A soft two-note chime made in the browser (no sound file). Phones only allow sound after the first tap on the page.
+  var audioCtx = null;
+  function unlockAudio() { try { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); } catch (e) { /* no audio */ } }
+  ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, unlockAudio, { passive: true }); });
+  function chime() {
+    try {
+      unlockAudio(); if (!audioCtx) return;
+      var t = audioCtx.currentTime;
+      [[880, 0], [1320, 0.16], [1760, 0.32]].forEach(function (nt) {
+        var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = 'sine'; o.frequency.value = nt[0];
+        g.gain.setValueAtTime(0.0001, t + nt[1]); g.gain.exponentialRampToValueAtTime(0.35, t + nt[1] + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + nt[1] + 0.45);
+        o.connect(g); g.connect(audioCtx.destination); o.start(t + nt[1]); o.stop(t + nt[1] + 0.5);
+      });
+    } catch (e) { /* no audio */ }
+  }
+  function chatPopCheck() {
+    var shown = {}; try { shown = JSON.parse(localStorage.getItem(CHATPOP_KEY) || '{}'); } catch (e) { shown = {}; }
+    var fresh = (S.notifs.items || []).filter(function (n) {
+      return n.type === 'message' && n.unread && S.byId[n.who] && (!shown[n.who] || shown[n.who] < n.at) && !(S.chatWith === n.who && $('#chatList'));
+    }).sort(function (a, b) { return a.at < b.at ? 1 : -1; });
+    if (!fresh.length) return;
+    var n = fresh[0], p = S.byId[n.who];
+    fresh.forEach(function (x) { shown[x.who] = x.at; });
+    try { localStorage.setItem(CHATPOP_KEY, JSON.stringify(shown)); } catch (e) { /* full */ }
+    var box = $('#chatPop');
+    box.innerHTML = '<button type="button" class="cpx" data-cp="close" aria-label="Close">×</button>' +
+      '<div class="cph"><span class="av on">' + avatarInner(p) + '</span><div class="cpt">💬 <b class="no-tr">' + esc(p.name) + '</b> <span>wants to chat with you</span>' +
+      '<div class="small muted no-tr">' + esc(whoDesc(p)) + '</div></div></div>' +
+      '<div class="cpq no-tr">' + esc(n.text || '') + '</div>' +
+      '<div class="cpb"><button type="button" class="btn ok" data-cp="reply">💬 <span>Reply</span></button><button type="button" class="btn light" data-cp="close"><span>Later</span></button></div>' +
+      (fresh.length > 1 ? '<div class="small center" style="margin-top:8px"><button type="button" class="link" data-cp="all">+' + (fresh.length - 1) + ' <span>more chats</span></button></div>' : '');
+    show(box, true);
+    try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate([120, 60, 120]); } catch (e) { /* not supported */ }
+    chime();
+    box.onclick = function (e) {
+      var b = e.target.closest('[data-cp]'); if (!b) return;
+      var k = b.getAttribute('data-cp'); show(box, false);
+      if (k === 'reply') openChatWith(n.who);
+      if (k === 'all') openInbox('chats');
+    };
+  }
   document.addEventListener('visibilitychange', function () { if (!document.hidden) pollNotifs(); });
 
   function notifText(n) {
@@ -3857,7 +3913,11 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
    ["people this week", "ഈ ആഴ്ച ആളുകൾ", "इस हफ़्ते लोग", "ಈ ವಾರ ಜನರು"],
    ["visits this week", "ഈ ആഴ്ച സന്ദർശനങ്ങൾ", "इस हफ़्ते विज़िट", "ಈ ವಾರ ಭೇಟಿಗಳು"],
    ["Who opened the portal, with date and time (latest first). 🔑 admin · 🆕 just picked their name. Names in grey have not picked their name yet.", "പോർട്ടൽ തുറന്നവർ, തീയതിയും സമയവും (പുതിയത് ആദ്യം). 🔑 അഡ്മിൻ · 🆕 ഇപ്പോൾ പേര് തിരഞ്ഞെടുത്തു. ചാരനിറത്തിലുള്ള പേരുകൾ ഇതുവരെ പേര് തിരഞ്ഞെടുത്തിട്ടില്ല.", "किसने पोर्टल खोला, तारीख और समय के साथ (नया पहले)। 🔑 एडमिन · 🆕 अभी नाम चुना। धूसर नामों ने अभी नाम नहीं चुना है।", "ಪೋರ್ಟಲ್ ತೆರೆದವರು, ದಿನಾಂಕ ಮತ್ತು ಸಮಯ (ಹೊಸದು ಮೊದಲು). 🔑 ಅಡ್ಮಿನ್ · 🆕 ಈಗ ಹೆಸರು ಆರಿಸಿದರು. ಬೂದು ಹೆಸರುಗಳು ಇನ್ನೂ ಹೆಸರು ಆರಿಸಿಲ್ಲ."],
-   ["Guest", "അതിഥി", "मेहमान", "ಅತಿಥಿ"]
+   ["Guest", "അതിഥി", "मेहमान", "ಅತಿಥಿ"],
+   ["wants to chat with you", "നിങ്ങളോട് ചാറ്റ് ചെയ്യാൻ ആഗ്രഹിക്കുന്നു", "आपसे चैट करना चाहते हैं", "ನಿಮ್ಮೊಂದಿಗೆ ಚಾಟ್ ಮಾಡಲು ಬಯಸುತ್ತಾರೆ"],
+   ["Reply", "മറുപടി", "जवाब दें", "ಉತ್ತರಿಸಿ"],
+   ["Later", "പിന്നീട്", "बाद में", "ನಂತರ"],
+   ["more chats", "കൂടുതൽ ചാറ്റുകൾ", "और चैट", "ಇನ್ನಷ್ಟು ಚಾಟ್‌ಗಳು"]
   ].forEach(function (r) { I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
   // welcome, online, visits
   [
