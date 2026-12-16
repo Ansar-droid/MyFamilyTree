@@ -2453,6 +2453,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
       var t = setInterval(function () {
         if (!list.isConnected || stop) { clearInterval(t); S.chatWith = null; return; }
         if (document.hidden) return;
+        if (S.oldBackend) { if (Date.now() - (S.lastChatPoll || 0) > 6000) { S.lastChatPoll = Date.now(); refresh(); } return; }
         api('ping', { me: m.id, other: id }).then(function (r) {
           if (r && r.room && r.room !== roomT) {
             var first = !roomT; roomT = r.room;
@@ -2494,15 +2495,26 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
   var INB_KEY = 'ft_inb_seen_v1';
   function fastPing() {
     var m = member(); if (!m || !S.data || document.hidden || S.pinging) return;
+    if (S.oldBackend) { if (Date.now() - (S.lastSlowPoll || 0) > 20000) { S.lastSlowPoll = Date.now(); pollNotifs(); } return; }
     S.pinging = true;
-    api('ping', { me: m.id }).then(function (r) {
+    api('ping', { me: m.id, secret: m.secret }).then(function (r) {
       var v = r && r.inb; if (!v) return;
       if (v === localStorage.getItem(INB_KEY)) return;
       localStorage.setItem(INB_KEY, v);
       var from = v.split('|')[1];
       if (S.chatWith === from && $('#chatList')) return; // that chat is open: it updates itself
+      if (r.msg && r.msg.who === from) { // the message came with the check: show it right away
+        S.notifs.items = (S.notifs.items || []).filter(function (n) { return !(n.type === 'message' && n.who === from); }).concat([r.msg]).sort(function (a, b) { return a.at < b.at ? 1 : -1; });
+        S.notifs.unreadMessages = S.notifs.items.filter(function (n) { return n.type === 'message' && n.unread; }).length;
+        renderBell(); chatPopCheck(); return;
+      }
       return refreshUnread();
-    }).catch(function () { /* offline */ }).finally(function () { S.pinging = false; });
+    }).catch(function (e) {
+      if (/Unknown action/.test(e.message)) { // the Apps Script was not updated yet: check the slow way every 20 seconds
+        S.oldBackend = true;
+        if (S.me && S.me.isAdmin) toast('Admin: the Apps Script is older than the website. Open Apps Script, paste the new Code.gs and Deploy → Manage deployments → New version.', true);
+      }
+    }).finally(function () { S.pinging = false; });
   }
   function refreshUnread() {
     return socialApi('unreadChats', {}).then(function (r) {
