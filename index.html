@@ -5,6 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#1f3a5f">
   <title>Family Tree</title>
+  <meta name="description" content="Our family tree: see where you fit, add your family in a few taps and share old photos and memories. No login needed.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="🌳 Our Family Tree">
+  <meta property="og:description" content="See where you fit, add your family in a few taps, and share old photos and memories. No login needed.">
+  <meta property="og:url" content="https://ansar-droid.github.io/MyFamilyTree/">
+  <meta property="og:image" content="https://ansar-droid.github.io/MyFamilyTree/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/family-chart@0.9.0/dist/styles/family-chart.css">
   <style>
 :root {
@@ -392,6 +401,111 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .ffoot .btn { margin: 0; }
 .ffoot .fhint { margin: 0; font-size: 14px; }
 .ncard.add .nt b { white-space: nowrap; }
+
+/* ---- quick add: name first, then optional one-question cards ---- */
+.qa-lbl { font-size: 14px; color: var(--text); font-weight: 600; }
+input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5px solid #cfd8e3; }
+.qa-seg, .qa-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0 4px; }
+.qa-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+.qa-grid.one { grid-template-columns: 1fr; }
+.qa-choice { display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 10px 14px; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; color: var(--text); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.qa-choice:active { transform: scale(.98); }
+.qa-choice.on { border-color: var(--ok); background: #e7f6ee; color: var(--ok); }
+.qa-ico { font-size: 24px; line-height: 1; }
+.qa-quick { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.qa-pchip { border: 1.5px solid var(--line); background: #f8fafc; color: var(--text); border-radius: 999px; padding: 9px 14px; font: inherit; font-size: 15px; cursor: pointer; min-height: 42px; }
+.qa-pchip.on { border-color: var(--ok); background: #e7f6ee; color: var(--ok); }
+.qa-q { margin: 14px 0 4px; font-weight: 600; }
+.qa-q.small { font-size: 14px; color: var(--muted); }
+.qa-q.big { font-size: 20px; margin: 16px 0 6px; line-height: 1.3; }
+.qa-who { margin: 14px 0 4px; }
+.qa-main { width: 100%; min-height: 52px; font-size: 18px; margin-top: 14px; }
+.qa-alt { text-align: center; margin: 12px 0 2px; }
+.qa-done { background: #e7f6ee; color: var(--ok); border-radius: 10px; padding: 8px 12px; font-size: 14px; margin-right: 40px; }
+.qa-prog { position: relative; margin: 10px 0 0; font-size: 12px; color: var(--muted); padding-bottom: 8px; }
+.qa-prog i { position: absolute; left: 0; bottom: 0; height: 4px; border-radius: 4px; background: var(--brand-2); transition: width .25s; z-index: 1; }
+.qa-prog::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; border-radius: 4px; background: var(--line); z-index: 0; }
+.qa-foot { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; margin-top: 16px; }
+.qa-foot .btn { min-height: 50px; font-size: 17px; margin: 0; }
+.qa-photo { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 14px 0 6px; cursor: pointer; color: var(--text); font-size: 15px; }
+.qa-photo #qaPh { width: 132px; height: 132px; border-radius: 50%; background: #eef2f7; display: flex; align-items: center; justify-content: center; font-size: 48px; overflow: hidden; border: 2px dashed #cfd8e3; }
+.qa-photo #qaPh img { width: 100%; height: 100%; object-fit: cover; }
+.qa-final { text-align: center; padding-top: 8px; }
+.qa-final .qa-grid { text-align: left; }
+.qa-big-ico { font-size: 52px; }
+
+/* ---- profile completeness, help card, WhatsApp ---- */
+.cbox { margin: 12px 0 4px; padding: 10px 12px; border-radius: 12px; background: #f6f9fc; border: 1px solid var(--line); }
+.cbox.full { background: #e7f6ee; border-color: #c7ebd6; color: var(--ok); }
+.chead { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; }
+.chead .btn { margin: 0; }
+.cbar { height: 6px; background: var(--line); border-radius: 6px; margin: 8px 0; overflow: hidden; }
+.cbar i { display: block; height: 100%; background: linear-gradient(90deg, #f59e0b, var(--ok)); border-radius: 6px; }
+.cchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.cchip { border: 1px dashed #9fb3c8; background: #fff; color: var(--brand-2); border-radius: 999px; padding: 6px 10px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; min-height: 34px; }
+.helpcard { margin: 10px 0; padding: 12px; border-radius: 14px; background: linear-gradient(135deg, #fff7e6, #fff); border: 1px solid #f6d58e; }
+.hc-top { display: flex; gap: 10px; align-items: flex-start; }
+.hc-ico { font-size: 28px; }
+.hc-q { font-size: 16px; margin: 2px 0; }
+.hc-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.hc-acts .btn { margin: 0; }
+.qbtn.wa, .qa-choice.wa { border-color: #25d366; color: #128c4a; }
+.sheet:not(.hidden) ~ .toast, body.sheet-open .toast { bottom: auto; top: 14px; }
+
+.pulse { margin: 10px 0; padding: 12px; border-radius: 14px; background: linear-gradient(135deg, #eef5ff, #fff); border: 1px solid #d6e4f5; }
+.ph { font-size: 14px; margin-bottom: 6px; }
+.pbits { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.pbit { border: 0; background: #fff; box-shadow: 0 1px 3px rgba(16,24,40,.12); border-radius: 999px; padding: 7px 12px; font: inherit; font-size: 14px; cursor: pointer; color: var(--text); }
+.pgrow { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: 15px; }
+.pgrow .up { color: var(--ok); font-weight: 700; }
+.ptop { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0 2px; }
+.tchip { background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px; font-size: 13px; }
+.pacts2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.pacts2 .btn { margin: 0; min-height: 42px; }
+.btn.wa { color: #128c4a; background: #e8f9ef; }
+.plist { padding-left: 18px; line-height: 2; }
+
+.pbits, .ptop { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.pbits::-webkit-scrollbar, .ptop::-webkit-scrollbar { display: none; }
+.pbit, .tchip, .ptop > .small { white-space: nowrap; flex: none; }
+.pulse { padding: 10px 12px; }
+.helpcard { padding: 10px 12px; }
+.hc-ico { font-size: 22px; }
+.hc-acts { flex-wrap: nowrap; margin-top: 8px; }
+.hc-acts .btn { padding: 7px 10px; font-size: 13px; white-space: nowrap; }
+.hc-acts .btn.ghost { margin-left: auto; }
+
+/* ---- dashboard ---- */
+.dhero { display: flex; align-items: center; gap: 14px; background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: #fff; border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+.dh-n { font-size: 44px; font-weight: 800; line-height: 1; }
+.dh-l { flex: 1; min-width: 0; }
+.dh-l .muted { color: #cfe0f3 !important; }
+.dhero .up, .up { color: #16a34a; font-weight: 700; }
+.dhero .up { color: #86efac; }
+.dhero .btn { margin: 0; flex: none; }
+.mbars { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; height: 140px; align-items: end; }
+.mb { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; font-size: 12px; color: var(--muted); }
+.mb i { display: block; width: 70%; max-width: 34px; background: var(--brand-2); border-radius: 4px 4px 0 0; }
+.mb .mv { color: var(--text); font-weight: 600; min-height: 14px; }
+.hrow { display: grid; grid-template-columns: minmax(0, 1.3fr) 1fr 42px; gap: 10px; align-items: center; width: 100%; border: 0; background: none; padding: 9px 0; border-bottom: 1px solid var(--line); font: inherit; font-size: 14px; color: var(--text); text-align: left; cursor: pointer; }
+.hrow:last-child { border-bottom: 0; }
+.hb { height: 8px; background: #e8edf3; border-radius: 6px; overflow: hidden; }
+.hb i { display: block; height: 100%; background: var(--brand-2); border-radius: 6px; }
+.hrow b { text-align: right; }
+.toplist { list-style: none; padding: 0; margin: 0; }
+.toplist li { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.loved { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.lv { border: 0; background: none; padding: 0; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 4px; color: var(--text); font: inherit; }
+.lvt { display: block; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: #f1f5f9; }
+.lvt img { width: 100%; height: 100%; object-fit: cover; }
+.dhero { flex-wrap: wrap; }
+.dhero .btn { width: 100%; min-height: 42px; background: #fff; color: var(--brand); }
+
+.sprev { text-align: center; padding: 10px 0 6px; }
+.sprev .av.big { width: 84px; height: 84px; border-radius: 50%; margin: 0 auto 8px; display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 800; background: var(--male); color: var(--brand); }
+.sprev h2 { margin: 4px 0; }
+.spin { width: 28px; height: 28px; margin: 16px auto 6px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--brand-2); animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 </style>
 </head>
 <body>
@@ -465,7 +579,12 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
       <!-- DASHBOARD -->
       <div id="tab-stats" class="tab hidden">
+        <div id="dashHero"></div>
         <div id="statTiles" class="tiles"></div>
+        <div class="panel"><h3>Family growth</h3><p class="muted small">People added each month (last 6 months)</p><div id="growthBars" class="mbars"></div></div>
+        <div class="panel"><h3>Tree health</h3><p class="muted small">How much we know. Tap a row to help fill the gaps.</p><div id="healthRows"></div></div>
+        <div class="panel"><h3>🏆 Top helpers</h3><ol id="topList" class="toplist"></ol><button type="button" class="btn small light wa" data-dash="invite" style="margin-top:8px">📲 <span>Invite more family on WhatsApp</span></button></div>
+        <div class="panel"><h3>❤️ Most loved memories</h3><div id="lovedMems"></div></div>
         <div class="panel">
           <h3>People per generation</h3>
           <div id="genBars"></div>
@@ -532,7 +651,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
     <nav class="bottomnav">
       <button data-tab="tree" class="active"><span>🌳</span><em class="lbl">Tree</em></button>
-      <button data-tab="memories"><span>📸</span><em class="lbl">Memories</em></button>
+      <button data-tab="memories"><span>📸</span><em class="lbl">Memories</em><b id="memNewBadge" class="badge hidden"></b></button>
       <button data-tab="people"><span>👥</span><em class="lbl">People</em></button>
       <button data-tab="stats"><span>📊</span><em class="lbl">Dashboard</em></button>
       <button data-tab="mine"><span>📝</span><em class="lbl">Mine</em><b id="mineBadge" class="badge hidden"></b></button>
@@ -552,8 +671,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   <div id="toast" class="toast hidden"></div>
   <div id="loading" class="loading hidden"><div class="spinner"></div><div id="loadingText">Loading…</div></div>
 
-  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/family-chart@0.9.0/dist/family-chart.min.js"></script>
+  <!-- d3 + family-chart are loaded only when the full tree view is opened (see loadChartLibs), so shared links open fast -->
   <script>
 /* Family Tree Portal - website logic (plain JavaScript, no build step needed) */
 (function () {
@@ -592,7 +710,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   function show(el, on) { if (typeof el === 'string') el = $(el); if (el) el.classList.toggle('hidden', !on); }
   function fmtDate(iso) { if (!iso) return ''; var d = new Date(iso); return isNaN(d) ? iso : d.toLocaleDateString(LANG === 'ml' ? 'ml-IN' : LANG === 'hi' ? 'hi-IN' : LANG === 'kn' ? 'kn-IN' : undefined, { day: 'numeric', month: 'short', year: 'numeric' }); }
   function toast(msg, bad) {
-    var t = $('#toast'); t.textContent = msg; t.classList.toggle('bad', !!bad); show(t, true);
+    var t = $('#toast'); t.style.top = $('#sheet') && !$('#sheet').classList.contains('hidden') ? '14px' : ''; t.style.bottom = t.style.top ? 'auto' : ''; t.textContent = msg; t.classList.toggle('bad', !!bad); show(t, true);
     clearTimeout(toast._t); toast._t = setTimeout(function () { show(t, false); }, bad ? 6000 : 3500);
   }
   function busy(on, text) { $('#loadingText').textContent = text || 'Please wait…'; show('#loading', on); }
@@ -654,7 +772,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     var cached = null;
     try { cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch (e) { cached = null; }
     if (cached && cached.people) setData(cached, true);
-    else busy(true, 'Loading the family tree…');
+    var hp = hashParams();
+    if (hp.p && S.byId && S.byId[hp.p]) { handleHash(); S.hashDone = true; } // opened from a shared link: show it at once from this phone's copy
+    else if (hp.p) sharePreview(hp);
+    else if (!(cached && cached.people)) busy(true, 'Loading the family tree…');
     load().finally(function () { busy(false); });
   }
 
@@ -735,7 +856,11 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     if (S.tab === 'people') renderPeople();
     if (S.tab === 'stats') renderStats();
     if (S.tab === 'memories') renderMemories();
-    if (!fromCache && !S.loadedOnce) { S.loadedOnce = true; if (!LANG) openLangSheet(true); else handleHash(); }
+    if (!fromCache && !S.loadedOnce) {
+      S.loadedOnce = true;
+      if (!S.hashDone) handleHash();
+      if (!LANG && !hashParams().p && !location.hash.match(/^#m=/)) openLangSheet(true);
+    }
   }
 
   function setBadge(sel, n) { var b = $(sel); b.textContent = n; show(b, n > 0); }
@@ -820,8 +945,23 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     renderChart(false);
   }
 
+  /** Load the drawing libraries only when the full tree is needed (keeps the first screen fast on phones). */
+  function loadChartLibs() {
+    if (window.f3) return Promise.resolve();
+    if (S.libsP) return S.libsP;
+    var add = function (src) { return new Promise(function (ok, bad) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = bad; document.head.appendChild(s); }); };
+    S.libsP = add('https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js')
+      .then(function () { return add('https://cdn.jsdelivr.net/npm/family-chart@0.9.0/dist/family-chart.min.js'); })
+      .catch(function (e) { S.libsP = null; throw e; });
+    return S.libsP;
+  }
   function renderChart(resetMain) {
     var cont = $('#FamilyChart');
+    if (!window.f3) {
+      cont.innerHTML = '<div class="empty">Loading the tree…</div>';
+      loadChartLibs().then(function () { if (!window.f3) throw new Error('no f3'); renderChart(resetMain); }).catch(function () { cont.innerHTML = '<div class="empty">The tree drawing could not load. Check your internet, or use the Family view.</div>'; });
+      return;
+    }
     if (!S.data.people.length) {
       S.chart = null;
       cont.innerHTML = '<div class="empty">No one is in the tree yet.<br><br>Tap <b>＋</b> to add the oldest ancestor you know, then add their children.</div>';
@@ -947,12 +1087,14 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   }
 
   /* ------------------------------ sheet (modal) ------------------------------ */
+  function runSheetHook() { if (S.sheetHook) { var h = S.sheetHook; S.sheetHook = null; h(); } } // quick add: send unsent details when the sheet is closed or replaced
   function openSheet(html) {
+    runSheetHook();
     $('#sheetContent').innerHTML = html;
     show('#sheet', true);
     $('.sheet-body').scrollTop = 0;
   }
-  function closeSheet() { show('#sheet', false); $('#sheetContent').innerHTML = ''; if (/^#[pm]=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); }
+  function closeSheet() { runSheetHook(); show('#sheet', false); $('#sheetContent').innerHTML = ''; if (/^#[pm]=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); }
 
   /* ------------------------------ person details ------------------------------ */
   function personLink(id, extra) {
@@ -977,6 +1119,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     if (p.email) kv.push(['Email', '<a href="mailto:' + esc(p.email) + '">' + esc(p.email) + '</a>', true]);
     if (p.notes) kv.push(['Notes', p.notes]);
     if (kv.length) html += '<div class="kv">' + kv.map(function (r) { return '<div class="k">' + esc(r[0]) + '</div><div>' + (r[2] ? r[1] : esc(r[1])) + '</div>'; }).join('') + '</div>';
+    html += completeBox(id, 'data-act');
 
     // Parents
     html += '<div class="rel-block"><h4>Parents</h4>';
@@ -1057,6 +1200,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       if (!a) return;
       var act = a.getAttribute('data-act');
       if (act === 'center') { closeSheet(); focusTree(id); }
+      if (act === 'complete') openComplete(id, a.getAttribute('data-k'));
       if (act === 'memory') openMemoryForm({ about: id, kind: 'memory' });
       if (act === 'tribute') openMemoryForm({ about: id, kind: 'tribute' });
       if (act === 'edit') openForm('edit', { person: p });
@@ -1069,7 +1213,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         var spP = S.byId[sp];
         if (p.gender === 'female') { pre.mother_id = id; if (spP) pre.father_id = sp; }
         else { pre.father_id = id; if (spP) pre.mother_id = sp; }
-        openForm('add', { prefill: pre, title: 'Add a child of ' + p.name + (spP ? ' and ' + spP.name : '') });
+        openQuickAdd({ prefill: pre, rel: 'child', of: id, title: 'Add a child of ' + p.name + (spP ? ' and ' + spP.name : '') });
       }
       if (act === 'addparent') addParent(p, a.getAttribute('data-g'));
       if (act === 'share') sharePerson(p);
@@ -1092,7 +1236,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       '<div class="rel-block" style="margin-top:14px"><div class="muted small">Not in the tree yet?</div><div class="actions"><button class="btn light" id="mNew">＋ Add a new person as spouse</button></div></div>');
     var exclude = [p.id].concat((S.unionsOf[p.id] || []).map(function (x) { return x.spouseId; }));
     var pick = personPicker($('#mSpouseHost'), { placeholder: 'Search by name…', includePending: true, exclude: exclude });
-    $('#mNew').onclick = function () { openForm('add', { prefill: { spouse_id: p.id, gender: spouseGender }, title: 'Add a spouse of ' + p.name }); };
+    $('#mNew').onclick = function () { openQuickAdd({ prefill: { spouse_id: p.id, gender: spouseGender }, title: 'Add a spouse of ' + p.name }); };
     $('#mLink').onclick = function () {
       var sid = pick.get(), err = $('#mErr');
       if (!sid) { err.textContent = 'Search and pick the spouse first, or add a new person below.'; return; }
@@ -1136,7 +1280,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     if (spouses.length === 1) { chosen = spouses[0]; markPick(); }
     $('#mpNew').onclick = function () {
       var pre = { gender: role === 'mother' ? 'female' : 'male', spouse_id: parentId, child_ids: childIds };
-      openForm('add', { prefill: pre, title: 'Add the ' + role + ' of ' + names });
+      openQuickAdd({ prefill: pre, title: 'Add the ' + role + ' of ' + names });
     };
     $('#mpSave').onclick = function () {
       var err = $('#mpErr');
@@ -1185,16 +1329,50 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     return { full: full, half: half };
   }
 
+  /** Share a profile: WhatsApp first, plus "ask the family to fill what is missing" (the link opens the questions directly). */
   function sharePerson(p) {
-    var url = location.origin + location.pathname + '#p=' + encodeURIComponent(p.id);
-    var text = p.name + ' in our family tree';
-    if (navigator.share) { navigator.share({ title: text, url: url }).catch(function () { /* cancelled */ }); return; }
-    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { toast('Link copied. Paste it in WhatsApp.'); }, function () { prompt('Copy this link:', url); });
+    var miss = missingOf(p), url = siteUrl(p.id);
+    var text = '🌳 ' + p.name + (relDesc(p) ? ' (' + relDesc(p) + ')' : '') + ' in our family tree. See the family, photos and memories:\n' + url;
+    openSheet('<h2 style="margin:0 36px 4px 0"><span>Share</span> <span class="no-tr">' + esc(p.name) + '</span></h2>' +
+      '<p class="muted small">The link opens this profile straight away. No login needed.</p><div class="qa-grid one">' +
+      '<button type="button" class="qa-choice wa" data-sh="wa"><span class="qa-ico">📲</span><span>Share on WhatsApp</span></button>' +
+      (miss.length ? '<button type="button" class="qa-choice wa" data-sh="ask"><span class="qa-ico">🧩</span><span><span>Ask the family to fill the missing details</span><br><span class="small muted">' + esc(miss.map(function (k) { return trText(MISS_LABEL[k]); }).join(' · ')) + '</span></span></button>' : '') +
+      (navigator.share ? '<button type="button" class="qa-choice" data-sh="more"><span class="qa-ico">↗</span><span>Other apps</span></button>' : '') +
+      '<button type="button" class="qa-choice" data-sh="copy"><span class="qa-ico">🔗</span><span>Copy link</span></button></div>');
+    $('#sheetContent').onclick = function (e) {
+      var b = e.target.closest('[data-sh]'); if (!b) return;
+      var k = b.getAttribute('data-sh');
+      if (k === 'wa') waShare(text);
+      if (k === 'ask') waShare(askText(p.id));
+      if (k === 'more') navigator.share({ title: p.name, text: text }).catch(function () { /* cancelled */ });
+      if (k === 'copy') (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { toast('Link copied. Paste it in WhatsApp.'); }, function () { prompt('Copy this link:', url); });
+    };
   }
 
+
+  /** #p=ID&n=Name&r=son of X&l=ml&ask=1 : the link itself carries a preview, so it opens instantly. */
+  function hashParams() {
+    var o = {}, hs = location.hash.replace(/^#/, '');
+    hs.split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) { try { o[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' ')); } catch (e) { /* bad link */ } } });
+    return o;
+  }
+  function sharePreview(hp) {
+    if (!hp.n) { busy(true, 'Opening…'); return; }
+    openSheet('<div class="sprev"><div class="av big">' + esc(hp.n.trim().charAt(0).toUpperCase()) + '</div><h2 class="no-tr">' + esc(hp.n) + '</h2>' +
+      (hp.r ? '<div class="muted no-tr">' + esc(hp.r) + '</div>' : '') +
+      (hp.ask ? '<div class="helpcard" style="text-align:left"><b>🧩 <span>The family is asking for your help</span></b><div class="small muted">Some details about this person are missing. The questions will open in a moment.</div></div>' : '') +
+      '<div class="spin"></div><div class="small muted">Opening the family tree…</div></div>');
+  }
   function handleHash() {
-    var m = location.hash.match(/^#p=([^&]+)/);
-    if (m) { var id = decodeURIComponent(m[1]); if (S.byId[id]) { focusTree(id); openPerson(id); } }
+    var hp = hashParams();
+    if (hp.p) {
+      var id = hp.p;
+      if (S.byId[id]) {
+        if (S.view !== 'family' || window.innerWidth >= 760) focusTree(id); else { S.mainId = id; renderFamilyNav(); }
+        if (hp.ask && missingOf(S.byId[id]).length) openComplete(id); else openPerson(id);
+      } else if (S.pendingById && S.pendingById[id]) { closeSheet(); toast('This person is waiting for the admin to approve them.'); }
+      else if ($('.sprev')) { closeSheet(); toast('This person is not in the tree (any more).', true); }
+    }
     var mm = location.hash.match(/^#m=([^&]+)/);
     if (mm) { var mid = decodeURIComponent(mm[1]); switchTab('memories'); if (S.memById[mid]) openMemory(mid); else toast('This memory is not available (it may still be waiting for approval).', true); }
   }
@@ -1441,6 +1619,535 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     };
   }
 
+  /* ------------------------------ quick add (few taps) ------------------------------ */
+  // Step 1: just the name (+ son/daughter when needed). The person is saved at once.
+  // Step 2: optional one-question cards (alive?, birth year, photo, place, ...), each skippable.
+  // The answers go into the SAME request (amendRequest), so the admin still approves one item per person.
+  // The old long form stays available through "Fill all details in one form".
+  var QA_DATE_RE = /^\d{4}([-/.]\d{1,2}([-/.]\d{1,2})?)?$|^(abt|about|c\.?|circa|before|after)?\s*\d{4}$/i;
+  function nameSpan(id) { return '<b class="no-tr">' + esc(personName(id) || pname(id)) + '</b>'; }
+  function qaWho() {
+    if (S.me && S.me.isAdmin) { var a = savedSubmitter(); return { name: a.name || 'Admin', phone: a.phone || '-' }; }
+    var s = savedSubmitter(); return { name: s.name || '', phone: s.phone || '' };
+  }
+
+  /** "＋" button with no context: first ask "related to whom, and how?" */
+  function openAddChooser() {
+    var me = mePerson(), meId = me.id && S.byId[me.id] ? me.id : '';
+    var anchor = S.view === 'family' && S.byId[S.mainId] && S.mainId !== meId ? S.mainId : '';
+    openSheet('<h2 style="margin:0 36px 4px 0">Add a person</h2>' +
+      '<p class="muted small">Who is the new person related to? Pick someone already in the tree.</p>' +
+      '<div class="qa-quick">' +
+        (meId ? '<button type="button" class="qa-pchip" data-qa-anchor="' + esc(meId) + '">🙋 <span>Me</span> · ' + nameSpan(meId) + '</button>' : '') +
+        (anchor ? '<button type="button" class="qa-pchip" data-qa-anchor="' + esc(anchor) + '">👤 ' + nameSpan(anchor) + '</button>' : '') +
+      '</div>' +
+      '<div id="qaAnchorHost"></div>' +
+      '<div id="qaRelHost"></div>' +
+      '<div class="qa-alt"><button type="button" class="link small" data-qa-norel>Not related to anyone in the tree yet</button></div>');
+    var pick = personPicker($('#qaAnchorHost'), { placeholder: 'Search by name…', includePending: false, onChange: function (v) { if (v) showRel(v); } });
+    function showRel(id) {
+      var p = S.byId[id]; if (!p) return;
+      $$('.qa-pchip').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-qa-anchor') === id); });
+      var rows = [
+        ['son', '👦', 'Son'], ['daughter', '👧', 'Daughter'],
+        [p.gender === 'female' ? 'husband' : 'wife', '💍', p.gender === 'female' ? 'Husband' : 'Wife']
+      ];
+      if (!S.byId[p.father_id]) rows.push(['father', '👨', 'Father']);
+      if (!S.byId[p.mother_id]) rows.push(['mother', '👩', 'Mother']);
+      rows.push(['brother', '🧑', 'Brother'], ['sister', '👩', 'Sister']);
+      $('#qaRelHost').innerHTML = '<div class="qa-q"><span>How is the new person related to</span> ' + nameSpan(id) + '?</div>' +
+        '<div class="qa-grid">' + rows.map(function (r) { return '<button type="button" class="qa-choice" data-qa-rel="' + r[0] + '" data-id="' + esc(id) + '"><span class="qa-ico">' + r[1] + '</span><span>' + r[2] + '</span></button>'; }).join('') + '</div>';
+      var h = $('#qaRelHost'); if (h) h.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+    $('#sheetContent').onclick = function (e) {
+      var a = e.target.closest('[data-qa-anchor]');
+      if (a) { pick.set(''); showRel(a.getAttribute('data-qa-anchor')); return; }
+      if (e.target.closest('[data-qa-norel]')) { openQuickAdd({ title: 'Add a person' }); return; }
+      var r = e.target.closest('[data-qa-rel]'); if (!r) return;
+      var id = r.getAttribute('data-id'), rel = r.getAttribute('data-qa-rel'), p = S.byId[id];
+      if (rel === 'son' || rel === 'daughter') { addChildOf(p, '', rel === 'son' ? 'male' : 'female'); return; }
+      if (rel === 'wife' || rel === 'husband') { openQuickAdd({ prefill: { spouse_id: id, gender: rel === 'wife' ? 'female' : 'male' }, title: 'Add a spouse of ' + p.name }); return; }
+      if (rel === 'father' || rel === 'mother') { addParent(p, rel === 'father' ? 'male' : 'female'); return; }
+      if (rel === 'brother' || rel === 'sister') addSibling(p, rel === 'brother' ? 'male' : 'female');
+    };
+  }
+
+  /** Add a child of p (optionally with spouse sp). gender may be preset. */
+  function addChildOf(p, sp, gender) {
+    var pre = { gender: gender || '' }, spP = S.byId[sp];
+    if (!sp && (S.unionsOf[p.id] || []).length === 1) { sp = S.unionsOf[p.id][0].spouseId; spP = S.byId[sp]; }
+    if (p.gender === 'female') { pre.mother_id = p.id; if (spP) pre.father_id = sp; } else { pre.father_id = p.id; if (spP) pre.mother_id = sp; }
+    openQuickAdd({ prefill: pre, rel: 'child', of: p.id, title: 'Add a child of ' + p.name + (spP ? ' and ' + spP.name : '') });
+  }
+
+  function openQuickAdd(opts) {
+    opts = opts || {};
+    var pre = opts.prefill || {};
+    var admin = !!(S.me && S.me.isAdmin);
+    var childIds = ((pre.child_ids && pre.child_ids.length) ? pre.child_ids : (pre.child_id ? [pre.child_id] : [])).filter(function (c) { return S.byId[c]; });
+    var kind = opts.rel || (childIds.length ? 'parent' : pre.spouse_id ? 'spouse' : (pre.father_id || pre.mother_id) ? 'child' : 'none');
+    var st = { gender: pre.gender || '', father: pre.father_id || '', mother: pre.mother_id || '', otherPicked: false };
+    // child of someone with marriages: ask which marriage (the other parent), one tap
+    var anchorId = kind === 'child' ? (opts.of || (S.byId[pre.father_id] ? pre.father_id : pre.mother_id)) : '';
+    var anchor = S.byId[anchorId];
+    var anchorIsMother = anchor && anchor.gender === 'female';
+    var otherKey = anchorIsMother ? 'father' : 'mother';
+    var spouses = anchor ? (S.unionsOf[anchorId] || []).map(function (x) { return x.spouseId; }).filter(function (s) { return S.byId[s]; }) : [];
+    if (anchor && st[otherKey]) st.otherPicked = true;
+    if (anchor && !st[otherKey] && spouses.length === 1) { st[otherKey] = spouses[0]; st.otherPicked = true; }
+    if (anchor && !spouses.length) st.otherPicked = true;
+
+    var gLabels = kind === 'child' ? [['male', '👦', 'Son'], ['female', '👧', 'Daughter']]
+      : kind === 'sibling' ? [['male', '🧑', 'Brother'], ['female', '👩', 'Sister']]
+      : [['male', '👨', 'Male'], ['female', '👩', 'Female']];
+    var needGender = !(pre.gender && (kind === 'spouse' || kind === 'parent'));
+    var who = qaWho(), askWho = !admin && !(who.name && who.phone);
+
+    var html = '<h2 style="margin:0 36px 4px 0">' + esc(opts.title || 'Add a person') + '</h2>' +
+      '<p class="muted small">' + (admin ? 'You are the admin: your changes are saved to the tree immediately.' : 'Only the name is needed now. You can add more details in the next steps.') + '</p>' +
+      '<form id="qaf" novalidate autocomplete="off">' +
+      '<label class="qa-lbl">Full name</label>' +
+      '<input name="name" class="qa-big" placeholder="Type the name" autocapitalize="words" enterkeyhint="go" value="' + esc(pre.name || '') + '">' +
+      '<div id="dupBox"></div>' +
+      (needGender ? '<div class="qa-seg" role="radiogroup">' + gLabels.map(function (g) {
+        return '<button type="button" class="qa-choice' + (st.gender === g[0] ? ' on' : '') + '" data-qa-g="' + g[0] + '"><span class="qa-ico">' + g[1] + '</span><span>' + g[2] + '</span></button>'; }).join('') + '</div>' : '') +
+      (anchor && spouses.length ? '<div class="qa-q small"><span>' + (otherKey === 'mother' ? 'Who is the mother?' : 'Who is the father?') + '</span></div><div class="qa-quick">' +
+        spouses.map(function (s) { return '<button type="button" class="qa-pchip' + (st[otherKey] === s ? ' on' : '') + '" data-qa-other="' + esc(s) + '">💍 ' + nameSpan(s) + '</button>'; }).join('') +
+        '<button type="button" class="qa-pchip' + (st.otherPicked && !st[otherKey] ? ' on' : '') + '" data-qa-other="">Not known</button></div>' : '') +
+      (admin ? '' : askWho
+        ? '<div class="qa-who"><div class="small"><b>About you</b> <span class="muted">(asked only once)</span></div><div class="grid2">' +
+          '<div><label>Your name *</label><input name="sub_name" autocomplete="name" value="' + esc(who.name) + '"></div>' +
+          '<div><label>Your phone *</label><input name="sub_phone" type="tel" autocomplete="tel" value="' + esc(who.phone) + '"></div></div></div>'
+        : '<div class="qa-who small muted"><span>Sending as</span> <b class="no-tr">' + esc(who.name) + '</b> · <button type="button" class="link small" data-qa-chwho>Change</button></div>') +
+      '<div id="formErr" class="error small"></div>' +
+      '<button class="btn ok qa-main" type="submit">' + (admin ? '✓ Add to the tree' : '✓ Add and send') + '</button>' +
+      '<div class="qa-alt"><button type="button" class="link small" data-qa-full>Fill all details in one form instead</button></div>' +
+      '</form>';
+    openSheet(html);
+    var form = $('#qaf');
+    setTimeout(function () { if (form.isConnected && !form.name.value) form.name.focus(); }, 80);
+
+    // ---- duplicate guard (same as the full form: "Is this X, son of Y? Edit it?") ----
+    var dupState = { list: [], answered: false };
+    var dupCheck = debounce(function () {
+      if (!form.isConnected) return;
+      var name = form.name.value.trim();
+      if (name.length < 3) { dupState.list = []; $('#dupBox').innerHTML = ''; return; }
+      api('checkDuplicates', { candidate: { name: name, gender: st.gender, father_id: st.father, mother_id: st.mother }, excludeId: '' }).then(function (list) {
+        dupState.list = list; dupState.answered = false; renderDup();
+      }).catch(function () { /* best-effort */ });
+    }, 600);
+    function childOf(d) {
+      var g = d.gender || (S.byId[d.id] && S.byId[d.id].gender);
+      var rel = g === 'female' ? 'daughter' : g === 'male' ? 'son' : 'child';
+      var par = d.father_id ? pname(d.father_id) : d.mother_id ? pname(d.mother_id) : '';
+      return par ? rel + ' of ' + par : '';
+    }
+    function renderDup() {
+      if (!form.isConnected || !$('#dupBox')) return;
+      var list = dupState.list;
+      if (!list.length) { $('#dupBox').innerHTML = ''; return; }
+      if (dupState.answered) { $('#dupBox').innerHTML = '<div class="okbox">OK, this will be sent as a new, different person.</div>'; return; }
+      $('#dupBox').innerHTML = '<div class="warnbox"><b>This name may already be recorded.</b>' + list.map(function (d) {
+        var w = esc(d.name) + (childOf(d) ? ', <b>' + esc(childOf(d)) + '</b>' : '') + (d.birth_year ? ' (born ' + esc(d.birth_year) + ')' : '');
+        return '<div class="marriage" style="color:var(--text)"><div>Is this ' + w + '?</div>' +
+          (d.pending ? '<div class="small muted">Someone already sent this person. It is waiting for the admin to approve.</div>' : '') +
+          '<div class="actions" style="margin-top:6px">' +
+          (d.pending ? '<button type="button" class="btn small ok" data-dup-yes-pending="' + esc(d.id) + '">' + (opts.onPickExisting ? 'Yes, that is me' : 'Yes, it is already sent') + '</button>'
+                     : '<button type="button" class="btn small ok" data-dup-yes="' + esc(d.id) + '">' + (opts.onPickExisting ? 'Yes, that is me' : 'Yes, already recorded. Edit it') + '</button>') +
+          '</div></div>';
+      }).join('') + '<div class="actions"><button type="button" class="btn small light" data-dup-no>No, this is a different person</button></div></div>';
+    }
+    form.name.addEventListener('input', dupCheck);
+
+    $('#sheetContent').onclick = function (e) {
+      var g = e.target.closest('[data-qa-g]');
+      if (g) { st.gender = g.getAttribute('data-qa-g'); $$('[data-qa-g]').forEach(function (b) { b.classList.toggle('on', b === g); }); dupCheck(); return; }
+      var o = e.target.closest('[data-qa-other]');
+      if (o) { st[otherKey] = o.getAttribute('data-qa-other'); st.otherPicked = true; $$('[data-qa-other]').forEach(function (b) { b.classList.toggle('on', b === o); }); dupCheck(); return; }
+      if (e.target.closest('[data-qa-chwho]')) {
+        var box = e.target.closest('.qa-who');
+        box.outerHTML = '<div class="qa-who"><div class="grid2"><div><label>Your name *</label><input name="sub_name" autocomplete="name" value="' + esc(who.name) + '"></div>' +
+          '<div><label>Your phone *</label><input name="sub_phone" type="tel" autocomplete="tel" value="' + esc(who.phone) + '"></div></div></div>';
+        return;
+      }
+      if (e.target.closest('[data-qa-full]')) {
+        var p2 = {}; Object.keys(pre).forEach(function (k) { p2[k] = pre[k]; });
+        p2.name = form.name.value.trim(); p2.gender = st.gender; p2.father_id = st.father; p2.mother_id = st.mother;
+        openForm('add', { prefill: p2, title: opts.title, onPickExisting: opts.onPickExisting, onDone: opts.onDone, full: true });
+        return;
+      }
+      var y = e.target.closest('[data-dup-yes]');
+      if (y) {
+        var existing = S.byId[y.getAttribute('data-dup-yes')];
+        if (existing && opts.onPickExisting) { opts.onPickExisting(existing.id); return; }
+        if (!existing) return;
+        var alreadyLinked = kind === 'child' && ((st.father && existing.father_id === st.father) || (st.mother && existing.mother_id === st.mother)) && !childIds.length && !pre.spouse_id;
+        if (alreadyLinked) { toast(existing.name + ' is already in the tree.'); openPerson(existing.id); return; }
+        var carry = { spouse_id: pre.spouse_id || '', father_id: st.father || '', mother_id: st.mother || '', child_id: pre.child_id || '', child_ids: pre.child_ids || [] };
+        var what = childIds.length ? ' and link them as parent' : pre.spouse_id ? ' and link the marriage' : (st.father || st.mother) ? ' and link the parents' : '';
+        toast(existing.name + ' is already in the tree. Check the details' + what + ', then send.');
+        openForm('edit', { person: existing, prefill: carry, title: 'Update ' + existing.name + what });
+        return;
+      }
+      var yp = e.target.closest('[data-dup-yes-pending]');
+      if (yp && opts.onPickExisting) { opts.onPickExisting(yp.getAttribute('data-dup-yes-pending')); return; }
+      if (yp) { closeSheet(); toast('No need to send it again. It will appear once the admin approves it.'); return; }
+      if (e.target.closest('[data-dup-no]')) { dupState.answered = true; renderDup(); return; }
+      var op = e.target.closest('[data-open]');
+      if (op) { if (confirm('Leave this form and open ' + op.textContent + '?')) openPerson(op.getAttribute('data-open')); }
+    };
+
+    form.onsubmit = function (e) {
+      e.preventDefault();
+      var err = $('#formErr'); err.textContent = '';
+      var name = form.name.value.trim();
+      if (!name) { err.textContent = 'Please enter the full name.'; form.name.focus(); return; }
+      if (!st.gender) { err.textContent = kind === 'child' ? 'Tap son or daughter.' : kind === 'sibling' ? 'Tap brother or sister.' : 'Please choose male or female.'; return; }
+      if (anchor && !st.otherPicked) { err.textContent = otherKey === 'mother' ? 'Tap the mother above (or "Not known").' : 'Tap the father above (or "Not known").'; return; }
+      if (dupState.list.length && !dupState.answered) { err.textContent = 'This name may already be in the tree. Please answer the question above first.'; $('#dupBox').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+      if (st.father && st.father === st.mother) { err.textContent = 'Father and mother cannot be the same person.'; return; }
+      if (form.sub_name) { who = { name: form.sub_name.value.trim(), phone: form.sub_phone.value.trim() }; }
+      if (admin) who = qaWho();
+      if (!who.name || !who.phone) { err.textContent = 'Please enter your own name and phone (asked only once).'; return; }
+      if (!admin || form.sub_name) localStorage.setItem(SUBMITTER_KEY, JSON.stringify({ name: who.name, phone: who.phone }));
+      var person = { name: name, gender: st.gender, is_living: 'UNKNOWN', father_id: st.father, mother_id: st.mother,
+        father_type: st.father ? 'biological' : '', mother_type: st.mother ? 'biological' : '' };
+      var spouse = pre.spouse_id ? { id: pre.spouse_id, status: 'married', start_date: '' } : null;
+      var sub = { name: who.name, phone: who.phone, relation: '' };
+      busy(true, admin ? 'Saving…' : 'Sending…');
+      api('submitRequest', { request: { type: 'add_person', person: person, spouse: spouse, submitter: sub, photo_data: '' } }).then(function (res) {
+        if (res.id) rememberId(res.id);
+        if (!childIds.length) return res;
+        var parentRef = res.autoApproved ? res.result_id : res.id; // "Add father/mother" also links the child(ren)
+        var chain = Promise.resolve();
+        childIds.forEach(function (c) {
+          chain = chain.then(function () {
+            var link = {}; link[st.gender === 'female' ? 'mother_id' : 'father_id'] = parentRef;
+            return api('submitRequest', { request: { type: 'edit_person', target_id: c, person: link, submitter: sub } }).then(function (r2) { rememberId(r2.id); });
+          });
+        });
+        return chain.then(function () { return res; });
+      }).then(function (res) {
+        if (res.autoApproved) toast('Saved to the tree.');
+        else if (res.warning) toast('Saved, but kept for review: ' + res.warning, true);
+        else toast('Sent! The admin will review it. Track it under "Mine".');
+        load();
+        if (opts.onDone && opts.skipDetails) { closeSheet(); opts.onDone(res, name); return; }
+        openEnrich({ ref: res.autoApproved ? res.result_id : res.id, pending: !res.autoApproved, name: name, gender: st.gender,
+          kind: kind, who: sub, opts: opts, again: { prefill: { father_id: st.father, mother_id: st.mother, spouse_id: pre.spouse_id, gender: '' } }, res: res });
+      }).catch(function (e2) { err.textContent = e2.message; }).finally(function () { busy(false); });
+    };
+  }
+
+  /** Optional details, one question at a time. Everything is skippable; answers are sent once at the end (or when closed). */
+  function openEnrich(E) {
+    E.ans = {}; E.photo = ''; E.sent = false; E.i = 0;
+    E.again = E.again || { prefill: {} }; E.opts = E.opts || {};
+    var complete = E.mode === 'complete';
+    var steps = function () {
+      var l = [];
+      var base = E.only || ['living', 'birth', 'photo', 'place', 'alt'];
+      base.forEach(function (s) { l.push(s); if (s === 'living' && E.ans.is_living === 'NO') l.push('death'); });
+      if (!E.only && E.ans.is_living === 'YES') l.push('phone');
+      if (E.needWho) l.push('who'); // asked last, only once: answering first feels easier
+      return l;
+    };
+    function send() {
+      if (E.sent) return Promise.resolve();
+      E.sent = true;
+      var person = {}; Object.keys(E.ans).forEach(function (k) { if (E.ans[k] && !(k === 'is_living' && E.ans[k] === 'UNKNOWN')) person[k] = E.ans[k]; });
+      if (!Object.keys(person).length && !E.photo) return Promise.resolve();
+      if (!E.who || !E.who.name || !E.who.phone) { toast('Not sent: your name and phone are needed.', true); return Promise.resolve(); }
+      var call = E.pending
+        ? api('amendRequest', { requestId: E.ref, person: person, photo_data: E.photo, submitter: E.who })
+        : api('submitRequest', { request: { type: 'edit_person', target_id: E.ref, person: person, photo_data: E.photo, submitter: E.who } });
+      return call.then(function (r) {
+        if (r && r.id && r.id !== E.ref) rememberId(r.id);
+        toast(!E.pending && !(r && r.autoApproved) ? 'Sent! The admin will review it. Track it under "Mine".' : 'Details saved.');
+        return load();
+      }).catch(function (e) {
+        var m = String(e.message || e);
+        toast(/Unknown action/.test(m) ? 'The details could not be added yet (the Apps Script needs its latest update). Add them later with "Suggest a correction".' : m, true);
+      });
+    }
+    S.sheetHook = function () { send().then(function () { if (E.opts.onDone) E.opts.onDone(E.res, E.name); }); };
+    function hasAnswers() { return !!E.photo || Object.keys(E.ans).some(function (k) { return E.ans[k] && !(k === 'is_living' && E.ans[k] === 'UNKNOWN'); }); }
+    function finish() {
+      if (E.needWho && !(E.who && E.who.name && E.who.phone) && hasAnswers() && steps()[E.i] !== 'who') { E.i = steps().indexOf('who'); render('who'); return; }
+      S.sheetHook = null;
+      if (complete) { S.skipAsk = S.skipAsk || {}; S.skipAsk[E.ref] = 1; }
+      busy(true, 'Saving…');
+      send().finally(function () {
+        busy(false);
+        if (E.opts.onDone) { var cb = E.opts.onDone; closeSheet(); cb(E.res, E.name); return; } // e.g. "add me": go straight back
+        render('done');
+      });
+    }
+    function next() {
+      E.i++; var l = steps();
+      if (l[E.i] === 'who' && !hasAnswers()) { finish(); return; } // nothing answered: no need to ask who you are
+      if (E.i >= l.length) finish(); else render(l[E.i]);
+    }
+    function head(stepName) {
+      var l = steps(), n = l.indexOf(stepName) + 1;
+      return (complete ? '<div class="qa-done">🧩 <span>Help complete the profile of</span> <b class="no-tr">' + esc(E.name) + '</b></div>'
+        : '<div class="qa-done">✓ <b class="no-tr">' + esc(E.name) + '</b> <span>' + (E.pending ? 'sent for approval' : 'added to the tree') + '</span></div>') +
+        '<div class="qa-prog"><span>' + esc((complete ? 'Question ' : 'Optional detail ') + n + ' of ' + l.length) + '</span><i style="width:' + Math.round(n * 100 / l.length) + '%"></i></div>';
+    }
+    var nm = '<b class="no-tr">' + esc(E.name) + '</b>';
+    var foot = '<div class="qa-foot"><button type="button" class="btn light" data-qa-skip>Skip</button><button type="button" class="btn ok" data-qa-next>Next ›</button></div>' +
+      '<div class="qa-alt"><button type="button" class="link small" data-qa-finish>That is all for now</button></div>';
+    var footChoice = '<div class="qa-alt"><button type="button" class="link small" data-qa-skip>Skip</button> · <button type="button" class="link small" data-qa-finish>That is all for now</button></div>';
+    function places() {
+      var seen = {}, out = [];
+      var near = [E.again.prefill.father_id, E.again.prefill.mother_id, E.again.prefill.spouse_id, E.opts.of].concat(((E.opts.prefill || {}).child_ids || []).concat((E.opts.prefill || {}).child_id || []));
+      near.forEach(function (id) { var p = S.byId[id]; if (p && p.place && !seen[p.place]) { seen[p.place] = 1; out.push(p.place); } });
+      var cnt = {}; S.data.people.forEach(function (p) { if (p.place) cnt[p.place] = (cnt[p.place] || 0) + 1; });
+      Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; }).forEach(function (pl) { if (!seen[pl] && out.length < 5) { seen[pl] = 1; out.push(pl); } });
+      return out.slice(0, 5);
+    }
+    function render(step) {
+      var sc = $('#sheetContent'); if (!sc) return;
+      var h = '';
+      if (step === 'who') {
+        h = head(step) + '<div class="qa-q big">Who is answering?</div><p class="muted small">Asked only once. The admin may call you to confirm.</p>' +
+          '<label>Your name *</label><input class="qa-big" id="qaWhoName" autocomplete="name" value="' + esc(E.who.name || '') + '">' +
+          '<label>Your phone *</label><input class="qa-big" id="qaWhoPhone" type="tel" autocomplete="tel" value="' + esc(E.who.phone || '') + '"><div id="qaErr" class="error small"></div>' +
+          '<div class="qa-foot"><span></span><button type="button" class="btn ok" data-qa-next>✓ Send</button></div>';
+      } else if (step === 'living') {
+        h = head(step) + '<div class="qa-q big">' + (E.gender === 'female' ? 'Is she alive?' : 'Is he alive?') + '</div>' +
+          '<div class="qa-grid one">' +
+          '<button type="button" class="qa-choice" data-qa-living="YES"><span class="qa-ico">🙂</span><span>Yes, living</span></button>' +
+          '<button type="button" class="qa-choice" data-qa-living="NO"><span class="qa-ico">🕯️</span><span>Passed away</span></button>' +
+          '<button type="button" class="qa-choice" data-qa-living="UNKNOWN"><span class="qa-ico">🤷</span><span>Not sure</span></button></div>' + footChoice;
+      } else if (step === 'death') {
+        h = head(step) + '<div class="qa-q big">' + (E.gender === 'female' ? 'When did she pass away?' : 'When did he pass away?') + '</div><p class="muted small">Just the year is fine.</p>' +
+          '<input class="qa-big" id="qaIn" inputmode="numeric" placeholder="e.g. 2001" value="' + esc(E.ans.death_date || '') + '"><div id="qaErr" class="error small"></div>' + foot;
+      } else if (step === 'birth') {
+        h = head(step) + '<div class="qa-q big">' + (E.gender === 'female' ? 'When was she born?' : 'When was he born?') + '</div><p class="muted small">Just the year is fine. A guess like "about 1950" is OK too.</p>' +
+          '<input class="qa-big" id="qaIn" inputmode="numeric" placeholder="e.g. 1965" value="' + esc(E.ans.birth_date || '') + '"><div id="qaErr" class="error small"></div>' + foot;
+      } else if (step === 'photo') {
+        h = head(step) + '<div class="qa-q big">Add a photo?</div><p class="muted small">A clear face photo works best. It is resized automatically.</p>' +
+          '<label class="qa-photo"><span id="qaPh">' + (E.photo ? '<img src="' + E.photo + '" alt="">' : '📷') + '</span><span class="btn light">' + (E.photo ? 'Choose another photo' : 'Choose / take photo') + '</span><input id="qaFile" type="file" accept="image/*" hidden></label>' +
+          '<div class="muted small" id="qaPhInfo"></div>' + (E.photo ? foot : footChoice);
+      } else if (step === 'place') {
+        var pl = places();
+        h = head(step) + '<div class="qa-q big">' + (E.gender === 'female' ? 'Where does she live (or where did she live)?' : 'Where does he live (or where did he live)?') + '</div>' +
+          '<input class="qa-big" id="qaIn" placeholder="Town / city" value="' + esc(E.ans.place || '') + '">' +
+          (pl.length ? '<div class="qa-quick">' + pl.map(function (x) { return '<button type="button" class="qa-pchip no-tr" data-qa-place="' + esc(x) + '">📍 ' + esc(x) + '</button>'; }).join('') + '</div>' : '') + foot;
+      } else if (step === 'alt') {
+        h = head(step) + '<div class="qa-q big">Name in your language</div><p class="muted small">For example in Malayalam, Hindi or Kannada letters. Shown to people who read in that language.</p>' +
+          '<input class="qa-big" id="qaIn" value="' + esc(E.ans.alt_name || '') + '">' + foot;
+      } else if (step === 'phone') {
+        h = head(step) + '<div class="qa-q big">' + (E.gender === 'female' ? 'Her phone number?' : 'His phone number?') + '</div><p class="muted small">Optional. Everyone in the family can see it.</p>' +
+          '<input class="qa-big" id="qaIn" type="tel" inputmode="tel" value="' + esc(E.ans.phone || '') + '">' + foot;
+      } else if (step === 'done' && complete) {
+        var nxt = nextToComplete(E.ref);
+        h = '<div class="qa-final"><div class="qa-big-ico">🙏</div><div class="qa-q big">Thank you!</div>' +
+          '<p class="muted small">' + (S.me && S.me.isAdmin ? 'Saved to the tree.' : 'The admin will check it, then it appears in the tree.') + '</p>' +
+          '<div class="qa-grid one">' +
+          (nxt ? '<button type="button" class="qa-choice" data-qa-nextp="' + esc(nxt) + '"><span class="qa-ico">🧩</span><span><span>Help with</span> <b class="no-tr">' + esc(S.byId[nxt].name) + '</b></span></button>' : '') +
+          '<button type="button" class="qa-choice wa" data-qa-wa><span class="qa-ico">📲</span><span>Ask the family on WhatsApp</span></button>' +
+          '<button type="button" class="qa-choice" data-qa-close><span class="qa-ico">✓</span><span>Done</span></button></div></div>';
+      } else if (step === 'done') {
+        var again = E.kind === 'child' ? 'Add another child' : E.kind === 'sibling' ? 'Add another brother / sister' : E.kind === 'none' ? 'Add another person' : '';
+        h = '<div class="qa-final"><div class="qa-big-ico">🎉</div><div class="qa-q big">' + nm + ' <span>' + (E.pending ? 'has been sent to the admin.' : 'is in the family tree.') + '</span></div>' +
+          '<p class="muted small">' + (E.pending ? 'It will appear in the tree once the admin approves it. Track it under "Mine".' : 'You can add or correct details any time from their profile.') + '</p>' +
+          '<div class="qa-grid one">' +
+          (again ? '<button type="button" class="qa-choice" data-qa-again><span class="qa-ico">＋</span><span>' + again + '</span></button>' : '') +
+          '<button type="button" class="qa-choice wa" data-qa-wa><span class="qa-ico">📲</span><span>Tell the family on WhatsApp</span></button>' +
+          (!E.pending && E.opts.onDone == null ? '<button type="button" class="qa-choice" data-qa-open><span class="qa-ico">👤</span><span>Open their profile</span></button>' : '') +
+          '<button type="button" class="qa-choice" data-qa-close><span class="qa-ico">✓</span><span>Done</span></button></div></div>';
+      }
+      sc.innerHTML = h;
+      var sb = $('.sheet-body'); if (sb) sb.scrollTop = 0;
+      var inp = $('#qaIn');
+      if (step === 'who') { var wn = $('#qaWhoName'); setTimeout(function () { if (wn.isConnected && !wn.value) wn.focus(); }, 60); }
+      if (inp) { setTimeout(function () { if (inp.isConnected) inp.focus(); }, 60); inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); save(step, true); } }; }
+      var f = $('#qaFile');
+      if (f) f.onchange = function () {
+        var file = this.files && this.files[0]; this.value = '';
+        if (!file) return;
+        if (!/^image\//.test(file.type)) { $('#qaPhInfo').textContent = 'Please choose an image file.'; return; }
+        $('#qaPhInfo').textContent = 'Preparing photo…';
+        shrinkImage(file, 1600, 0.9).then(cropPhoto).then(function (d) {
+          if (!d) { if ($('#qaPhInfo')) $('#qaPhInfo').textContent = 'Photo not added.'; return; }
+          E.photo = d; next();
+        }).catch(function () { if ($('#qaPhInfo')) $('#qaPhInfo').textContent = 'This photo could not be read. Try another one (JPG or PNG).'; });
+      };
+    }
+    function save(step, advance) {
+      if (step === 'who') {
+        var w = { name: $('#qaWhoName').value.trim(), phone: $('#qaWhoPhone').value.trim(), relation: '' };
+        if (!w.name || !w.phone) { $('#qaErr').textContent = 'Please enter your name and phone.'; return; }
+        E.who = w; localStorage.setItem(SUBMITTER_KEY, JSON.stringify({ name: w.name, phone: w.phone }));
+        if (advance) next(); return;
+      }
+      var inp = $('#qaIn'), v = inp ? inp.value.trim() : '';
+      var key = { death: 'death_date', birth: 'birth_date', place: 'place', alt: 'alt_name', phone: 'phone' }[step];
+      if (key && (key === 'birth_date' || key === 'death_date') && v && !QA_DATE_RE.test(v)) { $('#qaErr').textContent = 'Write the year (1965) or full date (1965-04-23).'; return; }
+      if (key) { if (v) E.ans[key] = v; else delete E.ans[key]; }
+      if (advance) next();
+    }
+    $('#sheetContent').onclick = function (e) {
+      var cur = steps()[E.i];
+      var lv = e.target.closest('[data-qa-living]');
+      if (lv) { E.ans.is_living = lv.getAttribute('data-qa-living'); if (E.ans.is_living !== 'NO') delete E.ans.death_date; next(); return; }
+      var pc = e.target.closest('[data-qa-place]');
+      if (pc) { E.ans.place = pc.getAttribute('data-qa-place'); next(); return; }
+      if (e.target.closest('[data-qa-next]')) { save(cur, true); return; }
+      if (e.target.closest('[data-qa-skip]')) { if (cur !== 'photo' && cur !== 'living') { var key = { death: 'death_date', birth: 'birth_date', place: 'place', alt: 'alt_name', phone: 'phone' }[cur]; if (key) delete E.ans[key]; } next(); return; }
+      if (e.target.closest('[data-qa-finish]')) { if (cur !== 'living' && cur !== 'photo') { var inp = $('#qaIn'), v = inp ? inp.value.trim() : '', k2 = { death: 'death_date', birth: 'birth_date', place: 'place', alt: 'alt_name', phone: 'phone' }[cur]; if (k2 && v && (!/date/.test(k2) || QA_DATE_RE.test(v))) E.ans[k2] = v; } finish(); return; }
+      if (e.target.closest('[data-qa-wa]')) { waShare(complete ? askText(E.ref) : addedText(E)); return; }
+      var np = e.target.closest('[data-qa-nextp]');
+      if (np) { openComplete(np.getAttribute('data-qa-nextp')); return; }
+      if (e.target.closest('[data-qa-again]')) { var o = E.opts; openQuickAdd({ prefill: E.again.prefill, rel: E.kind === 'none' ? '' : E.kind, of: o.of, title: o.title }); return; }
+      if (e.target.closest('[data-qa-open]')) { var id = E.ref; closeSheet(); if (S.byId[id]) { focusTree(id); openPerson(id); } return; }
+      if (e.target.closest('[data-qa-close]')) { var cb = E.opts.onDone; closeSheet(); if (cb) cb(E.res, E.name); }
+    };
+    render(steps()[0]);
+  }
+
+  /* ------------------------------ help complete profiles + WhatsApp ------------------------------ */
+  // Each person shows how complete their profile is, with one-tap questions for what is missing.
+  // Missing facts can also be asked in the family WhatsApp group with a ready-made message and link.
+  function siteUrl(id, ask) {
+    var base = location.origin + location.pathname, p = S.byId[id];
+    if (!id) return base + (LANG && LANG !== 'en' ? '#l=' + LANG : '');
+    return base + '#p=' + encodeURIComponent(id) + (p ? '&n=' + encodeURIComponent(p.name) + (relDesc(p) ? '&r=' + encodeURIComponent(relDesc(p)) : '') : '') +
+      (LANG ? '&l=' + LANG : '') + (ask ? '&ask=1' : '');
+  }
+  function waShare(text) {
+    var url = 'https://wa.me/?text=' + encodeURIComponent(text);
+    var w = window.open(url, '_blank');
+    if (!w) location.href = url;
+  }
+  function relDesc(p) {
+    var par = S.byId[p.father_id] || S.byId[p.mother_id];
+    return par ? (p.gender === 'female' ? 'daughter of ' : 'son of ') + par.name : '';
+  }
+  function missingOf(p) {
+    var m = [];
+    if (p.is_living !== 'YES' && p.is_living !== 'NO' && !p.death_date) m.push('living');
+    if (!p.birth_date) m.push('birth');
+    if (!/^https:\/\//i.test(p.photo_url || '')) m.push('photo');
+    if (!p.place) m.push('place');
+    return m;
+  }
+  function completeness(p) {
+    var miss = missingOf(p), total = 6;
+    var got = 4 - miss.length + (S.byId[p.father_id] ? 1 : 0) + (S.byId[p.mother_id] ? 1 : 0);
+    return { pct: Math.round(got * 100 / total), miss: miss, noFather: !S.byId[p.father_id], noMother: !S.byId[p.mother_id] };
+  }
+  var MISS_LABEL = { living: 'Alive?', birth: 'Birth year', photo: 'Photo', place: 'Place' };
+  function completeBox(id, actAttr) {
+    var p = S.byId[id]; if (!p) return '';
+    var c = completeness(p);
+    if (c.pct >= 100) return '<div class="cbox full"><div class="cbar"><i style="width:100%"></i></div><div class="small"><b>✓ <span>Profile complete</span></b></div></div>';
+    var chips = c.miss.map(function (k) { return '<button type="button" class="cchip" ' + actAttr + '="complete" data-k="' + k + '">＋ ' + MISS_LABEL[k] + '</button>'; });
+    if (c.noFather) chips.push('<button type="button" class="cchip" ' + actAttr + '="' + (actAttr === 'data-act' ? 'addparent" data-g="male' : 'addfather') + '">＋ Father</button>');
+    if (c.noMother) chips.push('<button type="button" class="cchip" ' + actAttr + '="' + (actAttr === 'data-act' ? 'addparent" data-g="female' : 'addmother') + '">＋ Mother</button>');
+    return '<div class="cbox"><div class="chead"><b>' + esc('Profile ' + c.pct + '% complete') + '</b>' +
+      (c.miss.length ? '<button type="button" class="btn small ok" ' + actAttr + '="complete">🧩 <span>Help complete</span></button>' : '') + '</div>' +
+      '<div class="cbar"><i style="width:' + c.pct + '%"></i></div><div class="cchips">' + chips.join('') + '</div></div>';
+  }
+  function openComplete(id, only) {
+    var p = S.byId[id]; if (!p) return;
+    var miss = missingOf(p);
+    if (only && miss.indexOf(only) !== -1) miss = [only].concat(miss.filter(function (k) { return k !== only; }));
+    if (!miss.length) { toast('This profile already has these details.'); openPerson(id); return; }
+    var admin = !!(S.me && S.me.isAdmin), who = qaWho();
+    openSheet('<div></div>');
+    openEnrich({ mode: 'complete', ref: id, pending: false, name: p.name, gender: p.gender, kind: 'complete', only: miss,
+      needWho: !admin && !(who.name && who.phone), who: { name: who.name, phone: who.phone, relation: '' }, opts: {} });
+  }
+  /** The person with the most missing details, close to "me" first (not the one just done). */
+  function nextToComplete(skipId) {
+    var me = mePerson().id, near = {};
+    if (S.byId[me]) [me].concat(parentsOf(me), kidsOf(me), (S.unionsOf[me] || []).map(function (x) { return x.spouseId; })).forEach(function (x) { near[x] = 1; });
+    var best = '', score = 0;
+    S.data.people.forEach(function (p) {
+      if (p.id === skipId || (S.skipAsk || {})[p.id]) return;
+      var n = missingOf(p).length; if (!n) return;
+      var sc = n + (near[p.id] ? 3 : 0) + (S.byId[p.father_id] || S.byId[p.mother_id] ? 0.5 : 0);
+      if (sc > score) { score = sc; best = p.id; }
+    });
+    return best;
+  }
+  function askText(id) {
+    var p = S.byId[id], miss = missingOf(p).map(function (k) { return { living: 'is ' + (p.gender === 'female' ? 'she' : 'he') + ' alive?', birth: 'year of birth', photo: 'a photo', place: 'where ' + (p.gender === 'female' ? 'she lives / lived' : 'he lives / lived') }[k]; });
+    return '🌳 Family tree: can anyone help with ' + p.name + (relDesc(p) ? ' (' + relDesc(p) + ')' : '') + '?\n' +
+      (miss.length ? 'We are missing: ' + miss.join(', ') + '.\n' : '') + 'Tap to add it, it takes 30 seconds (no login needed): ' + siteUrl(id, true);
+  }
+  function addedText(E) {
+    var p = S.byId[E.ref];
+    return '🌳 I just added ' + E.name + (p && relDesc(p) ? ' (' + relDesc(p) + ')' : '') + ' to our family tree.\nSee the tree and add your own family (no login needed): ' + siteUrl(p ? p.id : '');
+  }
+  function inviteText() {
+    return '🌳 ' + (S.data.familyName || 'Our family tree') + ' is online with ' + S.data.people.length + ' family members.\n' +
+      'See where you fit, add your children and parents, and share old photos. It takes a minute and needs no login:\n' + siteUrl('');
+  }
+  /** Home card: one missing fact at a time ("Do you know when X was born?") */
+  function helpCardHtml() {
+    var id = nextToComplete(''); if (!id) return '';
+    var p = S.byId[id], k = missingOf(p)[0];
+    var q = { living: p.gender === 'female' ? 'Is she alive?' : 'Is he alive?', birth: p.gender === 'female' ? 'When was she born?' : 'When was he born?',
+      photo: 'Do you have a photo?', place: p.gender === 'female' ? 'Where does she live (or where did she live)?' : 'Where does he live (or where did he live)?' }[k];
+    return '<div class="helpcard"><div class="hc-top"><span class="hc-ico">🧩</span><div><div class="small muted">Can you help?</div>' +
+      '<div class="hc-q"><b class="no-tr">' + esc(p.name) + '</b>' + (relDesc(p) ? ' <span class="muted small no-tr">(' + esc(relDesc(p)) + ')</span>' : '') + '</div><div>' + q + '</div></div></div>' +
+      '<div class="hc-acts"><button type="button" class="btn small ok" data-help-yes="' + esc(id) + '" data-k="' + k + '">I know ›</button>' +
+      '<button type="button" class="btn small light wa" data-help-wa="' + esc(id) + '">📲 <span>Ask on WhatsApp</span></button>' +
+      '<button type="button" class="btn small ghost" data-help-skip="' + esc(id) + '" aria-label="Another" title="Another">↻</button></div></div>';
+  }
+
+  /* ------------------------------ family pulse: reasons to come back ------------------------------ */
+  // "Since your last visit" (new people, memories, comments), growth goal, top helpers, invite.
+  var SEEN_KEY = 'ft_seen_v1';
+  function seenState() {
+    if (S.seen) return S.seen;
+    var st; try { st = JSON.parse(localStorage.getItem(SEEN_KEY) || '{}'); } catch (e) { st = {}; }
+    var now = Date.now(), cur = st.cur || null;
+    // a new "visit" starts after 1 hour away; what is new is measured from the previous visit
+    if (!cur || now - cur.t > 3600 * 1000) { st.prev = cur; st.cur = { t: now, comments: totalComments() }; localStorage.setItem(SEEN_KEY, JSON.stringify(st)); }
+    S.seen = st; return st;
+  }
+  function totalComments() { return (S.memories || []).reduce(function (a, m) { return a + (m.comment_count || 0); }, 0); }
+  function newSince(t) {
+    var iso = new Date(t).toISOString();
+    return {
+      people: S.data.people.filter(function (p) { return p.created_at && String(p.created_at) > iso; }),
+      mems: (S.memories || []).filter(function (m) { return m.created_at && String(m.created_at) > iso; })
+    };
+  }
+  function nextGoal(n) { var g = [10, 25, 50, 75, 100, 150, 200, 300, 500, 750, 1000]; for (var i = 0; i < g.length; i++) if (n < g[i]) return g[i]; return Math.ceil((n + 1) / 500) * 500; }
+  function pulseHtml() {
+    var n = S.data.people.length, goal = nextGoal(n), prevGoal = [0, 10, 25, 50, 75, 100, 150, 200, 300, 500, 750].filter(function (g) { return g <= n; }).pop() || 0;
+    var st = seenState(), html = '<div class="pulse">';
+    if (st.prev) {
+      var nw = newSince(st.prev.t), nc = Math.max(0, totalComments() - (st.prev.comments || 0));
+      var bits = [];
+      if (nw.people.length) bits.push('<button type="button" class="pbit" data-pulse="people">🆕 <b class="no-tr">' + nw.people.length + '</b> <span>' + (nw.people.length === 1 ? 'new person' : 'new people') + '</span></button>');
+      if (nw.mems.length) bits.push('<button type="button" class="pbit" data-nav-act="memories">📸 <b class="no-tr">' + nw.mems.length + '</b> <span>' + (nw.mems.length === 1 ? 'new memory' : 'new memories') + '</span></button>');
+      if (nc) bits.push('<button type="button" class="pbit" data-nav-act="memories">💬 <b class="no-tr">' + nc + '</b> <span>' + (nc === 1 ? 'new comment' : 'new comments') + '</span></button>');
+      if (bits.length) html += '<div class="ph">✨ <b>Since your last visit</b></div><div class="pbits">' + bits.join('') + '</div>';
+    }
+    var month = new Date(Date.now() - 30 * 864e5).getTime(), m30 = newSince(month);
+    html += '<div class="pgrow"><div><b class="no-tr">👥 ' + n + '</b> <span>family members</span>' +
+      (m30.people.length ? ' · <span class="up no-tr">+' + m30.people.length + '</span> <span class="muted small">this month</span>' : '') + '</div>' +
+      '<div class="small muted"><span>' + esc((goal - n) + ' more to reach ' + goal) + '</span> 🎯</div></div>' +
+      '<div class="cbar"><i style="width:' + Math.max(4, Math.round((n - prevGoal) * 100 / Math.max(1, goal - prevGoal))) + '%"></i></div>';
+    var top = (S.data.topContributors || []).slice(0, 3);
+    if (top.length) html += '<div class="ptop"><span class="small muted">🏆 <span>Top helpers</span></span> ' + top.map(function (t, i) { return '<span class="tchip no-tr">' + ['🥇', '🥈', '🥉'][i] + ' ' + esc(t.name) + ' <b>' + t.count + '</b></span>'; }).join('') + '</div>';
+    return html + '</div>';
+  }
+  function openNewPeople() {
+    var st = seenState(), list = st.prev ? newSince(st.prev.t).people : [];
+    openSheet('<h2 style="margin:0 36px 8px 0">New in the family tree</h2>' + (list.length ? '<ul class="plist">' + list.map(function (p) {
+      return '<li><button type="button" class="link no-tr" data-open="' + esc(p.id) + '">' + esc(p.name) + '</button> <span class="muted small no-tr">' + esc(relDesc(p)) + '</span></li>'; }).join('') + '</ul>' : '<p class="muted">Nothing new.</p>'));
+    $('#sheetContent').onclick = function (e) { var o = e.target.closest('[data-open]'); if (o) openPerson(o.getAttribute('data-open')); };
+  }
+
   /** Resize an image file to fit within max x max pixels and return a JPEG data URL. */
   // ---- Profile photo cropper: round frame, drag to move, pinch / slider to zoom, rotate ----
   // Returns a Promise of a square 480px JPEG data URL (or null if cancelled).
@@ -1637,18 +2344,57 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     var total = ppl.length;
     var deceased = ppl.filter(isDeceased).length;
     var bothParents = ppl.filter(function (p) { return S.byId[p.father_id] && S.byId[p.mother_id]; }).length;
-    var anyParent = ppl.filter(function (p) { return S.byId[p.father_id] || S.byId[p.mother_id]; }).length;
     var gens = {}, maxGen = 0;
     ppl.forEach(function (p) { var g = S.gen[p.id] || 1; gens[g] = (gens[g] || 0) + 1; maxGen = Math.max(maxGen, g); });
     var marriages = S.data.unions.length;
     var multi = ppl.filter(function (p) { return (S.unionsOf[p.id] || []).length > 1; }).length;
     var pct = function (n) { return total ? Math.round(n * 100 / total) : 0; };
-    var tile = function (v, l, bar) { return '<div class="tile"><div class="v">' + esc(v) + '</div><div class="l">' + esc(l) + '</div>' + (bar !== undefined ? '<div class="bar"><i style="width:' + bar + '%"></i></div>' : '') + '</div>'; };
+    var mems = S.memories || [];
+    var avgComplete = total ? Math.round(ppl.reduce(function (a, p) { return a + completeness(p).pct; }, 0) / total) : 0;
+    var month = new Date(Date.now() - 30 * 864e5).toISOString();
+    var newPeople = ppl.filter(function (p) { return p.created_at && String(p.created_at) > month; }).length;
+    var newMems = mems.filter(function (m) { return m.created_at && String(m.created_at) > month; }).length;
+    var goal = nextGoal(total);
+    // hero: one headline number + growth + goal
+    $('#dashHero').innerHTML = '<div class="dhero"><div class="dh-n no-tr">' + total + '</div><div class="dh-l"><b>Family members</b>' +
+      '<div class="small">' + (newPeople ? '<span class="up no-tr">▲ ' + newPeople + '</span> <span>added in the last 30 days</span>' : '<span class="muted">No one added in the last 30 days</span>') + '</div>' +
+      '<div class="small muted"><span>' + esc((goal - total) + ' more to reach ' + goal) + '</span> 🎯</div></div>' +
+      '<button type="button" class="btn ok small" data-dash="add">＋ <span>Add someone</span></button></div>';
+    var tile = function (v, l, bar, extra) { return '<div class="tile"><div class="v">' + esc(v) + '</div><div class="l">' + esc(l) + '</div>' + (extra || '') + (bar !== undefined ? '<div class="bar"><i style="width:' + bar + '%"></i></div>' : '') + '</div>'; };
     $('#statTiles').innerHTML =
-      tile(total, 'People in the tree') + tile(maxGen, 'Generations') + tile(marriages, 'Marriages' + (multi ? ' (' + multi + ' with 2+)' : '')) +
+      tile(maxGen, 'Generations') +
+      tile(marriages, 'Marriages' + (multi ? ' (' + multi + ' with 2+)' : '')) +
+      tile(mems.length, 'Memories shared', undefined, newMems ? '<div class="small up no-tr">▲ ' + newMems + '</div>' : '') +
+      tile(avgComplete + '%', 'Average profile complete', avgComplete) +
       tile(total - deceased, 'Living / unknown') + tile(deceased, 'Deceased') +
-      tile(pct(bothParents) + '%', 'Both parents linked', pct(bothParents)) +
-      tile(S.data.pendingCount, 'Waiting for approval') + tile(S.data.contributorCount, 'Contributors') + tile((S.memories || []).length, 'Memories shared');
+      tile(S.data.pendingCount, 'Waiting for approval') + tile(S.data.contributorCount, 'Contributors');
+    // growth: people added per month, last 6 months (single hue = magnitude)
+    var months = [], now = new Date();
+    for (var i = 5; i >= 0; i--) { var d = new Date(now.getFullYear(), now.getMonth() - i, 1); months.push({ key: d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2), label: d.toLocaleDateString(LANG === 'ml' ? 'ml-IN' : LANG === 'hi' ? 'hi-IN' : LANG === 'kn' ? 'kn-IN' : undefined, { month: 'short' }), n: 0 }); }
+    ppl.forEach(function (p) { var k = String(p.created_at || '').slice(0, 7); months.forEach(function (m) { if (m.key === k) m.n++; }); });
+    var mx = Math.max.apply(null, months.map(function (m) { return m.n; }).concat([1]));
+    $('#growthBars').innerHTML = months.map(function (m) {
+      return '<div class="mb" title="' + esc(m.label + ': ' + m.n) + '"><span class="mv no-tr">' + (m.n || '') + '</span><i style="height:' + Math.max(m.n ? 6 : 2, Math.round(m.n * 100 / mx)) + '%"></i><span class="ml no-tr">' + esc(m.label) + '</span></div>';
+    }).join('');
+    // tree health: share of people with each detail; tap to help
+    var has = {
+      birth: ppl.filter(function (p) { return p.birth_date; }).length,
+      photo: ppl.filter(function (p) { return /^https:\/\//i.test(p.photo_url || ''); }).length,
+      place: ppl.filter(function (p) { return p.place; }).length,
+      parents: bothParents,
+      living: ppl.filter(function (p) { return p.is_living === 'YES' || p.is_living === 'NO' || p.death_date; }).length
+    };
+    var rows = [['birth', '🎂', 'Birth year known'], ['photo', '📷', 'Has a photo'], ['parents', '👪', 'Both parents linked'], ['place', '📍', 'Place known'], ['living', '🕯️', 'Alive / passed away known']];
+    $('#healthRows').innerHTML = rows.map(function (r) {
+      var v = pct(has[r[0]]);
+      return '<button type="button" class="hrow" data-dash="fill" data-k="' + r[0] + '"><span class="hl">' + r[1] + ' <span>' + r[2] + '</span></span><span class="hb"><i style="width:' + v + '%"></i></span><b class="no-tr">' + v + '%</b></button>';
+    }).join('');
+    var top = S.data.topContributors || [];
+    $('#topList').innerHTML = top.length ? top.map(function (t, i) { return '<li><span class="no-tr">' + (['🥇', '🥈', '🥉'][i] || (i + 1) + '.') + ' ' + esc(t.name) + '</span><b class="no-tr">' + t.count + '</b></li>'; }).join('') : '<li class="muted">Be the first helper!</li>';
+    var loved = mems.slice().sort(function (a, b) { return (b.likes + b.comment_count) - (a.likes + a.comment_count); }).slice(0, 3);
+    $('#lovedMems').innerHTML = loved.length ? '<div class="loved">' + loved.map(function (m) {
+      return '<button type="button" class="lv" data-mem-open="' + esc(m.id) + '"><span class="lvt">' + memTileInner(m) + '</span><span class="small no-tr">❤️ ' + (m.likes || 0) + ' · 💬 ' + (m.comment_count || 0) + '</span></button>';
+    }).join('') + '</div>' : '<p class="muted small">No memories yet. Share the first one!</p>';
     var maxN = Math.max.apply(null, Object.keys(gens).map(function (k) { return gens[k]; }).concat([1]));
     var bars = '';
     for (var g = 1; g <= maxGen; g++) bars += '<div class="genrow"><span>Gen ' + g + '</span><div class="b" style="width:' + Math.round((gens[g] || 0) * 100 / maxN) + '%"></div><span>' + (gens[g] || 0) + '</span></div>';
@@ -1658,7 +2404,31 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     $('#recentList').innerHTML = (S.data.recent || []).length ? S.data.recent.map(function (r) {
       return '<li><div>' + esc(r.summary) + '</div><div class="muted small">' + esc(fmtDate(r.decided_at)) + (r.by ? ' · ' + esc(trText('sent by')) + ' ' + esc(r.by) : '') + '</div></li>';
     }).join('') : '<li class="empty">Nothing approved yet.</li>';
-    void anyParent;
+  }
+  /** Dashboard taps: add, invite, or answer missing details (people with that gap, closest to "me" first). */
+  function dashClick(e) {
+    var a = e.target.closest('[data-dash]'); if (!a) return;
+    var act = a.getAttribute('data-dash');
+    if (act === 'add') openAddChooser();
+    if (act === 'invite') waShare(inviteText());
+    if (act === 'fill') {
+      var k = a.getAttribute('data-k');
+      var test = { birth: function (p) { return !p.birth_date; }, photo: function (p) { return !/^https:\/\//i.test(p.photo_url || ''); }, place: function (p) { return !p.place; },
+        living: function (p) { return p.is_living !== 'YES' && p.is_living !== 'NO' && !p.death_date; }, parents: function (p) { return !(S.byId[p.father_id] && S.byId[p.mother_id]); } }[k];
+      var list = S.data.people.filter(test).slice(0, 30);
+      if (!list.length) { toast('Everyone has this detail. 🎉'); return; }
+      openSheet('<h2 style="margin:0 36px 4px 0">Can you help?</h2><p class="muted small">These people are missing this detail. Tap anyone you know.</p><ul class="people-list compact">' +
+        list.map(function (p) { return personRow(p).replace('<li data-open=', '<li data-fill-k="' + k + '" data-fill='); }).join('') + '</ul>' +
+        '<button type="button" class="btn small light wa" data-fill-wa>📲 <span>Ask the family on WhatsApp</span></button>');
+      $('#sheetContent').onclick = function (ev) {
+        var li = ev.target.closest('[data-fill]');
+        if (li) { var id = li.getAttribute('data-fill'); if (k === 'parents') openPerson(id); else openComplete(id, k); return; }
+        if (ev.target.closest('[data-fill-wa]')) {
+          var label = { birth: 'year of birth', photo: 'a photo', place: 'where they live / lived', living: 'whether they are alive', parents: 'their father and mother' }[k];
+          waShare('🌳 Family tree: we are missing ' + label + ' for:\n' + list.slice(0, 10).map(function (p) { return '• ' + p.name + (relDesc(p) ? ' (' + relDesc(p) + ')' : ''); }).join('\n') + '\nIf you know, add it here (no login needed): ' + siteUrl(''));
+        }
+      };
+    }
   }
 
   /* ------------------------------ my submissions ------------------------------ */
@@ -2447,6 +3217,159 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   I18N_WORDS['2001 or 2001-11-02'] = ['2001 അല്ലെങ്കിൽ 2001-11-02', '2001 या 2001-11-02', '2001 ಅಥವಾ 2001-11-02'];
   I18N_WORDS['1998 or 1998-06-14'] = ['1998 അല്ലെങ്കിൽ 1998-06-14', '1998 या 1998-06-14', '1998 ಅಥವಾ 1998-06-14'];
   I18N_PATTERNS.unshift([/^(\d+) of (\d+) people$/, '$2-ൽ $1 പേർ', '$2 में से $1 लोग', '$2 ರಲ್ಲಿ $1 ಜನರು']);
+  // quick add (name first, then optional one-question cards)
+  [
+   ["Who is the new person related to? Pick someone already in the tree.", "പുതിയ ആൾ ആരുടെ ബന്ധുവാണ്? ഇതിനകം വൃക്ഷത്തിലുള്ള ഒരാളെ തിരഞ്ഞെടുക്കുക.", "नया व्यक्ति किसका रिश्तेदार है? वृक्ष में पहले से मौजूद किसी को चुनें।", "ಹೊಸ ವ್ಯಕ್ತಿ ಯಾರ ಸಂಬಂಧಿ? ಈಗಾಗಲೇ ವೃಕ್ಷದಲ್ಲಿರುವ ಒಬ್ಬರನ್ನು ಆರಿಸಿ."],
+   ["Not related to anyone in the tree yet", "വൃക്ഷത്തിലെ ആരുമായും ഇതുവരെ ബന്ധമില്ല", "अभी वृक्ष में किसी से रिश्ता नहीं", "ವೃಕ್ಷದಲ್ಲಿ ಇನ್ನೂ ಯಾರಿಗೂ ಸಂಬಂಧವಿಲ್ಲ"],
+   ["How is the new person related to", "പുതിയ ആൾക്ക് ഇവരുമായുള്ള ബന്ധം:", "नए व्यक्ति का इनसे रिश्ता:", "ಹೊಸ ವ್ಯಕ್ತಿಗೆ ಇವರೊಂದಿಗೆ ಸಂಬಂಧ:"],
+   ["Son", "മകൻ", "बेटा", "ಮಗ"], ["Daughter", "മകൾ", "बेटी", "ಮಗಳು"],
+   ["Husband", "ഭർത്താവ്", "पति", "ಗಂಡ"], ["Wife", "ഭാര്യ", "पत्नी", "ಹೆಂಡತಿ"],
+   ["Father", "അച്ഛൻ", "पिता", "ತಂದೆ"], ["Mother", "അമ്മ", "माता", "ತಾಯಿ"],
+   ["Brother", "സഹോദരൻ", "भाई", "ಸಹೋದರ"], ["Sister", "സഹോദരി", "बहन", "ಸಹೋದರಿ"],
+   ["Only the name is needed now. You can add more details in the next steps.", "ഇപ്പോൾ പേര് മാത്രം മതി. കൂടുതൽ വിവരങ്ങൾ അടുത്ത ഘട്ടങ്ങളിൽ ചേർക്കാം.", "अभी सिर्फ़ नाम चाहिए। बाकी जानकारी अगले चरणों में जोड़ सकते हैं।", "ಈಗ ಹೆಸರು ಮಾತ್ರ ಸಾಕು. ಹೆಚ್ಚಿನ ವಿವರಗಳನ್ನು ಮುಂದಿನ ಹಂತಗಳಲ್ಲಿ ಸೇರಿಸಬಹುದು."],
+   ["Full name", "മുഴുവൻ പേര്", "पूरा नाम", "ಪೂರ್ಣ ಹೆಸರು"],
+   ["Type the name", "പേര് ടൈപ്പ് ചെയ്യുക", "नाम लिखें", "ಹೆಸರು ಟೈಪ್ ಮಾಡಿ"],
+   ["Who is the mother?", "അമ്മ ആരാണ്?", "माता कौन हैं?", "ತಾಯಿ ಯಾರು?"],
+   ["Who is the father?", "അച്ഛൻ ആരാണ്?", "पिता कौन हैं?", "ತಂದೆ ಯಾರು?"],
+   ["Not known", "അറിയില്ല", "पता नहीं", "ಗೊತ್ತಿಲ್ಲ"],
+   ["(asked only once)", "(ഒരിക്കൽ മാത്രം ചോദിക്കും)", "(सिर्फ़ एक बार पूछा जाएगा)", "(ಒಮ್ಮೆ ಮಾತ್ರ ಕೇಳಲಾಗುತ್ತದೆ)"],
+   ["Sending as", "അയയ്ക്കുന്നത്:", "भेजने वाले:", "ಕಳುಹಿಸುವವರು:"],
+   ["Change", "മാറ്റുക", "बदलें", "ಬದಲಿಸಿ"],
+   ["✓ Add to the tree", "✓ വൃക്ഷത്തിൽ ചേർക്കുക", "✓ वृक्ष में जोड़ें", "✓ ವೃಕ್ಷಕ್ಕೆ ಸೇರಿಸಿ"],
+   ["✓ Add and send", "✓ ചേർത്ത് അയയ്ക്കുക", "✓ जोड़ें और भेजें", "✓ ಸೇರಿಸಿ ಕಳುಹಿಸಿ"],
+   ["Fill all details in one form instead", "പകരം എല്ലാ വിവരങ്ങളും ഒരു ഫോമിൽ നൽകുക", "इसके बजाय सारी जानकारी एक फ़ॉर्म में भरें", "ಬದಲಾಗಿ ಎಲ್ಲಾ ವಿವರಗಳನ್ನು ಒಂದೇ ಫಾರ್ಮ್‌ನಲ್ಲಿ ತುಂಬಿ"],
+   ["Tap son or daughter.", "മകൻ / മകൾ ടാപ്പ് ചെയ്യുക.", "बेटा या बेटी पर टैप करें।", "ಮಗ ಅಥವಾ ಮಗಳು ಟ್ಯಾಪ್ ಮಾಡಿ."],
+   ["Tap brother or sister.", "സഹോദരൻ / സഹോദരി ടാപ്പ് ചെയ്യുക.", "भाई या बहन पर टैप करें।", "ಸಹೋದರ ಅಥವಾ ಸಹೋದರಿ ಟ್ಯಾಪ್ ಮಾಡಿ."],
+   ["Tap the mother above (or \"Not known\").", "മുകളിൽ അമ്മയെ ടാപ്പ് ചെയ്യുക (അല്ലെങ്കിൽ \"അറിയില്ല\").", "ऊपर माता पर टैप करें (या \"पता नहीं\")।", "ಮೇಲೆ ತಾಯಿಯನ್ನು ಟ್ಯಾಪ್ ಮಾಡಿ (ಅಥವಾ \"ಗೊತ್ತಿಲ್ಲ\")."],
+   ["Tap the father above (or \"Not known\").", "മുകളിൽ അച്ഛനെ ടാപ്പ് ചെയ്യുക (അല്ലെങ്കിൽ \"അറിയില്ല\").", "ऊपर पिता पर टैप करें (या \"पता नहीं\")।", "ಮೇಲೆ ತಂದೆಯನ್ನು ಟ್ಯಾಪ್ ಮಾಡಿ (ಅಥವಾ \"ಗೊತ್ತಿಲ್ಲ\")."],
+   ["Please enter your own name and phone (asked only once).", "നിങ്ങളുടെ പേരും ഫോണും നൽകുക (ഒരിക്കൽ മാത്രം).", "अपना नाम और फ़ोन लिखें (सिर्फ़ एक बार)।", "ನಿಮ್ಮ ಹೆಸರು ಮತ್ತು ಫೋನ್ ನೀಡಿ (ಒಮ್ಮೆ ಮಾತ್ರ)."],
+   ["sent for approval", "അംഗീകാരത്തിനായി അയച്ചു", "मंज़ूरी के लिए भेजा गया", "ಅನುಮೋದನೆಗೆ ಕಳುಹಿಸಲಾಗಿದೆ"],
+   ["added to the tree", "വൃക്ഷത്തിൽ ചേർത്തു", "वृक्ष में जोड़ा गया", "ವೃಕ್ಷಕ್ಕೆ ಸೇರಿಸಲಾಗಿದೆ"],
+   ["Is he alive?", "അദ്ദേഹം ജീവിച്ചിരിപ്പുണ്ടോ?", "क्या वे जीवित हैं?", "ಅವರು ಜೀವಂತವಾಗಿದ್ದಾರೆಯೇ?"],
+   ["Is she alive?", "അവർ ജീവിച്ചിരിപ്പുണ്ടോ?", "क्या वे जीवित हैं?", "ಅವರು ಜೀವಂತವಾಗಿದ್ದಾರೆಯೇ?"],
+   ["Yes, living", "ഉണ്ട്", "हाँ, जीवित हैं", "ಹೌದು, ಜೀವಂತ"],
+   ["Passed away", "മരിച്ചുപോയി", "गुज़र गए", "ನಿಧನರಾಗಿದ್ದಾರೆ"],
+   ["When did he pass away?", "അദ്ദേഹം എപ്പോഴാണ് മരിച്ചത്?", "उनका निधन कब हुआ?", "ಅವರು ಯಾವಾಗ ನಿಧನರಾದರು?"],
+   ["When did she pass away?", "അവർ എപ്പോഴാണ് മരിച്ചത്?", "उनका निधन कब हुआ?", "ಅವರು ಯಾವಾಗ ನಿಧನರಾದರು?"],
+   ["When was he born?", "അദ്ദേഹം ജനിച്ചത് എപ്പോൾ?", "उनका जन्म कब हुआ?", "ಅವರು ಯಾವಾಗ ಜನಿಸಿದರು?"],
+   ["When was she born?", "അവർ ജനിച്ചത് എപ്പോൾ?", "उनका जन्म कब हुआ?", "ಅವರು ಯಾವಾಗ ಜನಿಸಿದರು?"],
+   ["Just the year is fine.", "വർഷം മാത്രം മതി.", "सिर्फ़ साल भी चलेगा।", "ವರ್ಷ ಮಾತ್ರ ಸಾಕು."],
+   ["Just the year is fine. A guess like \"about 1950\" is OK too.", "വർഷം മാത്രം മതി. \"about 1950\" പോലെ ഏകദേശവും ആകാം.", "सिर्फ़ साल भी चलेगा। \"about 1950\" जैसा अंदाज़ा भी ठीक है।", "ವರ್ಷ ಮಾತ್ರ ಸಾಕು. \"about 1950\" ತರಹದ ಅಂದಾಜು ಕೂಡ ಸರಿ."],
+   ["Skip", "ഒഴിവാക്കുക", "छोड़ें", "ಬಿಡಿ"],
+   ["Next ›", "അടുത്തത് ›", "आगे ›", "ಮುಂದೆ ›"],
+   ["That is all for now", "ഇപ്പോൾ ഇത്ര മതി", "अभी के लिए इतना ही", "ಈಗ ಇಷ್ಟು ಸಾಕು"],
+   ["Add a photo?", "ഫോട്ടോ ചേർക്കണോ?", "फ़ोटो जोड़ें?", "ಫೋಟೋ ಸೇರಿಸುವಿರಾ?"],
+   ["Choose another photo", "മറ്റൊരു ഫോട്ടോ തിരഞ്ഞെടുക്കുക", "दूसरी फ़ोटो चुनें", "ಬೇರೆ ಫೋಟೋ ಆರಿಸಿ"],
+   ["Where does he live (or where did he live)?", "അദ്ദേഹം എവിടെയാണ് താമസം (അല്ലെങ്കിൽ താമസിച്ചിരുന്നത്)?", "वे कहाँ रहते हैं (या कहाँ रहते थे)?", "ಅವರು ಎಲ್ಲಿ ವಾಸಿಸುತ್ತಾರೆ (ಅಥವಾ ವಾಸಿಸುತ್ತಿದ್ದರು)?"],
+   ["Where does she live (or where did she live)?", "അവർ എവിടെയാണ് താമസം (അല്ലെങ്കിൽ താമസിച്ചിരുന്നത്)?", "वे कहाँ रहती हैं (या कहाँ रहती थीं)?", "ಅವರು ಎಲ್ಲಿ ವಾಸಿಸುತ್ತಾರೆ (ಅಥವಾ ವಾಸಿಸುತ್ತಿದ್ದರು)?"],
+   ["Town / city", "ഊര് / നഗരം", "गाँव / शहर", "ಊರು / ನಗರ"],
+   ["Name in your language", "നിങ്ങളുടെ ഭാഷയിൽ പേര്", "आपकी भाषा में नाम", "ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಹೆಸರು"],
+   ["For example in Malayalam, Hindi or Kannada letters. Shown to people who read in that language.", "ഉദാ. മലയാളം, ഹിന്ദി അല്ലെങ്കിൽ കന്നഡ അക്ഷരങ്ങളിൽ. ആ ഭാഷയിൽ വായിക്കുന്നവർക്ക് ഇത് കാണിക്കും.", "जैसे मलयालम, हिंदी या कन्नड़ अक्षरों में। उस भाषा में पढ़ने वालों को यही दिखेगा।", "ಉದಾ. ಮಲಯಾಳಂ, ಹಿಂದಿ ಅಥವಾ ಕನ್ನಡ ಅಕ್ಷರಗಳಲ್ಲಿ. ಆ ಭಾಷೆಯಲ್ಲಿ ಓದುವವರಿಗೆ ಇದು ಕಾಣುತ್ತದೆ."],
+   ["His phone number?", "അദ്ദേഹത്തിന്റെ ഫോൺ നമ്പർ?", "उनका फ़ोन नंबर?", "ಅವರ ಫೋನ್ ಸಂಖ್ಯೆ?"],
+   ["Her phone number?", "അവരുടെ ഫോൺ നമ്പർ?", "उनका फ़ोन नंबर?", "ಅವರ ಫೋನ್ ಸಂಖ್ಯೆ?"],
+   ["Optional. Everyone in the family can see it.", "നിർബന്ധമില്ല. കുടുംബത്തിലെ എല്ലാവർക്കും ഇത് കാണാം.", "ज़रूरी नहीं। परिवार के सभी लोग इसे देख सकते हैं।", "ಐಚ್ಛಿಕ. ಕುಟುಂಬದ ಎಲ್ಲರೂ ಇದನ್ನು ನೋಡಬಹುದು."],
+   ["has been sent to the admin.", "അഡ്മിന് അയച്ചു.", "एडमिन को भेज दिया गया है।", "ಅಡ್ಮಿನ್‌ಗೆ ಕಳುಹಿಸಲಾಗಿದೆ."],
+   ["is in the family tree.", "കുടുംബവൃക്ഷത്തിൽ ചേർന്നു.", "परिवार वृक्ष में जुड़ गए हैं।", "ಕುಟುಂಬ ವೃಕ್ಷದಲ್ಲಿ ಸೇರಿದ್ದಾರೆ."],
+   ["It will appear in the tree once the admin approves it. Track it under \"Mine\".", "അഡ്മിൻ അംഗീകരിച്ചാൽ വൃക്ഷത്തിൽ കാണാം. \"എന്റേത്\" എന്നതിൽ സ്ഥിതി കാണാം.", "एडमिन की मंज़ूरी के बाद यह वृक्ष में दिखेगा। \"मेरे\" में स्थिति देखें।", "ಅಡ್ಮಿನ್ ಅನುಮೋದಿಸಿದ ನಂತರ ವೃಕ್ಷದಲ್ಲಿ ಕಾಣುತ್ತದೆ. \"ನನ್ನವು\" ಅಡಿಯಲ್ಲಿ ನೋಡಿ."],
+   ["You can add or correct details any time from their profile.", "പ്രൊഫൈലിൽ നിന്ന് എപ്പോൾ വേണമെങ്കിലും വിവരങ്ങൾ ചേർക്കാം / തിരുത്താം.", "प्रोफ़ाइल से कभी भी जानकारी जोड़ या सुधार सकते हैं।", "ಪ್ರೊಫೈಲ್‌ನಿಂದ ಯಾವಾಗ ಬೇಕಾದರೂ ವಿವರ ಸೇರಿಸಬಹುದು / ತಿದ್ದಬಹುದು."],
+   ["Add another child", "മറ്റൊരു കുട്ടിയെ ചേർക്കുക", "एक और बच्चा जोड़ें", "ಇನ್ನೊಂದು ಮಗುವನ್ನು ಸೇರಿಸಿ"],
+   ["Add another brother / sister", "മറ്റൊരു സഹോദരനെ / സഹോദരിയെ ചേർക്കുക", "एक और भाई / बहन जोड़ें", "ಇನ್ನೊಬ್ಬ ಸಹೋದರ / ಸಹೋದರಿ ಸೇರಿಸಿ"],
+   ["Add another person", "മറ്റൊരാളെ ചേർക്കുക", "एक और व्यक्ति जोड़ें", "ಇನ್ನೊಬ್ಬರನ್ನು ಸೇರಿಸಿ"],
+   ["Open their profile", "പ്രൊഫൈൽ തുറക്കുക", "प्रोफ़ाइल खोलें", "ಪ್ರೊಫೈಲ್ ತೆರೆಯಿರಿ"],
+   ["Done", "കഴിഞ്ഞു", "हो गया", "ಮುಗಿಯಿತು"],
+   ["Details saved.", "വിവരങ്ങൾ സേവ് ചെയ്തു.", "जानकारी सहेजी गई।", "ವಿವರಗಳನ್ನು ಉಳಿಸಲಾಗಿದೆ."],
+   ["The details could not be added yet (the Apps Script needs its latest update). Add them later with \"Suggest a correction\".", "വിവരങ്ങൾ ഇപ്പോൾ ചേർക്കാനായില്ല (Apps Script പുതുക്കണം). പിന്നീട് \"തിരുത്തൽ നിർദ്ദേശിക്കുക\" വഴി ചേർക്കുക.", "जानकारी अभी नहीं जुड़ सकी (Apps Script अपडेट करनी है)। बाद में \"सुधार सुझाएँ\" से जोड़ें।", "ವಿವರಗಳನ್ನು ಈಗ ಸೇರಿಸಲಾಗಲಿಲ್ಲ (Apps Script ಅಪ್‌ಡೇಟ್ ಬೇಕು). ನಂತರ \"ತಿದ್ದುಪಡಿ ಸೂಚಿಸಿ\" ಮೂಲಕ ಸೇರಿಸಿ."],
+   ["Only the person who added them can add these details now. Use \"Suggest a correction\" instead.", "ചേർത്തയാൾക്ക് മാത്രമേ ഇപ്പോൾ ഈ വിവരങ്ങൾ ചേർക്കാനാകൂ. പകരം \"തിരുത്തൽ നിർദ്ദേശിക്കുക\" ഉപയോഗിക്കുക.", "अभी सिर्फ़ जोड़ने वाले ही यह जानकारी जोड़ सकते हैं। इसके बजाय \"सुधार सुझाएँ\" का उपयोग करें।", "ಸೇರಿಸಿದವರು ಮಾತ್ರ ಈಗ ಈ ವಿವರ ಸೇರಿಸಬಹುದು. ಬದಲಾಗಿ \"ತಿದ್ದುಪಡಿ ಸೂಚಿಸಿ\" ಬಳಸಿ."],
+   ["Write the year (1965) or full date (1965-04-23).", "വർഷം (1965) അല്ലെങ്കിൽ മുഴുവൻ തീയതി (1965-04-23) എഴുതുക.", "साल (1965) या पूरी तारीख (1965-04-23) लिखें।", "ವರ್ಷ (1965) ಅಥವಾ ಪೂರ್ಣ ದಿನಾಂಕ (1965-04-23) ಬರೆಯಿರಿ."]
+  ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
+  I18N_PATTERNS.unshift([/^Optional detail (\d+) of (\d+)$/, 'കൂടുതൽ വിവരം $1 / $2 (നിർബന്ധമില്ല)', 'अतिरिक्त जानकारी $1 / $2 (ज़रूरी नहीं)', 'ಹೆಚ್ಚಿನ ವಿವರ $1 / $2 (ಐಚ್ಛಿಕ)']);
+  I18N_PATTERNS.unshift([/^(.+) is already in the tree\.$/, '$1 ഇതിനകം വൃക്ഷത്തിലുണ്ട്.', '$1 पहले से वृक्ष में हैं।', '$1 ಈಗಾಗಲೇ ವೃಕ್ಷದಲ್ಲಿದ್ದಾರೆ.']);
+  // profile completeness, help card, WhatsApp
+  [
+   ["Help complete the profile of", "ഇവരുടെ പ്രൊഫൈൽ പൂർത്തിയാക്കാൻ സഹായിക്കൂ:", "इनकी प्रोफ़ाइल पूरी करने में मदद करें:", "ಇವರ ಪ್ರೊಫೈಲ್ ಪೂರ್ಣಗೊಳಿಸಲು ಸಹಾಯ ಮಾಡಿ:"],
+   ["Who is answering?", "ആരാണ് ഉത്തരം നൽകുന്നത്?", "जवाब कौन दे रहा है?", "ಯಾರು ಉತ್ತರಿಸುತ್ತಿದ್ದಾರೆ?"],
+   ["Asked only once. The admin may call you to confirm.", "ഒരിക്കൽ മാത്രം ചോദിക്കും. ഉറപ്പിക്കാൻ അഡ്മിൻ വിളിച്ചേക്കാം.", "सिर्फ़ एक बार पूछा जाएगा। पुष्टि के लिए एडमिन कॉल कर सकते हैं।", "ಒಮ್ಮೆ ಮಾತ್ರ ಕೇಳಲಾಗುತ್ತದೆ. ಖಚಿತಪಡಿಸಲು ಅಡ್ಮಿನ್ ಕರೆ ಮಾಡಬಹುದು."],
+   ["Please enter your name and phone.", "നിങ്ങളുടെ പേരും ഫോണും നൽകുക.", "अपना नाम और फ़ोन लिखें।", "ನಿಮ್ಮ ಹೆಸರು ಮತ್ತು ಫೋನ್ ನೀಡಿ."],
+   ["Thank you!", "നന്ദി!", "धन्यवाद!", "ಧನ್ಯವಾದಗಳು!"],
+   ["The admin will check it, then it appears in the tree.", "അഡ്മിൻ പരിശോധിച്ച ശേഷം വൃക്ഷത്തിൽ കാണാം.", "एडमिन जाँचेंगे, फिर यह वृक्ष में दिखेगा।", "ಅಡ್ಮಿನ್ ಪರಿಶೀಲಿಸಿದ ನಂತರ ವೃಕ್ಷದಲ್ಲಿ ಕಾಣುತ್ತದೆ."],
+   ["Help with", "സഹായിക്കൂ:", "मदद करें:", "ಸಹಾಯ ಮಾಡಿ:"],
+   ["Ask the family on WhatsApp", "വാട്ട്‌സ്ആപ്പിൽ കുടുംബത്തോട് ചോദിക്കൂ", "WhatsApp पर परिवार से पूछें", "ವಾಟ್ಸ್‌ಆ್ಯಪ್‌ನಲ್ಲಿ ಕುಟುಂಬವನ್ನು ಕೇಳಿ"],
+   ["Tell the family on WhatsApp", "വാട്ട്‌സ്ആപ്പിൽ കുടുംബത്തെ അറിയിക്കൂ", "WhatsApp पर परिवार को बताएँ", "ವಾಟ್ಸ್‌ಆ್ಯಪ್‌ನಲ್ಲಿ ಕುಟುಂಬಕ್ಕೆ ತಿಳಿಸಿ"],
+   ["This profile already has these details.", "ഈ പ്രൊഫൈലിൽ ഈ വിവരങ്ങൾ ഇതിനകം ഉണ്ട്.", "इस प्रोफ़ाइल में यह जानकारी पहले से है।", "ಈ ಪ್ರೊಫೈಲ್‌ನಲ್ಲಿ ಈ ವಿವರಗಳು ಈಗಾಗಲೇ ಇವೆ."],
+   ["＋ Alive?", "＋ ജീവിച്ചിരിപ്പുണ്ടോ?", "＋ जीवित?", "＋ ಜೀವಂತವೇ?"],
+   ["＋ Birth year", "＋ ജനന വർഷം", "＋ जन्म वर्ष", "＋ ಜನ್ಮ ವರ್ಷ"],
+   ["＋ Photo", "＋ ഫോട്ടോ", "＋ फ़ोटो", "＋ ಫೋಟೋ"],
+   ["＋ Place", "＋ സ്ഥലം", "＋ जगह", "＋ ಊರು"],
+   ["＋ Father", "＋ അച്ഛൻ", "＋ पिता", "＋ ತಂದೆ"],
+   ["＋ Mother", "＋ അമ്മ", "＋ माता", "＋ ತಾಯಿ"],
+   ["Profile complete", "പ്രൊഫൈൽ പൂർണ്ണം", "प्रोफ़ाइल पूरी", "ಪ್ರೊಫೈಲ್ ಪೂರ್ಣ"],
+   ["Help complete", "പൂർത്തിയാക്കാൻ സഹായിക്കൂ", "पूरा करने में मदद करें", "ಪೂರ್ಣಗೊಳಿಸಲು ಸಹಾಯ ಮಾಡಿ"],
+   ["Can you help?", "സഹായിക്കാമോ?", "क्या आप मदद कर सकते हैं?", "ಸಹಾಯ ಮಾಡಬಹುದೇ?"],
+   ["Do you have a photo?", "ഫോട്ടോ ഉണ്ടോ?", "क्या आपके पास फ़ोटो है?", "ಫೋಟೋ ಇದೆಯೇ?"],
+   ["I know ›", "എനിക്കറിയാം ›", "मुझे पता है ›", "ನನಗೆ ಗೊತ್ತು ›"],
+   ["Ask on WhatsApp", "വാട്ട്‌സ്ആപ്പിൽ ചോദിക്കൂ", "WhatsApp पर पूछें", "ವಾಟ್ಸ್‌ಆ್ಯಪ್‌ನಲ್ಲಿ ಕೇಳಿ"],
+   ["Another", "മറ്റൊന്ന്", "दूसरा", "ಮತ್ತೊಂದು"],
+   ["Invite", "ക്ഷണിക്കൂ", "बुलाएँ", "ಆಹ್ವಾನಿಸಿ"]
+  ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
+  I18N_PATTERNS.unshift([/^Profile (\d+)% complete$/, 'പ്രൊഫൈൽ $1% പൂർണ്ണം', 'प्रोफ़ाइल $1% पूरी', 'ಪ್ರೊಫೈಲ್ $1% ಪೂರ್ಣ']);
+  I18N_PATTERNS.unshift([/^Question (\d+) of (\d+)$/, 'ചോദ്യം $1 / $2', 'सवाल $1 / $2', 'ಪ್ರಶ್ನೆ $1 / $2']);
+  // family pulse
+  [
+   ["Since your last visit", "നിങ്ങൾ അവസാനം വന്ന ശേഷം", "आपकी पिछली विज़िट के बाद", "ನಿಮ್ಮ ಕೊನೆಯ ಭೇಟಿಯ ನಂತರ"],
+   ["new person", "പുതിയ ആൾ", "नया व्यक्ति", "ಹೊಸ ವ್ಯಕ್ತಿ"], ["new people", "പുതിയ ആളുകൾ", "नए लोग", "ಹೊಸ ಜನರು"],
+   ["new memory", "പുതിയ ഓർമ്മ", "नई याद", "ಹೊಸ ನೆನಪು"], ["new memories", "പുതിയ ഓർമ്മകൾ", "नई यादें", "ಹೊಸ ನೆನಪುಗಳು"],
+   ["new comment", "പുതിയ കമന്റ്", "नई टिप्पणी", "ಹೊಸ ಕಾಮೆಂಟ್"], ["new comments", "പുതിയ കമന്റുകൾ", "नई टिप्पणियाँ", "ಹೊಸ ಕಾಮೆಂಟ್‌ಗಳು"],
+   ["family members", "കുടുംബാംഗങ്ങൾ", "परिवार के सदस्य", "ಕುಟುಂಬ ಸದಸ್ಯರು"],
+   ["this month", "ഈ മാസം", "इस महीने", "ಈ ತಿಂಗಳು"],
+   ["Top helpers", "മികച്ച സഹായികൾ", "सबसे ज़्यादा मदद करने वाले", "ಅತ್ಯುತ್ತಮ ಸಹಾಯಕರು"],
+   ["Add someone", "ഒരാളെ ചേർക്കൂ", "किसी को जोड़ें", "ಯಾರನ್ನಾದರೂ ಸೇರಿಸಿ"],
+   ["Invite on WhatsApp", "വാട്ട്‌സ്ആപ്പിൽ ക്ഷണിക്കൂ", "WhatsApp पर बुलाएँ", "ವಾಟ್ಸ್‌ಆ್ಯಪ್‌ನಲ್ಲಿ ಆಹ್ವಾನಿಸಿ"],
+   ["New in the family tree", "കുടുംബവൃക്ഷത്തിൽ പുതിയവർ", "परिवार वृक्ष में नए", "ಕುಟುಂಬ ವೃಕ್ಷದಲ್ಲಿ ಹೊಸಬರು"],
+   ["Nothing new.", "പുതിയതൊന്നുമില്ല.", "कुछ नया नहीं।", "ಹೊಸದೇನೂ ಇಲ್ಲ."]
+  ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
+  I18N_PATTERNS.unshift([/^(\d+) more to reach (\d+)$/, '$2 ആകാൻ ഇനി $1 പേർ', '$2 तक पहुँचने में $1 और', '$2 ತಲುಪಲು ಇನ್ನೂ $1']);
+  // shared links + share sheet
+  [
+   ["The family is asking for your help", "കുടുംബം നിങ്ങളുടെ സഹായം ചോദിക്കുന്നു", "परिवार आपकी मदद माँग रहा है", "ಕುಟುಂಬ ನಿಮ್ಮ ಸಹಾಯ ಕೇಳುತ್ತಿದೆ"],
+   ["Some details about this person are missing. The questions will open in a moment.", "ഇവരെക്കുറിച്ചുള്ള ചില വിവരങ്ങൾ ഇല്ല. ചോദ്യങ്ങൾ ഉടൻ തുറക്കും.", "इनकी कुछ जानकारी नहीं है। सवाल अभी खुलेंगे।", "ಇವರ ಕೆಲವು ವಿವರಗಳಿಲ್ಲ. ಪ್ರಶ್ನೆಗಳು ಕ್ಷಣದಲ್ಲಿ ತೆರೆಯುತ್ತವೆ."],
+   ["Opening the family tree…", "കുടുംബവൃക്ഷം തുറക്കുന്നു…", "परिवार वृक्ष खुल रहा है…", "ಕುಟುಂಬ ವೃಕ್ಷ ತೆರೆಯುತ್ತಿದೆ…"],
+   ["Opening…", "തുറക്കുന്നു…", "खुल रहा है…", "ತೆರೆಯುತ್ತಿದೆ…"],
+   ["Loading the tree…", "വൃക്ഷം ലോഡ് ചെയ്യുന്നു…", "वृक्ष लोड हो रहा है…", "ವೃಕ್ಷ ಲೋಡ್ ಆಗುತ್ತಿದೆ…"],
+   ["The tree drawing could not load. Check your internet, or use the Family view.", "വൃക്ഷ ചിത്രം ലോഡ് ആയില്ല. ഇന്റർനെറ്റ് പരിശോധിക്കുക, അല്ലെങ്കിൽ കുടുംബം കാഴ്ച ഉപയോഗിക്കുക.", "वृक्ष चित्र लोड नहीं हुआ। इंटरनेट जाँचें, या परिवार दृश्य देखें।", "ವೃಕ್ಷ ಚಿತ್ರ ಲೋಡ್ ಆಗಲಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ಪರಿಶೀಲಿಸಿ, ಅಥವಾ ಕುಟುಂಬ ನೋಟ ಬಳಸಿ."],
+   ["This person is waiting for the admin to approve them.", "ഇവരെ അഡ്മിൻ അംഗീകരിക്കാൻ കാത്തിരിക്കുന്നു.", "यह व्यक्ति एडमिन की मंज़ूरी की प्रतीक्षा में है।", "ಈ ವ್ಯಕ್ತಿ ಅಡ್ಮಿನ್ ಅನುಮೋದನೆಗಾಗಿ ಕಾಯುತ್ತಿದ್ದಾರೆ."],
+   ["This person is not in the tree (any more).", "ഇവർ ഇപ്പോൾ വൃക്ഷത്തിൽ ഇല്ല.", "यह व्यक्ति अब वृक्ष में नहीं है।", "ಈ ವ್ಯಕ್ತಿ ಈಗ ವೃಕ್ಷದಲ್ಲಿಲ್ಲ."],
+   ["Share", "പങ്കിടുക", "साझा करें", "ಹಂಚಿ"],
+   ["The link opens this profile straight away. No login needed.", "ലിങ്ക് നേരിട്ട് ഈ പ്രൊഫൈൽ തുറക്കും. ലോഗിൻ വേണ്ട.", "लिंक सीधे यह प्रोफ़ाइल खोलता है। लॉगिन की ज़रूरत नहीं।", "ಲಿಂಕ್ ನೇರವಾಗಿ ಈ ಪ್ರೊಫೈಲ್ ತೆರೆಯುತ್ತದೆ. ಲಾಗಿನ್ ಬೇಡ."],
+   ["Share on WhatsApp", "വാട്ട്‌സ്ആപ്പിൽ പങ്കിടുക", "WhatsApp पर साझा करें", "ವಾಟ್ಸ್‌ಆ್ಯಪ್‌ನಲ್ಲಿ ಹಂಚಿ"],
+   ["Ask the family to fill the missing details", "ഇല്ലാത്ത വിവരങ്ങൾ ചേർക്കാൻ കുടുംബത്തോട് ചോദിക്കൂ", "छूटी जानकारी भरने के लिए परिवार से पूछें", "ಇಲ್ಲದ ವಿವರಗಳನ್ನು ತುಂಬಲು ಕುಟುಂಬವನ್ನು ಕೇಳಿ"],
+   ["Other apps", "മറ്റ് ആപ്പുകൾ", "दूसरे ऐप", "ಇತರ ಆ್ಯಪ್‌ಗಳು"],
+   ["Copy link", "ലിങ്ക് കോപ്പി ചെയ്യുക", "लिंक कॉपी करें", "ಲಿಂಕ್ ಕಾಪಿ ಮಾಡಿ"],
+   ["Alive?", "ജീവിച്ചിരിപ്പുണ്ടോ?", "जीवित?", "ಜೀವಂತವೇ?"], ["Birth year", "ജനന വർഷം", "जन्म वर्ष", "ಜನ್ಮ ವರ್ಷ"], ["Photo", "ഫോട്ടോ", "फ़ोटो", "ಫೋಟೋ"], ["Place", "സ്ഥലം", "जगह", "ಊರು"],
+   ["✓ Send", "✓ അയയ്ക്കുക", "✓ भेजें", "✓ ಕಳುಹಿಸಿ"],
+   ["Not sent: your name and phone are needed.", "അയച്ചില്ല: നിങ്ങളുടെ പേരും ഫോണും വേണം.", "नहीं भेजा: आपका नाम और फ़ोन चाहिए।", "ಕಳುಹಿಸಿಲ್ಲ: ನಿಮ್ಮ ಹೆಸರು ಮತ್ತು ಫೋನ್ ಬೇಕು."]
+  ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
+  // dashboard
+  [
+   ["Family members", "കുടുംബാംഗങ്ങൾ", "परिवार के सदस्य", "ಕುಟುಂಬ ಸದಸ್ಯರು"],
+   ["added in the last 30 days", "കഴിഞ്ഞ 30 ദിവസത്തിൽ ചേർത്തു", "पिछले 30 दिनों में जोड़े गए", "ಕಳೆದ 30 ದಿನಗಳಲ್ಲಿ ಸೇರಿಸಲಾಗಿದೆ"],
+   ["No one added in the last 30 days", "കഴിഞ്ഞ 30 ദിവസത്തിൽ ആരെയും ചേർത്തില്ല", "पिछले 30 दिनों में कोई नहीं जुड़ा", "ಕಳೆದ 30 ದಿನಗಳಲ್ಲಿ ಯಾರನ್ನೂ ಸೇರಿಸಿಲ್ಲ"],
+   ["Average profile complete", "പ്രൊഫൈൽ ശരാശരി പൂർണ്ണത", "प्रोफ़ाइल औसतन पूरी", "ಪ್ರೊಫೈಲ್ ಸರಾಸರಿ ಪೂರ್ಣತೆ"],
+   ["Family growth", "കുടുംബ വളർച്ച", "परिवार की बढ़त", "ಕುಟುಂಬದ ಬೆಳವಣಿಗೆ"],
+   ["People added each month (last 6 months)", "ഓരോ മാസവും ചേർത്തവർ (കഴിഞ്ഞ 6 മാസം)", "हर महीने जोड़े गए लोग (पिछले 6 महीने)", "ಪ್ರತಿ ತಿಂಗಳು ಸೇರಿಸಿದವರು (ಕಳೆದ 6 ತಿಂಗಳು)"],
+   ["Tree health", "വൃക്ഷത്തിന്റെ പൂർണ്ണത", "वृक्ष की स्थिति", "ವೃಕ್ಷದ ಸ್ಥಿತಿ"],
+   ["How much we know. Tap a row to help fill the gaps.", "നമുക്ക് എത്ര അറിയാം. വിടവുകൾ നികത്താൻ ഒരു വരിയിൽ ടാപ്പ് ചെയ്യൂ.", "हम कितना जानते हैं। कमी भरने के लिए किसी पंक्ति पर टैप करें।", "ನಮಗೆ ಎಷ್ಟು ತಿಳಿದಿದೆ. ಕೊರತೆ ತುಂಬಲು ಸಾಲಿನ ಮೇಲೆ ಟ್ಯಾಪ್ ಮಾಡಿ."],
+   ["Birth year known", "ജനന വർഷം അറിയാം", "जन्म वर्ष पता", "ಜನ್ಮ ವರ್ಷ ತಿಳಿದಿದೆ"],
+   ["Has a photo", "ഫോട്ടോ ഉണ്ട്", "फ़ोटो है", "ಫೋಟೋ ಇದೆ"],
+   ["Place known", "സ്ഥലം അറിയാം", "जगह पता", "ಊರು ತಿಳಿದಿದೆ"],
+   ["Alive / passed away known", "ജീവനോടെയുണ്ടോ എന്ന് അറിയാം", "जीवित / निधन पता", "ಜೀವಂತ / ನಿಧನ ತಿಳಿದಿದೆ"],
+   ["Invite more family on WhatsApp", "കൂടുതൽ കുടുംബാംഗങ്ങളെ വാട്ട്‌സ്ആപ്പിൽ ക്ഷണിക്കൂ", "WhatsApp पर और परिवार को बुलाएँ", "ವಾಟ್ಸ್‌ಆ್ಯಪ್‌ನಲ್ಲಿ ಇನ್ನಷ್ಟು ಕುಟುಂಬದವರನ್ನು ಆಹ್ವಾನಿಸಿ"],
+   ["❤️ Most loved memories", "❤️ ഏറ്റവും ഇഷ്ടപ്പെട്ട ഓർമ്മകൾ", "❤️ सबसे पसंदीदा यादें", "❤️ ಅತಿ ಮೆಚ್ಚಿನ ನೆನಪುಗಳು"],
+   ["🏆 Top helpers", "🏆 മികച്ച സഹായികൾ", "🏆 सबसे ज़्यादा मदद करने वाले", "🏆 ಅತ್ಯುತ್ತಮ ಸಹಾಯಕರು"],
+   ["Be the first helper!", "ആദ്യ സഹായി നിങ്ങളാകൂ!", "पहले मददगार बनें!", "ಮೊದಲ ಸಹಾಯಕರಾಗಿ!"],
+   ["No memories yet. Share the first one!", "ഇതുവരെ ഓർമ്മകളില്ല. ആദ്യത്തേത് പങ്കിടൂ!", "अभी कोई याद नहीं। पहली साझा करें!", "ಇನ್ನೂ ನೆನಪುಗಳಿಲ್ಲ. ಮೊದಲನೆಯದನ್ನು ಹಂಚಿ!"],
+   ["These people are missing this detail. Tap anyone you know.", "ഇവരുടെ ഈ വിവരം ഇല്ല. അറിയാവുന്നവരിൽ ടാപ്പ് ചെയ്യൂ.", "इन लोगों की यह जानकारी नहीं है। जिन्हें जानते हैं, उन पर टैप करें।", "ಇವರ ಈ ವಿವರ ಇಲ್ಲ. ನಿಮಗೆ ತಿಳಿದವರ ಮೇಲೆ ಟ್ಯಾಪ್ ಮಾಡಿ."],
+   ["Everyone has this detail. 🎉", "എല്ലാവർക്കും ഈ വിവരമുണ്ട്. 🎉", "सबकी यह जानकारी है। 🎉", "ಎಲ್ಲರಿಗೂ ಈ ವಿವರ ಇದೆ. 🎉"]
+  ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
 
   /* ------------------------------ language (English / Malayalam / Hindi / Kannada) ------------------------------ */
   // Every screen is written in English; this swaps known English text for the chosen language as it appears.
@@ -2454,7 +3377,15 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   var LANG_KEY = 'ft_lang_v1';
   var LANGS = [['en', 'English', 'EN'], ['ml', 'മലയാളം', 'മല'], ['hi', 'हिन्दी', 'हि'], ['kn', 'ಕನ್ನಡ', 'ಕ']];
   var LANG_IDX = { ml: 0, hi: 1, kn: 2 };
-  var LANG = (function () { try { return localStorage.getItem(LANG_KEY) || ''; } catch (e) { return ''; } })();
+  var LANG = (function () {
+    try {
+      var l = localStorage.getItem(LANG_KEY) || '';
+      // first visit from a shared link: use the sender's language (they can change it with 🌐)
+      var m = !l && location.hash.match(/[#&]l=(en|ml|hi|kn)(&|$)/);
+      if (m) { l = m[1]; localStorage.setItem(LANG_KEY, l); }
+      return l;
+    } catch (e) { return ''; }
+  })();
   var SCRIPT_RX = { ml: /[\u0D00-\u0D7F]/, hi: /[\u0900-\u097F]/, kn: /[\u0C80-\u0CFF]/ };
   var NO_TR = 'script,style,textarea,.mem-cap,.mem-quote,.qt,.cmt .t,#familyName,.no-tr';
 
@@ -2578,6 +3509,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   /** Builds lookups: memory by id, and the memories each person is in (tagged) or posted. */
   function indexMemories(d) {
     S.memories = (d.memories || []).map(function (m) { m.tagged_ids = m.tagged_ids || []; return m; });
+    try { var stv = seenState(); if (!S.memBadgeSeen && stv.prev && $('#memNewBadge')) setBadge('#memNewBadge', newSince(stv.prev.t).mems.length); } catch (e) { /* not ready */ }
     S.memById = {}; S.memOf = {};
     S.memories.forEach(function (m) {
       S.memById[m.id] = m;
@@ -2701,7 +3633,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   function addMeThen(back) {
     toast('Add yourself first. You can come straight back.');
     var go = function (id, name) { if (id) setMePerson(id, name || personName(id)); back(); };
-    openForm('add', {
+    openQuickAdd({
       title: 'Add yourself to the family tree',
       onPickExisting: function (id) { go(id); },
       onDone: function (res, name) { go(res && (res.autoApproved ? res.result_id : res.id), name); }
@@ -3309,13 +4241,13 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   function addParent(p, g) {
     var other = g === 'male' ? p.mother_id : p.father_id;
     if (S.byId[other]) openMissingParent(other, [p.id]);
-    else openForm('add', { prefill: { gender: g, child_id: p.id }, title: 'Add the ' + (g === 'male' ? 'father' : 'mother') + ' of ' + p.name });
+    else openQuickAdd({ prefill: { gender: g, child_id: p.id }, title: 'Add the ' + (g === 'male' ? 'father' : 'mother') + ' of ' + p.name });
   }
   /** Brother / sister = a new person with the same parents. If no parent is recorded yet, add a parent first. */
-  function addSibling(p) {
+  function addSibling(p, g) {
     var f = S.byId[p.father_id] ? p.father_id : '', m = S.byId[p.mother_id] ? p.mother_id : '';
     if (f || m) {
-      openForm('add', { prefill: { father_id: f, mother_id: m }, title: 'Add a brother or sister of ' + p.name });
+      openQuickAdd({ prefill: { father_id: f, mother_id: m, gender: g || '' }, rel: 'sibling', of: p.id, title: 'Add a brother or sister of ' + p.name });
       return;
     }
     openSheet('<h2 style="margin:0 36px 4px 0">Add a brother or sister</h2>' +
@@ -3384,8 +4316,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       '<button type="button" class="qbtn" data-nav-act="home">🏠 <span>Eldest</span></button>' +
       (me.id && S.byId[me.id] ? '<button type="button" class="qbtn" data-nav="' + esc(me.id) + '">🙋 <span>Me</span></button>' : '<button type="button" class="qbtn" data-nav-act="whoami">🙋 <span>Who am I?</span></button>') +
       '<button type="button" class="qbtn" data-nav-act="chat">💬 <span>Ask</span></button>' +
+      '<button type="button" class="qbtn wa" data-nav-act="invite">📲 <span>Invite</span></button>' +
       '<span class="qstat no-tr">👥 ' + S.data.people.length + '</span></div>';
     if (S.navTrail.length <= 1) { // only on the first screen, so moving around stays compact
+      html += pulseHtml() + helpCardHtml();
       var ev = upcomingEvents();
       if (ev.length) {
         html += '<div class="events">' + ev.map(function (x) {
@@ -3444,6 +4378,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       '<div class="fstats3">' + stat('👶', kids.length, 'Children') + stat('💍', unions.length, 'Marriages') + stat('📷', memN, 'Memories') + '</div>' +
       (spIds.length ? '<div class="fsec"><div class="fsl">💍 <span>' + (spIds.length > 1 ? 'Spouses' : 'Spouse') + '</span></div><div class="frel">' + spIds.map(chip).join('') + '</div></div>' : '') +
       (kids.length ? '<div class="fsec"><div class="fsl">👶 <span>Children</span> <span class="cnt no-tr">' + kids.length + '</span></div><div class="frel">' + kids.slice(0, 12).map(chip).join('') + (kids.length > 12 ? '<span class="muted small no-tr">+' + (kids.length - 12) + '</span>' : '') + '</div></div>' : '') +
+      completeBox(id, 'data-nav-act') +
       '<div class="ffoot"><button type="button" class="btn small light" data-nav-act="memory">' + (isDeceased(p) ? '🕯️ Remember' : '💐 Say something nice') + '</button>' +
         '<span class="fhint">Full details ›</span></div></div>';
 
@@ -3477,12 +4412,22 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   }
 
   function navClick(e) { // like / memory clicks are handled by the page-wide handler
+    var pu = e.target.closest('[data-pulse]');
+    if (pu) { if (pu.getAttribute('data-pulse') === 'people') openNewPeople(); else openAddChooser(); return; }
+    var hy = e.target.closest('[data-help-yes]');
+    if (hy) { openComplete(hy.getAttribute('data-help-yes'), hy.getAttribute('data-k')); return; }
+    var hw = e.target.closest('[data-help-wa]');
+    if (hw) { waShare(askText(hw.getAttribute('data-help-wa'))); return; }
+    var hs = e.target.closest('[data-help-skip]');
+    if (hs) { S.skipAsk = S.skipAsk || {}; S.skipAsk[hs.getAttribute('data-help-skip')] = 1; renderFamilyNav(); return; }
     var n = e.target.closest('[data-nav]');
     if (n) { S.mainId = n.getAttribute('data-nav'); renderFamilyNav(); $('#FamilyNav').scrollTo({ top: 0, behavior: 'smooth' }); return; }
     var a = e.target.closest('[data-nav-act]'); if (!a) return;
     var act = a.getAttribute('data-nav-act'), id = S.mainId, p = S.byId[id];
     if (act === 'home') { S.mainId = defaultRoot(); S.navTrail = []; renderFamilyNav(); $('#FamilyNav').scrollTo({ top: 0 }); }
     if (act === 'chat') openChat();
+    if (act === 'invite') waShare(inviteText());
+    if (act === 'complete') openComplete(id, a.getAttribute('data-k'));
     if (act === 'memories') switchTab('memories');
     if (act === 'details') openPerson(id);
     if (act === 'photo') changePhoto(p);
@@ -3493,7 +4438,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     if (act === 'addchild') {
       var sp = a.getAttribute('data-sp') || '', spP = S.byId[sp], pre = {};
       if (p.gender === 'female') { pre.mother_id = id; if (spP) pre.father_id = sp; } else { pre.father_id = id; if (spP) pre.mother_id = sp; }
-      openForm('add', { prefill: pre, title: 'Add a child of ' + p.name + (spP ? ' and ' + spP.name : '') });
+      openQuickAdd({ prefill: pre, rel: 'child', of: id, title: 'Add a child of ' + p.name + (spP ? ' and ' + spP.name : '') });
     }
     if (act === 'whoami') {
       openSheet('<h2 style="margin:0 36px 4px 0">Who are you?</h2><p class="muted small">Pick your name once. The 🙋 Me button will then take you straight to your own family.</p><div id="meHost"></div>');
@@ -3510,7 +4455,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     ['tree', 'memories', 'people', 'stats', 'mine', 'admin'].forEach(function (t) { show('#tab-' + t, t === tab); });
     $('#fab').textContent = tab === 'memories' ? '📷' : '＋';
     $('#fab').setAttribute('aria-label', tab === 'memories' ? 'Share a memory' : 'Add a person');
-    if (tab === 'memories') renderMemories();
+    if (tab === 'memories') { renderMemories(); S.memBadgeSeen = true; setBadge('#memNewBadge', 0); }
     if (tab === 'people') renderPeople();
     if (tab === 'stats') renderStats();
     if (tab === 'mine') renderMine();
@@ -3528,9 +4473,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   function wire() {
     $$('.bottomnav button').forEach(function (b) { b.onclick = function () { switchTab(b.getAttribute('data-tab')); }; });
     $$('#adminSeg button').forEach(function (b) { b.onclick = function () { setAdminSeg(b.getAttribute('data-a')); }; });
-    $('#fab').onclick = function () { if (S.tab === 'memories') openMemoryForm(); else openForm('add', {}); };
+    $('#fab').onclick = function () { if (S.tab === 'memories') openMemoryForm(); else openAddChooser(); };
     $('#memShareBtn').onclick = function () { openMemoryForm(); };
     $('#chatFab').onclick = openChat;
+    $('#tab-stats').addEventListener('click', dashClick);
     $$('#viewSeg button').forEach(function (b) { b.onclick = function () { setView(b.getAttribute('data-v')); }; });
     $('#FamilyNav').addEventListener('click', navClick);
     $('#FamilyNav').addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches && e.target.matches('.nfocus')) openPerson(S.mainId); });
