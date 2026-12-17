@@ -751,6 +751,56 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
 .fpick .sub { display: block; font-size: 13px; color: var(--muted, #667); }
 .fambtn { white-space: normal; max-width: 100%; text-align: left; }
 .qa-famwhy { font-size: 12px; color: var(--muted, #667); }
+
+/* family groups, typing, private memories */
+.chathead-btn { display: flex; align-items: center; gap: 10px; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; color: inherit; font: inherit; min-width: 0; }
+.av.gav { background: #fff3e0; font-size: 22px; }
+.av.gav.big { width: 52px; height: 52px; font-size: 28px; }
+.bub .who { font-size: 12px; font-weight: 700; margin-bottom: 2px; }
+.bub.pend { opacity: .75; }
+.bub .fail { color: #b91c1c; padding: 0; font-size: 11px; }
+.typing { min-height: 18px; font-size: 12.5px; color: var(--muted); padding: 0 6px 4px; }
+.tdots { display: inline-flex; gap: 3px; vertical-align: middle; }
+.tdots i { width: 5px; height: 5px; border-radius: 50%; background: var(--muted); animation: tdot 1.2s infinite ease-in-out; }
+.tdots i:nth-child(2) { animation-delay: .15s; } .tdots i:nth-child(3) { animation-delay: .3s; }
+@keyframes tdot { 0%, 60%, 100% { opacity: .25; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
+.gemo { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.gemo button { font-size: 22px; width: 42px; height: 42px; border-radius: 12px; border: 1px solid #dde3ea; background: #fff; cursor: pointer; }
+.gemo button.on { border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand) inset; }
+.gsel { display: flex; flex-wrap: wrap; gap: 6px; min-height: 28px; align-items: center; }
+.gchip { display: inline-flex; align-items: center; gap: 4px; background: #e8f0fb; border-radius: 16px; padding: 4px 4px 4px 10px; font-size: 13px; }
+.gchip button { border: 0; background: #fff; border-radius: 50%; width: 22px; height: 22px; cursor: pointer; line-height: 1; }
+.gres li { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.gres li > div { flex: 1; min-width: 0; }
+.gres li.on { background: #eef7ee; }
+.gres .gtick { font-size: 18px; color: var(--brand); width: 24px; text-align: center; }
+.gmem { list-style: none; margin: 0; padding: 0; }
+.gmem li { display: flex; align-items: center; gap: 10px; padding: 8px 4px; border-bottom: 1px solid #eef1f4; }
+.gmem .av { width: 40px; height: 40px; border-radius: 50%; background: var(--male); display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--brand); overflow: hidden; flex: none; }
+.gmem .av img { width: 100%; height: 100%; object-fit: cover; }
+.gmem .gact { display: flex; flex-direction: column; gap: 4px; flex: none; }
+.gmem .gact .btn { padding: 4px 8px; font-size: 12px; }
+.gmem li .nb { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.gmem .danger-txt { color: #b91c1c; }
+.gren { display: flex; gap: 6px; margin: 8px 0; } .gren input { flex: 1; }
+.newgrp { width: 100%; margin-bottom: 8px; }
+.audtag { color: #7a4b00; font-weight: 600; }
+.chips.aud .pchip.on { background: var(--brand); color: #fff; }
+
+.bcard { position: relative; background: #fff8e6; border: 1px solid #f5d48a; border-radius: 14px; padding: 10px 34px 10px 12px; margin: 8px 0; }
+.bcard .bcx { position: absolute; top: 4px; right: 6px; border: 0; background: none; font-size: 20px; cursor: pointer; color: var(--muted); }
+.bcard .bct { white-space: pre-wrap; margin-top: 4px; font-size: 15px; }
+.evcard { display: flex; gap: 10px; background: #fff; border: 1px solid #e3e8ef; border-radius: 14px; padding: 10px; margin: 8px 0; cursor: pointer; }
+.evcard.cancelled { opacity: .6; }
+.evdate { flex: none; width: 50px; height: 54px; border-radius: 10px; background: #e8f0fb; color: var(--brand); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; }
+.evdate b { font-size: 20px; } .evdate span { font-size: 12px; text-transform: uppercase; }
+.evb { flex: 1; min-width: 0; } .evt { font-weight: 700; font-size: 15.5px; }
+.rsvps { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.rsvp { border: 1px solid #dde3ea; background: #fff; border-radius: 999px; padding: 5px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+.rsvp b { color: var(--muted); font-weight: 600; }
+.rsvp.on.going { background: #e6f6ea; border-color: #22a35a; } .rsvp.on.maybe { background: #fff6e0; border-color: #e0a100; } .rsvp.on.no { background: #fdecec; border-color: #d33; }
+.evdet { white-space: pre-wrap; background: #f6f8fb; border-radius: 10px; padding: 8px 10px; margin: 6px 0; }
+a.btn { text-decoration: none; }
 </style>
 </head>
 <body>
@@ -873,6 +923,11 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
         <div id="admin-memq"></div>
         <div id="admin-queue"></div>
         <div id="admin-tools" class="hidden">
+          <div class="panel">
+            <h3>📢 Broadcast to everyone</h3>
+            <p class="muted small">A message from you to the whole family: a pop-up on every open portal within seconds, and a card on the home screen.</p>
+            <button class="btn ok" id="bcOpen" type="button">📢 Write a broadcast</button>
+          </div>
           <div class="panel">
             <h3>Unlink a lost phone</h3>
             <p class="muted small">Each person's name is linked to their phone(s) for follows and private chats. If someone lost their phone or picked the wrong name, unlink it. The next phone that picks the name gets it.</p>
@@ -1363,7 +1418,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
     if (S.tab === 'people') renderPeople();
     if (S.tab === 'stats') renderStats();
     if (S.tab === 'memories') renderMemories();
-    if (!fromCache) setTimeout(function () { loadNews(); renderBell(); logVisit('open').then(function () { pollNotifs(); }); }, 0);
+    if (!fromCache) setTimeout(function () { loadNews(); renderBell(); loadPrivateFeed(); loadEvents(); checkBroadcastsOnOpen(); logVisit('open').then(function () { pollNotifs(); }); }, 0);
     if (!fromCache && !S.loadedOnce) {
       S.loadedOnce = true;
       if (!S.hashDone) handleHash();
@@ -1955,6 +2010,8 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
       } else if (S.pendingById && S.pendingById[id]) { closeSheet(); toast('This person is waiting for the admin to approve them.'); }
       else if ($('.sprev')) { closeSheet(); toast('This person is not in the tree (any more).', true); }
     }
+    var evh = location.hash.match(/[#&]ev=(E[0-9a-f]{8})/);
+    if (evh) { history.replaceState(null, '', location.pathname + location.search); var evId = evh[1]; loadEvents().then(function () { if (evById(evId)) openEvent(evId); else toast('This event is only for some family members, or it was removed. Pick your own name (👤) and try again.', true); }); }
     var mm = location.hash.match(/^#m=([^&]+)/);
     var igh = hashParams().ig;
     if (igh && igPost(igh)) { switchTab('memories'); history.replaceState(null, '', location.pathname + location.search); openMemoryForm({ ig: true, link: igh }); }
@@ -2917,6 +2974,8 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
       throw e;
     });
   }
+  /** Like api(), and also says which linked phone is asking (needed for memories shared only with family). */
+  function socialApiSoft(action, args) { var m = member(); return api(action, Object.assign(m ? { me: m.id, secret: m.secret } : {}, args || {})); }
   function followersOf(id) { return (S.data.follows || []).filter(function (f) { return f[1] === id; }).map(function (f) { return f[0]; }).filter(function (x) { return S.byId[x]; }); }
   function followingOf(id) { return (S.data.follows || []).filter(function (f) { return f[0] === id; }).map(function (f) { return f[1]; }).filter(function (x) { return S.byId[x]; }); }
   function isFollowing(id) { var m = member(); return !!m && (S.data.follows || []).some(function (f) { return f[0] === m.id && f[1] === id; }); }
@@ -2940,7 +2999,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
       setMember({ id: id, secret: r.secret }); setMePerson(id, S.byId[id].name);
       if (S.data.members && S.data.members.indexOf(id) === -1) S.data.members.push(id);
       toast('This phone is now linked to ' + S.byId[id].name + '.');
-      renderMeChip(); renderBell(); pollNotifs(); logVisit('linked', true);
+      renderMeChip(); renderBell(); pollNotifs(); loadPrivateFeed(); logVisit('linked', true);
       closeSheet();
       if (then) then(member());
     }).catch(function (e) {
@@ -3093,84 +3152,603 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
     return true;
   }
 
-  /* ---- chats ---- */
+  /* ---- chats: 1-to-1 and family groups ----
+   * Feels real-time within Apps Script: while a chat is open the phone asks every ~1 second (slower when idle,
+   * paused in the background) with one tiny "ping" that reads only the server cache. The ping brings the new
+   * messages themselves, who is typing and read ticks, so no second call is needed. Sending shows the bubble at
+   * once and retries by itself on a weak signal (cid makes a re-send safe).
+   */
+  var GREAD_KEY = 'ft_gread_v1', GROUPS_KEY = 'ft_groups_v1_';
+  var GROUP_EMOJI = ['👨‍👩‍👧', '🏠', '🌳', '❤️', '🕌', '🎉', '✈️', '📚', '⚽', '🍲'];
+  function isGroupId(id) { return /^G[0-9a-f]{8}$/.test(String(id || '')); }
+  function groupsAll() {
+    var m = member(); if (!m) return [];
+    if (S.groups && S.groupsFor === m.id) return S.groups;
+    S.groupsFor = m.id;
+    try { S.groups = JSON.parse(localStorage.getItem(GROUPS_KEY + m.id) || '[]') || []; } catch (e) { S.groups = []; }
+    return S.groups;
+  }
+  function groupsSave(list) {
+    var m = member(); S.groups = list || []; S.groupsFor = m ? m.id : '';
+    if (m) try { localStorage.setItem(GROUPS_KEY + m.id, JSON.stringify(S.groups)); } catch (e) { /* full */ }
+  }
+  function groupById(gid) { return groupsAll().filter(function (g) { return g.id === gid; })[0]; }
+  function groupUpsert(g) {
+    var list = groupsAll().slice(), i = -1;
+    list.forEach(function (x, k) { if (x.id === g.id) i = k; });
+    if (i === -1) list.unshift(g); else list[i] = Object.assign({}, list[i], g);
+    groupsSave(list);
+  }
+  function groupDrop(gid) { groupsSave(groupsAll().filter(function (g) { return g.id !== gid; })); }
+  function gRead() { try { return JSON.parse(localStorage.getItem(GREAD_KEY) || '{}') || {}; } catch (e) { return {}; } }
+  function gReadSet(gid, at) { var r = gRead(); if (!r[gid] || r[gid] < at) { r[gid] = at; try { localStorage.setItem(GREAD_KEY, JSON.stringify(r)); } catch (e) { /* full */ } } }
+  function groupUnread(g) { var m = member(); return !!(g && g.at && g.lastFrom && (!m || g.lastFrom !== m.id) && g.at > (gRead()[g.id] || '')); }
+  function groupUnreadCount() { return groupsAll().filter(groupUnread).length; }
+  function groupIsAdmin(g, id) { return !!g && ((g.admins || []).indexOf(id) !== -1 || g.created_by === id); }
+  function refreshGroups() {
+    return socialApi('myGroups', {}).then(function (list) { groupsSave(list || []); renderBell(); return S.groups; });
+  }
+  /** A group message (or "added you to a group") that came with the fast check. */
+  function noteGroupActivity(n) {
+    var g = groupById(n.group);
+    if (!g) { groupUpsert({ id: n.group, name: n.gname || 'Family group', emoji: n.gemoji || '👨‍👩‍👧', members: [], admins: [], at: n.at, last: n.text || '', lastFrom: n.who }); refreshGroups().catch(function () { /* later */ }); }
+    else groupUpsert({ id: n.group, name: n.gname || g.name, emoji: n.gemoji || g.emoji, at: n.at, last: n.text != null ? n.text : g.last, lastFrom: n.who });
+    S.notifs.items = (S.notifs.items || []).filter(function (x) { return !(x.group === n.group); }).concat([n]).sort(function (a, b) { return a.at < b.at ? 1 : -1; });
+    renderBell(); chatPopCheck();
+  }
+  var NAME_COLORS = ['#0a66c2', '#b24020', '#057642', '#7a3e9d', '#c37d16', '#0e7490', '#be185d', '#4d7c0f'];
+  function nameColor(id) { var h = 0; String(id).split('').forEach(function (ch) { h = (h * 31 + ch.charCodeAt(0)) >>> 0; }); return NAME_COLORS[h % NAME_COLORS.length]; }
+  function firstName(id) { var p = S.byId[id]; return p ? p.name.split(/\s+/)[0] : '?'; }
+
   function openChatWith(id) {
     S.chatWith = id; var cp = $('#chatPop'); if (cp) show(cp, false);
+    var isG = isGroupId(id);
     ensureMember(function (m) {
       if (m.id === id) { toast('This is you.'); return; }
-      var p = S.byId[id]; if (!p) return;
-      var joined = hasJoined(id);
-      openSheet('<div class="chathead"><button type="button" class="link" data-chat-back>‹</button><span class="av">' + avatarInner(p) + '</span><div><b class="no-tr">' + esc(p.name) + '</b>' +
-        '<div class="small muted">' + (joined ? 'Private chat. Only you two can read it.' : 'Not on the portal yet. They will see your message when they join.') + '</div></div></div>' +
+      var p = S.byId[id], g = isG ? groupById(id) : null;
+      if (isG && (!g || !(g.members || []).length)) { // not known on this phone yet: fetch my groups once
+        busy(true, 'Please wait…');
+        refreshGroups().then(function () { busy(false); if (groupById(id)) openChatWith(id); else toast('You are not in this group (any more).', true); })
+          .catch(function (e) { busy(false); toast(/Unknown action/.test(e.message) ? 'Family groups need the new Apps Script. Ask the admin to update it.' : e.message, true); });
+        return;
+      }
+      if (!isG && !p) return;
+      S.chatWith = id;
+      var joined = isG || hasJoined(id);
+      var head = isG
+        ? '<button type="button" class="chathead-btn" data-chat-info><span class="av gav">' + esc(g.emoji || '👨‍👩‍👧') + '</span><div><b class="no-tr">' + esc(g.name) + '</b>' +
+          '<div class="small muted"><span class="no-tr">' + (g.members || []).length + '</span> <span>members</span> · <span>Only members can see this group</span> ›</div></div></button>'
+        : '<span class="av">' + avatarInner(p) + '</span><div><b class="no-tr">' + esc(p.name) + '</b>' +
+          '<div class="small muted">' + (joined ? 'Private chat. Only you two can read it.' : 'Not on the portal yet. They will see your message when they join.') + '</div></div>';
+      openSheet('<div class="chathead"><button type="button" class="link" data-chat-back>‹</button>' + head + '</div>' +
         (joined ? '' : '<button type="button" class="btn small light wa" data-chat-invite style="margin:6px 0">📲 <span>Invite them on WhatsApp</span></button>') +
-        '<div id="chatList" class="chatlist"></div>' +
+        '<div id="chatList" class="chatlist"></div><div id="chatTyping" class="typing" aria-live="polite"></div>' +
         '<form id="chatForm" class="chatform"><textarea id="chatIn" rows="1" placeholder="Write a message…" maxlength="1000"></textarea><button class="btn ok" type="submit" aria-label="Send">➤</button></form>');
       var list = $('#chatList'), stop = false, ckey = 'ft_chat_v1_' + m.id + '_' + id;
-      function draw(msgs) {
+      function nearBottom() { return list.scrollHeight - list.scrollTop - list.clientHeight < 80; }
+      function draw(msgs, toBottom) {
         if (!list.isConnected) return;
+        var stick = toBottom || nearBottom(), prevFrom = '';
         list.innerHTML = msgs.length ? msgs.map(function (x) {
-          return '<div class="bub ' + (x.from === m.id ? 'me' : 'them') + '"><div class="t no-tr">' + esc(x.text) + '</div><div class="tm">' + esc(fmtDate(x.at)) + ' ' + esc(new Date(x.at).toTimeString().slice(0, 5)) + (x.pending ? ' ⏳' : x.from === m.id ? (x.read ? ' <span class="rd">✓✓</span>' : ' ✓') : '') + '</div></div>';
+          var mine = x.from === m.id, who = '';
+          if (isG && !mine && x.from !== prevFrom) who = '<div class="who no-tr" style="color:' + nameColor(x.from) + '">' + esc(S.byId[x.from] ? S.byId[x.from].name : '?') + '</div>';
+          prevFrom = x.from;
+          var tick = x.failed ? ' <button type="button" class="link small fail" data-retry="' + esc(x.cid || '') + '">⚠ <span>Not sent. Tap to try again</span></button>'
+            : x.pending ? ' ⏳' : mine && !isG ? (x.read ? ' <span class="rd">✓✓</span>' : ' ✓') : mine ? ' ✓' : '';
+          return '<div class="bub ' + (mine ? 'me' : 'them') + (x.pending ? ' pend' : '') + '">' + who + '<div class="t no-tr">' + esc(x.text) + '</div><div class="tm">' + esc(fmtDate(x.at)) + ' ' + esc(new Date(x.at).toTimeString().slice(0, 5)) + tick + '</div></div>';
         }).join('') : '<div class="muted small center" style="padding:20px 0">Say hello 👋</div>';
-        list.scrollTop = list.scrollHeight;
+        if (stick) list.scrollTop = list.scrollHeight;
+        if (isG) { var l = lastAt(); if (l) { gReadSet(id, l); renderBell(); } }
       }
       // Past chats are kept on this phone: the chat opens at once, then only new messages are fetched.
       var msgs = [];
       try { msgs = JSON.parse(localStorage.getItem(ckey) || '[]'); } catch (e) { msgs = []; }
-      if (msgs.length) draw(msgs); else list.innerHTML = '<div class="spin"></div>';
-      function save() { try { localStorage.setItem(ckey, JSON.stringify(msgs.filter(function (x) { return !x.pending; }).slice(-200))); } catch (e) { /* full */ } }
-      function lastAt() { for (var i = msgs.length - 1; i >= 0; i--) if (!msgs[i].pending && msgs[i].id) return msgs[i].at; return ''; }
-      var busyRefresh = false, roomT = '';
+      if (msgs.length) draw(msgs, true); else list.innerHTML = '<div class="spin"></div>';
+      function save() { try { localStorage.setItem(ckey, JSON.stringify(msgs.filter(function (x) { return !x.pending && !x.failed; }).slice(-200))); } catch (e) { /* full */ } }
+      function lastAt() { for (var i = msgs.length - 1; i >= 0; i--) if (!msgs[i].pending && !msgs[i].failed && msgs[i].id) return msgs[i].at; return ''; }
+      function lastTheirs() { for (var i = msgs.length - 1; i >= 0; i--) if (msgs[i].from !== m.id && msgs[i].id) return msgs[i].at; return ''; }
+      function sortMsgs() {
+        var done = msgs.filter(function (x) { return !x.pending && !x.failed; }), wait = msgs.filter(function (x) { return x.pending || x.failed; });
+        done.sort(function (a, b) { return a.at < b.at ? -1 : a.at > b.at ? 1 : 0; });
+        msgs = done.concat(wait);
+      }
+      /** Add messages from the server; a message this phone sent replaces its own waiting bubble (same cid or id). */
+      function merge(arr) {
+        var added = false, theirs = false;
+        (arr || []).forEach(function (x) {
+          if (msgs.some(function (y) { return y.id === x.id; })) return;
+          var temp = x.cid ? msgs.filter(function (y) { return y.cid === x.cid && !y.id; })[0] : null;
+          if (temp) { temp.id = x.id; temp.at = x.at; temp.pending = false; temp.failed = false; }
+          else { msgs.push({ id: x.id, at: x.at, from: x.from, text: x.text, read: !!x.read || x.from !== m.id }); if (x.from !== m.id) theirs = true; }
+          added = true;
+        });
+        if (added) { sortMsgs(); markReadMine(); save(); draw(msgs); }
+        return theirs;
+      }
+      var busyRefresh = false, persistT = null;
       function refresh(full) {
         if (busyRefresh) return Promise.resolve(); busyRefresh = true;
         var since = full ? '' : lastAt();
         return socialApi('chat', { other: id, since: since }).then(function (r) {
-          if (!since) msgs = msgs.filter(function (x) { return x.pending; }).concat(r);
-          else r.forEach(function (x) { if (!msgs.some(function (y) { return y.id === x.id; })) msgs.splice(msgs.length - msgs.filter(function (y) { return y.pending; }).length, 0, x); });
-          if (since) markReadMine();
-          save(); draw(msgs); markChatRead(id);
-        }).catch(function (e) { if (!msgs.length) list.innerHTML = '<div class="error small">' + esc(e.message) + '</div>'; }).finally(function () { busyRefresh = false; });
+          if (!since) { var keep = msgs.filter(function (x) { return x.pending || x.failed; }); msgs = []; merge(r); keep.forEach(function (k) { if (!msgs.some(function (y) { return y.id && y.id === k.id; })) msgs.push(k); }); }
+          else merge(r);
+          markReadMine(); save(); draw(msgs); if (!isG) markChatRead(id);
+        }).catch(function (e) {
+          if (/NOT_IN_GROUP|not in this group/.test(e.message)) { stop = true; groupDrop(id); toast(e.message.replace(/^NOT_IN_GROUP:\s*/, ''), true); closeSheet(); return; }
+          if (!msgs.length) list.innerHTML = '<div class="error small">' + esc(e.message) + '</div>';
+        }).finally(function () { busyRefresh = false; });
       }
-      // ✓✓ once they have opened the chat (the read mark comes through the fast check)
-      function markReadMine() { if (S.readUpTo && S.readUpTo[id]) msgs.forEach(function (x) { if (x.from === m.id && x.at <= S.readUpTo[id]) x.read = true; }); }
+      // ✓✓ once they have read it (the read time comes with the fast check)
+      function markReadMine() { if (S.readUpTo && S.readUpTo[id]) msgs.forEach(function (x) { if (x.from === m.id && x.id && x.at <= S.readUpTo[id]) x.read = true; }); }
       refresh(!msgs.length);
-      var t = setInterval(function () {
-        if (!list.isConnected || stop) { clearInterval(t); S.chatWith = null; return; }
-        if (document.hidden) return;
-        if (S.oldBackend) { if (Date.now() - (S.lastChatPoll || 0) > 6000) { S.lastChatPoll = Date.now(); refresh(); } return; }
-        api('ping', { me: m.id, other: id }).then(function (r) {
-          if (r && r.room && r.room !== roomT) {
-            var first = !roomT; roomT = r.room;
-            if (!first || r.room > lastAt()) { (S.readUpTo = S.readUpTo || {})[id] = r.room; markReadMine(); draw(msgs); refresh(); }
+
+      /* the fast loop: ~1 s while chatting, slower when quiet, slow in the background */
+      var inflight = false, timer = null, lastAct = Date.now(), typingAt = 0, typingOn = false, seenSent = '', wantNow = false, typers = [];
+      function delay() {
+        if (document.hidden) return 8000;
+        var idle = Date.now() - lastAct;
+        return idle < 60000 ? 1000 : idle < 300000 ? 2500 : 5000;
+      }
+      function schedule(ms) { clearTimeout(timer); if (!stop) timer = setTimeout(tick, ms == null ? delay() : ms); }
+      function showTyping(ids) {
+        var el = $('#chatTyping'); if (!el) return;
+        ids = (ids || []).filter(function (x) { return x !== m.id; });
+        if (ids.join() === typers.join()) return; typers = ids;
+        if (!ids.length) { el.innerHTML = ''; return; }
+        var names = ids.length > 2 ? '<b class="no-tr">' + ids.length + '</b> <span>people are typing</span>'
+          : '<b class="no-tr">' + esc(ids.map(firstName).join(' & ')) + '</b> <span>' + (ids.length > 1 ? 'are typing' : 'is typing') + '</span>';
+        el.innerHTML = '<span class="tdots"><i></i><i></i><i></i></span> ' + names;
+        if (nearBottom()) list.scrollTop = list.scrollHeight;
+      }
+      function tick() {
+        if (!list.isConnected || stop) { stop = true; clearTimeout(timer); if (S.chatWith === id) S.chatWith = null; return; }
+        if (S.oldBackend) { refresh(); schedule(6000); return; }
+        if (inflight) { wantNow = true; return; }
+        inflight = true; wantNow = false;
+        var args = { me: m.id, secret: m.secret, other: id, since: lastAt() };
+        var typingNow = Date.now() - typingAt < 3000 && !!inp.value.trim();
+        if (typingNow) { args.typing = 1; typingOn = true; } else if (typingOn) { args.typing = -1; typingOn = false; }
+        var seen = !isG && !document.hidden ? lastTheirs() : '';
+        if (seen && seen !== seenSent) args.seen = seen;
+        S.chatPingAt = Date.now();
+        api('ping', args).then(function (r) {
+          if (!r) return;
+          if (args.seen) seenSent = args.seen;
+          handleInb(r);
+          if (r.auth === false) { refresh(); return; }
+          if (!('typing' in r)) { // the Apps Script is the older version: something changed → read the chat
+            if (r.room && r.room !== S['room_' + id]) { var first = !S['room_' + id]; S['room_' + id] = r.room; if (!first || r.room > lastAt()) { (S.readUpTo = S.readUpTo || {})[id] = r.room; markReadMine(); draw(msgs); refresh(); } }
+            return;
           }
-        }).catch(function () { /* offline */ });
-      }, 3000);
+          if (r.read && (!S.readUpTo || S.readUpTo[id] !== r.read)) { (S.readUpTo = S.readUpTo || {})[id] = r.read; var before = msgs.filter(function (x) { return x.read; }).length; markReadMine(); if (msgs.filter(function (x) { return x.read; }).length !== before) draw(msgs); }
+          showTyping(r.typing);
+          var ms = r.msgs || [];
+          if (ms.length && (r.covered || !lastAt())) {
+            if (merge(ms)) {
+              lastAct = Date.now();
+              // let the sheet know they were read (✓✓ for the sender also comes through the cache right away)
+              if (!isG) { clearTimeout(persistT); persistT = setTimeout(function () { if (list.isConnected) refresh(); }, 5000); }
+            }
+          } else if (ms.length || (r.last && r.last > lastAt())) refresh(); // the server cache has a gap: read the sheet once
+        }).catch(function () { /* offline: try again on the next round */ }).finally(function () { inflight = false; schedule(wantNow ? 0 : null); });
+      }
+      schedule(300);
+      var onVis = function () { if (!list.isConnected) { document.removeEventListener('visibilitychange', onVis); return; } if (!document.hidden) { lastAct = Date.now(); schedule(0); } };
+      document.addEventListener('visibilitychange', onVis);
+
       var inp = $('#chatIn');
-      inp.addEventListener('input', function () { inp.style.height = 'auto'; inp.style.height = Math.min(120, inp.scrollHeight) + 'px'; });
+      inp.addEventListener('input', function () {
+        inp.style.height = 'auto'; inp.style.height = Math.min(120, inp.scrollHeight) + 'px';
+        lastAct = Date.now();
+        if (inp.value.trim()) { var fresh = Date.now() - typingAt > 2500; typingAt = Date.now(); if (fresh && !typingOn) schedule(0); }
+        else { typingAt = 0; if (typingOn) schedule(0); }
+      });
+      inp.addEventListener('keydown', function (e) { // Enter sends on a computer; Shift+Enter (and phones) make a new line
+        if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) { e.preventDefault(); $('#chatForm').requestSubmit ? $('#chatForm').requestSubmit() : $('#chatForm').onsubmit(e); }
+      });
+      function trySend(temp, n) {
+        temp.failed = false; temp.pending = true;
+        socialApi('sendMessage', { to: id, text: temp.text, cid: temp.cid }).then(function (r) {
+          var dup = msgs.filter(function (y) { return y.id === r.id && y !== temp; })[0];
+          if (dup) msgs.splice(msgs.indexOf(temp), 1);
+          else { temp.pending = false; temp.id = r.id; temp.at = r.created_at || temp.at; }
+          sortMsgs(); save(); draw(msgs);
+          if (isG) { var gg = groupById(id); if (gg) groupUpsert({ id: id, at: temp.at, last: temp.text, lastFrom: m.id }); }
+        }).catch(function (er) {
+          if (/NOT_IN_GROUP|not in this group/.test(er.message)) { msgs.splice(msgs.indexOf(temp), 1); draw(msgs); groupDrop(id); toast(er.message.replace(/^NOT_IN_GROUP:\s*/, ''), true); return; }
+          if (er.retry && n < 4) { setTimeout(function () { trySend(temp, n + 1); }, [1000, 2000, 4000, 8000][n]); return; }
+          temp.pending = false; temp.failed = true; draw(msgs); toast(er.message, true);
+        });
+      }
       $('#chatForm').onsubmit = function (e) {
         e.preventDefault();
         var text = inp.value.trim(); if (!text) return;
-        var temp = { from: m.id, text: text, at: new Date().toISOString(), pending: true };
-        msgs.push(temp); draw(msgs); inp.value = ''; inp.style.height = '';
-        socialApi('sendMessage', { to: id, text: text }).then(function (r) { temp.pending = false; temp.id = r.id; temp.at = r.created_at || temp.at; roomT = temp.at; save(); draw(msgs); })
-          .catch(function (er) { msgs.splice(msgs.indexOf(temp), 1); draw(msgs); inp.value = text; toast(er.message, true); });
+        var temp = { from: m.id, text: text, at: new Date().toISOString(), pending: true, cid: obNewId() };
+        msgs.push(temp); draw(msgs, true); inp.value = ''; inp.style.height = '';
+        typingAt = 0; typingOn = false; lastAct = Date.now(); // the server stops "typing…" when the message arrives
+        trySend(temp, 0);
+        inp.focus();
       };
       $('#sheetContent').onclick = function (e) {
+        var rt = e.target.closest('[data-retry]');
+        if (rt) { var tm = msgs.filter(function (x) { return x.failed && x.cid === rt.getAttribute('data-retry'); })[0]; if (tm) { draw(msgs); trySend(tm, 0); draw(msgs); } return; }
         if (e.target.closest('[data-chat-back]')) { stop = true; openInbox('chats'); return; }
+        if (e.target.closest('[data-chat-info]')) { stop = true; openGroupInfo(id); return; }
         if (e.target.closest('[data-chat-invite]')) waShare('🌳 ' + (S.byId[m.id] ? S.byId[m.id].name : 'A relative') + ' sent you a message on our family tree. Open the site, tap 🔔 and pick your name to read it (no login needed): ' + siteUrl(m.id));
       };
       setTimeout(function () { if (inp.isConnected) inp.focus(); }, 80);
-    }, 'Pick your own name once, so ' + (S.byId[id] ? S.byId[id].name : 'they') + ' knows who the message is from.');
+    }, isG ? 'Pick your own name once to open your family groups.' : 'Pick your own name once, so ' + (S.byId[id] ? S.byId[id].name : 'they') + ' knows who the message is from.');
+  }
+
+  /* ---- family groups: create, members, leave ---- */
+  /** Parents, brothers & sisters, husband/wife and children of a person. */
+  function closeFamily(id) {
+    var p = S.byId[id]; if (!p) return [];
+    var out = [p.father_id, p.mother_id];
+    (S.unionsOf && S.unionsOf[id] || []).forEach(function (u) { out.push(u.spouseId); });
+    S.data.people.forEach(function (x) {
+      if (x.id === id) return;
+      if (x.father_id === id || x.mother_id === id) out.push(x.id);
+      if ((p.father_id && x.father_id === p.father_id) || (p.mother_id && x.mother_id === p.mother_id)) out.push(x.id);
+    });
+    return out.filter(function (x, i) { return x && S.byId[x] && !isDeceased(S.byId[x]) && out.indexOf(x) === i; });
+  }
+  /** Search-and-tick list of relatives. sel = array of ids (changed in place); skip = ids already in the group. */
+  function memberPicker(host, sel, skip, meId) {
+    host.innerHTML = '<div id="gSel" class="gsel"></div>' +
+      '<div class="qa-quick" style="margin:6px 0"><button type="button" class="qa-pchip" data-gq="fam">👪 <span>My close family</span></button>' +
+      '<button type="button" class="qa-pchip" data-gq="fol">👥 <span>People I follow</span></button>' +
+      '<button type="button" class="qa-pchip" data-gq="on">🟢 <span>Relatives on the portal</span></button></div>' +
+      '<input id="gFind" placeholder="Type a name to add…" autocomplete="off"><ul id="gRes" class="people-list compact gres"></ul>';
+    function can(x) { return x !== meId && S.byId[x] && !isDeceased(S.byId[x]) && skip.indexOf(x) === -1; }
+    function addAll(ids) { ids.filter(can).forEach(function (x) { if (sel.indexOf(x) === -1) sel.push(x); }); paint(); }
+    function paint() {
+      $('#gSel', host).innerHTML = sel.length ? sel.map(function (x) {
+        return '<span class="gchip"><span class="no-tr">' + esc(S.byId[x] ? S.byId[x].name : x) + '</span><button type="button" data-gx="' + esc(x) + '" aria-label="Remove">×</button></span>';
+      }).join('') : '<span class="small muted">No one added yet.</span>';
+      find();
+    }
+    function find() {
+      var q = $('#gFind', host).value.trim().toLowerCase();
+      var pool = S.data.people.filter(function (p) { return can(p.id) && (!q || (p.name + ' ' + (p.alt_name || '')).toLowerCase().indexOf(q) !== -1); });
+      if (!q) pool = pool.filter(function (p) { return hasJoined(p.id); });
+      $('#gRes', host).innerHTML = pool.slice(0, 12).map(function (p) {
+        var on = sel.indexOf(p.id) !== -1;
+        return '<li data-gp="' + esc(p.id) + '" class="' + (on ? 'on' : '') + '"><span class="dot ' + (p.gender || 'other') + '"></span><div><div class="nm no-tr">' + esc(p.name) + '</div>' +
+          '<div class="sub no-tr">' + esc(whoDesc(p)) + '</div></div><b class="gtick">' + (on ? '✓' : '＋') + '</b></li>';
+      }).join('') || (q ? '<li class="muted small">No match.</li>' : '');
+    }
+    host.onclick = function (e) {
+      var x = e.target.closest('[data-gx]'); if (x) { sel.splice(sel.indexOf(x.getAttribute('data-gx')), 1); paint(); return; }
+      var r = e.target.closest('[data-gp]'); if (r) { var id = r.getAttribute('data-gp'), i = sel.indexOf(id); if (i === -1) sel.push(id); else sel.splice(i, 1); paint(); return; }
+      var q = e.target.closest('[data-gq]'); if (!q) return;
+      var k = q.getAttribute('data-gq');
+      if (k === 'fam') addAll(closeFamily(meId));
+      if (k === 'fol') addAll(followingOf(meId));
+      if (k === 'on') addAll((S.data.members || []).slice());
+    };
+    $('#gFind', host).addEventListener('input', find);
+    paint();
+  }
+  function groupsNeedUpdate(e) { return /Unknown action/.test(e.message) ? 'Family groups need the new Apps Script. Ask the admin to update it (Deploy → Manage deployments → New version).' : e.message.replace(/^NOT_IN_GROUP:\s*/, ''); }
+  function openGroupCreate(pre) {
+    ensureMember(function (m) {
+      var sel = (pre || []).filter(function (x) { return x !== m.id && S.byId[x]; }), emoji = GROUP_EMOJI[0];
+      openSheet('<h2 style="margin:0 36px 4px 0">👨‍👩‍👧 <span>New family group</span></h2>' +
+        '<p class="muted small">Only the people you add see this group and its messages in the portal.</p>' +
+        '<input id="gName" class="qa-big" maxlength="60" placeholder="Group name, e.g. Cousins, Kodagu family">' +
+        '<div class="gemo">' + GROUP_EMOJI.map(function (x, i) { return '<button type="button" data-gemo="' + x + '" class="' + (i ? '' : 'on') + '">' + x + '</button>'; }).join('') + '</div>' +
+        '<div class="small muted" style="margin:10px 0 4px"><span>Members</span></div><div id="gPick"></div>' +
+        '<div id="gErr" class="error small"></div><button type="button" class="btn ok qa-main" id="gGo">✓ <span>Create group</span></button>');
+      memberPicker($('#gPick'), sel, [], m.id);
+      $$('[data-gemo]').forEach(function (b) { b.onclick = function () { emoji = b.getAttribute('data-gemo'); $$('[data-gemo]').forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
+      $('#gGo').onclick = function () {
+        var name = $('#gName').value.trim();
+        if (!name) { $('#gErr').textContent = trText('Please give the group a name.'); $('#gName').focus(); return; }
+        if (!sel.length) { $('#gErr').textContent = trText('Add at least one more person to the group.'); return; }
+        busy(true, 'Creating the group…');
+        socialApi('groupCreate', { name: name, emoji: emoji, members: sel }).then(function (g) {
+          g.at = g.created_at; g.last = ''; g.lastFrom = ''; groupUpsert(g); gReadSet(g.id, g.created_at);
+          toast('Group created. Everyone you added sees it when they open the portal.');
+          openChatWith(g.id);
+        }).catch(function (e) { $('#gErr').textContent = trText(groupsNeedUpdate(e)); }).finally(function () { busy(false); });
+      };
+      setTimeout(function () { var n = $('#gName'); if (n) n.focus(); }, 80);
+    }, 'Pick your own name once to make a family group.');
+  }
+  function openGroupInfo(gid) {
+    ensureMember(function (m) {
+      var g = groupById(gid); if (!g) { openChatWith(gid); return; }
+      var admin = groupIsAdmin(g, m.id);
+      function rows() {
+        return (g.members || []).slice().sort(function (a, b) { return (groupIsAdmin(g, b) ? 1 : 0) - (groupIsAdmin(g, a) ? 1 : 0); }).map(function (x) {
+          var p = S.byId[x]; if (!p) return '';
+          var tags = (x === m.id ? '<span class="tag">🙋 <span>You</span></span> ' : '') + (groupIsAdmin(g, x) ? '<span class="tag">⭐ <span>Group admin</span></span> ' : '') + (hasJoined(x) ? '' : '<span class="tag muted">⏳ <span>Not on the portal yet</span></span>');
+          return '<li><span class="av">' + avatarInner(p) + '</span><span class="nb"><b class="no-tr">' + esc(p.name) + '</b><span class="small">' + tags + '</span></span>' +
+            (admin && x !== m.id ? '<span class="gact">' + (groupIsAdmin(g, x) ? '' : '<button type="button" class="btn small light" data-gm-admin="' + esc(x) + '">⭐ <span>Make admin</span></button>') + '<button type="button" class="btn small light danger-txt" data-gm-rm="' + esc(x) + '">✕ <span>Remove</span></button></span>' : '') + '</li>';
+        }).join('');
+      }
+      openSheet('<div class="chathead"><button type="button" class="link" data-gi-back>‹</button><span class="av gav big">' + esc(g.emoji || '👨‍👩‍👧') + '</span><div><b class="no-tr" style="font-size:18px">' + esc(g.name) + '</b>' +
+        '<div class="small muted"><span class="no-tr">' + (g.members || []).length + '</span> <span>members</span></div></div></div>' +
+        '<div class="warnbox small">🔒 <span>Only members see this group in the portal. The portal has no passwords, so treat it like a family WhatsApp group: do not share bank details, OTPs or passwords here.</span></div>' +
+        (admin ? '<div id="gRen" class="gren"><input id="gNameEd" maxlength="60" value="' + esc(g.name) + '"><button type="button" class="btn small light" data-gi="rename">✎ <span>Rename</span></button></div>' : '') +
+        '<div class="acct-btns" style="margin:8px 0"><button type="button" class="btn ok" data-gi="add">＋ <span>Add members</span></button><button type="button" class="btn light" data-gi="chat">💬 <span>Open chat</span></button></div>' +
+        '<ul class="gmem">' + rows() + '</ul>' +
+        '<div class="qa-alt"><button type="button" class="btn light" data-gi="leave">🚪 <span>Leave group</span></button></div>');
+      function update(changes, okMsg) {
+        busy(true, 'Saving…');
+        return socialApi('groupUpdate', { group: gid, changes: changes }).then(function (r) {
+          if (r && r.left) { groupDrop(gid); toast('You left the group.'); openInbox('chats'); return; }
+          groupUpsert(r); if (okMsg) toast(okMsg); openGroupInfo(gid);
+        }).catch(function (e) { toast(groupsNeedUpdate(e), true); if (/NOT_IN_GROUP/.test(e.message)) { groupDrop(gid); closeSheet(); } }).finally(function () { busy(false); });
+      }
+      $('#sheetContent').onclick = function (e) {
+        if (e.target.closest('[data-gi-back]')) { openChatWith(gid); return; }
+        var rm = e.target.closest('[data-gm-rm]');
+        if (rm) { if (!confirmInline(rm, trText('Tap again to remove'))) return; update({ remove: [rm.getAttribute('data-gm-rm')] }, 'Removed from the group.'); return; }
+        var ad = e.target.closest('[data-gm-admin]');
+        if (ad) { if (!confirmInline(ad, trText('Tap again to make group admin'))) return; update({ makeAdmin: ad.getAttribute('data-gm-admin') }, 'Done.'); return; }
+        var b = e.target.closest('[data-gi]'); if (!b) return;
+        var k = b.getAttribute('data-gi');
+        if (k === 'chat') openChatWith(gid);
+        if (k === 'rename') { var n = $('#gNameEd').value.trim(); if (n && n !== g.name) update({ name: n }, 'Group renamed.'); }
+        if (k === 'leave') { if (!confirmInline(b, trText('Tap again to leave this group'))) return; update({ leave: true }); }
+        if (k === 'add') {
+          var sel = [];
+          openSheet('<div class="chathead"><button type="button" class="link" data-ga-back>‹</button><span class="av gav">' + esc(g.emoji || '👨‍👩‍👧') + '</span><div><b>＋ <span>Add members</span></b><div class="small muted no-tr">' + esc(g.name) + '</div></div></div>' +
+            '<div id="gPick" style="margin-top:8px"></div><button type="button" class="btn ok qa-main" id="gAddGo">✓ <span>Add to group</span></button>');
+          memberPicker($('#gPick'), sel, g.members || [], m.id);
+          $('#gAddGo').onclick = function () { if (!sel.length) { toast('Pick at least one person.', true); return; } update({ add: sel }, 'Added to the group.'); };
+          $('#sheetContent').onclick = function (ev) { if (ev.target.closest('[data-ga-back]')) openGroupInfo(gid); };
+        }
+      };
+    }, 'Pick your own name once to open your family groups.');
   }
   function avatarInner(p) { return /^https:\/\//i.test(p.photo_url || '') ? '<img src="' + esc(p.photo_url) + '" alt="" referrerpolicy="no-referrer">' : esc((p.name || '?').trim().charAt(0).toUpperCase()); }
+
+  /* ---- 📢 admin broadcast + 📅 upcoming events with RSVP ---- */
+  var BC_SEEN_KEY = 'ft_bc_seen_v1', BC_HIDE_KEY = 'ft_bc_hide_v1', EV_KEY = 'ft_events_v1', EV_SEEN_KEY = 'ft_ev_seen_v1';
+  function lsJson(k, d) { try { return JSON.parse(localStorage.getItem(k) || '') || d; } catch (e) { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* full */ } }
+  function activeBroadcasts() {
+    var hide = lsJson(BC_HIDE_KEY, {}), today = new Date().toISOString().slice(0, 10);
+    return ((S.data && S.data.broadcasts) || []).filter(function (b) { return !hide[b.id] && (!b.until || b.until >= today); });
+  }
+  function broadcastHtml() {
+    return activeBroadcasts().slice(0, 2).map(function (b) {
+      return '<div class="bcard"><button type="button" class="bcx" data-bc-hide="' + esc(b.id) + '" aria-label="Close">×</button><div class="bch">📢 <b>From the admin</b> <span class="muted small">· ' + esc(shortAgo(b.at)) + '</span></div>' +
+        '<div class="bct no-tr">' + linkify(b.text) + '</div>' + trButton(b.text) + '</div>';
+    }).join('');
+  }
+  /** A new broadcast pops up once on each phone (from the fast check, or on opening the portal). */
+  function broadcastPop(b) {
+    if (!b || !b.id) return;
+    var seen = lsJson(BC_SEEN_KEY, {}); if (seen[b.id]) return;
+    seen[b.id] = 1; lsSet(BC_SEEN_KEY, seen);
+    if (S.data && !(S.data.broadcasts || []).some(function (x) { return x.id === b.id; })) { S.data.broadcasts = [b].concat(S.data.broadcasts || []); if (S.tab === 'tree' && S.view === 'family') renderFamilyNav(); }
+    var box = $('#chatPop'); if (!box) return;
+    box.innerHTML = '<button type="button" class="cpx" data-cp="close" aria-label="Close">×</button><div class="cpt">📢 <b>Message from the admin</b></div>' +
+      '<div class="cpq no-tr" style="white-space:pre-wrap">' + esc(b.text) + '</div><div class="cpb"><button type="button" class="btn ok" data-cp="close"><span>OK</span></button></div>';
+    show(box, true); chime();
+    box.onclick = function (e) { if (e.target.closest('[data-cp]')) show(box, false); };
+  }
+  function checkBroadcastsOnOpen() {
+    var seen = lsJson(BC_SEEN_KEY, {}), fresh = activeBroadcasts().filter(function (b) { return !seen[b.id] && Date.now() - new Date(b.at).getTime() < 3 * 864e5; });
+    if (!Object.keys(seen).length && !fresh.length) return;
+    if (fresh.length) broadcastPop(fresh[0]);
+  }
+  function openBroadcastComposer() {
+    openSheet('<h2 style="margin:0 36px 4px 0">📢 <span>Broadcast to everyone</span></h2>' +
+      '<p class="muted small">Shows as a pop-up on every open portal within seconds, and as a card on the home screen for the days you choose. Only the admin can do this.</p>' +
+      '<textarea id="bcText" rows="5" maxlength="1500" placeholder="e.g. Family get-together on Sunday at the tharavad, 4 pm. Everyone is welcome!"></textarea>' +
+      '<label>Show on the home screen for</label><select id="bcDays"><option value="1">1 day</option><option value="3">3 days</option><option value="7" selected>7 days</option><option value="14">14 days</option><option value="30">30 days</option></select>' +
+      '<div id="bcErr" class="error small"></div><button type="button" class="btn ok qa-main" id="bcGo">📢 <span>Send to everyone</span></button>' +
+      '<div id="bcList"></div>');
+    function list() {
+      var bs = (S.data.broadcasts || []);
+      $('#bcList').innerHTML = bs.length ? '<h3 style="margin:14px 0 4px">Showing now</h3><ul class="plain-list">' + bs.map(function (b) {
+        return '<li><div class="no-tr small" style="white-space:pre-wrap">' + esc(b.text) + '</div><div class="small muted">' + esc(fmtDate(b.at)) + ' → ' + esc(b.until || '') +
+          ' · <button type="button" class="link small" data-bc-del="' + esc(b.id) + '">Remove</button></div></li>';
+      }).join('') + '</ul>' : '';
+    }
+    list();
+    $('#bcGo').onclick = function () {
+      var t = $('#bcText').value.trim(); if (!t) { $('#bcErr').textContent = trText('Please write the message.'); return; }
+      busy(true, 'Sending…');
+      api('adminBroadcast', { text: t, days: $('#bcDays').value }).then(function (r) {
+        var b = { id: r.id, at: r.at, text: t, until: r.until };
+        S.data.broadcasts = [b].concat(S.data.broadcasts || []); var seen = lsJson(BC_SEEN_KEY, {}); seen[b.id] = 1; lsSet(BC_SEEN_KEY, seen);
+        openSheet('<h2 style="margin:0 36px 4px 0">✓ <span>Sent to everyone</span></h2><p class="small">Everyone with the portal open sees it now; others see it when they open it.</p>' +
+          '<p class="muted small">Relatives who have not opened the portal for a while will not know. Send it on WhatsApp too:</p>' +
+          '<button type="button" class="btn wa qa-main" id="bcWa">📲 <span>Also send on WhatsApp</span></button>');
+        $('#bcWa').onclick = function () { waShare('📢 ' + t + '\n\n🌳 ' + siteUrl()); };
+        if (S.tab === 'tree' && S.view === 'family') renderFamilyNav();
+      }).catch(function (e) { $('#bcErr').textContent = e.message; }).finally(function () { busy(false); });
+    };
+    $('#sheetContent').onclick = function (e) {
+      var d = e.target.closest('[data-bc-del]'); if (!d) return;
+      if (!confirmInline(d, trText('Tap again to remove'))) return;
+      var id = d.getAttribute('data-bc-del');
+      api('adminBroadcastHide', { id: id }).then(function () { S.data.broadcasts = (S.data.broadcasts || []).filter(function (b) { return b.id !== id; }); list(); toast('Removed.'); if (S.tab === 'tree' && S.view === 'family') renderFamilyNav(); }).catch(function (er) { toast(er.message, true); });
+    };
+  }
+
+  /* events */
+  S.events = lsJson(EV_KEY, []);
+  function loadEvents() {
+    if (!S.data || S.oldBackend) return Promise.resolve(S.events);
+    return socialApiSoft('events', {}).then(function (list) {
+      var before = JSON.stringify(S.events); S.events = list || []; lsSet(EV_KEY, S.events);
+      if (JSON.stringify(S.events) !== before) { if (S.tab === 'tree' && S.view === 'family' && S.navTrail.length <= 1) renderFamilyNav(); refreshOpenEvents(); }
+      return S.events;
+    }).catch(function () { return S.events; });
+  }
+  function evById(id) { return (S.events || []).filter(function (e) { return e.id === id; })[0]; }
+  function evUpsert(e) { var i = -1; S.events.forEach(function (x, k) { if (x.id === e.id) i = k; }); if (i === -1) S.events.push(e); else S.events[i] = e; S.events.sort(function (a, b) { return (a.date + a.time) < (b.date + b.time) ? -1 : 1; }); lsSet(EV_KEY, S.events); }
+  function todayStr() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function upcomingFamilyEvents() { var t = todayStr(); return (S.events || []).filter(function (e) { return e.date >= t && e.status !== 'cancelled'; }); }
+  function evDate(e) { var p = e.date.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function evWhen(e) {
+    var d = evDate(e), n = Math.round((d - new Date(new Date().toDateString())) / 864e5);
+    var day = n === 0 ? trText('Today') : n === 1 ? trText('Tomorrow') : d.toLocaleDateString(LANG === 'ml' ? 'ml-IN' : LANG === 'hi' ? 'hi-IN' : LANG === 'kn' ? 'kn-IN' : undefined, { weekday: 'short', day: 'numeric', month: 'short', year: d.getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined });
+    return day + (e.time ? ' · ' + e.time + (e.end_time ? '–' + e.end_time : '') : '');
+  }
+  function myAnswer(e) { var m = member(); if (!m) return ''; var r = e.rsvp || {}; return ['going', 'maybe', 'no'].filter(function (k) { return (r[k] || []).indexOf(m.id) !== -1; })[0] || ''; }
+  function rsvpBtns(e) {
+    var a = myAnswer(e), r = e.rsvp || {};
+    var b = function (k, icon, label) { return '<button type="button" class="rsvp' + (a === k ? ' on ' + k : '') + '" data-ev-rsvp="' + esc(e.id) + '" data-ans="' + k + '">' + icon + ' <span>' + label + '</span> <b class="no-tr">' + (r[k] || []).length + '</b></button>'; };
+    return '<div class="rsvps">' + b('going', '✅', 'Going') + b('maybe', '🤔', 'Maybe') + b('no', '❌', 'Not going') + '</div>';
+  }
+  function evAudTag(e) { return e.audience === 'all' || !e.audience ? '' : ' · 🔒 <span' + (e.audience === 'group' ? ' class="no-tr">' + esc(e.audience_label) : '>' + trText('Close family')) + '</span>'; }
+  function eventCard(e, full) {
+    var host = S.byId[e.created_by];
+    return '<div class="evcard' + (e.status === 'cancelled' ? ' cancelled' : '') + '" data-ev-open="' + esc(e.id) + '">' +
+      '<div class="evdate"><b class="no-tr">' + evDate(e).getDate() + '</b><span class="no-tr">' + esc(evDate(e).toLocaleDateString(LANG === 'ml' ? 'ml-IN' : LANG === 'hi' ? 'hi-IN' : LANG === 'kn' ? 'kn-IN' : undefined, { month: 'short' })) + '</span></div>' +
+      '<div class="evb"><div class="evt no-tr">' + (e.status === 'cancelled' ? '<s>' + esc(e.title) + '</s>' : esc(e.title)) + '</div>' +
+      '<div class="small muted">' + esc(evWhen(e)) + (e.place ? ' · 📍 <span class="no-tr">' + esc(e.place) + '</span>' : '') + evAudTag(e) + '</div>' +
+      (host ? '<div class="small muted"><span>Added by</span> <span class="no-tr">' + esc(host.name) + '</span></div>' : '') +
+      (e.status === 'cancelled' ? '<div class="small error">Cancelled</div>' : rsvpBtns(e)) + '</div></div>';
+  }
+  function eventsHomeHtml() {
+    var up = upcomingFamilyEvents().slice(0, 2);
+    if (!up.length) return '';
+    return '<div class="mstrip-h"><b>📅 Upcoming events</b><button type="button" class="link small" data-ev-all>See all</button></div>' + up.map(function (e) { return eventCard(e); }).join('');
+  }
+  function refreshOpenEvents() { if ($('#evList')) paintEventList(); var o = $('[data-ev-detail]'); if (o) openEvent(o.getAttribute('data-ev-detail')); }
+  function paintEventList() {
+    var host = $('#evList'); if (!host) return;
+    var up = upcomingFamilyEvents(), t = todayStr(), past = (S.events || []).filter(function (e) { return e.date < t || e.status === 'cancelled'; });
+    host.innerHTML = (up.length ? up.map(function (e) { return eventCard(e); }).join('') : '<div class="empty small">No upcoming events yet. Add a wedding, a get-together, a trip or a prayer meeting so everyone can say if they are coming.</div>') +
+      (past.length ? '<details style="margin-top:10px"><summary class="small muted">Past and cancelled (<span class="no-tr">' + past.length + '</span>)</summary>' + past.map(function (e) { return eventCard(e); }).join('') + '</details>' : '');
+  }
+  function openEvents() {
+    openSheet('<h2 style="margin:0 36px 4px 0">📅 <span>Family events</span></h2>' +
+      '<button type="button" class="btn ok qa-main" data-ev-new>＋ <span>Add an event</span></button><div id="evList"><div class="spin"></div></div>');
+    paintEventList(); loadEvents().then(paintEventList);
+  }
+  function calDates(e) {
+    var d = e.date.replace(/-/g, '');
+    if (!e.time) { var n = evDate(e); n.setDate(n.getDate() + 1); var nx = n.getFullYear() + ('0' + (n.getMonth() + 1)).slice(-2) + ('0' + n.getDate()).slice(-2); return { all: true, s: d, e: nx }; }
+    var end = e.end_time || (('0' + Math.min(23, +e.time.slice(0, 2) + 2)).slice(-2) + e.time.slice(2));
+    return { s: d + 'T' + e.time.replace(':', '') + '00', e: d + 'T' + end.replace(':', '') + '00' };
+  }
+  function gcalUrl(e) { var c = calDates(e); return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(e.title) + '&dates=' + c.s + '/' + c.e + '&details=' + encodeURIComponent((e.details || '') + '\n\n🌳 ' + siteUrl()) + '&location=' + encodeURIComponent(e.place || ''); }
+  function icsFile(e) {
+    var c = calDates(e), x = function (v) { return String(v || '').replace(/([,;\\])/g, '\\$1').replace(/\n/g, '\\n'); };
+    var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//family-tree//events//EN', 'BEGIN:VEVENT', 'UID:' + e.id + '@family-tree', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z',
+      c.all ? 'DTSTART;VALUE=DATE:' + c.s : 'DTSTART:' + c.s, c.all ? 'DTEND;VALUE=DATE:' + c.e : 'DTEND:' + c.e, 'SUMMARY:' + x(e.title), 'LOCATION:' + x(e.place), 'DESCRIPTION:' + x(e.details), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    download((e.title || 'event').replace(/[^\w]+/g, '-').slice(0, 40) + '.ics', ics, 'text/calendar;charset=utf-8');
+  }
+  function openEvent(id) {
+    var e = evById(id); if (!e) { openEvents(); return; }
+    var m = member(), canEdit = (m && m.id === e.created_by) || (S.me && S.me.isAdmin), r = e.rsvp || {};
+    var names = function (k) { return (r[k] || []).filter(function (x) { return S.byId[x]; }).map(function (x) { return '<button type="button" class="pchip no-tr" data-open="' + esc(x) + '">' + esc(S.byId[x].name) + '</button>'; }).join(' '); };
+    openSheet('<div data-ev-detail="' + esc(id) + '"><div class="chathead"><button type="button" class="link" data-ev-all>‹</button><span class="av gav">📅</span><div><b class="no-tr" style="font-size:18px">' + (e.status === 'cancelled' ? '<s>' + esc(e.title) + '</s>' : esc(e.title)) + '</b>' +
+      '<div class="small muted">' + esc(evWhen(e)) + evAudTag(e) + '</div></div></div>' +
+      (e.place ? '<p>📍 <span class="no-tr">' + esc(e.place) + '</span> · <a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(e.place) + '" target="_blank" rel="noopener">Map</a></p>' : '') +
+      (e.details ? '<div class="evdet no-tr">' + linkify(e.details) + '</div>' + trButton(e.details) : '') +
+      (S.byId[e.created_by] ? '<p class="small muted"><span>Added by</span> <span class="no-tr">' + esc(S.byId[e.created_by].name) + '</span></p>' : '') +
+      (e.status === 'cancelled' ? '<div class="warnbox">This event was cancelled.</div>' : '<h3 style="margin:10px 0 4px">Are you coming?</h3>' + rsvpBtns(e)) +
+      ((r.going || []).length ? '<div class="small" style="margin-top:8px">✅ <b>Going</b></div><div class="chips">' + names('going') + '</div>' : '') +
+      ((r.maybe || []).length ? '<div class="small" style="margin-top:6px">🤔 <b>Maybe</b></div><div class="chips">' + names('maybe') + '</div>' : '') +
+      ((r.no || []).length ? '<div class="small" style="margin-top:6px">❌ <b>Not going</b></div><div class="chips">' + names('no') + '</div>' : '') +
+      '<div class="acct-btns" style="margin-top:12px"><a class="btn light" href="' + esc(gcalUrl(e)) + '" target="_blank" rel="noopener">📅 <span>Add to Google Calendar</span></a>' +
+      '<button type="button" class="btn light" data-ev-ics>🗓️ <span>Add to phone calendar</span></button>' +
+      (e.audience === 'all' ? '<button type="button" class="btn light wa" data-ev-wa>📲 <span>Invite on WhatsApp</span></button>' : '') +
+      (canEdit ? '<button type="button" class="btn light" data-ev-edit>✎ <span>Edit</span></button><button type="button" class="btn light" data-ev-cancel>' + (e.status === 'cancelled' ? '↩ <span>Restore event</span>' : '🚫 <span>Cancel event</span>') + '</button>' : '') + '</div></div>');
+    $('#sheetContent').onclick = function (ev) {
+      var o = ev.target.closest('[data-open]'); if (o) { openPerson(o.getAttribute('data-open')); return; }
+      if (ev.target.closest('[data-ev-ics]')) icsFile(e);
+      if (ev.target.closest('[data-ev-wa]')) waShare('📅 ' + e.title + '\n🗓 ' + evWhen(e) + (e.place ? '\n📍 ' + e.place : '') + (e.details ? '\n\n' + e.details : '') + '\n\n' + trText('Tap to say if you are coming') + ': ' + siteUrl() + '#ev=' + e.id);
+      if (ev.target.closest('[data-ev-edit]')) openEventForm(e);
+      var c = ev.target.closest('[data-ev-cancel]');
+      if (c) {
+        if (!confirmInline(c, trText(e.status === 'cancelled' ? 'Tap again to restore' : 'Tap again to cancel the event'))) return;
+        busy(true, 'Saving…');
+        socialApiSoft('eventCancel', { id: e.id, restore: e.status === 'cancelled' ? 1 : 0 }).then(function (r2) { e.status = r2.status; evUpsert(e); openEvent(e.id); if (S.tab === 'tree' && S.view === 'family') renderFamilyNav(); })
+          .catch(function (er) { toast(er.message, true); }).finally(function () { busy(false); });
+      }
+    };
+  }
+  function doRsvp(id, ans) {
+    var e = evById(id); if (!e) return;
+    ensureMember(function (m) {
+      var prev = JSON.stringify(e.rsvp || {}), cur = myAnswer(e);
+      if (cur === ans) ans = ''; // tap again = take the answer back
+      ['going', 'maybe', 'no'].forEach(function (k) { e.rsvp[k] = (e.rsvp[k] || []).filter(function (x) { return x !== m.id; }); });
+      if (ans) e.rsvp[ans].push(m.id);
+      evUpsert(e); repaintRsvp(e);
+      if (ans) toast(ans === 'going' ? 'See you there! ✅' : ans === 'maybe' ? 'Saved as maybe.' : 'Saved. Thanks for letting them know.');
+      socialApiSoft('rsvp', { id: id, answer: ans }).then(function (r) { evUpsert(r); repaintRsvp(r); })
+        .catch(function (er) { e.rsvp = JSON.parse(prev); evUpsert(e); repaintRsvp(e); toast(er.message, true); });
+    }, 'Pick your own name once, so the family knows who is coming.');
+  }
+  function repaintRsvp(e) {
+    $$('[data-ev-open="' + e.id + '"]').forEach(function (el) { el.outerHTML = eventCard(e); });
+    var d = $('[data-ev-detail="' + e.id + '"]'); if (d) openEvent(e.id);
+  }
+  function openEventForm(e) {
+    ensureMember(function (m) {
+      e = e || {}; var aud = e.audience === 'group' ? 'group:' + e.audience_group : e.audience === 'family' ? 'family' : 'all';
+      var opts = [['all', '🌍 <span>Everyone</span>'], ['family', '👪 <span>My close family</span>']].concat(groupsAll().filter(function (g) { return (g.members || []).length; }).map(function (g) { return ['group:' + g.id, esc(g.emoji || '👨‍👩‍👧') + ' <span class="no-tr">' + esc(g.name) + '</span>']; }));
+      openSheet('<h2 style="margin:0 36px 4px 0">📅 <span>' + (e.id ? 'Edit event' : 'Add an event') + '</span></h2>' +
+        '<label>What is it? *</label><input id="evTitle" class="qa-big" maxlength="100" placeholder="e.g. Sara\'s wedding, Eid lunch, family trip" value="' + esc(e.title || '') + '">' +
+        '<div class="grid2"><div><label>Date *</label><input id="evDate" type="date" value="' + esc(e.date || '') + '" min="' + (e.id ? '' : todayStr()) + '"></div>' +
+        '<div><label>Time (optional)</label><input id="evTime" type="time" value="' + esc(e.time || '') + '"></div></div>' +
+        '<label>Ends at (optional)</label><input id="evEnd" type="time" value="' + esc(e.end_time || '') + '">' +
+        '<label>Where (optional)</label><input id="evPlace" maxlength="200" placeholder="House, hall or town" value="' + esc(e.place || '') + '">' +
+        '<label>Details (optional)</label><textarea id="evDet" rows="3" maxlength="1500" placeholder="Programme, what to bring, dress code, contact…">' + esc(e.details || '') + '</textarea>' +
+        '<label>Who is invited?</label><div class="chips aud" id="evAud">' + opts.map(function (o) { return '<button type="button" class="pchip' + (o[0] === aud ? ' on' : '') + '" data-evaud="' + esc(o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>' +
+        '<div id="evErr" class="error small"></div><button type="button" class="btn ok qa-main" id="evGo">✓ <span>' + (e.id ? 'Save' : 'Add event') + '</span></button>');
+      $('#evAud').onclick = function (ev) { var b = ev.target.closest('[data-evaud]'); if (!b) return; aud = b.getAttribute('data-evaud'); $$('#evAud [data-evaud]').forEach(function (x) { x.classList.toggle('on', x === b); }); };
+      $('#evGo').onclick = function () {
+        var v = { id: e.id || '', title: $('#evTitle').value.trim(), date: $('#evDate').value, time: $('#evTime').value, end_time: $('#evEnd').value, place: $('#evPlace').value.trim(), details: $('#evDet').value.trim(), audience: aud };
+        if (!v.title) { $('#evErr').textContent = trText('Please give the event a name.'); return; }
+        if (!v.date) { $('#evErr').textContent = trText('Please pick the date.'); return; }
+        busy(true, 'Saving…');
+        socialApiSoft('eventSave', { event: v }).then(function (r) {
+          evUpsert(r); toast(e.id ? 'Saved.' : 'Event added. Relatives can now say if they are coming.');
+          openEvent(r.id); if (S.tab === 'tree' && S.view === 'family') renderFamilyNav();
+        }).catch(function (er) { $('#evErr').textContent = /Unknown action/.test(er.message) ? trText('Events need the new Apps Script. Ask the admin to update it.') : er.message; }).finally(function () { busy(false); });
+      };
+      if (!e.id) setTimeout(function () { var t = $('#evTitle'); if (t) t.focus(); }, 80);
+    }, 'Pick your own name once, so the family knows who invites them.');
+  }
+  /** A new public event from the fast check: pop-up with "Are you coming?". */
+  function eventPop(ev) {
+    if (!ev || !ev.id) return;
+    var seen = lsJson(EV_SEEN_KEY, {}); if (seen[ev.id]) return;
+    seen[ev.id] = 1; lsSet(EV_SEEN_KEY, seen);
+    var m = member(); if (m && ev.by === m.id) return;
+    loadEvents().then(function () {
+      var e = evById(ev.id); if (!e) return;
+      var box = $('#chatPop'); if (!box) return;
+      var host = S.byId[e.created_by];
+      box.innerHTML = '<button type="button" class="cpx" data-cp="close" aria-label="Close">×</button><div class="cpt">📅 ' + (host ? '<b class="no-tr">' + esc(host.name) + '</b> <span>added an event</span>' : '<span>New family event</span>') + '</div>' +
+        '<div class="cpq"><b class="no-tr">' + esc(e.title) + '</b><div class="small muted">' + esc(evWhen(e)) + (e.place ? ' · 📍 ' + esc(e.place) : '') + '</div></div>' +
+        '<div class="cpb"><button type="button" class="btn ok" data-cp="open">📅 <span>Open</span></button><button type="button" class="btn light" data-cp="close"><span>Later</span></button></div>';
+      show(box, true); chime();
+      box.onclick = function (x) { var b = x.target.closest('[data-cp]'); if (!b) return; show(box, false); if (b.getAttribute('data-cp') === 'open') openEvent(e.id); };
+    });
+  }
+  // clicks on event cards / broadcast cards anywhere (home, sheets)
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    var r = t.closest && t.closest('[data-ev-rsvp]'); if (r) { e.stopPropagation(); e.preventDefault(); doRsvp(r.getAttribute('data-ev-rsvp'), r.getAttribute('data-ans')); return; }
+    if (t.closest && t.closest('[data-ev-new]')) { e.stopPropagation(); openEventForm(); return; }
+    if (t.closest && t.closest('[data-ev-all]')) { e.stopPropagation(); openEvents(); return; }
+    var h = t.closest && t.closest('[data-bc-hide]'); if (h) { e.stopPropagation(); var hide = lsJson(BC_HIDE_KEY, {}); hide[h.getAttribute('data-bc-hide')] = 1; lsSet(BC_HIDE_KEY, hide); h.closest('.bcard').remove(); return; }
+    var o = t.closest && t.closest('[data-ev-open]'); if (o && !t.closest('[data-ev-detail]')) { e.stopPropagation(); openEvent(o.getAttribute('data-ev-open')); }
+  }, true);
 
   /* ---- 🔔 notifications + chats ---- */
   S.notifs = { items: [], unreadMessages: 0 };
   function notifSeen() { return localStorage.getItem(NOTIF_SEEN_KEY) || ''; }
-  function unreadCount() { var s = notifSeen(); return S.notifs.items.filter(function (n) { return n.at > s && n.type !== 'message'; }).length + (S.notifs.unreadMessages || 0); }
+  function unreadCount() { var s = notifSeen(); return S.notifs.items.filter(function (n) { return n.at > s && n.type !== 'message' && !n.group; }).length + (S.notifs.unreadMessages || 0) + groupUnreadCount(); }
   function renderBell() { var b = $('#bellBadge'); if (!b) return; var n = member() ? unreadCount() : 0; b.textContent = n > 9 ? '9+' : n; show(b, n > 0); }
   function pollNotifs() {
     if (!member() || !S.data) return Promise.resolve();
-    return socialApi('notifications', {}).then(function (r) { S.notifs = r || { items: [] }; renderBell(); chatPopCheck(); if (S.tab === 'tree' && S.view === 'family' && S.navTrail.length <= 1 && $('.pulse')) { var x = $('[data-pulse="notifs"]'); if (!x && unreadCount()) renderFamilyNav(); } }).catch(function () { /* offline or not linked */ });
+    return socialApi('notifications', {}).then(function (r) { var gk = (S.notifs.items || []).filter(function (n) { return n.group; }); S.notifs = r || { items: [] }; S.notifs.items = (S.notifs.items || []).concat(gk); renderBell(); chatPopCheck(); if (S.tab === 'tree' && S.view === 'family' && S.navTrail.length <= 1 && $('.pulse')) { var x = $('[data-pulse="notifs"]'); if (!x && unreadCount()) renderFamilyNav(); } }).catch(function () { /* offline or not linked */ });
   }
   setInterval(function () { if (!document.hidden) pollNotifs(); }, 120000); // the full news list; new chats come through the fast check below
 
@@ -3179,25 +3757,34 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
   function fastPing() {
     var m = member(); if (!m || !S.data || document.hidden || S.pinging) return;
     if (S.oldBackend) { if (Date.now() - (S.lastSlowPoll || 0) > 20000) { S.lastSlowPoll = Date.now(); pollNotifs(); } return; }
+    if (S.chatWith && $('#chatList') && Date.now() - (S.chatPingAt || 0) < 4000) return; // the open chat's own check brings this too
     S.pinging = true;
-    api('ping', { me: m.id, secret: m.secret }).then(function (r) {
-      var v = r && r.inb; if (!v) return;
-      if (v === localStorage.getItem(INB_KEY)) return;
-      localStorage.setItem(INB_KEY, v);
-      var from = v.split('|')[1];
-      if (S.chatWith === from && $('#chatList')) return; // that chat is open: it updates itself
-      if (r.msg && r.msg.who === from) { // the message came with the check: show it right away
-        S.notifs.items = (S.notifs.items || []).filter(function (n) { return !(n.type === 'message' && n.who === from); }).concat([r.msg]).sort(function (a, b) { return a.at < b.at ? 1 : -1; });
-        S.notifs.unreadMessages = S.notifs.items.filter(function (n) { return n.type === 'message' && n.unread; }).length;
-        renderBell(); chatPopCheck(); return;
-      }
-      return refreshUnread();
-    }).catch(function (e) {
+    api('ping', { me: m.id, secret: m.secret }).then(handleInb).catch(function (e) {
       if (/Unknown action/.test(e.message)) { // the Apps Script was not updated yet: check the slow way every 20 seconds
         S.oldBackend = true;
         if (S.me && S.me.isAdmin) toast('Admin: the Apps Script is older than the website. Open Apps Script, paste the new Code.gs and Deploy → Manage deployments → New version.', true);
       }
     }).finally(function () { S.pinging = false; });
+  }
+  /** "Something new for me" from any fast check: pop-up, bell, chats list. */
+  function handleInb(r) {
+    if (r && r.v) S.apiV = r.v;
+    if (r && r.bc) broadcastPop(r.bc);
+    if (r && r.ev) eventPop(r.ev);
+    var v = r && r.inb; if (!v) return;
+    if (v === localStorage.getItem(INB_KEY)) return;
+    localStorage.setItem(INB_KEY, v);
+    var parts = v.split('|'), from = parts[1], room = parts[2] || from;
+    if (S.chatWith === room && $('#chatList')) return; // that chat is open: it updates itself
+    if (r.msg && r.msg.type === 'gevent') { loadEvents().then(function (l) { var e = (l || []).filter(function (x) { return x.audience_group === r.msg.group; }).sort(function (a, b) { return a.created_at < b.created_at ? 1 : -1; })[0]; if (e) eventPop({ id: e.id, by: e.created_by }); }); return; }
+    if (r.msg && r.msg.group && r.msg.group === room) { noteGroupActivity(r.msg); return; } // family group: new message or "added you"
+    if (r.msg && r.msg.who === from && !parts[2]) { // the message came with the check: show it right away
+      S.notifs.items = (S.notifs.items || []).filter(function (n) { return !(n.type === 'message' && n.who === from); }).concat([r.msg]).sort(function (a, b) { return a.at < b.at ? 1 : -1; });
+      S.notifs.unreadMessages = S.notifs.items.filter(function (n) { return n.type === 'message' && n.unread; }).length;
+      renderBell(); chatPopCheck(); return;
+    }
+    if (parts[2]) { refreshGroups().then(chatPopCheck).catch(function () { /* later */ }); return; }
+    return refreshUnread();
   }
   function refreshUnread() {
     return socialApi('unreadChats', {}).then(function (r) {
@@ -3236,19 +3823,25 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
   }
   function chatPopCheck() {
     var shown = {}; try { shown = JSON.parse(localStorage.getItem(CHATPOP_KEY) || '{}'); } catch (e) { shown = {}; }
+    var key = function (n) { return n.group ? 'G:' + n.group : n.who; };
     var fresh = (S.notifs.items || []).filter(function (n) {
-      return n.type === 'message' && n.unread && S.byId[n.who] && (!shown[n.who] || shown[n.who] < n.at) && !(S.chatWith === n.who && $('#chatList'));
+      var room = n.group || n.who;
+      if (n.group ? !(n.type === 'gmessage' || n.type === 'gadded') : n.type !== 'message') return false;
+      return n.unread && S.byId[n.who] && (!shown[key(n)] || shown[key(n)] < n.at) && !(S.chatWith === room && $('#chatList'));
     }).sort(function (a, b) { return a.at < b.at ? 1 : -1; });
     if (!fresh.length) return;
     var n = fresh[0], p = S.byId[n.who];
-    fresh.forEach(function (x) { shown[x.who] = x.at; });
+    fresh.forEach(function (x) { shown[key(x)] = x.at; });
     try { localStorage.setItem(CHATPOP_KEY, JSON.stringify(shown)); } catch (e) { /* full */ }
     var box = $('#chatPop');
+    var title = n.type === 'gadded' ? '👨‍👩‍👧 <b class="no-tr">' + esc(p.name) + '</b> <span>added you to the family group</span> <b class="no-tr">' + esc(n.gname || '') + '</b>'
+      : n.type === 'gmessage' ? '💬 <b class="no-tr">' + esc(p.name) + '</b> <span>in</span> <b class="no-tr">' + esc((n.gemoji ? n.gemoji + ' ' : '') + (n.gname || '')) + '</b>'
+      : '💬 <b class="no-tr">' + esc(p.name) + '</b> <span>wants to chat with you</span>';
     box.innerHTML = '<button type="button" class="cpx" data-cp="close" aria-label="Close">×</button>' +
-      '<div class="cph"><span class="av on">' + avatarInner(p) + '</span><div class="cpt">💬 <b class="no-tr">' + esc(p.name) + '</b> <span>wants to chat with you</span>' +
+      '<div class="cph"><span class="av on">' + avatarInner(p) + '</span><div class="cpt">' + title +
       '<div class="small muted no-tr">' + esc(whoDesc(p)) + '</div></div></div>' +
-      '<div class="cpq no-tr">' + esc(n.text || '') + '</div>' +
-      '<div class="cpb"><button type="button" class="btn ok" data-cp="reply">💬 <span>Reply</span></button><button type="button" class="btn light" data-cp="close"><span>Later</span></button></div>' +
+      (n.text ? '<div class="cpq no-tr">' + esc(n.text) + '</div>' : '') +
+      '<div class="cpb"><button type="button" class="btn ok" data-cp="reply">💬 <span>' + (n.type === 'gadded' ? 'Open group' : 'Reply') + '</span></button><button type="button" class="btn light" data-cp="close"><span>Later</span></button></div>' +
       (fresh.length > 1 ? '<div class="small center" style="margin-top:8px"><button type="button" class="link" data-cp="all">+' + (fresh.length - 1) + ' <span>more chats</span></button></div>' : '');
     show(box, true);
     try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate([120, 60, 120]); } catch (e) { /* not supported */ }
@@ -3256,7 +3849,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
     box.onclick = function (e) {
       var b = e.target.closest('[data-cp]'); if (!b) return;
       var k = b.getAttribute('data-cp'); show(box, false);
-      if (k === 'reply') openChatWith(n.who);
+      if (k === 'reply') openChatWith(n.group || n.who);
       if (k === 'all') openInbox('chats');
     };
   }
@@ -3272,6 +3865,8 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
       case 'comment': return ['💭', nm(n.who, n.name) + ' <span>commented on your memory</span>', n.text];
       case 'followed': return ['📸', nm(n.who, n.name) + ' <span>shared a new memory</span>' + (n.about && S.byId[n.about] ? ' · ' + nm(n.about) : ''), n.text];
       case 'relative': return ['🌳', nm(n.person) + ' <span>' + (n.rel === 'spouse' ? 'was added as your spouse' : 'was added as your child') + '</span>'];
+      case 'gmessage': return ['💬', nm(n.who) + ' <span>in</span> <b class="no-tr">' + esc(n.gname || '') + '</b>', n.text];
+      case 'gadded': return [esc(n.gemoji || '👨‍👩‍👧'), nm(n.who) + ' <span>added you to the family group</span> <b class="no-tr">' + esc(n.gname || '') + '</b>'];
     }
     return ['🔔', ''];
   }
@@ -3286,22 +3881,37 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
       function act() {
         var items = S.notifs.items || [];
         $('#ibBody').innerHTML = items.length ? '<ul class="nlist">' + items.map(function (n) {
-          var t = notifText(n), target = n.mem ? 'data-mem-open="' + esc(n.mem) + '"' : n.type === 'message' ? 'data-chat="' + esc(n.who) + '"' : 'data-open="' + esc(n.person || n.who) + '"';
+          var t = notifText(n), target = n.mem ? 'data-mem-open="' + esc(n.mem) + '"' : n.group ? 'data-chat="' + esc(n.group) + '"' : n.type === 'message' ? 'data-chat="' + esc(n.who) + '"' : 'data-open="' + esc(n.person || n.who) + '"';
           return '<li class="' + (n.at > seen && n.type !== 'message' || n.unread ? 'new' : '') + '"><button type="button" ' + target + '><span class="ni">' + t[0] + '</span><span class="nb"><span>' + t[1] + '</span>' +
             (t[2] ? '<span class="nq no-tr">' + esc(t[2]) + '</span>' : '') + '<span class="small muted">' + esc(fmtDate(n.at)) + '</span></span></button></li>';
         }).join('') + '</ul>' : '<div class="empty small">No news yet. Follow relatives and share memories to see activity here.</div>';
         localStorage.setItem(NOTIF_SEEN_KEY, new Date().toISOString()); renderBell();
       }
       function chats() {
-        $('#ibBody').innerHTML = '<div class="spin"></div>';
-        socialApi('inbox', {}).then(function (list) {
-          var fol = followingOf(m.id).filter(function (x) { return !list.some(function (c) { return c.other === x; }); }).slice(0, 8);
-          $('#ibBody').innerHTML = (list.length ? '<ul class="nlist">' + list.filter(function (c) { return S.byId[c.other]; }).map(function (c) {
+        var paint = function (list, loading) {
+          var host = $('#ibBody'); if (!host) return;
+          var rows = list.filter(function (c) { return c.group || S.byId[c.other]; }).map(function (c) {
+            if (c.group) {
+              var g = { id: c.other, at: c.at, lastFrom: c.lastFrom }, un = groupUnread(g);
+              return '<li class="' + (un ? 'new' : '') + '"><button type="button" data-chat="' + esc(c.other) + '"><span class="av gav">' + esc(c.emoji || '👨‍👩‍👧') + '</span><span class="nb"><b class="no-tr">' + esc(c.name) + '</b>' +
+                '<span class="nq no-tr">' + (c.last ? esc((c.lastFrom === m.id ? '✓ ' : c.lastFrom && S.byId[c.lastFrom] ? firstName(c.lastFrom) + ': ' : '') + c.last) : '') + '</span>' +
+                '<span class="small muted">🔒 <span class="no-tr">' + (c.members || []).length + '</span> <span>members</span>' + (c.at ? ' · ' + esc(fmtDate(c.at)) : '') + '</span></span>' + (un ? '<b class="badge">•</b>' : '') + '</button></li>';
+            }
             var p = S.byId[c.other];
             return '<li class="' + (c.unread ? 'new' : '') + '"><button type="button" data-chat="' + esc(c.other) + '"><span class="av">' + avatarInner(p) + '</span><span class="nb"><b class="no-tr">' + esc(p.name) + '</b>' +
               '<span class="nq no-tr">' + (c.mine ? '✓ ' : '') + esc(c.last) + '</span><span class="small muted">' + esc(fmtDate(c.at)) + '</span></span>' + (c.unread ? '<b class="badge">' + c.unread + '</b>' : '') + '</button></li>';
-          }).join('') + '</ul>' : '<div class="empty small">No chats yet. Open any relative\'s profile and tap 💬 Message.</div>') +
-          (fol.length ? '<div class="small muted" style="margin-top:10px">Start a chat with someone you follow</div><div class="qa-quick">' + fol.map(function (x) { return '<button type="button" class="qa-pchip no-tr" data-chat="' + esc(x) + '">💬 ' + esc(S.byId[x].name) + '</button>'; }).join('') + '</div>' : '');
+          });
+          var fol = followingOf(m.id).filter(function (x) { return !list.some(function (c) { return c.other === x; }); }).slice(0, 8);
+          host.innerHTML = '<button type="button" class="btn light newgrp" data-new-group>👨‍👩‍👧 <span>New family group</span></button>' +
+            (rows.length ? '<ul class="nlist">' + rows.join('') + '</ul>' : loading ? '<div class="spin"></div>' : '<div class="empty small">No chats yet. Open any relative\'s profile and tap 💬 Message, or make a family group.</div>') +
+            (fol.length && !loading ? '<div class="small muted" style="margin-top:10px">Start a chat with someone you follow</div><div class="qa-quick">' + fol.map(function (x) { return '<button type="button" class="qa-pchip no-tr" data-chat="' + esc(x) + '">💬 ' + esc(S.byId[x].name) + '</button>'; }).join('') + '</div>' : '');
+        };
+        // groups known on this phone show at once; the full list follows
+        paint(groupsAll().map(function (g) { return { other: g.id, group: true, name: g.name, emoji: g.emoji, members: g.members, last: g.last, lastFrom: g.lastFrom, at: g.at }; }), true);
+        socialApi('inbox', {}).then(function (list) {
+          var gs = list.filter(function (c) { return c.group; });
+          if (gs.length || S.apiV >= '2026-12-17') groupsSave(gs.map(function (c) { return { id: c.other, name: c.name, emoji: c.emoji, members: c.members, admins: c.admins, created_by: c.created_by, at: c.at, last: c.last, lastFrom: c.lastFrom }; }));
+          paint(list, false); renderBell();
         }).catch(function (e) { $('#ibBody').innerHTML = '<div class="error small">' + esc(e.message) + '</div>'; });
       }
       var setTab = function (t) { $$('[data-ib]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-ib') === t); }); if (t === 'chats') chats(); else act(); };
@@ -3309,6 +3919,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
       pollNotifs().then(function () { if ($('#ibBody') && $('[data-ib="act"].active')) act(); });
       $('#sheetContent').onclick = function (e) {
         var t = e.target.closest('[data-ib]'); if (t) { setTab(t.getAttribute('data-ib')); return; }
+        if (e.target.closest('[data-new-group]')) { openGroupCreate(); return; }
         var c = e.target.closest('[data-chat]'); if (c) { openChatWith(c.getAttribute('data-chat')); return; }
         var mo = e.target.closest('[data-mem-open]'); if (mo) { openMemory(mo.getAttribute('data-mem-open')); return; }
         var o = e.target.closest('[data-open]'); if (o) { openPerson(o.getAttribute('data-open')); return; }
@@ -3398,6 +4009,9 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
         '<div class="acct-btns"><button type="button" class="btn" data-acc="profile">👤 <span>My profile</span></button>' +
         '<button type="button" class="btn light" data-acc="inbox">🔔 <span>Notifications</span></button>' +
         '<button type="button" class="btn light" data-acc="family">👪 <span>My family</span></button>' +
+        '<button type="button" class="btn light" data-acc="groups">👨‍👩‍👧 <span>Family groups</span></button>' +
+        '<button type="button" class="btn light" data-acc="events">📅 <span>Events</span></button>' +
+        (admin ? '<button type="button" class="btn light" data-acc="broadcast">📢 <span>Broadcast to everyone</span></button>' : '') +
         '<button type="button" class="btn light" data-acc="pair">📱 <span>Link another phone</span></button>' + adminBtn +
         '<button type="button" class="btn light" data-acc="switch">🔄 <span>Not you? Switch</span></button></div>');
     } else {
@@ -3410,6 +4024,9 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
       if (k === 'pick') openWelcome();
       if (k === 'profile') openPerson(p.id);
       if (k === 'inbox') openInbox();
+      if (k === 'groups') openInbox('chats');
+      if (k === 'events') openEvents();
+      if (k === 'broadcast') openBroadcastComposer();
       if (k === 'family') { closeSheet(); switchTab('tree'); if (S.view === 'family') { S.mainId = p.id; renderFamilyNav(); } else focusTree(p.id); }
       if (k === 'pair') { openInbox(); setTimeout(function () { var x = $('[data-ib-pair]'); if (x) x.click(); }, 50); }
       if (k === 'admin') adminSheet();
@@ -4116,6 +4733,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
 
   var mergeKeep, mergeDup, unionPerson;
   function renderAdminTools() {
+    $('#bcOpen').onclick = openBroadcastComposer;
     var unlinkPick = personPicker($('#unlinkHost'), { placeholder: 'Pick a person…' });
     $('#unlinkBtn').onclick = function () {
       var id = unlinkPick.get(); if (!id) { toast('Pick a person first.', true); return; }
@@ -5223,6 +5841,85 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
    ["Tick at least one person.", "കുറഞ്ഞത് ഒരാളെ ടിക്ക് ചെയ്യൂ.", "कम से कम एक व्यक्ति पर टिक करें।", "ಕನಿಷ್ಠ ಒಬ್ಬರನ್ನು ಟಿಕ್ ಮಾಡಿ."],
    ["Type the family name.", "കുടുംബപ്പേര് എഴുതൂ.", "परिवार का नाम लिखें।", "ಕುಟುಂಬದ ಹೆಸರು ಬರೆಯಿರಿ."]
   ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
+  // family groups, typing, who can see a memory (Dec 17)
+  [
+   ["Only members can see this group", "അംഗങ്ങൾക്ക് മാത്രം ഈ ഗ്രൂപ്പ് കാണാം", "यह ग्रुप सिर्फ़ सदस्य देख सकते हैं", "ಸದಸ್ಯರು ಮಾತ್ರ ಈ ಗುಂಪು ನೋಡಬಹುದು"],
+   ["members", "അംഗങ്ങൾ", "सदस्य", "ಸದಸ್ಯರು"], ["Members", "അംഗങ്ങൾ", "सदस्य", "ಸದಸ್ಯರು"],
+   ["is typing", "ടൈപ്പ് ചെയ്യുന്നു", "लिख रहे हैं", "ಟೈಪ್ ಮಾಡುತ್ತಿದ್ದಾರೆ"], ["are typing", "ടൈപ്പ് ചെയ്യുന്നു", "लिख रहे हैं", "ಟೈಪ್ ಮಾಡುತ್ತಿದ್ದಾರೆ"],
+   ["people are typing", "പേർ ടൈപ്പ് ചെയ്യുന്നു", "लोग लिख रहे हैं", "ಜನರು ಟೈಪ್ ಮಾಡುತ್ತಿದ್ದಾರೆ"],
+   ["Not sent. Tap to try again", "അയച്ചില്ല. വീണ്ടും ശ്രമിക്കാൻ ടാപ്പ് ചെയ്യുക", "नहीं भेजा गया। फिर से कोशिश के लिए दबाएँ", "ಕಳುಹಿಸಲಾಗಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಲು ಟ್ಯಾಪ್ ಮಾಡಿ"],
+   ["New family group", "പുതിയ കുടുംബ ഗ്രൂപ്പ്", "नया परिवार ग्रुप", "ಹೊಸ ಕುಟುಂಬ ಗುಂಪು"], ["Family groups", "കുടുംബ ഗ്രൂപ്പുകൾ", "परिवार ग्रुप", "ಕುಟುಂಬ ಗುಂಪುಗಳು"],
+   ["Family group", "കുടുംബ ഗ്രൂപ്പ്", "परिवार ग्रुप", "ಕುಟುಂಬ ಗುಂಪು"],
+   ["Only the people you add see this group and its messages in the portal.", "നിങ്ങൾ ചേർക്കുന്നവർക്ക് മാത്രം ഈ ഗ്രൂപ്പും സന്ദേശങ്ങളും പോർട്ടലിൽ കാണാം.", "पोर्टल में यह ग्रुप और इसके संदेश सिर्फ़ वही देखेंगे जिन्हें आप जोड़ेंगे।", "ನೀವು ಸೇರಿಸುವವರು ಮಾತ್ರ ಈ ಗುಂಪು ಮತ್ತು ಸಂದೇಶಗಳನ್ನು ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ನೋಡುತ್ತಾರೆ."],
+   ["Group name, e.g. Cousins, Kodagu family", "ഗ്രൂപ്പിന്റെ പേര്, ഉദാ. കസിൻസ്, കൊടഗ് കുടുംബം", "ग्रुप का नाम, जैसे कज़िन्स, कोडगु परिवार", "ಗುಂಪಿನ ಹೆಸರು, ಉದಾ. ಕಸಿನ್ಸ್, ಕೊಡಗು ಕುಟುಂಬ"],
+   ["Create group", "ഗ്രൂപ്പ് ഉണ്ടാക്കുക", "ग्रुप बनाएँ", "ಗುಂಪು ರಚಿಸಿ"],
+   ["My close family", "എന്റെ അടുത്ത കുടുംബം", "मेरा करीबी परिवार", "ನನ್ನ ಹತ್ತಿರದ ಕುಟುಂಬ"], ["Close family", "അടുത്ത കുടുംബം", "करीबी परिवार", "ಹತ್ತಿರದ ಕುಟುಂಬ"],
+   ["People I follow", "ഞാൻ ഫോളോ ചെയ്യുന്നവർ", "जिन्हें मैं फ़ॉलो करता/करती हूँ", "ನಾನು ಫಾಲೋ ಮಾಡುವವರು"],
+   ["Relatives on the portal", "പോർട്ടലിലുള്ള ബന്ധുക്കൾ", "पोर्टल पर मौजूद रिश्तेदार", "ಪೋರ್ಟಲ್‌ನಲ್ಲಿರುವ ಸಂಬಂಧಿಕರು"],
+   ["Type a name to add…", "ചേർക്കാൻ പേര് ടൈപ്പ് ചെയ്യുക…", "जोड़ने के लिए नाम लिखें…", "ಸೇರಿಸಲು ಹೆಸರು ಟೈಪ್ ಮಾಡಿ…"],
+   ["No one added yet.", "ഇതുവരെ ആരെയും ചേർത്തിട്ടില്ല.", "अभी किसी को नहीं जोड़ा।", "ಇನ್ನೂ ಯಾರನ್ನೂ ಸೇರಿಸಿಲ್ಲ."], ["No match.", "ഒന്നും കിട്ടിയില്ല.", "कुछ नहीं मिला।", "ಯಾವುದೂ ಸಿಗಲಿಲ್ಲ."],
+   ["Please give the group a name.", "ഗ്രൂപ്പിന് ഒരു പേര് നൽകുക.", "ग्रुप को एक नाम दें।", "ಗುಂಪಿಗೆ ಒಂದು ಹೆಸರು ಕೊಡಿ."],
+   ["Add at least one more person to the group.", "ഗ്രൂപ്പിൽ കുറഞ്ഞത് ഒരാളെ കൂടി ചേർക്കുക.", "ग्रुप में कम से कम एक और व्यक्ति जोड़ें।", "ಗುಂಪಿಗೆ ಕನಿಷ್ಠ ಇನ್ನೊಬ್ಬರನ್ನು ಸೇರಿಸಿ."],
+   ["Creating the group…", "ഗ്രൂപ്പ് ഉണ്ടാക്കുന്നു…", "ग्रुप बन रहा है…", "ಗುಂಪು ರಚಿಸಲಾಗುತ್ತಿದೆ…"],
+   ["Group created. Everyone you added sees it when they open the portal.", "ഗ്രൂപ്പ് ഉണ്ടാക്കി. നിങ്ങൾ ചേർത്തവർ പോർട്ടൽ തുറക്കുമ്പോൾ കാണും.", "ग्रुप बन गया। जिन्हें आपने जोड़ा, वे पोर्टल खोलने पर देखेंगे।", "ಗುಂಪು ರಚಿಸಲಾಗಿದೆ. ನೀವು ಸೇರಿಸಿದವರು ಪೋರ್ಟಲ್ ತೆರೆದಾಗ ನೋಡುತ್ತಾರೆ."],
+   ["You", "നിങ്ങൾ", "आप", "ನೀವು"], ["Group admin", "ഗ്രൂപ്പ് അഡ്മിൻ", "ग्रुप एडमिन", "ಗುಂಪಿನ ಅಡ್ಮಿನ್"],
+   ["Not on the portal yet", "ഇതുവരെ പോർട്ടലിൽ ഇല്ല", "अभी पोर्टल पर नहीं", "ಇನ್ನೂ ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ಇಲ್ಲ"],
+   ["Only members see this group in the portal. The portal has no passwords, so treat it like a family WhatsApp group: do not share bank details, OTPs or passwords here.", "പോർട്ടലിൽ ഈ ഗ്രൂപ്പ് അംഗങ്ങൾക്ക് മാത്രം കാണാം. പോർട്ടലിന് പാസ്‌വേഡ് ഇല്ല, അതിനാൽ ഒരു കുടുംബ വാട്ട്‌സ്ആപ്പ് ഗ്രൂപ്പ് പോലെ കരുതുക: ബാങ്ക് വിവരങ്ങൾ, OTP, പാസ്‌വേഡ് ഇവിടെ പങ്കിടരുത്.", "पोर्टल में यह ग्रुप सिर्फ़ सदस्य देखते हैं। पोर्टल में पासवर्ड नहीं है, इसलिए इसे परिवार के WhatsApp ग्रुप जैसा समझें: बैंक जानकारी, OTP या पासवर्ड यहाँ न डालें।", "ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ಈ ಗುಂಪನ್ನು ಸದಸ್ಯರು ಮಾತ್ರ ನೋಡುತ್ತಾರೆ. ಪೋರ್ಟಲ್‌ಗೆ ಪಾಸ್‌ವರ್ಡ್ ಇಲ್ಲ, ಆದ್ದರಿಂದ ಕುಟುಂಬದ ವಾಟ್ಸ್‌ಆ್ಯಪ್ ಗುಂಪಿನಂತೆ ಬಳಸಿ: ಬ್ಯಾಂಕ್ ವಿವರ, OTP, ಪಾಸ್‌ವರ್ಡ್ ಇಲ್ಲಿ ಹಂಚಬೇಡಿ."],
+   ["Rename", "പേര് മാറ്റുക", "नाम बदलें", "ಹೆಸರು ಬದಲಿಸಿ"], ["Add members", "അംഗങ്ങളെ ചേർക്കുക", "सदस्य जोड़ें", "ಸದಸ್ಯರನ್ನು ಸೇರಿಸಿ"],
+   ["Open chat", "ചാറ്റ് തുറക്കുക", "चैट खोलें", "ಚಾಟ್ ತೆರೆಯಿರಿ"], ["Leave group", "ഗ്രൂപ്പിൽ നിന്ന് പുറത്തുപോകുക", "ग्रुप छोड़ें", "ಗುಂಪು ಬಿಡಿ"],
+   ["Add to group", "ഗ്രൂപ്പിൽ ചേർക്കുക", "ग्रुप में जोड़ें", "ಗುಂಪಿಗೆ ಸೇರಿಸಿ"], ["Remove", "നീക്കുക", "हटाएँ", "ತೆಗೆದುಹಾಕಿ"], ["Make admin", "അഡ്മിനാക്കുക", "एडमिन बनाएँ", "ಅಡ್ಮಿನ್ ಮಾಡಿ"],
+   ["Tap again to remove", "നീക്കാൻ വീണ്ടും ടാപ്പ് ചെയ്യുക", "हटाने के लिए फिर दबाएँ", "ತೆಗೆದುಹಾಕಲು ಮತ್ತೆ ಟ್ಯಾಪ್ ಮಾಡಿ"],
+   ["Tap again to make group admin", "ഗ്രൂപ്പ് അഡ്മിനാക്കാൻ വീണ്ടും ടാപ്പ് ചെയ്യുക", "ग्रुप एडमिन बनाने के लिए फिर दबाएँ", "ಗುಂಪಿನ ಅಡ್ಮಿನ್ ಮಾಡಲು ಮತ್ತೆ ಟ್ಯಾಪ್ ಮಾಡಿ"],
+   ["Tap again to leave this group", "ഗ്രൂപ്പ് വിടാൻ വീണ്ടും ടാപ്പ് ചെയ്യുക", "ग्रुप छोड़ने के लिए फिर दबाएँ", "ಗುಂಪು ಬಿಡಲು ಮತ್ತೆ ಟ್ಯಾಪ್ ಮಾಡಿ"],
+   ["You left the group.", "നിങ്ങൾ ഗ്രൂപ്പ് വിട്ടു.", "आपने ग्रुप छोड़ दिया।", "ನೀವು ಗುಂಪು ಬಿಟ್ಟಿದ್ದೀರಿ."], ["Group renamed.", "ഗ്രൂപ്പിന്റെ പേര് മാറ്റി.", "ग्रुप का नाम बदल गया।", "ಗುಂಪಿನ ಹೆಸರು ಬದಲಾಯಿತು."],
+   ["Removed from the group.", "ഗ്രൂപ്പിൽ നിന്ന് നീക്കി.", "ग्रुप से हटा दिया।", "ಗುಂಪಿನಿಂದ ತೆಗೆದುಹಾಕಲಾಗಿದೆ."], ["Added to the group.", "ഗ്രൂപ്പിൽ ചേർത്തു.", "ग्रुप में जोड़ दिया।", "ಗುಂಪಿಗೆ ಸೇರಿಸಲಾಗಿದೆ."],
+   ["Pick at least one person.", "കുറഞ്ഞത് ഒരാളെ തിരഞ്ഞെടുക്കുക.", "कम से कम एक व्यक्ति चुनें।", "ಕನಿಷ್ಠ ಒಬ್ಬರನ್ನು ಆರಿಸಿ."],
+   ["added you to the family group", "നിങ്ങളെ കുടുംബ ഗ്രൂപ്പിൽ ചേർത്തു", "ने आपको परिवार ग्रुप में जोड़ा", "ನಿಮ್ಮನ್ನು ಕುಟುಂಬ ಗುಂಪಿಗೆ ಸೇರಿಸಿದರು"],
+   ["Open group", "ഗ്രൂപ്പ് തുറക്കുക", "ग्रुप खोलें", "ಗುಂಪು ತೆರೆಯಿರಿ"],
+   ["Who can see this?", "ഇത് ആർക്കൊക്കെ കാണാം?", "इसे कौन देख सकता है?", "ಇದನ್ನು ಯಾರು ನೋಡಬಹುದು?"], ["Everyone", "എല്ലാവരും", "सभी", "ಎಲ್ಲರೂ"],
+   ["Everyone on the family portal can see it.", "കുടുംബ പോർട്ടലിലെ എല്ലാവർക്കും കാണാം.", "परिवार पोर्टल पर सभी इसे देख सकते हैं।", "ಕುಟುಂಬ ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ಎಲ್ಲರೂ ನೋಡಬಹುದು."],
+   ["Only you, your parents, brothers & sisters, husband or wife, children and the people you tag.", "നിങ്ങൾ, മാതാപിതാക്കൾ, സഹോദരങ്ങൾ, ഭർത്താവ് അല്ലെങ്കിൽ ഭാര്യ, മക്കൾ, നിങ്ങൾ ടാഗ് ചെയ്യുന്നവർ മാത്രം.", "सिर्फ़ आप, आपके माता-पिता, भाई-बहन, पति या पत्नी, बच्चे और जिन्हें आप टैग करें।", "ನೀವು, ತಂದೆ-ತಾಯಿ, ಸಹೋದರ-ಸಹೋದರಿಯರು, ಗಂಡ ಅಥವಾ ಹೆಂಡತಿ, ಮಕ್ಕಳು ಮತ್ತು ನೀವು ಟ್ಯಾಗ್ ಮಾಡುವವರು ಮಾತ್ರ."],
+   ["Only the members of", "ഇതിലെ അംഗങ്ങൾക്ക് മാത്രം:", "सिर्फ़ इसके सदस्य:", "ಇದರ ಸದಸ್ಯರಿಗೆ ಮಾತ್ರ:"],
+   ["To share only with your family, pick your own name first (👤 at the top).", "കുടുംബത്തിന് മാത്രം പങ്കിടാൻ ആദ്യം നിങ്ങളുടെ പേര് തിരഞ്ഞെടുക്കുക (മുകളിലെ 👤).", "सिर्फ़ परिवार से साझा करने के लिए पहले अपना नाम चुनें (ऊपर 👤)।", "ಕುಟುಂಬದೊಂದಿಗೆ ಮಾತ್ರ ಹಂಚಲು ಮೊದಲು ನಿಮ್ಮ ಹೆಸರು ಆರಿಸಿ (ಮೇಲಿನ 👤)."],
+   ["Sharing only with family needs the new Apps Script. Ask the admin to update it, or choose Everyone.", "കുടുംബത്തിന് മാത്രം പങ്കിടാൻ പുതിയ Apps Script വേണം. അഡ്മിനോട് പുതുക്കാൻ പറയൂ, അല്ലെങ്കിൽ എല്ലാവരും തിരഞ്ഞെടുക്കൂ.", "सिर्फ़ परिवार से साझा करने के लिए नया Apps Script चाहिए। एडमिन से अपडेट करवाएँ या 'सभी' चुनें।", "ಕುಟುಂಬದೊಂದಿಗೆ ಮಾತ್ರ ಹಂಚಲು ಹೊಸ Apps Script ಬೇಕು. ಅಡ್ಮಿನ್‌ಗೆ ಅಪ್‌ಡೇಟ್ ಮಾಡಲು ಹೇಳಿ, ಅಥವಾ ಎಲ್ಲರೂ ಆರಿಸಿ."],
+   ["Checking…", "പരിശോധിക്കുന്നു…", "जाँच रहे हैं…", "ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…"],
+   ["Shared with your close family only. 🔒", "അടുത്ത കുടുംബവുമായി മാത്രം പങ്കിട്ടു. 🔒", "सिर्फ़ करीबी परिवार से साझा किया। 🔒", "ಹತ್ತಿರದ ಕುಟುಂಬದೊಂದಿಗೆ ಮಾತ್ರ ಹಂಚಲಾಗಿದೆ. 🔒"],
+   ["Pick your own name once to make a family group.", "കുടുംബ ഗ്രൂപ്പ് ഉണ്ടാക്കാൻ ഒരിക്കൽ നിങ്ങളുടെ പേര് തിരഞ്ഞെടുക്കുക.", "परिवार ग्रुप बनाने के लिए एक बार अपना नाम चुनें।", "ಕುಟುಂಬ ಗುಂಪು ರಚಿಸಲು ಒಮ್ಮೆ ನಿಮ್ಮ ಹೆಸರು ಆರಿಸಿ."],
+   ["Pick your own name once to open your family groups.", "കുടുംബ ഗ്രൂപ്പുകൾ തുറക്കാൻ ഒരിക്കൽ നിങ്ങളുടെ പേര് തിരഞ്ഞെടുക്കുക.", "अपने परिवार ग्रुप खोलने के लिए एक बार अपना नाम चुनें।", "ನಿಮ್ಮ ಕುಟುಂಬ ಗುಂಪುಗಳನ್ನು ತೆರೆಯಲು ಒಮ್ಮೆ ನಿಮ್ಮ ಹೆಸರು ಆರಿಸಿ."],
+   ["Pick your own name once to share only with your family.", "കുടുംബത്തിന് മാത്രം പങ്കിടാൻ ഒരിക്കൽ നിങ്ങളുടെ പേര് തിരഞ്ഞെടുക്കുക.", "सिर्फ़ परिवार से साझा करने के लिए एक बार अपना नाम चुनें।", "ಕುಟುಂಬದೊಂದಿಗೆ ಮಾತ್ರ ಹಂಚಲು ಒಮ್ಮೆ ನಿಮ್ಮ ಹೆಸರು ಆರಿಸಿ."],
+   ["You are not in this group (any more).", "നിങ്ങൾ ഈ ഗ്രൂപ്പിൽ ഇല്ല.", "आप इस ग्रुप में नहीं हैं।", "ನೀವು ಈ ಗುಂಪಿನಲ್ಲಿ ಇಲ್ಲ."],
+   ["No chats yet. Open any relative's profile and tap 💬 Message, or make a family group.", "ഇതുവരെ ചാറ്റുകളില്ല. ഏതെങ്കിലും ബന്ധുവിന്റെ പ്രൊഫൈൽ തുറന്ന് 💬 സന്ദേശം ടാപ്പ് ചെയ്യുക, അല്ലെങ്കിൽ കുടുംബ ഗ്രൂപ്പ് ഉണ്ടാക്കുക.", "अभी कोई चैट नहीं। किसी रिश्तेदार की प्रोफ़ाइल खोलकर 💬 संदेश दबाएँ, या परिवार ग्रुप बनाएँ।", "ಇನ್ನೂ ಚಾಟ್‌ಗಳಿಲ್ಲ. ಯಾವುದೇ ಸಂಬಂಧಿಕರ ಪ್ರೊಫೈಲ್ ತೆರೆದು 💬 ಸಂದೇಶ ಟ್ಯಾಪ್ ಮಾಡಿ, ಅಥವಾ ಕುಟುಂಬ ಗುಂಪು ರಚಿಸಿ."],
+   ["Family groups need the new Apps Script. Ask the admin to update it.", "കുടുംബ ഗ്രൂപ്പുകൾക്ക് പുതിയ Apps Script വേണം. അഡ്മിനോട് പുതുക്കാൻ പറയൂ.", "परिवार ग्रुप के लिए नया Apps Script चाहिए। एडमिन से अपडेट करवाएँ।", "ಕುಟುಂಬ ಗುಂಪುಗಳಿಗೆ ಹೊಸ Apps Script ಬೇಕು. ಅಡ್ಮಿನ್‌ಗೆ ಅಪ್‌ಡೇಟ್ ಮಾಡಲು ಹೇಳಿ."]
+  ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
+  [
+   ["Events", "പരിപാടികൾ", "कार्यक्रम", "ಕಾರ್ಯಕ್ರಮಗಳು"], ["Family events", "കുടുംബ പരിപാടികൾ", "परिवार के कार्यक्रम", "ಕುಟುಂಬದ ಕಾರ್ಯಕ್ರಮಗಳು"],
+   ["Upcoming events", "വരാനിരിക്കുന്ന പരിപാടികൾ", "आने वाले कार्यक्रम", "ಮುಂಬರುವ ಕಾರ್ಯಕ್ರಮಗಳು"], ["Add an event", "പരിപാടി ചേർക്കുക", "कार्यक्रम जोड़ें", "ಕಾರ್ಯಕ್ರಮ ಸೇರಿಸಿ"],
+   ["Add event", "പരിപാടി ചേർക്കുക", "कार्यक्रम जोड़ें", "ಕಾರ್ಯಕ್ರಮ ಸೇರಿಸಿ"], ["Edit event", "പരിപാടി മാറ്റുക", "कार्यक्रम बदलें", "ಕಾರ್ಯಕ್ರಮ ಬದಲಿಸಿ"],
+   ["Going", "വരുന്നു", "आ रहे हैं", "ಬರುತ್ತೇನೆ"], ["Maybe", "ഒരുപക്ഷേ", "शायद", "ಬಹುಶಃ"], ["Not going", "വരുന്നില്ല", "नहीं आ रहे", "ಬರುವುದಿಲ್ಲ"],
+   ["Are you coming?", "നിങ്ങൾ വരുന്നുണ്ടോ?", "क्या आप आ रहे हैं?", "ನೀವು ಬರುತ್ತೀರಾ?"], ["Added by", "ചേർത്തത്:", "जोड़ा:", "ಸೇರಿಸಿದವರು:"],
+   ["Cancelled", "റദ്ദാക്കി", "रद्द", "ರದ್ದಾಗಿದೆ"], ["This event was cancelled.", "ഈ പരിപാടി റദ്ദാക്കി.", "यह कार्यक्रम रद्द हो गया।", "ಈ ಕಾರ್ಯಕ್ರಮ ರದ್ದಾಗಿದೆ."],
+   ["Add to Google Calendar", "Google Calendar-ൽ ചേർക്കുക", "Google Calendar में जोड़ें", "Google Calendar ಗೆ ಸೇರಿಸಿ"], ["Add to phone calendar", "ഫോൺ കലണ്ടറിൽ ചേർക്കുക", "फ़ोन कैलेंडर में जोड़ें", "ಫೋನ್ ಕ್ಯಾಲೆಂಡರ್‌ಗೆ ಸೇರಿಸಿ"],
+   ["Invite on WhatsApp", "വാട്ട്‌സ്ആപ്പിൽ ക്ഷണിക്കുക", "WhatsApp पर बुलाएँ", "ವಾಟ್ಸ್‌ಆ್ಯಪ್‌ನಲ್ಲಿ ಆಹ್ವಾನಿಸಿ"], ["Edit", "മാറ്റുക", "बदलें", "ಬದಲಿಸಿ"],
+   ["Cancel event", "പരിപാടി റദ്ദാക്കുക", "कार्यक्रम रद्द करें", "ಕಾರ್ಯಕ್ರಮ ರದ್ದುಮಾಡಿ"], ["Restore event", "പരിപാടി തിരികെ കൊണ്ടുവരിക", "कार्यक्रम वापस लाएँ", "ಕಾರ್ಯಕ್ರಮ ಮರುಸ್ಥಾಪಿಸಿ"],
+   ["What is it? *", "എന്താണ് പരിപാടി? *", "क्या है? *", "ಏನು ಕಾರ್ಯಕ್ರಮ? *"], ["Date *", "തീയതി *", "तारीख *", "ದಿನಾಂಕ *"], ["Time (optional)", "സമയം (ഐച്ഛികം)", "समय (वैकल्पिक)", "ಸಮಯ (ಐಚ್ಛಿಕ)"],
+   ["Ends at (optional)", "അവസാനിക്കുന്നത് (ഐച്ഛികം)", "खत्म (वैकल्पिक)", "ಮುಗಿಯುವ ಸಮಯ (ಐಚ್ಛಿಕ)"], ["Details (optional)", "വിവരങ്ങൾ (ഐച്ഛികം)", "विवरण (वैकल्पिक)", "ವಿವರಗಳು (ಐಚ್ಛಿಕ)"],
+   ["Who is invited?", "ആരെയാണ് ക്ഷണിക്കുന്നത്?", "किसे बुलाया है?", "ಯಾರನ್ನು ಆಹ್ವಾನಿಸಲಾಗಿದೆ?"],
+   ["Please give the event a name.", "പരിപാടിക്ക് ഒരു പേര് നൽകുക.", "कार्यक्रम का नाम लिखें।", "ಕಾರ್ಯಕ್ರಮಕ್ಕೆ ಹೆಸರು ಕೊಡಿ."], ["Please pick the date.", "തീയതി തിരഞ്ഞെടുക്കുക.", "तारीख चुनें।", "ದಿನಾಂಕ ಆರಿಸಿ."],
+   ["Event added. Relatives can now say if they are coming.", "പരിപാടി ചേർത്തു. ബന്ധുക്കൾക്ക് ഇനി വരുമോ എന്ന് പറയാം.", "कार्यक्रम जुड़ गया। अब रिश्तेदार बता सकते हैं कि वे आ रहे हैं या नहीं।", "ಕಾರ್ಯಕ್ರಮ ಸೇರಿಸಲಾಗಿದೆ. ಸಂಬಂಧಿಕರು ಈಗ ಬರುತ್ತಾರೆಯೇ ಎಂದು ತಿಳಿಸಬಹುದು."],
+   ["See you there! ✅", "അവിടെ കാണാം! ✅", "वहाँ मिलते हैं! ✅", "ಅಲ್ಲಿ ಸಿಗೋಣ! ✅"], ["Saved as maybe.", "ഒരുപക്ഷേ എന്ന് സേവ് ചെയ്തു.", "शायद के रूप में सहेजा।", "ಬಹುಶಃ ಎಂದು ಉಳಿಸಲಾಗಿದೆ."],
+   ["Saved. Thanks for letting them know.", "സേവ് ചെയ്തു. അറിയിച്ചതിന് നന്ദി.", "सहेजा। बताने के लिए धन्यवाद।", "ಉಳಿಸಲಾಗಿದೆ. ತಿಳಿಸಿದ್ದಕ್ಕೆ ಧನ್ಯವಾದ."],
+   ["Pick your own name once, so the family knows who is coming.", "ആരാണ് വരുന്നതെന്ന് കുടുംബം അറിയാൻ ഒരിക്കൽ നിങ്ങളുടെ പേര് തിരഞ്ഞെടുക്കുക.", "परिवार को पता चले कि कौन आ रहा है, इसके लिए एक बार अपना नाम चुनें।", "ಯಾರು ಬರುತ್ತಾರೆ ಎಂದು ಕುಟುಂಬಕ್ಕೆ ತಿಳಿಯಲು ಒಮ್ಮೆ ನಿಮ್ಮ ಹೆಸರು ಆರಿಸಿ."],
+   ["Pick your own name once, so the family knows who invites them.", "ആരാണ് ക്ഷണിക്കുന്നതെന്ന് കുടുംബം അറിയാൻ ഒരിക്കൽ നിങ്ങളുടെ പേര് തിരഞ്ഞെടുക്കുക.", "परिवार को पता चले कि कौन बुला रहा है, इसके लिए एक बार अपना नाम चुनें।", "ಯಾರು ಆಹ್ವಾನಿಸುತ್ತಿದ್ದಾರೆ ಎಂದು ಕುಟುಂಬಕ್ಕೆ ತಿಳಿಯಲು ಒಮ್ಮೆ ನಿಮ್ಮ ಹೆಸರು ಆರಿಸಿ."],
+   ["No upcoming events yet. Add a wedding, a get-together, a trip or a prayer meeting so everyone can say if they are coming.", "ഇതുവരെ പരിപാടികളില്ല. കല്യാണം, കൂടിച്ചേരൽ, യാത്ര, പ്രാർത്ഥനാ യോഗം എന്നിവ ചേർക്കൂ, എല്ലാവർക്കും വരുമോ എന്ന് പറയാം.", "अभी कोई कार्यक्रम नहीं। शादी, मिलन, यात्रा या दुआ की बैठक जोड़ें, ताकि सब बता सकें कि वे आ रहे हैं।", "ಇನ್ನೂ ಕಾರ್ಯಕ್ರಮಗಳಿಲ್ಲ. ಮದುವೆ, ಕೂಟ, ಪ್ರವಾಸ ಅಥವಾ ಪ್ರಾರ್ಥನಾ ಸಭೆ ಸೇರಿಸಿ, ಎಲ್ಲರೂ ಬರುತ್ತಾರೆಯೇ ಎಂದು ತಿಳಿಸಬಹುದು."],
+   ["added an event", "ഒരു പരിപാടി ചേർത്തു", "ने एक कार्यक्रम जोड़ा", "ಒಂದು ಕಾರ್ಯಕ್ರಮ ಸೇರಿಸಿದರು"], ["New family event", "പുതിയ കുടുംബ പരിപാടി", "नया परिवार कार्यक्रम", "ಹೊಸ ಕುಟುಂಬ ಕಾರ್ಯಕ್ರಮ"], ["Open", "തുറക്കുക", "खोलें", "ತೆರೆಯಿರಿ"],
+   ["Tap again to cancel the event", "പരിപാടി റദ്ദാക്കാൻ വീണ്ടും ടാപ്പ് ചെയ്യുക", "कार्यक्रम रद्द करने के लिए फिर दबाएँ", "ಕಾರ್ಯಕ್ರಮ ರದ್ದುಮಾಡಲು ಮತ್ತೆ ಟ್ಯಾಪ್ ಮಾಡಿ"], ["Tap again to restore", "തിരികെ കൊണ്ടുവരാൻ വീണ്ടും ടാപ്പ് ചെയ്യുക", "वापस लाने के लिए फिर दबाएँ", "ಮರುಸ್ಥಾಪಿಸಲು ಮತ್ತೆ ಟ್ಯಾಪ್ ಮಾಡಿ"],
+   ["Events need the new Apps Script. Ask the admin to update it.", "പരിപാടികൾക്ക് പുതിയ Apps Script വേണം. അഡ്മിനോട് പുതുക്കാൻ പറയൂ.", "कार्यक्रमों के लिए नया Apps Script चाहिए। एडमिन से अपडेट करवाएँ।", "ಕಾರ್ಯಕ್ರಮಗಳಿಗೆ ಹೊಸ Apps Script ಬೇಕು. ಅಡ್ಮಿನ್‌ಗೆ ಅಪ್‌ಡೇಟ್ ಮಾಡಲು ಹೇಳಿ."],
+   ["Tap to say if you are coming", "വരുമോ എന്ന് പറയാൻ ടാപ്പ് ചെയ്യുക", "आ रहे हैं या नहीं, बताने के लिए दबाएँ", "ಬರುತ್ತೀರಾ ಎಂದು ತಿಳಿಸಲು ಟ್ಯಾಪ್ ಮಾಡಿ"],
+   ["From the admin", "അഡ്മിനിൽ നിന്ന്", "एडमिन की ओर से", "ಅಡ್ಮಿನ್‌ನಿಂದ"], ["Message from the admin", "അഡ്മിന്റെ സന്ദേശം", "एडमिन का संदेश", "ಅಡ್ಮಿನ್‌ನ ಸಂದೇಶ"],
+   ["Broadcast to everyone", "എല്ലാവർക്കും അറിയിപ്പ്", "सबको संदेश", "ಎಲ್ಲರಿಗೂ ಪ್ರಕಟಣೆ"], ["Send to everyone", "എല്ലാവർക്കും അയയ്ക്കുക", "सबको भेजें", "ಎಲ್ಲರಿಗೂ ಕಳುಹಿಸಿ"],
+   ["Sent to everyone", "എല്ലാവർക്കും അയച്ചു", "सबको भेज दिया", "ಎಲ್ಲರಿಗೂ ಕಳುಹಿಸಲಾಗಿದೆ"], ["Also send on WhatsApp", "വാട്ട്‌സ്ആപ്പിലും അയയ്ക്കുക", "WhatsApp पर भी भेजें", "ವಾಟ್ಸ್‌ಆ್ಯಪ್‌ನಲ್ಲೂ ಕಳುಹಿಸಿ"],
+   ["Please write the message.", "സന്ദേശം എഴുതുക.", "संदेश लिखें।", "ಸಂದೇಶ ಬರೆಯಿರಿ."], ["Map", "മാപ്പ്", "नक्शा", "ನಕ್ಷೆ"]
+  ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
   /* ------------------------------ language (English / Malayalam / Hindi / Kannada) ------------------------------ */
   // Every screen is written in English; this swaps known English text for the chosen language as it appears.
   // Names and memory text written by the family are never changed (they get a "See translation" link instead).
@@ -5359,8 +6056,35 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
   }
 
   /** Builds lookups: memory by id, and the memories each person is in (tagged) or posted. */
+  /* Private memories (close family / a family group) never come with the public data: a linked phone fetches the
+     ones it may see (privateFeed) and they are mixed into the feed here. Kept on the phone for a fast start. */
+  var PRIVMEM_KEY = 'ft_privmem_v1_';
+  function privMems() {
+    var m = member(); if (!m) return [];
+    if (S.privFor !== m.id) { S.privFor = m.id; try { S.privMems = JSON.parse(localStorage.getItem(PRIVMEM_KEY + m.id) || '[]') || []; } catch (e) { S.privMems = []; } }
+    return S.privMems || [];
+  }
+  function loadPrivateFeed() {
+    var m = member(); if (!m || !S.data || S.oldBackend) return Promise.resolve();
+    return socialApi('privateFeed', {}).then(function (list) {
+      list = list || [];
+      var before = JSON.stringify(privMems());
+      S.privMems = list; S.privFor = m.id;
+      try { localStorage.setItem(PRIVMEM_KEY + m.id, JSON.stringify(list)); } catch (e) { /* full */ }
+      if (JSON.stringify(list) !== before && S.data) { indexMemories(S.data); if (S.tab === 'memories') renderMemories(); }
+    }).catch(function () { /* older Apps Script or offline: only the public feed */ });
+  }
+  function audienceTag(m) {
+    if (!m.audience || m.audience === 'all') return '';
+    return m.audience === 'group' ? '🔒 <span class="no-tr">' + esc(m.audience_label || trText('Family group')) + '</span>' : '🔒 <span>Close family</span>';
+  }
   function indexMemories(d) {
-    S.memories = (d.memories || []).map(function (m) { m.tagged_ids = m.tagged_ids || []; return m; });
+    var pub = (d.memories || []).filter(function (m) { return !(m.audience && m.audience !== 'all' && !m._local); });
+    var priv = privMems(), have = {};
+    var all = pub.concat(priv).filter(function (m) { if (have[m.id]) return false; have[m.id] = 1; return true; });
+    all = all.filter(function (m) { return !(isTemp(m.id) && have[realId(m.id)] && realId(m.id) !== m.id); });
+    all.sort(function (a, b) { return (a._local ? 1 : 0) === (b._local ? 1 : 0) ? (a.created_at < b.created_at ? 1 : -1) : (a._local ? -1 : 1); });
+    S.memories = all.map(function (m) { m.tagged_ids = m.tagged_ids || []; return m; });
     try { var stv = seenState(); if (!S.memBadgeSeen && stv.prev && $('#memNewBadge')) setBadge('#memNewBadge', newSince(stv.prev.t).mems.length); } catch (e) { /* not ready */ }
     S.memById = {}; S.memOf = {};
     S.memories.forEach(function (m) {
@@ -5421,7 +6145,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
       '<div class="mem-head"><span class="av pav' + (upP && isOnline(upP.id) ? ' on' : '') + '"' + (upP ? ' data-open="' + esc(upP.id) + '" role="button"' : '') + '>' + av + '</span><div class="ph-who">' +
         (upP ? '<button class="link pnm no-tr" data-open="' + esc(m.uploader_id) + '">' + esc(up) + '</button>' : '<b class="pnm no-tr">' + esc(up) + '</b>') +
         (upP && whoDesc(upP) ? '<div class="psub no-tr">' + esc(whoDesc(upP)) + '</div>' : '') +
-        '<div class="psub">' + esc(when.join(' · ')) + ' · 🌳</div></div>' +
+        '<div class="psub">' + esc(when.join(' · ')) + ' · ' + (audienceTag(m) ? '<span class="audtag">' + audienceTag(m) + '</span>' : '🌳') + '</div></div>' +
         '<div class="ph-acts"><button type="button" class="pic" data-mem-open="' + esc(m.id) + '" aria-label="More">⋮</button>' + '</div></div>' +
       (about ? '<div class="mem-about">' + aboutLabel(m) + ' <button class="link no-tr" data-open="' + esc(about) + '">' + esc(S.byId[about].name) + '</button></div>' : '') +
       ((m.video_id || m._video_src) ? (cap ? capHtml('mem-cap') : '') + vidBlock(m, full)
@@ -5437,8 +6161,8 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
       '<div class="mem-bar">' +
         '<button data-like="' + esc(m.id) + '" class="' + (liked ? 'liked' : '') + '" aria-label="Like">' + likeInner(m, liked) + '</button>' +
         '<button data-mem-open="' + esc(m.id) + '" aria-label="Comments"><span class="ic">💬</span> <span class="no-tr">' + esc(m.comment_count || 0) + '</span></button>' +
-        '<button data-mem-share="' + esc(m.id) + '" aria-label="Share"><span class="ic">🔁</span></button>' +
-        '<button data-mem-wa="' + esc(m.id) + '" aria-label="Send on WhatsApp"><span class="ic">➤</span></button>' +
+        (audienceTag(m) ? '' : '<button data-mem-share="' + esc(m.id) + '" aria-label="Share"><span class="ic">🔁</span></button>' +
+        '<button data-mem-wa="' + esc(m.id) + '" aria-label="Send on WhatsApp"><span class="ic">➤</span></button>') +
       '</div></article>';
   }
   /* ---- Post anything: one button, four kinds ---- */
@@ -5616,7 +6340,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
     };
     var save = function (v) { var st = likedSet(); if (v) st[id] = 1; else delete st[id]; localStorage.setItem(LIKES_KEY, JSON.stringify(st)); };
     save(on); m.likes = Math.max(0, (m.likes || 0) + (on ? 1 : -1)); paint();
-    api('likeMemory', { id: id, delta: on ? 1 : -1 }).then(function (r) { m.likes = r.likes; paint(); })
+    socialApiSoft('likeMemory', { id: id, delta: on ? 1 : -1 }).then(function (r) { m.likes = r.likes; paint(); })
       .catch(function (er) { save(!on); m.likes = Math.max(0, m.likes + (on ? -1 : 1)); paint(); toast(er.message, true); });
   }
 
@@ -5659,7 +6383,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
     var about = draft.about && S.byId[draft.about] ? draft.about : '';
     var d = { photo: draft.photo || '', caption: draft.caption || '', tags: (draft.tags || []).slice(), date: draft.date || '', place: draft.place || '', uploader: '',
       about: about, kind: about ? (draft.kind === 'memory' ? 'memory' : 'tribute') : 'memory',
-      link: draft.link || '', ig: !!(draft.ig || draft.link), video: draft.video || null, pick: draft.pick || '' };
+      link: draft.link || '', ig: !!(draft.ig || draft.link), video: draft.video || null, pick: draft.pick || '', audience: draft.audience || 'all' };
     if (about && d.tags.indexOf(about) === -1) d.tags.unshift(about);
     var ap = about ? S.byId[about] : null, gone = !!(ap && isDeceased(ap));
     var head = !ap ? (d.pick === 'video' ? '<h2 style="margin:0 36px 4px 0">🎬 <span>Share a short video</span></h2>' : !d.ig && !about ? '<h2 style="margin:0 36px 4px 0">＋ <span>Post to the family</span></h2>' : d.ig ? '<h2 style="margin:0 36px 4px 0"><span class="igb big">' + IG_SVG + '</span> <span>Share an Instagram reel</span></h2>' : '<h2 style="margin:0 36px 4px 0">Share a memory</h2>')
@@ -5686,6 +6410,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
       (d.ig ? '' : '<details class="igdet"' + (d.link ? ' open' : '') + '><summary><span class="igb">' + IG_SVG + '</span> <span>Add an Instagram reel or post link</span></summary>' + igField + '</details>') +
       '<label>Who is writing? *</label><div id="mWho"></div>' +
       '<label>' + (ap ? 'Anyone else in this memory? (tag them)' : 'Who is in this memory? (tag them)') + '</label><div id="mTags" class="chips"></div><div id="mTagHost"></div><div id="mTagSugg" class="chips"></div>' +
+      '<label>Who can see this?</label><div id="mAud" class="chips aud"></div><div id="mAudHint" class="muted small"></div>' +
       '<div class="grid2"><div><label>When (optional)</label><input name="mdate" placeholder="e.g. 1998" value="' + esc(d.date) + '"></div>' +
       '<div><label>Where (optional)</label><input name="mplace" placeholder="Town / house" value="' + esc(d.place) + '"></div></div>' +
       '<div id="mErr" class="error small"></div>' +
@@ -5804,7 +6529,27 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
     }
     renderTags(); renderSugg();
 
+    // who can see it: everyone / my close family / one of my family groups
+    function renderAud() {
+      var opts = [['all', '🌍 <span>Everyone</span>'], ['family', '👪 <span>My close family</span>']].concat(groupsAll().filter(function (g) { return (g.members || []).length; }).map(function (g) { return ['group:' + g.id, esc(g.emoji || '👨‍👩‍👧') + ' <span class="no-tr">' + esc(g.name) + '</span>']; }));
+      if (!opts.some(function (o) { return o[0] === d.audience; })) d.audience = 'all';
+      $('#mAud').innerHTML = opts.map(function (o) { return '<button type="button" class="pchip' + (o[0] === d.audience ? ' on' : '') + '" data-aud="' + esc(o[0]) + '">' + o[1] + '</button>'; }).join('') +
+        '<button type="button" class="pchip" data-aud="new">＋ <span>New family group</span></button>';
+      var g = d.audience.indexOf('group:') === 0 ? groupById(d.audience.slice(6)) : null;
+      $('#mAudHint').innerHTML = d.audience === 'all' ? '<span>Everyone on the family portal can see it.</span>'
+        : d.audience === 'family' ? '🔒 <span>Only you, your parents, brothers & sisters, husband or wife, children and the people you tag.</span>'
+        : '🔒 <span>Only the members of</span> <b class="no-tr">' + esc(g ? g.name : '') + '</b> (<span class="no-tr">' + (g ? g.members.length : 0) + '</span>).';
+    }
+    renderAud();
+
     $('#sheetContent').onclick = function (e) {
+      var au = e.target.closest('[data-aud]');
+      if (au) {
+        var v = au.getAttribute('data-aud');
+        if (v === 'new') { keep(); openGroupCreate(); return; }
+        if (v !== 'all' && !(member() && S.byId[member().id])) { keep(); ensureMember(function () { d.audience = v; openMemoryForm(d); }, 'Pick your own name once to share only with your family.'); return; }
+        d.audience = v; renderAud(); return;
+      }
       var t = e.target.closest('[data-tag]');
       if (t) { var id = t.getAttribute('data-tag'); if (d.tags.indexOf(id) === -1) d.tags.push(id); renderTags(); renderSugg(); return; }
       var ut = e.target.closest('[data-untag]');
@@ -5822,6 +6567,15 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
       if (d.ig && !igp) { err.textContent = trText('Please paste the Instagram link.'); form.iglink.focus(); return; }
       if (!d.caption.trim() && !igp && !d.video) { err.textContent = 'Please write a few words about this memory.'; form.caption.focus(); return; }
       if (d.about && d.uploader === d.about && d.kind === 'tribute') { err.textContent = 'Kind words are written by someone else. Ask a relative to write them, or share a memory instead.'; return; }
+      var priv = d.audience !== 'all', mem0 = member();
+      if (priv && (!mem0 || !S.byId[mem0.id])) { err.textContent = trText('To share only with your family, pick your own name first (👤 at the top).'); return; }
+      if (priv && !(S.apiV >= '2026-12-17')) { // an older Apps Script would ignore "who can see" and post it for everyone
+        err.textContent = trText('Checking…');
+        api('ping', {}).then(function (r) { S.apiV = (r && r.v) || ''; if (S.apiV >= '2026-12-17') { err.textContent = ''; form.onsubmit(e); } else err.textContent = trText('Sharing only with family needs the new Apps Script. Ask the admin to update it, or choose Everyone.'); })
+          .catch(function (er) { err.textContent = er.message; });
+        return;
+      }
+      if (priv) d.uploader = mem0.id; // a private post is always from this phone's own name
       var upName = personName(d.uploader, mePerson().name);
       setMePerson(d.uploader, upName);
       // background: the post shows in the feed at once and the photo uploads behind the scenes
@@ -5829,11 +6583,15 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
         memory: { uploader_id: d.uploader, uploader_name: upName, caption: d.caption.trim(), tagged_ids: d.tags, memory_date: d.date.trim(), place: d.place.trim(), kind: d.about ? d.kind : 'memory', about_id: d.about, link_url: igp ? igp.url : '' },
         photo_data: d.photo || (d.video ? d.video.poster : ''), video_data: d.video ? d.video.data : ''
       };
+      var audG = d.audience.indexOf('group:') === 0 ? groupById(d.audience.slice(6)) : null;
+      if (priv) { memArgs.memory.audience = d.audience; memArgs.me = mem0.id; memArgs.secret = mem0.secret; }
       var live = (S.me && S.me.isAdmin) || !(S.data && S.data.memoriesNeedApproval), mop = obNewId();
       queueSave('submitMemory', memArgs, { op: mop, label: d.about && d.kind === 'tribute' ? 'Kind words' : 'Memory', opt: live ? { t: 'mem', memory: Object.assign({}, memArgs.memory, {
-        id: tempId(mop), created_at: new Date().toISOString(), thumb_url: d.photo || (d.video ? d.video.poster : ''), photo_url: d.photo || (d.video ? d.video.poster : ''), _video_src: d.video ? d.video.url : '', tagged_ids: uniqIds([d.about].concat(d.tags)), likes: 0, comment_count: 0, _local: 1 }) } : null });
+        id: tempId(mop), created_at: new Date().toISOString(), thumb_url: d.photo || (d.video ? d.video.poster : ''), photo_url: d.photo || (d.video ? d.video.poster : ''), _video_src: d.video ? d.video.url : '', tagged_ids: uniqIds([d.about].concat(d.tags)), likes: 0, comment_count: 0, _local: 1,
+        audience: priv ? (audG ? 'group' : 'family') : '', audience_label: audG ? (audG.emoji || '') + ' ' + audG.name : '' }) } : null })
+        .then(function () { if (priv) loadPrivateFeed(); });
       closeSheet();
-      toast(live ? 'Shared with the family! 🎉' : 'Sent! It will appear in Memories once the admin approves it.');
+      toast(!live ? 'Sent! It will appear in Memories once the admin approves it.' : priv ? (audG ? 'Shared with ' + audG.name + ' only. 🔒' : 'Shared with your close family only. 🔒') : 'Shared with the family! 🎉');
       if (d.about && S.byId[d.about]) openPerson(d.about); else switchTab('memories');
     };
   }
@@ -5869,7 +6627,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
       }
     }
     function loadComments() {
-      api('getMemory', { id: id }).then(function (r) {
+      socialApiSoft('getMemory', { id: id }).then(function (r) {
         var host = $('#mComments'); if (!host) return;
         m.likes = r.likes; m.comment_count = r.comments.length;
         $$('[data-mem-open="' + id + '"]').forEach(function (b) { if (/^💬/.test(b.textContent)) b.textContent = '💬 ' + r.comments.length; });
@@ -5915,7 +6673,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
         }
         $('#cText').value = '';
         m.comment_count = (m.comment_count || 0) + 1;
-        queueSave('addComment', { comment: { memory_id: id, author_id: me.id || '', author_name: personName(me.id, me.name), text: text } }, { label: 'Comment', remember: false })
+        queueSave('addComment', { me: (member() || {}).id, secret: (member() || {}).secret, comment: { memory_id: id, author_id: me.id || '', author_name: personName(me.id, me.name), text: text } }, { label: 'Comment', remember: false })
           .then(function () { if ($('#mComments')) loadComments(); });
       }
     };
@@ -6448,10 +7206,11 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
       '<button type="button" class="qbtn" data-nav-act="home">🏠 <span>Eldest</span></button>' +
       (me.id && S.byId[me.id] ? '<button type="button" class="qbtn" data-nav="' + esc(me.id) + '">🙋 <span>Me</span></button>' : '<button type="button" class="qbtn" data-nav-act="whoami">🙋 <span>Who am I?</span></button>') +
       '<button type="button" class="qbtn" data-nav-act="chat">💬 <span>Ask</span></button>' +
+      '<button type="button" class="qbtn" data-ev-all>📅 <span>Events</span></button>' +
       '<button type="button" class="qbtn wa" data-nav-act="invite">📲 <span>Invite</span></button>' +
       '<span class="qstat no-tr">👥 ' + S.data.people.length + '</span></div>';
     if (S.navTrail.length <= 1) { // only on the first screen, so moving around stays compact
-      html += pulseHtml() + helpCardHtml() + newsCardHtml();
+      html += broadcastHtml() + pulseHtml() + eventsHomeHtml() + helpCardHtml() + newsCardHtml();
       var ev = upcomingEvents();
       if (ev.length) {
         html += '<div class="events">' + ev.map(function (x) {
