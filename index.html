@@ -846,13 +846,13 @@ a.btn { text-decoration: none; }
 .mf-sh { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; }
 .qa-sibnote { margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; background: #ecfdf3; border: 1px solid #a6f4c5; }
 /* animation: cards pop in one after another, numbers pulse a little, bars fill (first show / join / filter only) */
-@keyframes mfIn { from { opacity: 0; transform: translateY(10px) scale(.92); } to { opacity: 1; transform: none; } }
+@keyframes mfIn { from { opacity: 0; transform: translateY(16px) scale(.85); } to { opacity: 1; transform: none; } }
 @keyframes mfPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18); } }
 @keyframes mfGrow { from { transform: scaleX(0); } }
 @keyframes mfWave { 0%, 60%, 100% { transform: rotate(0); } 15%, 45% { transform: rotate(16deg); } 30% { transform: rotate(-8deg); } }
 @keyframes mfGlow { 0% { box-shadow: 0 0 0 0 rgba(34,197,94,.45); } 100% { box-shadow: 0 0 0 10px rgba(34,197,94,0); } }
-.mf.anim .mf-card { animation: mfIn .38s cubic-bezier(.2,.8,.3,1.2) both; animation-delay: calc(var(--i) * 32ms); }
-.mf.anim .mf-bar i, .mf.anim .mf-prog .cbar i { animation: mfGrow .9s ease-out both; animation-delay: .25s; }
+.mf.anim .mf-card { animation: mfIn .55s cubic-bezier(.2,.8,.3,1.25) both; animation-delay: calc(var(--i) * 55ms); }
+.mf.anim .mf-bar i, .mf.anim .mf-prog .cbar i { animation: mfGrow 1.1s ease-out both; animation-delay: .4s; }
 .mf.anim .mf-prog .cbar i { transform-origin: left; }
 .mf-card.miss .mf-dot:not(.wait) { animation: mfPulse 1.4s ease-in-out 3; animation-delay: 1s; }
 .mf.joined { animation: mfGlow 1.2s ease-out 2; }
@@ -1725,7 +1725,7 @@ a.btn { text-decoration: none; }
     $('.sheet-body').scrollTop = 0;
   }
   function closeSheet() {
-    runSheetHook(); show('#sheet', false); $('#sheetContent').innerHTML = ''; if (/^#[pm]=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+    runSheetHook(); show('#sheet', false); $('#sheetContent').innerHTML = ''; mfReplayIfMissed(); if (/^#[pm]=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
     if (S.welcomeAfterShare && LANG && !member() && S.data && Date.now() - parseInt(localStorage.getItem(WELCOME_LATER_KEY) || '0', 10) > 864e5) {
       S.welcomeAfterShare = false;
       setTimeout(function () { if ($('#sheet').classList.contains('hidden') && !member()) openWelcome(); }, 350);
@@ -3616,7 +3616,7 @@ a.btn { text-decoration: none; }
     box.innerHTML = '<button type="button" class="cpx" data-cp="close" aria-label="Close">×</button><div class="cpt">📢 <b>Message from the admin</b></div>' +
       '<div class="cpq no-tr" style="white-space:pre-wrap">' + esc(b.text) + '</div><div class="cpb"><button type="button" class="btn ok" data-cp="close"><span>OK</span></button></div>';
     show(box, true); chime();
-    box.onclick = function (e) { if (e.target.closest('[data-cp]')) show(box, false); };
+    box.onclick = function (e) { if (e.target.closest('[data-cp]')) { show(box, false); mfReplayIfMissed(); } };
   }
   function checkBroadcastsOnOpen() {
     var seen = lsJson(BC_SEEN_KEY, {}), fresh = activeBroadcasts().filter(function (b) { return !seen[b.id] && Date.now() - new Date(b.at).getTime() < 3 * 864e5; });
@@ -7182,7 +7182,9 @@ a.btn { text-decoration: none; }
   // Shows one person at a time: grandparents and parents above, brothers & sisters beside,
   // each marriage with its own children below. Tap anyone to move to them; no pinch or zoom needed.
   var VIEW_KEY = 'ft_view_v1';
-  S.view = (function () { try { return localStorage.getItem(VIEW_KEY) || ''; } catch (e) { return ''; } })() || (window.innerWidth < 760 ? 'family' : 'tree');
+  // Dec 18 (Ansar): the portal always opens on Home (Family view with the "Your family" box), on phones and computers.
+  // The full drawing is one tap away (🌳 Tree) and is no longer remembered as the start screen.
+  S.view = 'family';
   S.navTrail = [];
 
 
@@ -7320,7 +7322,19 @@ a.btn { text-decoration: none; }
     else if (act === 'open') openPerson(p.id);
     else if (act === 'nav') { closeSheet(); if (S.tab !== 'tree') switchTab('tree'); if (S.view !== 'family') setView('family'); S.mainId = p.id; renderFamilyNav(); $('#FamilyNav').scrollTo({ top: 0, behavior: 'smooth' }); }
   }
-  function mfAnimate() { S.mfAnimUntil = Date.now() + 1500; }
+  function mfAnimate() { S.mfAnimUntil = Date.now() + 1800; }
+  /** The first pop-up of a visit (language, admin message, welcome) can hide the card animation: play it once more when it closes. */
+  var MF_T0 = Date.now(), mfReplays = 1;
+  function mfReplayIfMissed() {
+    setTimeout(function () {
+      var el = $('#myFam');
+      if (!mfReplays || !el || Date.now() - MF_T0 > 45000 || S.tab !== 'tree' || S.view !== 'family') return;
+      if (!$('#sheet').classList.contains('hidden')) return; // another sheet opened straight away: wait for that one
+      var r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > window.innerHeight) return;
+      mfReplays--;
+      el.classList.remove('anim'); void el.offsetWidth; el.classList.add('anim'); // restart the CSS animation, no re-render
+    }, 450);
+  }
   function mfClick(e) {
     if (e.target.closest('[data-mf-hi]')) { S.mfJoinedAt = 0; var hi = e.target.closest('.mf-hello'); if (hi) hi.remove(); return true; }
     var c = e.target.closest('[data-mf]');
@@ -7424,6 +7438,7 @@ a.btn { text-decoration: none; }
 
   function setView(v) {
     S.view = v; localStorage.setItem(VIEW_KEY, v);
+    if (v === 'family') mfAnimate(); // coming back to Home replays the card animation
     applyView();
     if (v === 'tree') { if (!S.chart || S.chartDirty) { S.chartDirty = false; renderChart(false); } else focusTree(S.mainId); }
     else renderFamilyNav();
