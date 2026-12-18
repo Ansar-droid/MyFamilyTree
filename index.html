@@ -1012,6 +1012,14 @@ body.ftp-on .fab { display: none; }
 .st-row.new { border-color: #d93636; background: #fff8f8; } .st-row.done { opacity: .65; }
 .st-row-a { display: flex; gap: 8px; align-items: center; margin-top: 6px; flex-wrap: wrap; }
 .st-admin .badge { background: #d93636; color: #fff; border-radius: 10px; padding: 0 7px; font-size: 13px; }
+.st-card { display: flex; align-items: center; gap: 12px; margin: 10px 0; padding: 12px 14px; border-radius: 16px; background: linear-gradient(135deg, #8e2430, #d9534f); color: #fff; box-shadow: 0 4px 14px rgba(217,54,54,.25); }
+.st-card .ftp-card-t small { opacity: .95; }
+.st-card-btn { flex: 0 0 auto; width: 60px; height: 60px; border-radius: 50%; border: 0; background: #fff; font-size: 28px; cursor: pointer; animation: ftpRing 2.2s infinite; }
+.st-pbtn { background: #d93636; }
+.st-tg { display: flex; gap: 10px; align-items: flex-start; margin: 8px 0; font-weight: 400; }
+.st-tg input { width: 22px; height: 22px; flex: 0 0 auto; margin-top: 2px; } .st-tg span { display: flex; flex-direction: column; } .st-tg small { color: var(--muted); }
+.st-mail { display: flex; gap: 6px; } .st-mail input { flex: 1 1 auto; min-width: 0; }
+@media (prefers-reduced-motion: reduce) { .st-card-btn { animation: none; } }
 </style>
 </head>
 <body>
@@ -1141,6 +1149,7 @@ body.ftp-on .fab { display: none; }
             <p class="muted small">A message from you to the whole family: a pop-up on every open portal within seconds, and a card on the home screen.</p>
             <button class="btn ok" id="bcOpen" type="button">📢 Write a broadcast</button>
           </div>
+          <div class="panel" id="stCfg"></div>
           <div class="panel">
             <h3>🧑‍🤝‍🧑 New members: family check</h3>
             <p class="muted small">When someone picks their name, they are shown photos of their recorded relatives. A ✗ means they said that relative is wrong: check that person, or unlink the phone if they picked the wrong name.</p>
@@ -1963,6 +1972,7 @@ body.ftp-on .fab { display: none; }
       '<div class="iacts">' + (gone
         ? '<button class="btn small" data-act="memory">🕯️ Share a memory</button><button class="btn small light" data-act="tribute">💐 Write kind words</button>'
         : '<button class="btn small" data-act="tribute">💐 Write kind words</button><button class="btn small light" data-act="memory">📖 Share a memory</button>') +
+      (stOn() ? '<button class="btn small st-pbtn" data-act="story">🎙️ <span>Tell a story (voice)</span></button>' : '') +
       '</div></div>';
     html += '<div class="rel-block"><b>📸 Memories &amp; kind words' + (pMems.length ? ' (' + pMems.length + ')' : '') + '</b>';
     if (!pMems.length) html += '<div class="muted small">Nothing shared yet. Be the first.</div>';
@@ -2001,6 +2011,7 @@ body.ftp-on .fab { display: none; }
       if (act === 'famroot') openComplete(a.getAttribute('data-id'), 'family');
       if (act === 'memory') openMemoryForm({ about: id, kind: 'memory' });
       if (act === 'tribute') openMemoryForm({ about: id, kind: 'tribute' });
+      if (act === 'story') openStoryRecorder(id);
       if (act === 'edit') openForm('edit', { person: p });
       if (act === 'photo') changePhoto(p);
       if (act === 'addsibling') addSibling(p);
@@ -3430,7 +3441,7 @@ body.ftp-on .fab { display: none; }
       '<div id="jnRes"></div>' +
       '<div id="jnBrowse"></div>' +
       '<div class="jn-alt"><button type="button" class="btn light jn-mid" data-jn-add>＋ <span>I am not here: add me</span></button>' +
-        '<button type="button" class="btn light jn-mid" data-jn-story>🎙️ <span>Tell us a story instead</span></button>' +
+        (stOn() ? '<button type="button" class="btn light jn-mid" data-jn-story>🎙️ <span>Tell us a story instead</span></button>' : '') +
         (!JN.why ? '<button type="button" class="link small" data-jn-intro>ℹ️ <span>What is RootMap?</span></button> · <button type="button" class="link small" data-jn-later>Later, just looking</button>' : '') + '</div></div>');
     var inp = $('#jnQ');
     var paint = function () {
@@ -3588,7 +3599,7 @@ body.ftp-on .fab { display: none; }
     if (!(S.unionsOf[me] || []).length) adds.push(add('spouse', '💍', p.gender === 'female' ? 'Husband' : 'Wife'));
     adds.push(add('child', '👶', 'Child'));
     adds.push(add('sibling', '🧑', 'Brother / Sister'));
-    adds.push(add('story', '🎙️', 'Tell a story'));
+    if (stOn()) adds.push(add('story', '🎙️', 'Tell a story'));
     var invitable = connectedOf(me).filter(function (x) { var q = S.byId[x.id]; return x.tier <= 2 && !isPh(q) && !isDeceased(q) && !hasJoined(x.id); });
     openSheet('<div class="jn">' + jnHead('🎉 <span>Welcome,</span> <span class="no-tr">' + esc(firstName(me)) + '</span>!', '<span>Let us complete your family. Tap a picture to add what is missing.</span>') +
       (rows.length ? '<div class="jn-rows">' + rows.join('') + '</div>' : '<div class="okbox">🎉 <span>Everyone close to you is complete!</span></div>') +
@@ -3917,6 +3928,14 @@ body.ftp-on .fab { display: none; }
    * PRIVATE Drive folder; only the admin can list and play it (Admin › Queue › Voice stories), then adds the people. */
   var ST = { rec: null, chunks: [], blob: null, url: '', t0: 0, secs: 0, timer: 0, about: '', stream: null };
   var ST_MAX = 300;
+  function stOn() { return !(S.data && S.data.voiceStories === false); }
+  /** Home card, easy to find: one big red mic for people who cannot type. */
+  function stCardHtml() {
+    if (!stOn()) return '';
+    return '<div class="st-card"><div class="ftp-card-t"><b>🎙️ <span>Tell a story about your family</span></b>' +
+      '<small><span>Can\'t type? Just speak. Tell us about your family or someone who is missing. Our admin will listen and add them.</span></small></div>' +
+      '<button type="button" class="st-card-btn" data-st-home aria-label="Tell a story">🎙️</button></div>';
+  }
   function stCanRecord() { return !!(window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }
   function stMime() {
     var c = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
@@ -3931,6 +3950,7 @@ body.ftp-on .fab { display: none; }
     var a = S.byId[ST.about], me = meId(), sub = savedSubmitter();
     var needWho = !me && !(S.me && S.me.isAdmin);
     openSheet('<div class="jn st">' + jnHead('🎙️ <span>Tell us a story</span>',
+      a && ST.about === meId() ? '<span>Tell us about your family: your parents, grandparents, brothers and sisters, children, and anyone missing from the tree.</span>' :
       a ? '<span>Tell us about this person: who their parents, husband or wife and children are, where they live.</span>'
         : '<span>Can\'t find someone, or want to tell us about your family? Press the big button and speak, in any language.</span>') +
       (a ? '<div class="st-about">' + jnAv(ST.about, 'md') + '<b class="no-tr">' + esc(a.name) + '</b></div>' : '') +
@@ -4019,13 +4039,48 @@ body.ftp-on .fab { display: none; }
     else if (k === 'more') openStoryRecorder(ST.about);
     else if (k === 'close') closeSheet();
   }
+  /* ---- admin: voice story settings (Admin › Tools) ---- */
+  function renderStorySettings() {
+    var host = $('#stCfg'); if (!host) return;
+    var paint = function (cfg) {
+      var st = (cfg && cfg.settings) || { VOICE_STORIES: stOn() ? 'YES' : 'NO', NOTIFY_ADMIN_BY_EMAIL: 'YES', ADMIN_EMAIL: '' };
+      var tg = function (key, label, sub) { return '<label class="st-tg"><input type="checkbox" data-st-cfg="' + key + '"' + (st[key] === 'YES' ? ' checked' : '') + '><span><b>' + label + '</b><small>' + sub + '</small></span></label>'; };
+      host.innerHTML = '<h3>🎙️ <span>Voice stories</span></h3>' +
+        (cfg ? '' : '<div class="warnbox small">Deploy the latest Apps Script (New version) to use voice stories.</div>') +
+        tg('VOICE_STORIES', trText('Show "Tell a story" to everyone'), trText('Home card, profiles, "Who are you?" and the guide.')) +
+        tg('NOTIFY_ADMIN_BY_EMAIL', trText('Email me when something new arrives'), trText('New voice stories and new requests.')) +
+        '<label>Email for alerts</label><div class="st-mail"><input id="stMail" type="email" value="' + esc(st.ADMIN_EMAIL || '') + '" placeholder="you@gmail.com"><button type="button" class="btn small" data-st-mail>Save</button></div>' +
+        '<div class="actions">' + (cfg && cfg.folderUrl ? '<a class="btn small light" href="' + esc(cfg.folderUrl) + '" target="_blank" rel="noopener">📁 <span>Open the Drive folder</span></a>' : '') +
+        '<button type="button" class="btn small light" data-st-try>🎙️ <span>Try it yourself</span></button></div>' +
+        '<p class="muted small">Stories are listed under Pending › 🎙️ Voice stories. The Drive folder "Family Tree Voice Stories" is private: only you can open it.</p>';
+    };
+    paint(S.storyCfg || null);
+    api('adminStories', {}).then(function (res) { if (res && !Array.isArray(res)) { S.storyCfg = res; paint(res); } }).catch(function () { paint(null); });
+    host.onclick = function (e) {
+      if (e.target.closest('[data-st-try]')) { openStoryRecorder(''); return; }
+      if (e.target.closest('[data-st-mail]')) {
+        var v = $('#stMail').value.trim();
+        api('adminSetSetting', { key: 'ADMIN_EMAIL', value: v }).then(function () { toast('Saved.'); }).catch(function (e2) { toast(e2.message, true); });
+      }
+    };
+    host.onchange = function (e) {
+      var c = e.target.closest('[data-st-cfg]'); if (!c) return;
+      var key = c.getAttribute('data-st-cfg'), val = c.checked ? 'YES' : 'NO';
+      api('adminSetSetting', { key: key, value: val }).then(function () {
+        toast('Saved.');
+        if (key === 'VOICE_STORIES' && S.data) { S.data.voiceStories = val === 'YES'; if (S.storyCfg) S.storyCfg.settings[key] = val; }
+      }).catch(function (e2) { c.checked = !c.checked; toast(e2.message, true); });
+    };
+  }
   /* ---- admin: listen to the stories ---- */
   function renderAdminStories() {
     var host = $('#admin-stories'); if (!host || !(S.me && S.me.isAdmin)) return;
-    api('adminStories', {}).then(function (list) {
-      S.stories = list || [];
+    api('adminStories', {}).then(function (res) {
+      var list = Array.isArray(res) ? res : (res && res.list) || [];
+      if (res && !Array.isArray(res)) S.storyCfg = res;
+      S.stories = list;
       var nw = S.stories.filter(function (x) { return x.status === 'new'; }).length;
-      if (S.data) S.data.newStoryCount = nw;
+      if (S.data) { S.data.newStoryCount = nw; setBadge('#adminBadge', (S.data.pendingCount || 0) + (S.data.pendingMemoryCount || 0) + nw); }
       if (!S.stories.length) { host.innerHTML = ''; return; }
       var open = S.storiesAll ? S.stories : S.stories.filter(function (x) { return x.status !== 'done'; }).slice(0, 30);
       host.innerHTML = '<div class="panel st-admin"><h3>🎙️ <span>Voice stories</span>' + (nw ? ' <span class="badge">' + nw + '</span>' : '') + '</h3>' +
@@ -5735,6 +5790,7 @@ body.ftp-on .fab { display: none; }
   var mergeKeep, mergeDup, unionPerson;
   function renderAdminTools() {
     $('#bcOpen').onclick = openBroadcastComposer;
+    renderStorySettings();
     var ic = (S.data.memberChecks || []).slice().reverse().sort(function (a, b) { return (/✗/.test(b.check) ? 1 : 0) - (/✗/.test(a.check) ? 1 : 0); });
     $('#idCheckHost').innerHTML = ic.length ? '<ul class="plist">' + ic.slice(0, 30).map(function (x) {
       return '<li' + (/✗/.test(x.check) ? ' class="jn-bad"' : '') + '>' + (S.byId[x.id] ? '<button type="button" class="link no-tr" data-open="' + esc(x.id) + '">' + esc(S.byId[x.id].name) + '</button>' : '<b class="no-tr">' + esc(x.name) + '</b>') +
@@ -7122,6 +7178,12 @@ body.ftp-on .fab { display: none; }
    ['The voice note is too long. Please keep it under 5 minutes.', 'വോയ്സ് നോട്ട് വളരെ നീളമുള്ളതാണ്. 5 മിനിറ്റിൽ താഴെയാക്കുക.', 'वॉइस नोट बहुत लंबा है। 5 मिनट से कम रखें।', 'ವಾಯ್ಸ್ ನೋಟ್ ತುಂಬಾ ಉದ್ದವಾಗಿದೆ. 5 ನಿಮಿಷಕ್ಕಿಂತ ಕಡಿಮೆ ಇರಲಿ.'],
    ['The admin has to update the website first (Apps Script).', 'അഡ്മിൻ ആദ്യം വെബ്സൈറ്റ് അപ്ഡേറ്റ് ചെയ്യണം (Apps Script).', 'एडमिन को पहले वेबसाइट अपडेट करनी होगी (Apps Script)।', 'ಅಡ್ಮಿನ್ ಮೊದಲು ವೆಬ್‌ಸೈಟ್ ಅಪ್‌ಡೇಟ್ ಮಾಡಬೇಕು (Apps Script).']
   ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
+  [['Tell a story about your family', 'നിങ്ങളുടെ കുടുംബത്തെക്കുറിച്ച് ഒരു കഥ പറയൂ', 'अपने परिवार के बारे में कहानी सुनाइए', 'ನಿಮ್ಮ ಕುಟುಂಬದ ಬಗ್ಗೆ ಕಥೆ ಹೇಳಿ'],
+   ['Can\'t type? Just speak. Tell us about your family or someone who is missing. Our admin will listen and add them.', 'ടൈപ്പ് ചെയ്യാൻ കഴിയില്ലേ? സംസാരിച്ചാൽ മതി. നിങ്ങളുടെ കുടുംബത്തെക്കുറിച്ചോ ഇല്ലാത്ത ഒരാളെക്കുറിച്ചോ പറയൂ. ഞങ്ങളുടെ അഡ്മിൻ കേട്ട് അവരെ ചേർക്കും.', 'टाइप नहीं कर सकते? बस बोलिए। अपने परिवार या किसी छूटे हुए व्यक्ति के बारे में बताइए। हमारे एडमिन सुनकर उन्हें जोड़ देंगे।', 'ಟೈಪ್ ಮಾಡಲು ಆಗುವುದಿಲ್ಲವೇ? ಮಾತನಾಡಿದರೆ ಸಾಕು. ನಿಮ್ಮ ಕುಟುಂಬ ಅಥವಾ ಇಲ್ಲದವರ ಬಗ್ಗೆ ಹೇಳಿ. ನಮ್ಮ ಅಡ್ಮಿನ್ ಕೇಳಿ ಅವರನ್ನು ಸೇರಿಸುತ್ತಾರೆ.'],
+   ['Tell us about your family: your parents, grandparents, brothers and sisters, children, and anyone missing from the tree.', 'നിങ്ങളുടെ കുടുംബത്തെക്കുറിച്ച് പറയൂ: മാതാപിതാക്കൾ, മുത്തച്ഛൻ-മുത്തശ്ശി, സഹോദരങ്ങൾ, മക്കൾ, വൃക്ഷത്തിൽ ഇല്ലാത്ത ആരെയും.', 'अपने परिवार के बारे में बताइए: माता-पिता, दादा-दादी, भाई-बहन, बच्चे, और जो भी वृक्ष में नहीं है।', 'ನಿಮ್ಮ ಕುಟುಂಬದ ಬಗ್ಗೆ ಹೇಳಿ: ತಂದೆ-ತಾಯಿ, ಅಜ್ಜ-ಅಜ್ಜಿ, ಸಹೋದರರು, ಮಕ್ಕಳು, ಮತ್ತು ವೃಕ್ಷದಲ್ಲಿ ಇಲ್ಲದ ಯಾರಾದರೂ.'],
+   ['Tell a story (voice)', 'ഒരു കഥ പറയുക (ശബ്ദം)', 'कहानी सुनाएँ (आवाज़)', 'ಕಥೆ ಹೇಳಿ (ಧ್ವನಿ)'],
+   ['Voice stories', 'ശബ്ദ കഥകൾ', 'आवाज़ वाली कहानियाँ', 'ಧ್ವನಿ ಕಥೆಗಳು']
+  ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
   function trText(s) {
     if (!s || !(LANG in LANG_IDX)) return s;
     var key = s.replace(/\s+/g, ' ').trim();
@@ -8360,7 +8422,7 @@ body.ftp-on .fab { display: none; }
       '<div class="qa-q small"><span>Add a relative of</span> <b class="no-tr">' + esc(firstName(id)) + '</b></div>' +
       '<div class="qa-grid">' + btn('sibling', '🧑', 'Brother / Sister') + btn('child', '👶', 'Child') + btn('spouse', '💍', p.gender === 'female' ? 'Husband' : 'Wife') +
         (dead ? '' : btn('photo', '📷', /^https:\/\//i.test(p.photo_url || '') ? 'Change photo' : 'Add photo')) +
-        (!dead && id !== meId() && !hasJoined(id) ? btn('invite', '📲', 'Invite on WhatsApp') : '') + btn('story', '🎙️', 'Tell a story') + '</div>' +
+        (!dead && id !== meId() && !hasJoined(id) ? btn('invite', '📲', 'Invite on WhatsApp') : '') + (stOn() ? btn('story', '🎙️', 'Tell a story') : '') + '</div>' +
       '<div class="actions" style="margin-top:12px"><button type="button" class="btn light" data-mfa="open">👤 <span>Full profile</span></button><button type="button" class="btn light" data-mfa="nav">🌳 <span>Their family</span></button></div>');
     $('#sheetContent').onclick = function (e) {
       var a = e.target.closest('[data-mfa]'); if (!a) return;
@@ -8407,6 +8469,7 @@ body.ftp-on .fab { display: none; }
     if (e.target.closest('[data-mf-less]')) { S.mfMore = false; renderFamilyNav(); return true; }
     if (e.target.closest('[data-mf-join]')) { openWelcome(); return true; }
     if (e.target.closest('[data-mf-guide]')) { jnGuide(); return true; }
+    if (e.target.closest('[data-st-home]')) { openStoryRecorder(meId()); return true; }
     if (e.target.closest('[data-ftp-play]')) { if (meId()) openFamilyPlayer(); else openWelcome(); return true; }
     return false;
   }
@@ -8647,7 +8710,7 @@ body.ftp-on .fab { display: none; }
       '<button type="button" class="qbtn wa" data-nav-act="invite">📲 <span>Invite</span></button>' +
       '<span class="qstat no-tr">👥 ' + S.data.people.length + '</span></div>';
     if (S.navTrail.length <= 1) { // only on the first screen, so moving around stays compact
-      html += broadcastHtml() + myFamilyHtml() + ftpPlayCardHtml() + pulseHtml() + eventsHomeHtml() + helpCardHtml() + newsCardHtml();
+      html += broadcastHtml() + myFamilyHtml() + ftpPlayCardHtml() + stCardHtml() + pulseHtml() + eventsHomeHtml() + helpCardHtml() + newsCardHtml();
       var ev = upcomingEvents();
       if (ev.length) {
         html += '<div class="events">' + ev.map(function (x) {
