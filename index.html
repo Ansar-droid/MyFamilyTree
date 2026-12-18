@@ -8,10 +8,13 @@
   <link rel="preconnect" href="https://script.google.com" crossorigin>
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
   <link rel="dns-prefetch" href="https://drive.google.com">
-  <title>Family Tree</title>
-  <meta name="description" content="Our family tree: see where you fit, add your family in a few taps and share old photos and memories. No login needed.">
+  <title>RootMap — A Journey to the Roots</title>
+  <meta name="description" content="RootMap, a journey to the roots of our family: see where you fit, add your family in a few taps and share old photos and memories. No login needed.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="🌳 Our Family Tree">
+  <meta property="og:title" content="🌳 RootMap — A Journey to the Roots">
+  <meta property="og:site_name" content="RootMap">
+  <meta name="application-name" content="RootMap">
+  <meta name="apple-mobile-web-app-title" content="RootMap">
   <meta property="og:description" content="See where you fit, add your family in a few taps, and share old photos and memories. No login needed.">
   <meta property="og:url" content="https://ansar-droid.github.io/MyFamilyTree/">
   <meta property="og:image" content="https://ansar-droid.github.io/MyFamilyTree/og-image.png">
@@ -345,6 +348,7 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
 @media (max-width: 400px) {
   .topbar { padding-left: 10px; padding-right: 8px; }
   .topbar .title { font-size: 16px; }
+  .topbar .title { min-width: 96px; } /* keep "🌳 RootMap" readable; the chips shrink instead */
   .topbar .chip { padding: 5px 9px; font-size: 13px; }
   .bottomnav button { font-size: 10.5px; letter-spacing: -.1px; }
   .tree-tools { gap: 4px; padding: 6px; }
@@ -801,6 +805,61 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
 .rsvp.on.going { background: #e6f6ea; border-color: #22a35a; } .rsvp.on.maybe { background: #fff6e0; border-color: #e0a100; } .rsvp.on.no { background: #fdecec; border-color: #d33; }
 .evdet { white-space: pre-wrap; background: #f6f8fb; border-radius: 10px; padding: 8px 10px; margin: 6px 0; }
 a.btn { text-decoration: none; }
+#signin .tagline { margin: -6px 0 8px; color: var(--muted); font-style: italic; }
+/* ---- Home: "Your family" (everyone connected to me, one compact screen) ---- */
+.mf { margin: 10px 0; padding: 12px 10px 10px; border-radius: 16px; background: linear-gradient(160deg, #eef5ff 0%, #fff 55%); border: 1px solid #d6e4f5; }
+.mf-hd { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.mf-hd b { font-size: 16px; color: var(--brand); }
+.mf-sum { font-size: 12px; color: var(--muted); }
+.mf-prog { display: flex; align-items: center; gap: 8px; }
+.mf-prog .cbar { flex: 1; margin: 6px 0; }
+.mf-seg { display: flex; gap: 6px; margin: 2px 0 8px; }
+.mf-seg button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 13px; cursor: pointer; color: var(--text); }
+.mf-seg button.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+.mf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 6px; }
+@media (max-width: 340px) { .mf-grid { grid-template-columns: repeat(3, 1fr); } }
+.mf-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; padding: 7px 3px 6px; border-radius: 12px; border: 1px solid rgba(0,0,0,.07); font: inherit; cursor: pointer; color: var(--text); text-align: center; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+.mf-card.g-m { background: var(--male); } .mf-card.g-f { background: var(--female); }
+.mf-card.dec { opacity: .8; }
+.mf-card:active { transform: scale(.95); }
+.mf-card b { font-size: 12.5px; line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mf-card small { font-size: 11px; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mf-av { position: relative; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.8); display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--brand); font-size: 17px; margin-bottom: 3px; }
+.mf-av img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.mf-av.on::after { content: ''; position: absolute; left: 1px; bottom: 1px; width: 10px; height: 10px; border-radius: 50%; background: #22c55e; border: 2px solid #fff; }
+.mf-av.big { width: 56px; height: 56px; font-size: 22px; flex: none; background: #e8eef7; }
+.mf-dot { position: absolute; top: -4px; right: -6px; min-width: 19px; height: 19px; padding: 0 4px; border-radius: 10px; background: var(--bad); color: #fff; font-size: 11px; font-style: normal; font-weight: 700; line-height: 19px; border: 2px solid #fff; }
+.mf-dot.ok { background: var(--ok); }
+.mf-dot.wait { background: #f59e0b; font-size: 9px; }
+.mf-bar { display: block; width: 80%; height: 3px; border-radius: 3px; background: rgba(0,0,0,.08); overflow: hidden; margin-top: 3px; }
+.mf-bar i { display: block; height: 100%; background: linear-gradient(90deg, #f59e0b, var(--ok)); transform-origin: left; }
+.mf-card.ph { background: #fff; border: 2px dashed #94a3b8; }
+.mf-q { font-size: 20px; color: #94a3b8; }
+.mf-card.add { background: #fff; border: 2px dashed #94a3b8; box-shadow: none; color: var(--brand-2); }
+.mf-card.add .mf-av { background: #f1f5f9; font-size: 20px; }
+.mf-card.add small { color: var(--brand-2); font-weight: 600; }
+.mf-card.add b { white-space: normal; line-height: 1.15; }
+.mf-more { display: block; margin: 8px auto 0; }
+.mf-join p { margin: 6px 0 10px; }
+.mf-hello { position: relative; padding-right: 30px !important; margin: -2px 0 8px; padding: 8px 10px; border-radius: 12px; background: #ecfdf3; border: 1px solid #a6f4c5; font-size: 13.5px; }
+.mf-x { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border: 0; background: transparent; color: var(--muted); font-size: 14px; cursor: pointer; }
+.mf-sh { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; }
+.qa-sibnote { margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; background: #ecfdf3; border: 1px solid #a6f4c5; }
+/* animation: cards pop in one after another, numbers pulse a little, bars fill (first show / join / filter only) */
+@keyframes mfIn { from { opacity: 0; transform: translateY(10px) scale(.92); } to { opacity: 1; transform: none; } }
+@keyframes mfPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18); } }
+@keyframes mfGrow { from { transform: scaleX(0); } }
+@keyframes mfWave { 0%, 60%, 100% { transform: rotate(0); } 15%, 45% { transform: rotate(16deg); } 30% { transform: rotate(-8deg); } }
+@keyframes mfGlow { 0% { box-shadow: 0 0 0 0 rgba(34,197,94,.45); } 100% { box-shadow: 0 0 0 10px rgba(34,197,94,0); } }
+.mf.anim .mf-card { animation: mfIn .38s cubic-bezier(.2,.8,.3,1.2) both; animation-delay: calc(var(--i) * 32ms); }
+.mf.anim .mf-bar i, .mf.anim .mf-prog .cbar i { animation: mfGrow .9s ease-out both; animation-delay: .25s; }
+.mf.anim .mf-prog .cbar i { transform-origin: left; }
+.mf-card.miss .mf-dot:not(.wait) { animation: mfPulse 1.4s ease-in-out 3; animation-delay: 1s; }
+.mf.joined { animation: mfGlow 1.2s ease-out 2; }
+.mf-wave { display: inline-block; font-style: normal; transform-origin: 70% 70%; }
+.mf.joined .mf-wave { animation: mfWave 1.6s ease-in-out 2; }
+.mf.joined .mf-hello { animation: mfIn .5s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .mf *, .mf { animation: none !important; } }
 </style>
 </head>
 <body>
@@ -819,7 +878,8 @@ a.btn { text-decoration: none; }
   <section id="signin" class="screen hidden">
     <div class="signin-card">
       <div class="logo">🌳</div>
-      <h1 id="signinTitle">Family Tree</h1>
+      <h1 id="signinTitle" class="no-tr">RootMap</h1>
+      <p class="tagline">A Journey to the Roots</p>
       <p id="signinError" class="error hidden"></p>
     </div>
   </section>
@@ -827,7 +887,7 @@ a.btn { text-decoration: none; }
   <!-- Main app -->
   <section id="app" class="screen hidden">
     <header class="topbar">
-      <div class="title"><span>🌳</span> <span id="familyName">Family Tree</span></div>
+      <div class="title"><span>🌳</span> <span id="familyName">RootMap</span></div>
       <div class="me">
         <button id="postBtn" class="chip postchip" aria-label="Post">＋ <span>Post</span></button>
         <button id="langBtn" class="chip no-tr" aria-label="Language">🌐 EN</button>
@@ -1132,6 +1192,7 @@ a.btn { text-decoration: none; }
    */
   function queueSave(action, args, opts) {
     opts = opts || {};
+    if (!(S.me && S.me.isAdmin) && args && args.request && args.request.target_id && args.request.type === 'edit_person') mfNoteSent(args.request.target_id);
     var it = { op: opts.op || obNewId(), action: action, args: args, label: opts.label || 'Change', at: Date.now(), tries: 0, opt: opts.opt || null, remember: opts.remember !== false, admin: !!(S.me && S.me.isAdmin) };
     OB.items.push(it); obSave();
     var pr = new Promise(function (res, rej) { OB.waiters[it.op] = { res: res, rej: rej }; });
@@ -1374,6 +1435,9 @@ a.btn { text-decoration: none; }
     return p;
   }
 
+  /** Portal name: RootMap (the old default "Our Family Tree" from the Settings tab also means RootMap). */
+  var BRAND = 'RootMap', TAGLINE = 'A Journey to the Roots';
+  function brandName(n) { n = String(n || '').trim(); return !n || n === 'Our Family Tree' || n === 'Family Tree' ? BRAND : n; }
   function setData(d, fromCache) {
     applyScriptNames(d);
     S.data = d; S.me = d.me;
@@ -1406,8 +1470,9 @@ a.btn { text-decoration: none; }
     computeFamilies();
     indexMemories(d);
 
+    d.familyName = brandName(d.familyName);
     $('#familyName').textContent = d.familyName;
-    document.title = d.familyName;
+    document.title = d.familyName === BRAND ? BRAND + ' — ' + TAGLINE : d.familyName + ' · ' + BRAND;
     $('#signinTitle').textContent = d.familyName;
     renderMeChip();
     show('#adminNav', d.me.isAdmin);
@@ -1461,7 +1526,7 @@ a.btn { text-decoration: none; }
     if (S.data.rootPersonId && S.byId[S.data.rootPersonId]) return S.data.rootPersonId;
     var best = null, bestCount = -1;
     S.data.people.forEach(function (p) {
-      if (S.byId[p.father_id] || S.byId[p.mother_id]) return;
+      if (S.byId[p.father_id] || S.byId[p.mother_id] || isPh(p)) return;
       var c = countDescendants(p.id);
       if (c > bestCount || (c === bestCount && yearOf(p.birth_date) && yearOf(p.birth_date) < yearOf(best.birth_date))) { best = p; bestCount = c; }
     });
@@ -1505,7 +1570,7 @@ a.btn { text-decoration: none; }
   }
 
   function renderTree(resetMain) {
-    if (resetMain || !S.mainId || !S.byId[S.mainId]) S.mainId = defaultRoot();
+    if (resetMain || !S.mainId || !S.byId[S.mainId]) S.mainId = (resetMain && meId()) || defaultRoot(); // Home starts at "me" when known
     if (S.view === 'family') { S.chartDirty = true; applyView(); renderFamilyNav(); return; }
     applyView();
     renderChart(false);
@@ -1967,7 +2032,7 @@ a.btn { text-decoration: none; }
   }
   function sharePerson(p) {
     var miss = missingOf(p), url = shareLink('p', p.id);
-    var text = '🌳 ' + p.name + (relDesc(p) ? ' (' + relDesc(p) + ')' : '') + ' in our family tree. See the family, photos and memories:\n' + url;
+    var text = '🌳 ' + p.name + (relDesc(p) ? ' (' + relDesc(p) + ')' : '') + ' in ' + BRAND + ', our family tree. See the family, photos and memories:\n' + url;
     openSheet('<h2 style="margin:0 36px 4px 0"><span>Share</span> <span class="no-tr">' + esc(p.name) + '</span></h2>' +
       '<p class="muted small">The link opens this profile straight away. No login needed.</p><div class="qa-grid one">' +
       photoShareButton('p', p.id, /^https:\/\//i.test(p.photo_url || '') ? p.photo_url : '') +
@@ -2388,6 +2453,8 @@ a.btn { text-decoration: none; }
       '<div id="dupBox"></div>' +
       (needGender ? '<div class="qa-seg" role="radiogroup">' + gLabels.map(function (g) {
         return '<button type="button" class="qa-choice' + (st.gender === g[0] ? ' on' : '') + '" data-qa-g="' + g[0] + '"><span class="qa-ico">' + g[1] + '</span><span>' + g[2] + '</span></button>'; }).join('') + '</div>' : '') +
+      (opts.sibNoParents ? '<div class="qa-sibnote small">👍 <span>No need to know the parents. They will be linked as brothers and sisters.</span></div>' +
+        '<label class="qa-lbl small"><span>Father\'s name</span> <span class="muted">(optional)</span></label><input name="par_name" placeholder="Only if you know it" autocapitalize="words">' : '') +
       (anchor && spouses.length ? '<div class="qa-q small"><span>' + (otherKey === 'mother' ? 'Who is the mother?' : 'Who is the father?') + '</span></div><div class="qa-quick">' +
         spouses.map(function (s) { return '<button type="button" class="qa-pchip' + (st[otherKey] === s ? ' on' : '') + '" data-qa-other="' + esc(s) + '">💍 ' + nameSpan(s) + '</button>'; }).join('') +
         '<button type="button" class="qa-pchip' + (st.otherPicked && !st[otherKey] ? ' on' : '') + '" data-qa-other="">Not known</button></div>' : '') +
@@ -2398,7 +2465,7 @@ a.btn { text-decoration: none; }
         : '<div class="qa-who small muted"><span>Sending as</span> <b class="no-tr">' + esc(who.name) + '</b> · <button type="button" class="link small" data-qa-chwho>Change</button></div>') +
       '<div id="formErr" class="error small"></div>' +
       '<button class="btn ok qa-main" type="submit">' + (admin ? '✓ Add to the tree' : '✓ Add and send') + '</button>' +
-      '<div class="qa-alt"><button type="button" class="link small" data-qa-full>Fill all details in one form instead</button></div>' +
+      (opts.sibNoParents ? '' : '<div class="qa-alt"><button type="button" class="link small" data-qa-full>Fill all details in one form instead</button></div>') +
       '</form>';
     openSheet(html);
     var form = $('#qaf');
@@ -2459,6 +2526,16 @@ a.btn { text-decoration: none; }
         var existing = S.byId[y.getAttribute('data-dup-yes')];
         if (existing && opts.onPickExisting) { opts.onPickExisting(existing.id); return; }
         if (!existing) return;
+        if (opts.sibOf && S.byId[opts.sibOf]) { // brother / sister already in the tree: just link the two
+          var a0 = S.byId[opts.sibOf], s0 = siblingsOf(a0);
+          if (existing.id === a0.id || s0.full.concat(s0.half.map(function (h) { return h.id; })).indexOf(existing.id) !== -1) { toast(existing.name + ' is already linked.'); openPerson(existing.id); return; }
+          if (form.sub_name) who = { name: form.sub_name.value.trim(), phone: form.sub_phone.value.trim() };
+          if (admin) who = qaWho();
+          if (!who.name || !who.phone) { $('#formErr').textContent = 'Please enter your own name and phone (asked only once).'; return; }
+          if (!admin || form.sub_name) localStorage.setItem(SUBMITTER_KEY, JSON.stringify({ name: who.name, phone: who.phone }));
+          linkAsSiblings(a0, existing, { name: who.name, phone: who.phone, relation: '' });
+          return;
+        }
         var alreadyLinked = kind === 'child' && ((st.father && existing.father_id === st.father) || (st.mother && existing.mother_id === st.mother)) && !childIds.length && !pre.spouse_id;
         if (alreadyLinked) { toast(existing.name + ' is already in the tree.'); openPerson(existing.id); return; }
         var carry = { spouse_id: pre.spouse_id || '', father_id: st.father || '', mother_id: st.mother || '', child_id: pre.child_id || '', child_ids: pre.child_ids || [] };
@@ -2492,7 +2569,10 @@ a.btn { text-decoration: none; }
         father_type: st.father ? 'biological' : '', mother_type: st.mother ? 'biological' : '' };
       var spouse = pre.spouse_id ? { id: pre.spouse_id, status: 'married', start_date: '' } : null;
       var sub = { name: who.name, phone: who.phone, relation: '' };
+      var needPh = !!(opts.sibNoParents && !st.father && !st.mother && S.byId[opts.sibOf]);
+      var parName = form.par_name ? form.par_name.value.trim() : '';
       if (!opts.onDone) {
+        if (needPh) { var pt = sibParentQueue(S.byId[opts.sibOf], parName, sub, !!admin); person.father_id = pt; person.father_type = 'biological'; st.father = pt; }
         // background: the person shows at once (admin: in the tree, others: "waiting for approval") and the
         // optional questions open straight away; their answers are merged into the same request later.
         var op1 = obNewId(), tid = tempId(op1), adm = !!admin;
@@ -2509,7 +2589,9 @@ a.btn { text-decoration: none; }
         return;
       }
       busy(true, admin ? 'Saving…' : 'Sending…');
-      api('submitRequest', { request: { type: 'add_person', person: person, spouse: spouse, submitter: sub, photo_data: '' } }).then(function (res) {
+      (needPh ? sibParentNow(S.byId[opts.sibOf], parName, sub).then(function (ref) { person.father_id = ref; person.father_type = 'biological'; st.father = ref; }) : Promise.resolve()).then(function () {
+        return api('submitRequest', { request: { type: 'add_person', person: person, spouse: spouse, submitter: sub, photo_data: '' } });
+      }).then(function (res) {
         if (res.id) rememberId(res.id);
         if (!childIds.length) return res;
         var parentRef = res.autoApproved ? res.result_id : res.id; // "Add father/mother" also links the child(ren)
@@ -2756,6 +2838,7 @@ a.btn { text-decoration: none; }
   }
   function missingOf(p) {
     var m = [];
+    if (isPh(p)) return m;
     if (p.is_living !== 'YES' && p.is_living !== 'NO' && !p.death_date) m.push('living');
     if (!p.birth_date) m.push('birth');
     if (!/^https:\/\//i.test(p.photo_url || '')) m.push('photo');
@@ -2766,7 +2849,8 @@ a.btn { text-decoration: none; }
   function completeness(p) {
     var miss = missingOf(p), total = 7;
     var got = 5 - miss.length + (S.byId[p.father_id] ? 1 : 0) + (S.byId[p.mother_id] ? 1 : 0);
-    return { pct: Math.round(got * 100 / total), miss: miss, noFather: !S.byId[p.father_id], noMother: !S.byId[p.mother_id] };
+    var phF = isPh(S.byId[p.father_id]); if (phF) got--;
+    return { pct: Math.round(got * 100 / total), miss: miss, noFather: !S.byId[p.father_id] || phF, noMother: !S.byId[p.mother_id] };
   }
   var MISS_LABEL = { living: 'Alive?', birth: 'Birth year', photo: 'Photo', place: 'Place', family: 'Family name' };
   function completeBox(id, actAttr) {
@@ -2796,7 +2880,7 @@ a.btn { text-decoration: none; }
     if (S.byId[me]) [me].concat(parentsOf(me), kidsOf(me), (S.unionsOf[me] || []).map(function (x) { return x.spouseId; })).forEach(function (x) { near[x] = 1; });
     var best = '', score = 0;
     S.data.people.forEach(function (p) {
-      if (p.id === skipId || (S.skipAsk || {})[p.id]) return;
+      if (p.id === skipId || (S.skipAsk || {})[p.id] || isPh(p)) return;
       var n = missingOf(p).length; if (!n) return;
       var sc = n + (near[p.id] ? 3 : 0) + (S.byId[p.father_id] || S.byId[p.mother_id] ? 0.5 : 0);
       if (sc > score) { score = sc; best = p.id; }
@@ -2805,15 +2889,15 @@ a.btn { text-decoration: none; }
   }
   function askText(id) {
     var p = S.byId[id], miss = missingOf(p).map(function (k) { return { living: 'is ' + (p.gender === 'female' ? 'she' : 'he') + ' alive?', birth: 'year of birth', photo: 'a photo', place: 'where ' + (p.gender === 'female' ? 'she lives / lived' : 'he lives / lived'), family: 'which family (house / tharavad) ' + (p.gender === 'female' ? 'she is' : 'he is') + ' from' }[k]; });
-    return '🌳 Family tree: can anyone help with ' + p.name + (relDesc(p) ? ' (' + relDesc(p) + ')' : '') + '?\n' +
+    return '🌳 ' + BRAND + ': can anyone help with ' + p.name + (relDesc(p) ? ' (' + relDesc(p) + ')' : '') + '?\n' +
       (miss.length ? 'We are missing: ' + miss.join(', ') + '.\n' : '') + 'Tap to add it, it takes 30 seconds (no login needed): ' + siteUrl(id, true);
   }
   function addedText(E) {
     var p = S.byId[E.ref];
-    return '🌳 I just added ' + E.name + (p && relDesc(p) ? ' (' + relDesc(p) + ')' : '') + ' to our family tree.\nSee the tree and add your own family (no login needed): ' + siteUrl(p ? p.id : '');
+    return '🌳 I just added ' + E.name + (p && relDesc(p) ? ' (' + relDesc(p) + ')' : '') + ' to ' + BRAND + ', our family tree.\nSee the tree and add your own family (no login needed): ' + siteUrl(p ? p.id : '');
   }
   function inviteText() {
-    return '🌳 ' + (S.data.familyName || 'Our family tree') + ' is online with ' + S.data.people.length + ' family members.\n' +
+    return '🌳 ' + brandName(S.data.familyName) + ' — ' + TAGLINE + '\nOur family tree is online with ' + S.data.people.length + ' family members.\n' +
       'See where you fit, add your children and parents, and share old photos. It takes a minute and needs no login:\n' + siteUrl('');
   }
   /** Home card: one missing fact at a time ("Do you know when X was born?") */
@@ -3001,6 +3085,8 @@ a.btn { text-decoration: none; }
       toast('This phone is now linked to ' + S.byId[id].name + '.');
       renderMeChip(); renderBell(); pollNotifs(); loadPrivateFeed(); logVisit('linked', true);
       closeSheet();
+      S.mfJoinedAt = Date.now(); mfAnimate(); // Home greets them with their family
+      if (S.tab === 'tree' && S.view === 'family') { S.mainId = id; S.navTrail = []; renderFamilyNav(); }
       if (then) then(member());
     }).catch(function (e) {
       if (/^CLAIMED/.test(e.message) || /already linked|code is wrong/.test(e.message)) pairSheet(id, e.message.replace(/^CLAIMED:\s*/, ''), then);
@@ -3054,7 +3140,7 @@ a.btn { text-decoration: none; }
     setTimeout(function () { var i = $('#wcHost input'); if (i) i.focus(); }, 80);
     $('#sheetContent').onclick = function (e) {
       var y = e.target.closest('[data-wc-yes]');
-      if (y) { var id = y.getAttribute('data-wc-yes'); claimAs(id, function (m) { toast('Welcome, ' + S.byId[id].name + '!'); if (S.view === 'family') { S.mainId = id; renderFamilyNav(); } if (then) then(m); }); return; }
+      if (y) { var id = y.getAttribute('data-wc-yes'); claimAs(id, function (m) { toast('Welcome, ' + S.byId[id].name + '!'); if (!then) showMyFamily(id); else if (S.view === 'family') { S.mainId = id; renderFamilyNav(); } if (then) then(m); }); return; }
       if (e.target.closest('[data-wc-add]')) { addMyself(then); return; }
       if (e.target.closest('[data-wc-later]')) { localStorage.setItem(WELCOME_LATER_KEY, String(Date.now())); closeSheet(); }
     };
@@ -3374,7 +3460,7 @@ a.btn { text-decoration: none; }
         if (rt) { var tm = msgs.filter(function (x) { return x.failed && x.cid === rt.getAttribute('data-retry'); })[0]; if (tm) { draw(msgs); trySend(tm, 0); draw(msgs); } return; }
         if (e.target.closest('[data-chat-back]')) { stop = true; openInbox('chats'); return; }
         if (e.target.closest('[data-chat-info]')) { stop = true; openGroupInfo(id); return; }
-        if (e.target.closest('[data-chat-invite]')) waShare('🌳 ' + (S.byId[m.id] ? S.byId[m.id].name : 'A relative') + ' sent you a message on our family tree. Open the site, tap 🔔 and pick your name to read it (no login needed): ' + siteUrl(m.id));
+        if (e.target.closest('[data-chat-invite]')) waShare('🌳 ' + (S.byId[m.id] ? S.byId[m.id].name : 'A relative') + ' sent you a message on ' + BRAND + ', our family tree. Open the site, tap 🔔 and pick your name to read it (no login needed): ' + siteUrl(m.id));
       };
       setTimeout(function () { if (inp.isConnected) inp.focus(); }, 80);
     }, isG ? 'Pick your own name once to open your family groups.' : 'Pick your own name once, so ' + (S.byId[id] ? S.byId[id].name : 'they') + ' knows who the message is from.');
@@ -4513,7 +4599,7 @@ a.btn { text-decoration: none; }
     $('#sheetContent').onclick = function (ev) {
       var li = ev.target.closest('[data-fill]');
       if (li) { openComplete(li.getAttribute('data-fill'), 'family'); return; }
-      if (ev.target.closest('[data-fill-wa]')) waShare('🏠 Family tree: which family (house / tharavad) are these relatives from?\n' + list.slice(0, 10).map(function (x) { return '• ' + x.p.name + (relDesc(x.p) ? ' (' + relDesc(x.p) + ')' : ''); }).join('\n') + '\nIf you know, add it here (no login needed): ' + siteUrl(''));
+      if (ev.target.closest('[data-fill-wa]')) waShare('🏠 ' + BRAND + ': which family (house / tharavad) are these relatives from?\n' + list.slice(0, 10).map(function (x) { return '• ' + x.p.name + (relDesc(x.p) ? ' (' + relDesc(x.p) + ')' : ''); }).join('\n') + '\nIf you know, add it here (no login needed): ' + siteUrl(''));
     };
   }
   /** Type-ahead for family name boxes: as you type, matching names already in the tree (People sheet, family_name) appear below; tap one to use it. */
@@ -4638,7 +4724,7 @@ a.btn { text-decoration: none; }
         if (li) { var id = li.getAttribute('data-fill'); if (k === 'parents') openPerson(id); else openComplete(id, k); return; }
         if (ev.target.closest('[data-fill-wa]')) {
           var label = { birth: 'year of birth', photo: 'a photo', place: 'where they live / lived', living: 'whether they are alive', parents: 'their father and mother' }[k];
-          waShare('🌳 Family tree: we are missing ' + label + ' for:\n' + list.slice(0, 10).map(function (p) { return '• ' + p.name + (relDesc(p) ? ' (' + relDesc(p) + ')' : ''); }).join('\n') + '\nIf you know, add it here (no login needed): ' + siteUrl(''));
+          waShare('🌳 ' + BRAND + ': we are missing ' + label + ' for:\n' + list.slice(0, 10).map(function (p) { return '• ' + p.name + (relDesc(p) ? ' (' + relDesc(p) + ')' : ''); }).join('\n') + '\nIf you know, add it here (no login needed): ' + siteUrl(''));
         }
       };
     }
@@ -5938,6 +6024,48 @@ a.btn { text-decoration: none; }
   var SCRIPT_RX = { ml: /[\u0D00-\u0D7F]/, hi: /[\u0900-\u097F]/, kn: /[\u0C80-\u0CFF]/ };
   var NO_TR = 'script,style,textarea,.mem-cap,.mem-quote,.qt,.cmt .t,#familyName,.no-tr';
 
+  I18N_WORDS['A Journey to the Roots'] = ['വേരുകളിലേക്കുള്ള ഒരു യാത്ര', 'जड़ों की ओर एक यात्रा', 'ಬೇರುಗಳತ್ತ ಒಂದು ಪಯಣ'];
+  // Dec 18: "Your family" on Home + brothers/sisters without parents (Claude's translations, not native-checked)
+  [['Your family, on one screen', 'നിങ്ങളുടെ കുടുംബം, ഒരു സ്ക്രീനിൽ', 'आपका परिवार, एक ही स्क्रीन पर', 'ನಿಮ್ಮ ಕುಟುಂಬ, ಒಂದೇ ಪರದೆಯಲ್ಲಿ'],
+   ['Pick your name once. Then all your relatives show here, with what is missing about each of them.', 'ഒരിക്കൽ നിങ്ങളുടെ പേര് തിരഞ്ഞെടുക്കുക. പിന്നെ എല്ലാ ബന്ധുക്കളും ഇവിടെ കാണാം, ഓരോരുത്തരുടെയും വിട്ടുപോയ വിവരങ്ങളോടെ.', 'एक बार अपना नाम चुनें। फिर आपके सभी रिश्तेदार यहाँ दिखेंगे, हर एक की कमी वाली जानकारी के साथ।', 'ಒಮ್ಮೆ ನಿಮ್ಮ ಹೆಸರನ್ನು ಆರಿಸಿ. ನಂತರ ನಿಮ್ಮ ಎಲ್ಲಾ ಸಂಬಂಧಿಕರು ಇಲ್ಲಿ ಕಾಣುತ್ತಾರೆ, ಪ್ರತಿಯೊಬ್ಬರ ಕೊರತೆಯ ಮಾಹಿತಿಯೊಂದಿಗೆ.'],
+   ['Find my name', 'എന്റെ പേര് കണ്ടെത്തുക', 'मेरा नाम खोजें', 'ನನ್ನ ಹೆಸರು ಹುಡುಕಿ'],
+   ['Your family', 'നിങ്ങളുടെ കുടുംബം', 'आपका परिवार', 'ನಿಮ್ಮ ಕುಟುಂಬ'],
+   ['connected', 'ബന്ധപ്പെട്ടവർ', 'जुड़े हुए', 'ಸಂಪರ್ಕಿತರು'], ['need info', 'വിവരം വേണം', 'जानकारी चाहिए', 'ಮಾಹಿತಿ ಬೇಕು'],
+   ['All', 'എല്ലാം', 'सभी', 'ಎಲ್ಲಾ'], ['Needs info', 'വിവരം വേണം', 'जानकारी चाहिए', 'ಮಾಹಿತಿ ಬೇಕು'],
+   ['Show more relatives', 'കൂടുതൽ ബന്ധുക്കളെ കാണിക്കുക', 'और रिश्तेदार दिखाएँ', 'ಇನ್ನಷ್ಟು ಸಂಬಂಧಿಕರನ್ನು ತೋರಿಸಿ'], ['Show fewer', 'കുറച്ച് കാണിക്കുക', 'कम दिखाएँ', 'ಕಡಿಮೆ ತೋರಿಸಿ'],
+   ['Everyone here is complete!', 'ഇവിടെ എല്ലാവരുടെയും വിവരങ്ങൾ പൂർണ്ണമാണ്!', 'यहाँ सबकी जानकारी पूरी है!', 'ಇಲ್ಲಿ ಎಲ್ಲರ ಮಾಹಿತಿ ಪೂರ್ಣವಾಗಿದೆ!'],
+   ['Welcome,', 'സ്വാഗതം,', 'स्वागत है,', 'ಸ್ವಾಗತ,'],
+   ['Here is your family. Tap anyone with a red number to add what is missing.', 'ഇതാ നിങ്ങളുടെ കുടുംബം. വിട്ടുപോയത് ചേർക്കാൻ ചുവന്ന നമ്പറുള്ള ആരെയെങ്കിലും ടാപ്പ് ചെയ്യുക.', 'यह रहा आपका परिवार। जो कमी है उसे जोड़ने के लिए लाल नंबर वाले किसी पर भी टैप करें।', 'ಇದು ನಿಮ್ಮ ಕುಟುಂಬ. ಕೊರತೆ ಇರುವುದನ್ನು ಸೇರಿಸಲು ಕೆಂಪು ಸಂಖ್ಯೆ ಇರುವವರನ್ನು ಟ್ಯಾಪ್ ಮಾಡಿ.'],
+   ['You', 'നിങ്ങൾ', 'आप', 'ನೀವು'], ['Father', 'പിതാവ്', 'पिता', 'ತಂದೆ'], ['Mother', 'മാതാവ്', 'माता', 'ತಾಯಿ'],
+   ['Husband', 'ഭർത്താവ്', 'पति', 'ಗಂಡ'], ['Wife', 'ഭാര്യ', 'पत्नी', 'ಹೆಂಡತಿ'], ['Son', 'മകൻ', 'बेटा', 'ಮಗ'], ['Daughter', 'മകൾ', 'बेटी', 'ಮಗಳು'],
+   ['Brother', 'സഹോദരൻ', 'भाई', 'ಸಹೋದರ'], ['Sister', 'സഹോദരി', 'बहन', 'ಸಹೋದರಿ'],
+   ['Half-brother', 'അർദ്ധസഹോദരൻ', 'सौतेला भाई', 'ಮಲ ಸಹೋದರ'], ['Half-sister', 'അർദ്ധസഹോദരി', 'सौतेली बहन', 'ಮಲ ಸಹೋದರಿ'],
+   ['Grandfather', 'മുത്തച്ഛൻ', 'दादा / नाना', 'ಅಜ್ಜ'], ['Grandmother', 'മുത്തശ്ശി', 'दादी / नानी', 'ಅಜ್ಜಿ'],
+   ['Grandson', 'പേരക്കുട്ടി (മകൻ)', 'पोता / नाती', 'ಮೊಮ್ಮಗ'], ['Granddaughter', 'പേരക്കുട്ടി (മകൾ)', 'पोती / नातिन', 'ಮೊಮ್ಮಗಳು'],
+   ['Son-in-law', 'മരുമകൻ', 'दामाद', 'ಅಳಿಯ'], ['Daughter-in-law', 'മരുമകൾ', 'बहू', 'ಸೊಸೆ'],
+   ['Father-in-law', 'ഭാര്യാപിതാവ് / ഭർതൃപിതാവ്', 'ससुर', 'ಮಾವ'], ['Mother-in-law', 'ഭാര്യാമാതാവ് / ഭർതൃമാതാവ്', 'सास', 'ಅತ್ತೆ'],
+   ['Brother-in-law', 'അളിയൻ', 'साला / देवर / जीजा', 'ಭಾವ / ಮೈದುನ'], ['Sister-in-law', 'നാത്തൂൻ', 'ननद / भाभी / साली', 'ನಾದಿನಿ / ಅತ್ತಿಗೆ'],
+   ['Nephew', 'അനന്തരവൻ', 'भतीजा / भांजा', 'ಸೋದರಳಿಯ'], ['Niece', 'അനന്തരവൾ', 'भतीजी / भांजी', 'ಸೋದರ ಸೊಸೆ'],
+   ['Uncle', 'അമ്മാവൻ / ഇളയച്ഛൻ', 'चाचा / मामा', 'ಚಿಕ್ಕಪ್ಪ / ಮಾವ'], ['Aunt', 'അമ്മായി / ഇളയമ്മ', 'चाची / मौसी / बुआ', 'ಚಿಕ್ಕಮ್ಮ / ಅತ್ತೆ'],
+   ['Cousin', 'കസിൻ', 'चचेरे / ममेरे भाई-बहन', 'ಸೋದರ ಸಂಬಂಧಿ'],
+   ['Great-grandfather', 'മുതുമുത്തച്ഛൻ', 'परदादा', 'ಮುತ್ತಜ್ಜ'], ['Great-grandmother', 'മുതുമുത്തശ്ശി', 'परदादी', 'ಮುತ್ತಜ್ಜಿ'],
+   ['Name?', 'പേര്?', 'नाम?', 'ಹೆಸರು?'], ['Add', 'ചേർക്കുക', 'जोड़ें', 'ಸೇರಿಸಿ'], ['Father\'s name', 'പിതാവിന്റെ പേര്', 'पिता का नाम', 'ತಂದೆಯ ಹೆಸರು'],
+   ['Brother / Sister', 'സഹോദരൻ / സഹോദരി', 'भाई / बहन', 'ಸಹೋದರ / ಸಹೋದರಿ'], ['Child', 'കുട്ടി', 'बच्चा', 'ಮಗು'],
+   ['You already sent details for this person. They show once the admin approves them.', 'ഈ വ്യക്തിയുടെ വിവരങ്ങൾ നിങ്ങൾ ഇതിനകം അയച്ചു. അഡ്മിൻ അംഗീകരിച്ചാൽ അവ കാണാം.', 'आप इस व्यक्ति की जानकारी पहले ही भेज चुके हैं। एडमिन की मंज़ूरी के बाद दिखेगी।', 'ಈ ವ್ಯಕ್ತಿಯ ವಿವರಗಳನ್ನು ನೀವು ಈಗಾಗಲೇ ಕಳುಹಿಸಿದ್ದೀರಿ. ಅಡ್ಮಿನ್ ಅನುಮೋದಿಸಿದ ನಂತರ ಕಾಣುತ್ತವೆ.'],
+   ['Add a relative of', 'ഇവരുടെ ഒരു ബന്ധുവിനെ ചേർക്കുക:', 'इनका रिश्तेदार जोड़ें:', 'ಇವರ ಸಂಬಂಧಿಕರನ್ನು ಸೇರಿಸಿ:'],
+   ['Change photo', 'ഫോട്ടോ മാറ്റുക', 'फ़ोटो बदलें', 'ಫೋಟೋ ಬದಲಿಸಿ'], ['Add photo', 'ഫോട്ടോ ചേർക്കുക', 'फ़ोटो जोड़ें', 'ಫೋಟೋ ಸೇರಿಸಿ'],
+   ['Full profile', 'മുഴുവൻ പ്രൊഫൈൽ', 'पूरी प्रोफ़ाइल', 'ಪೂರ್ಣ ಪ್ರೊಫೈಲ್'], ['Their family', 'അവരുടെ കുടുംബം', 'उनका परिवार', 'ಅವರ ಕುಟುಂಬ'],
+   ['Who is the father?', 'പിതാവ് ആരാണ്?', 'पिता कौन हैं?', 'ತಂದೆ ಯಾರು?'],
+   ['This father was added only to link these brothers and sisters:', 'ഈ സഹോദരങ്ങളെ ബന്ധിപ്പിക്കാൻ മാത്രമാണ് ഈ പിതാവിനെ ചേർത്തത്:', 'यह पिता केवल इन भाई-बहनों को जोड़ने के लिए जोड़े गए थे:', 'ಈ ಸಹೋದರರನ್ನು ಜೋಡಿಸಲು ಮಾತ್ರ ಈ ತಂದೆಯನ್ನು ಸೇರಿಸಲಾಗಿದೆ:'],
+   ['Father\'s full name', 'പിതാവിന്റെ മുഴുവൻ പേര്', 'पिता का पूरा नाम', 'ತಂದೆಯ ಪೂರ್ಣ ಹೆಸರು'], ['Save the name', 'പേര് സേവ് ചെയ്യുക', 'नाम सहेजें', 'ಹೆಸರು ಉಳಿಸಿ'],
+   ['Or is he already in the tree?', 'അതോ അദ്ദേഹം ഇതിനകം വൃക്ഷത്തിലുണ്ടോ?', 'या वे पहले से वृक्ष में हैं?', 'ಅಥವಾ ಅವರು ಈಗಾಗಲೇ ವೃಕ್ಷದಲ್ಲಿದ್ದಾರೆಯೇ?'],
+   ['No need to know the parents. They will be linked as brothers and sisters.', 'മാതാപിതാക്കളെ അറിയേണ്ടതില്ല. അവരെ സഹോദരങ്ങളായി ബന്ധിപ്പിക്കും.', 'माता-पिता जानना ज़रूरी नहीं। उन्हें भाई-बहन के रूप में जोड़ा जाएगा।', 'ಪೋಷಕರು ತಿಳಿದಿರಬೇಕಿಲ್ಲ. ಅವರನ್ನು ಸಹೋದರರಾಗಿ ಜೋಡಿಸಲಾಗುತ್ತದೆ.'],
+   ['(optional)', '(ഐച്ഛികം)', '(वैकल्पिक)', '(ಐಚ್ಛಿಕ)'], ['Only if you know it', 'അറിയാമെങ്കിൽ മാത്രം', 'केवल अगर आप जानते हों', 'ತಿಳಿದಿದ್ದರೆ ಮಾತ್ರ'],
+   ['✎ Add father\'s name', '✎ പിതാവിന്റെ പേര് ചേർക്കുക', '✎ पिता का नाम जोड़ें', '✎ ತಂದೆಯ ಹೆಸರು ಸೇರಿಸಿ'],
+   ['Sent, waiting for approval', 'അയച്ചു, അംഗീകാരം കാത്തിരിക്കുന്നു', 'भेजा गया, मंज़ूरी का इंतज़ार', 'ಕಳುಹಿಸಲಾಗಿದೆ, ಅನುಮೋದನೆಗೆ ಕಾಯುತ್ತಿದೆ'],
+   ['Please pick a man (the father).', 'ദയവായി ഒരു പുരുഷനെ (പിതാവിനെ) തിരഞ്ഞെടുക്കുക.', 'कृपया एक पुरुष (पिता) चुनें।', 'ದಯವಿಟ್ಟು ಒಬ್ಬ ಪುರುಷನನ್ನು (ತಂದೆ) ಆರಿಸಿ.']
+  ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
+
   function trText(s) {
     if (!s || !(LANG in LANG_IDX)) return s;
     var key = s.replace(/\s+/g, ' ').trim();
@@ -7057,6 +7185,243 @@ a.btn { text-decoration: none; }
   S.view = (function () { try { return localStorage.getItem(VIEW_KEY) || ''; } catch (e) { return ''; } })() || (window.innerWidth < 760 ? 'family' : 'tree');
   S.navTrail = [];
 
+
+  /* ------------------------------ "Your family" on Home: everyone connected to me, one compact screen ------------------------------ */
+  // Dec 18 (Ansar): when a member joins, Home shows all relatives connected to them as small cards, each showing what
+  // is missing with a one-tap way to fill it. Brothers and sisters can be added without knowing the parents.
+  var PH_NOTE = 'Placeholder parent';
+  var MFSENT_KEY = 'ft_mfsent_v1';
+  /** A stand-in parent created only so brothers and sisters stay linked ("Father of X", name not known yet). */
+  function isPh(p) { return !!p && (p.placeholder === 'YES' || String(p.notes || '').indexOf(PH_NOTE) === 0); }
+  function phPerson(ofName) {
+    return { name: 'Father of ' + ofName, gender: 'male', is_living: 'UNKNOWN', placeholder: 'YES',
+      notes: PH_NOTE + ': added so brothers and sisters stay linked. Replace it with the real name when known.' };
+  }
+  function meId() {
+    var m = member(); if (m && S.byId[m.id]) return m.id;
+    var mp = mePerson(); return mp.id && S.byId[mp.id] ? mp.id : '';
+  }
+  function mfSent() { var o = lsJson(MFSENT_KEY, {}), now = Date.now(), out = {}; Object.keys(o).forEach(function (k) { if (now - o[k] < 7 * 864e5) out[k] = o[k]; }); return out; }
+  function mfNoteSent(id) { if (!id || isTemp(id)) return; var o = mfSent(); o[id] = Date.now(); lsSet(MFSENT_KEY, o); }
+  function relWord(id, m, f) { var p = S.byId[id]; return p && p.gender === 'female' ? f : p && p.gender === 'male' ? m : m + ' / ' + f; }
+
+  /** Everyone connected to `me`, closest first: [{id, rel, tier}] (tier 1 = close, 2 = grand / in-laws, 3 = extended). */
+  function connectedOf(me) {
+    var out = [], seen = {};
+    seen[me] = 1;
+    var add = function (id, rel, tier) { if (!id || seen[id] || !S.byId[id]) return; seen[id] = 1; out.push({ id: id, rel: rel, tier: tier }); };
+    var p = S.byId[me];
+    var spouses = (S.unionsOf[me] || []).map(function (u) { return u.spouseId; });
+    var sib = siblingsOf(p), sibs = sib.full.concat(sib.half.map(function (h) { return h.id; }));
+    // tier 1
+    if (p.father_id) add(p.father_id, 'Father', 1);
+    if (p.mother_id) add(p.mother_id, 'Mother', 1);
+    spouses.forEach(function (s) { add(s, relWord(s, 'Husband', 'Wife'), 1); });
+    kidsOf(me).forEach(function (c) { add(c, relWord(c, 'Son', 'Daughter'), 1); });
+    sib.full.forEach(function (s) { add(s, relWord(s, 'Brother', 'Sister'), 1); });
+    sib.half.forEach(function (h) { add(h.id, relWord(h.id, 'Half-brother', 'Half-sister'), 1); });
+    // tier 2
+    parentsOf(me).forEach(function (par) { parentsOf(par).forEach(function (g) { add(g, relWord(g, 'Grandfather', 'Grandmother'), 2); }); });
+    kidsOf(me).forEach(function (c) { kidsOf(c).forEach(function (g) { add(g, relWord(g, 'Grandson', 'Granddaughter'), 2); }); });
+    kidsOf(me).forEach(function (c) { (S.unionsOf[c] || []).forEach(function (u) { add(u.spouseId, relWord(u.spouseId, 'Son-in-law', 'Daughter-in-law'), 2); }); });
+    spouses.forEach(function (s) { if (S.byId[s]) parentsOf(s).forEach(function (x) { add(x, relWord(x, 'Father-in-law', 'Mother-in-law'), 2); }); });
+    sibs.forEach(function (s) { (S.unionsOf[s] || []).forEach(function (u) { add(u.spouseId, relWord(u.spouseId, 'Brother-in-law', 'Sister-in-law'), 2); }); });
+    spouses.forEach(function (s) { var q = S.byId[s]; if (!q) return; var ss = siblingsOf(q); ss.full.concat(ss.half.map(function (h) { return h.id; })).forEach(function (x) { add(x, relWord(x, 'Brother-in-law', 'Sister-in-law'), 2); }); });
+    // tier 3
+    sibs.forEach(function (s) { kidsOf(s).forEach(function (n) { add(n, relWord(n, 'Nephew', 'Niece'), 3); }); });
+    var aunts = [];
+    parentsOf(me).forEach(function (par) { var ps = siblingsOf(S.byId[par]); ps.full.concat(ps.half.map(function (h) { return h.id; })).forEach(function (a) { aunts.push(a); add(a, relWord(a, 'Uncle', 'Aunt'), 3); }); });
+    aunts.forEach(function (a) { kidsOf(a).forEach(function (c) { add(c, 'Cousin', 3); }); });
+    parentsOf(me).forEach(function (par) { parentsOf(par).forEach(function (g) { parentsOf(g).forEach(function (gg) { add(gg, relWord(gg, 'Great-grandfather', 'Great-grandmother'), 3); }); }); });
+    return out;
+  }
+  function mfMissing(id) { var p = S.byId[id]; if (!p) return 0; if (isPh(p)) return 1; var c = completeness(p); return c.miss.length + (c.noFather ? 1 : 0) + (c.noMother ? 1 : 0); }
+  function mfCard(id, rel, i) {
+    var p = S.byId[id], ph = isPh(p), c = ph ? { pct: 0 } : completeness(p), n = mfMissing(id), sent = mfSent()[id];
+    var first = ph ? '?' : String(p.name || '?').trim().split(/\s+/)[0];
+    var av = ph ? '<span class="mf-q">?</span>' : avatarInner(p);
+    var badge = sent && n ? '<i class="mf-dot wait" title="Sent, waiting for approval">⏳</i>' : n ? '<i class="mf-dot">' + n + '</i>' : '<i class="mf-dot ok">✓</i>';
+    return '<button type="button" class="mf-card ' + (p.gender === 'female' ? 'g-f' : 'g-m') + (ph ? ' ph' : '') + (n ? ' miss' : '') + (isDeceased(p) ? ' dec' : '') + '" data-mf="' + esc(id) + '" style="--i:' + Math.min(i, 24) + '">' +
+      '<span class="mf-av' + (isOnline(id) ? ' on' : '') + '">' + av + badge + '</span>' +
+      '<b class="no-tr">' + esc(ph ? 'Name?' : first) + '</b><small>' + esc(trText(rel)) + '</small>' +
+      '<span class="mf-bar"><i style="width:' + (c.pct || 0) + '%"></i></span></button>';
+  }
+  function mfAdd(label, act, i, ico) {
+    return '<button type="button" class="mf-card add" data-mf-add="' + act + '" style="--i:' + Math.min(i, 24) + '"><span class="mf-av">' + (ico || '＋') + '</span><b>' + esc(label) + '</b><small>＋ <span>Add</span></small></button>';
+  }
+  function myFamilyHtml() {
+    var me = meId();
+    if (!me) {
+      return '<div class="mf mf-join"><div class="mf-hd"><b>👨‍👩‍👧 <span>Your family, on one screen</span></b></div>' +
+        '<p class="small muted">Pick your name once. Then all your relatives show here, with what is missing about each of them.</p>' +
+        '<button type="button" class="btn ok" data-mf-join>🙋 <span>Find my name</span></button></div>';
+    }
+    var p = S.byId[me], list = connectedOf(me), filt = S.mfFilter || 'all';
+    var all = [{ id: me, rel: 'You', tier: 0 }].concat(list);
+    var needs = all.filter(function (x) { return mfMissing(x.id) > 0; });
+    var avg = Math.round(all.reduce(function (a, x) { return a + (isPh(S.byId[x.id]) ? 0 : completeness(S.byId[x.id]).pct); }, 0) / all.length);
+    var shown = filt === 'miss' ? needs : all;
+    var extra = shown.filter(function (x) { return x.tier === 3; });
+    if (!S.mfMore && extra.length > 4 && shown.length > 16) shown = shown.filter(function (x) { return x.tier !== 3; });
+    var hidden = (filt === 'miss' ? needs : all).length - shown.length;
+    var i = 0, cards = shown.map(function (x) { return mfCard(x.id, x.rel, i++); });
+    // gaps: one tap to add the missing relatives (brother / sister never needs the parents)
+    var fa = S.byId[p.father_id], mo = S.byId[p.mother_id], adds = [];
+    if (!fa) adds.push(mfAdd('Father', 'father', i++, '👨')); // a stand-in father already shows as the "Name?" card
+    if (!mo) adds.push(mfAdd('Mother', 'mother', i++, '👩'));
+    adds.push(mfAdd('Brother / Sister', 'sibling', i++, '🧑'));
+    if (!(S.unionsOf[me] || []).length) adds.push(mfAdd(p.gender === 'female' ? 'Husband' : 'Wife', 'spouse', i++, '💍'));
+    adds.push(mfAdd('Child', 'child', i++, '👶'));
+    var now = Date.now(), anim = S.mfAnimUntil == null || now < S.mfAnimUntil, joined = S.mfJoinedAt && now - S.mfJoinedAt < 120000;
+    if (S.mfAnimUntil == null) S.mfAnimUntil = now + 1500; // first show of the session animates
+    var html = '<div class="mf' + (anim ? ' anim' : '') + (joined && anim ? ' joined' : '') + '" id="myFam">' +
+      (joined ? '<div class="mf-hello"><button type="button" class="mf-x" data-mf-hi aria-label="Hide">✕</button><i class="mf-wave">👋</i> <span>Welcome,</span> <b class="no-tr">' + esc(firstName(me)) + '</b>! <span>Here is your family. Tap anyone with a red number to add what is missing.</span></div>' : '') +
+      '<div class="mf-hd"><b>👨‍👩‍👧 <span>Your family</span></b><span class="mf-sum"><span class="no-tr">' + list.length + '</span> <span>connected</span> · <span class="no-tr">' + needs.length + '</span> <span>need info</span></span></div>' +
+      '<div class="mf-prog"><span class="cbar"><i style="width:' + avg + '%"></i></span><span class="small no-tr">' + avg + '%</span></div>' +
+      '<div class="mf-seg"><button type="button" data-mf-f="all" class="' + (filt === 'all' ? 'on' : '') + '">All</button><button type="button" data-mf-f="miss" class="' + (filt === 'miss' ? 'on' : '') + '">❗ <span>Needs info</span> <span class="no-tr">' + needs.length + '</span></button></div>' +
+      '<div class="mf-grid">' + cards.join('') + adds.join('') + '</div>' +
+      (hidden > 0 ? '<button type="button" class="link small mf-more" data-mf-more>' + esc(trText('Show more relatives')) + ' (<span class="no-tr">' + hidden + '</span>)</button>' : '') +
+      (S.mfMore && extra.length > 4 ? '<button type="button" class="link small mf-more" data-mf-less>' + esc(trText('Show fewer')) + '</button>' : '') +
+      (filt === 'miss' && !needs.length ? '<p class="small center">🎉 <span>Everyone here is complete!</span></p>' : '') +
+      '</div>';
+    // animations run only on first show / join / filter change (a short window), not on every background save
+    return html;
+  }
+  /** Small sheet for one relative: what is missing (one tap each) + add their relatives. */
+  function openMfSheet(id, rel) {
+    var p = S.byId[id]; if (!p) return;
+    var ph = isPh(p), dead = isDeceased(p);
+    if (ph) { namePlaceholder(p); return; }
+    var c = completeness(p), sent = mfSent()[id];
+    var btn = function (act, ico, label) { return '<button type="button" class="qa-choice" data-mfa="' + act + '"><span class="qa-ico">' + ico + '</span><span>' + label + '</span></button>'; };
+    openSheet('<div class="mf-sh"><span class="mf-av big">' + avatarInner(p) + '</span><div><h2 class="no-tr" style="margin:0 36px 2px 0">' + esc(p.name) + (dead ? ' †' : '') + '</h2>' +
+      '<div class="small muted">' + (rel ? '<span>' + esc(trText(rel)) + '</span> · ' : '') + '<span class="no-tr">' + esc([lifeText(p), whoDesc(p)].filter(String).join(' · ')) + '</span></div></div></div>' +
+      (sent && (c.miss.length || c.noFather || c.noMother) ? '<div class="okbox small">⏳ <span>You already sent details for this person. They show once the admin approves them.</span></div>' : '') +
+      completeBox(id, 'data-mfa') +
+      '<div class="qa-q small"><span>Add a relative of</span> <b class="no-tr">' + esc(firstName(id)) + '</b></div>' +
+      '<div class="qa-grid">' + btn('sibling', '🧑', 'Brother / Sister') + btn('child', '👶', 'Child') + btn('spouse', '💍', p.gender === 'female' ? 'Husband' : 'Wife') +
+        (dead ? '' : btn('photo', '📷', /^https:\/\//i.test(p.photo_url || '') ? 'Change photo' : 'Add photo')) + '</div>' +
+      '<div class="actions" style="margin-top:12px"><button type="button" class="btn light" data-mfa="open">👤 <span>Full profile</span></button><button type="button" class="btn light" data-mfa="nav">🌳 <span>Their family</span></button></div>');
+    $('#sheetContent').onclick = function (e) {
+      var a = e.target.closest('[data-mfa]'); if (!a) return;
+      var act = a.getAttribute('data-mfa');
+      if (act === 'complete') { openComplete(id, a.getAttribute('data-k')); return; }
+      if (act === 'addfather' || act === 'addmother') { addParent(p, act === 'addfather' ? 'male' : 'female'); return; }
+      mfAct(act, p);
+    };
+  }
+  function mfAct(act, p) {
+    if (act === 'father' || act === 'mother') addParent(p, act === 'father' ? 'male' : 'female');
+    else if (act === 'phname') namePlaceholder(S.byId[p.father_id]);
+    else if (act === 'sibling') addSibling(p);
+    else if (act === 'child') addChildOf(p, '');
+    else if (act === 'spouse') openQuickAdd({ prefill: { spouse_id: p.id, gender: p.gender === 'female' ? 'male' : 'female' }, title: 'Add a spouse of ' + p.name });
+    else if (act === 'photo') changePhoto(p);
+    else if (act === 'open') openPerson(p.id);
+    else if (act === 'nav') { closeSheet(); if (S.tab !== 'tree') switchTab('tree'); if (S.view !== 'family') setView('family'); S.mainId = p.id; renderFamilyNav(); $('#FamilyNav').scrollTo({ top: 0, behavior: 'smooth' }); }
+  }
+  function mfAnimate() { S.mfAnimUntil = Date.now() + 1500; }
+  function mfClick(e) {
+    if (e.target.closest('[data-mf-hi]')) { S.mfJoinedAt = 0; var hi = e.target.closest('.mf-hello'); if (hi) hi.remove(); return true; }
+    var c = e.target.closest('[data-mf]');
+    if (c) { var cid = c.getAttribute('data-mf'), x = connectedOf(meId()).filter(function (r) { return r.id === cid; })[0]; openMfSheet(cid, cid === meId() ? 'You' : x ? x.rel : ''); return true; }
+    var a = e.target.closest('[data-mf-add]');
+    if (a) { var me = S.byId[meId()]; if (me) mfAct(a.getAttribute('data-mf-add'), me); return true; }
+    var f = e.target.closest('[data-mf-f]');
+    if (f) { S.mfFilter = f.getAttribute('data-mf-f'); mfAnimate(); renderFamilyNav(); return true; }
+    if (e.target.closest('[data-mf-more]')) { S.mfMore = true; mfAnimate(); renderFamilyNav(); return true; }
+    if (e.target.closest('[data-mf-less]')) { S.mfMore = false; renderFamilyNav(); return true; }
+    if (e.target.closest('[data-mf-join]')) { openWelcome(); return true; }
+    return false;
+  }
+  /** After someone links their phone to a name: go to Home and show their family with a small welcome animation. */
+  function showMyFamily(id) {
+    if (!S.byId[id]) return;
+    S.mfJoinedAt = Date.now(); mfAnimate(); S.mfFilter = 'all';
+    if (S.tab !== 'tree') switchTab('tree');
+    if (S.view !== 'family') setView('family');
+    S.mainId = id; S.navTrail = [];
+    renderFamilyNav();
+    var h = $('#FamilyNav'); if (h) h.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /** Brothers / sisters with no parent recorded: link both to one shared parent (a stand-in, unless a name is given). */
+  function sibParentQueue(of, fatherName, sub, adm) {
+    var op = obNewId(), tid = tempId(op);
+    var par = fatherName ? { name: fatherName, gender: 'male', is_living: 'UNKNOWN' } : phPerson(of.name);
+    queueSave('submitRequest', { request: { type: 'add_person', person: par, spouse: null, submitter: sub, photo_data: '' } },
+      { op: op, label: 'Add ' + par.name, opt: { t: 'add', admin: adm, person: Object.assign({}, par, { id: tid }) } });
+    var lk = { father_id: tid, father_type: 'biological' };
+    queueSave('submitRequest', { request: { type: 'edit_person', target_id: of.id, person: lk, submitter: sub } },
+      { label: 'Link ' + of.name, opt: { t: 'edit', admin: adm, id: of.id, person: lk } });
+    return tid;
+  }
+  /** Same, for flows that wait for the answer ("add me"). Resolves to the parent reference to use. */
+  function sibParentNow(of, fatherName, sub) {
+    var par = fatherName ? { name: fatherName, gender: 'male', is_living: 'UNKNOWN' } : phPerson(of.name);
+    return api('submitRequest', { request: { type: 'add_person', person: par, spouse: null, submitter: sub, photo_data: '' } }).then(function (r) {
+      if (r.id) rememberId(r.id);
+      var ref = r.autoApproved ? r.result_id : r.id;
+      return api('submitRequest', { request: { type: 'edit_person', target_id: of.id, person: { father_id: ref, father_type: 'biological' }, submitter: sub } }).then(function (r2) { if (r2.id) rememberId(r2.id); return ref; });
+    });
+  }
+  /** Link an existing person as brother / sister of `of`: share of's parents, or the other's, or a new stand-in parent. */
+  function linkAsSiblings(of, other, sub) {
+    var adm = !!(S.me && S.me.isAdmin);
+    var src = (S.byId[of.father_id] || S.byId[of.mother_id]) ? of : (S.byId[other.father_id] || S.byId[other.mother_id]) ? other : null;
+    if (src) {
+      var dst = src === of ? other : of, lk = {};
+      if (S.byId[src.father_id] && !S.byId[dst.father_id]) { lk.father_id = src.father_id; lk.father_type = 'biological'; }
+      if (S.byId[src.mother_id] && !S.byId[dst.mother_id]) { lk.mother_id = src.mother_id; lk.mother_type = 'biological'; }
+      if (!Object.keys(lk).length) { toast(other.name + ' already has different parents recorded. Check their profile.', true); openPerson(other.id); return; }
+      queueSave('submitRequest', { request: { type: 'edit_person', target_id: dst.id, person: lk, submitter: sub } }, { label: 'Link ' + dst.name, opt: { t: 'edit', admin: adm, id: dst.id, person: lk } });
+    } else {
+      var tid = sibParentQueue(of, '', sub, adm), lk2 = { father_id: tid, father_type: 'biological' };
+      queueSave('submitRequest', { request: { type: 'edit_person', target_id: other.id, person: lk2, submitter: sub } }, { label: 'Link ' + other.name, opt: { t: 'edit', admin: adm, id: other.id, person: lk2 } });
+    }
+    if (!adm) { mfNoteSent(of.id); mfNoteSent(other.id); }
+    afterQueued(adm);
+  }
+  /** "Father of X" stand-in: type the real name, or pick him if he is already in the tree (children move to him). */
+  function namePlaceholder(ph) {
+    if (!ph) return;
+    var kids = kidsOf(ph.id), admin = !!(S.me && S.me.isAdmin), who = qaWho(), askWho = !admin && !(who.name && who.phone);
+    openSheet('<h2 style="margin:0 36px 4px 0">' + esc(trText('Who is the father?')) + '</h2>' +
+      '<p class="small muted"><span>This father was added only to link these brothers and sisters:</span> <b class="no-tr">' + esc(kids.map(function (k) { return S.byId[k].name; }).join(', ')) + '</b></p>' +
+      '<form id="phf" novalidate autocomplete="off"><label class="qa-lbl">Father\'s full name</label><input name="name" class="qa-big" autocapitalize="words" placeholder="Type the name">' +
+      (askWho ? '<div class="grid2"><div><label>Your name *</label><input name="sub_name" autocomplete="name"></div><div><label>Your phone *</label><input name="sub_phone" type="tel" autocomplete="tel"></div></div>' : '') +
+      '<div id="phErr" class="error small"></div><button class="btn ok qa-main" type="submit">✓ <span>Save the name</span></button></form>' +
+      '<div class="qa-q small"><span>Or is he already in the tree?</span></div><div id="phPick"></div>');
+    var form = $('#phf');
+    var subOf = function () {
+      if (form.sub_name) { who = { name: form.sub_name.value.trim(), phone: form.sub_phone.value.trim() }; if (who.name && who.phone) localStorage.setItem(SUBMITTER_KEY, JSON.stringify(who)); }
+      if (admin) who = qaWho();
+      return who.name && who.phone ? { name: who.name, phone: who.phone, relation: '' } : null;
+    };
+    personPicker($('#phPick'), { placeholder: 'Search by name…', includePending: false, onChange: function (v) {
+      var dad = S.byId[v]; if (!dad || v === ph.id) return;
+      if (dad.gender === 'female') { $('#phErr').textContent = 'Please pick a man (the father).'; return; }
+      var sub = subOf(); if (!sub) { $('#phErr').textContent = 'Please enter your own name and phone (asked only once).'; return; }
+      if (!confirm('Link ' + kids.length + ' children to ' + dad.name + ' as their father?')) return;
+      kids.forEach(function (k) {
+        var lk = { father_id: dad.id, father_type: 'biological' };
+        queueSave('submitRequest', { request: { type: 'edit_person', target_id: k, person: lk, submitter: sub } }, { label: 'Link ' + S.byId[k].name, opt: { t: 'edit', admin: admin, id: k, person: lk } });
+      });
+      queueSave('submitRequest', { request: { type: 'remove_person', target_id: ph.id, reason: 'Stand-in father replaced by ' + dad.name, submitter: sub } }, { label: 'Remove ' + ph.name, opt: { t: 'remove', admin: admin, id: ph.id } });
+      if (!admin) kids.forEach(mfNoteSent);
+      afterQueued(admin);
+    } });
+    form.onsubmit = function (e) {
+      e.preventDefault();
+      var name = form.name.value.trim(); if (!name) { $('#phErr').textContent = 'Please enter the full name.'; return; }
+      var sub = subOf(); if (!sub) { $('#phErr').textContent = 'Please enter your own name and phone (asked only once).'; return; }
+      var ch = { name: name, placeholder: '', notes: '' };
+      queueSave('submitRequest', { request: { type: 'edit_person', target_id: ph.id, person: ch, submitter: sub } }, { label: 'Name ' + name, opt: { t: 'edit', admin: admin, id: ph.id, person: ch } });
+      if (!admin) mfNoteSent(ph.id);
+      afterQueued(admin);
+    };
+  }
+
   function setView(v) {
     S.view = v; localStorage.setItem(VIEW_KEY, v);
     applyView();
@@ -7072,22 +7437,17 @@ a.btn { text-decoration: none; }
 
   /** Add father/mother: when the other parent is known, suggest their spouse(s) first (same as before). */
   function addParent(p, g) {
+    if (g === 'male' && isPh(S.byId[p.father_id])) { namePlaceholder(S.byId[p.father_id]); return; }
     var other = g === 'male' ? p.mother_id : p.father_id;
     if (S.byId[other]) openMissingParent(other, [p.id]);
     else openQuickAdd({ prefill: { gender: g, child_id: p.id }, title: 'Add the ' + (g === 'male' ? 'father' : 'mother') + ' of ' + p.name });
   }
-  /** Brother / sister = a new person with the same parents. If no parent is recorded yet, add a parent first. */
+  /** Brother / sister = a new person with the same parents. No parent recorded? Not needed: they get linked through one
+   *  shared stand-in father ("Father of X") behind the scenes, which can be named later. */
   function addSibling(p, g) {
     var f = S.byId[p.father_id] ? p.father_id : '', m = S.byId[p.mother_id] ? p.mother_id : '';
-    if (f || m) {
-      openQuickAdd({ prefill: { father_id: f, mother_id: m, gender: g || '' }, rel: 'sibling', of: p.id, title: 'Add a brother or sister of ' + p.name });
-      return;
-    }
-    openSheet('<h2 style="margin:0 36px 4px 0">Add a brother or sister</h2>' +
-      '<p class="small">Brothers and sisters are linked through their parents. <b class="no-tr">' + esc(p.name) + '</b> <span>has no father or mother recorded yet.</span></p>' +
-      '<p class="muted small">Add a parent first (even just a name). Then add the brothers and sisters as that parent\'s children.</p>' +
-      '<div class="actions"><button class="btn" data-sib-par="male">＋ Add father</button><button class="btn light" data-sib-par="female">＋ Add mother</button></div>');
-    $('#sheetContent').onclick = function (e) { var b = e.target.closest('[data-sib-par]'); if (b) addParent(p, b.getAttribute('data-sib-par')); };
+    if (f || m) { openQuickAdd({ prefill: { father_id: f, mother_id: m, gender: g || '' }, rel: 'sibling', of: p.id, sibOf: p.id, title: 'Add a brother or sister of ' + p.name }); return; }
+    openQuickAdd({ prefill: { gender: g || '' }, rel: 'sibling', of: p.id, sibOf: p.id, sibNoParents: true, title: 'Add a brother or sister of ' + p.name });
   }
   /** Tap a profile photo: open the edit form and go straight to choosing a new photo (then crop). */
   function changePhoto(p) {
@@ -7166,7 +7526,7 @@ a.btn { text-decoration: none; }
     (S.unionsOf[me] || []).forEach(function (u) { add(u.spouseId, 55); parentsOf(u.spouseId).forEach(function (x) { add(x, 30); }); });
     parentsOf(me).forEach(function (x) { parentsOf(x).forEach(function (g) { kidsOf(g).forEach(function (au) { add(au, 22); kidsOf(au).forEach(function (c) { add(c, 20); }); }); }); });
     S.data.people.forEach(function (p) { add(p.id, 1); });
-    return Object.keys(score).filter(function (id) { var p = S.byId[id]; return !isDeceased(p) && !isFollowing(id) && !dis[id]; })
+    return Object.keys(score).filter(function (id) { var p = S.byId[id]; return !isDeceased(p) && !isPh(p) && !isFollowing(id) && !dis[id]; })
       .sort(function (a, b) { var sa = score[a] + (hasJoined(a) ? 15 : 0) + (isOnline(a) ? 10 : 0) + followersOf(a).length, sb = score[b] + (hasJoined(b) ? 15 : 0) + (isOnline(b) ? 10 : 0) + followersOf(b).length; return sb - sa; })
       .slice(0, n || 6);
   }
@@ -7210,7 +7570,7 @@ a.btn { text-decoration: none; }
       '<button type="button" class="qbtn wa" data-nav-act="invite">📲 <span>Invite</span></button>' +
       '<span class="qstat no-tr">👥 ' + S.data.people.length + '</span></div>';
     if (S.navTrail.length <= 1) { // only on the first screen, so moving around stays compact
-      html += broadcastHtml() + pulseHtml() + eventsHomeHtml() + helpCardHtml() + newsCardHtml();
+      html += broadcastHtml() + myFamilyHtml() + pulseHtml() + eventsHomeHtml() + helpCardHtml() + newsCardHtml();
       var ev = upcomingEvents();
       if (ev.length) {
         html += '<div class="events">' + ev.map(function (x) {
@@ -7245,7 +7605,7 @@ a.btn { text-decoration: none; }
 
     // parents (with "add" boxes when missing)
     html += '<div class="nsec"><div class="nh">Parents</div><div class="ngrid two">' +
-      (S.byId[p.father_id] ? netCard(p.father_id) : addCard('＋ Add father', 'addfather')) +
+      (isPh(S.byId[p.father_id]) ? addCard('✎ Add father\'s name', 'phname') : S.byId[p.father_id] ? netCard(p.father_id) : addCard('＋ Add father', 'addfather')) +
       (S.byId[p.mother_id] ? netCard(p.mother_id) : addCard('＋ Add mother', 'addmother')) + '</div></div>';
     html += '<div class="nline"></div>';
 
@@ -7303,6 +7663,7 @@ a.btn { text-decoration: none; }
   }
 
   function navClick(e) { // like / memory clicks are handled by the page-wide handler
+    if (mfClick(e)) return;
     if (pcardClick(e)) return;
     if (socialClick(e)) return;
     if (newsClick(e)) return;
@@ -7326,6 +7687,7 @@ a.btn { text-decoration: none; }
     if (act === 'details') openPerson(id);
     if (act === 'photo') changePhoto(p);
     if (act === 'addsibling') addSibling(p);
+    if (act === 'phname') namePlaceholder(S.byId[p.father_id]);
     if (act === 'memory') openMemoryForm({ about: id, kind: isDeceased(S.byId[id]) ? 'memory' : 'tribute' });
     if (act === 'addspouse') openMarriageForm(p);
     if (act === 'addfather' || act === 'addmother') addParent(p, act === 'addfather' ? 'male' : 'female'); // suggests the other parent's spouse(s) first
