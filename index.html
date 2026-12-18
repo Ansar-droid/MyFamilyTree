@@ -860,6 +860,144 @@ a.btn { text-decoration: none; }
 .mf.joined .mf-wave { animation: mfWave 1.6s ease-in-out 2; }
 .mf.joined .mf-hello { animation: mfIn .5s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .mf *, .mf { animation: none !important; } }
+/* joining screens for new visitors (Dec 18): big photos, big yes / no, 🔊 */
+.jn { font-size: 16px; }
+.jn-hd { display: flex; justify-content: flex-start; min-height: 34px; margin-right: 40px; }
+.jn-spk { border: 0; background: #eef4fb; color: var(--brand); border-radius: 999px; padding: 7px 14px; font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; }
+.jn-spk.on { background: var(--brand); color: #fff; }
+.jn-h { margin: 6px 0 4px; font-size: 22px; line-height: 1.25; }
+.jn-h.jn-q { text-align: center; font-size: 24px; margin: 10px 0 12px; }
+.jn-sub { margin: 0 0 10px; color: var(--muted); }
+.jn-hero { text-align: center; margin: 2px 0 6px; }
+.jn-tree { font-size: 56px; line-height: 1; animation: jnPop .5s ease-out both; }
+.jn-brand { font-size: 26px; font-weight: 800; color: var(--brand); }
+.jn-faces { display: flex; justify-content: center; margin: 8px 0 2px; }
+.jn-faces .jn-av { margin-left: -9px; border: 2px solid #fff; }
+.jn-faces .jn-av:first-child { margin-left: 0; }
+.jn-count { text-align: center; margin: 4px 0 10px; }
+.jn-count b { font-size: 20px; color: var(--ok); }
+.jn-why { display: grid; gap: 8px; margin: 0 0 14px; }
+.jn-why > div { display: flex; gap: 10px; align-items: center; background: #f5f8fc; border-radius: 12px; padding: 9px 11px; line-height: 1.35; }
+.jn-why i { font-style: normal; font-size: 28px; flex: 0 0 auto; }
+.jn-big { display: flex; width: 100%; justify-content: center; align-items: center; gap: 8px; min-height: 58px; font-size: 19px; border-radius: 14px; margin: 8px 0; }
+.jn-mid { display: flex; width: 100%; justify-content: center; align-items: center; gap: 6px; min-height: 48px; font-size: 16px; border-radius: 12px; margin: 6px 0; }
+.btn.wa { background: #e7f8ee; color: #0f7a3d; }
+.jn-alt { text-align: center; margin-top: 8px; }
+.jn-search { position: relative; margin: 6px 0 8px; }
+.jn-search input { width: 100%; font-size: 19px; padding: 14px 60px 14px 14px; border-radius: 14px; box-sizing: border-box; }
+.jn-mic { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border-radius: 50%; border: 0; background: #e3edf9; font-size: 24px; cursor: pointer; }
+.jn-mic.on { background: #c62828; animation: jnPulse 1s infinite; }
+.jn-lbl { font-weight: 700; margin: 12px 0 6px; font-size: 15px; }
+.jn-none { padding: 6px 2px; }
+.jn-row { display: flex; width: 100%; align-items: center; gap: 12px; padding: 8px 10px; margin: 6px 0; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; font: inherit; color: var(--text); text-align: left; cursor: pointer; min-height: 64px; }
+.jn-row:active { transform: scale(.985); }
+.jn-row.done { border-color: var(--ok); background: #f1faf5; }
+.jn-rt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.jn-rt b { font-size: 17px; overflow: hidden; text-overflow: ellipsis; }
+.jn-rt small { color: var(--muted); font-size: 13px; line-height: 1.3; }
+.jn-ico { letter-spacing: 2px; }
+.jn-go { font-size: 26px; color: var(--muted); }
+.jn-badge { flex: 0 0 auto; min-width: 28px; height: 28px; border-radius: 14px; background: #d93636; color: #fff; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+.jn-badge.ok { background: var(--ok); } .jn-badge.wait { background: #fff3d6; }
+.jn-av { width: 52px; height: 52px; border-radius: 50%; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; font-weight: 800; font-size: 22px; color: var(--brand); background: var(--male, #dbe5f1); }
+.jn-av.g-f { background: var(--female, #f6dfe8); color: #8a3b5c; }
+.jn-av img { width: 100%; height: 100%; object-fit: cover; }
+.jn-av.sm { width: 40px; height: 40px; font-size: 16px; }
+.jn-av.md { width: 72px; height: 72px; font-size: 28px; }
+.jn-av.lg { width: 96px; height: 96px; font-size: 38px; }
+.jn-av.xl { width: 150px; height: 150px; font-size: 60px; box-shadow: 0 6px 18px rgba(0,0,0,.16); }
+.jn-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.jn-card { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 4px; border: 1px solid var(--line); border-radius: 14px; background: #fff; font: inherit; color: var(--text); cursor: pointer; min-width: 0; }
+.jn-card .jn-av { width: 64px; height: 64px; }
+.jn-card b { font-size: 13px; line-height: 1.2; max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-align: center; }
+.jn-card small { color: var(--muted); font-size: 12px; }
+.jn-bhd { margin: 10px 0 4px; }
+.jn-couple { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.jn-meopt { flex: 1 1 140px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px; border-radius: 14px; background: #f5f8fc; text-align: center; }
+.jn-meopt .btn { width: 100%; min-height: 44px; }
+.jn-me { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; margin: 2px 0 8px; animation: jnPop .35s ease-out both; }
+.jn-me b { font-size: 22px; }
+.jn-me small { color: var(--muted); font-size: 14px; }
+.jn-joined { background: #fff6e0; color: #8a5a00 !important; padding: 3px 10px; border-radius: 999px; }
+.jn-yn { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+.jn-yn.three { grid-template-columns: 1fr 1fr 1fr; }
+.jn-yn button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 92px; border-radius: 18px; border: 0; font: inherit; font-weight: 700; font-size: 34px; cursor: pointer; color: #fff; }
+.jn-yn button span { font-size: 15px; line-height: 1.2; }
+.jn-yn button:active { transform: scale(.97); }
+.jn-yes { background: var(--ok); } .jn-no { background: #d93636; } .jn-ns { background: #8a94a3; }
+.jn-dots { display: flex; justify-content: center; gap: 6px; margin: 0 0 6px; }
+.jn-dots i { width: 9px; height: 9px; border-radius: 50%; background: #d3dbe6; }
+.jn-dots i.d { background: var(--ok); } .jn-dots i.c { background: var(--brand); transform: scale(1.3); }
+.jn-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+.jn-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.jn-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 84px; padding: 8px 6px; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; font: inherit; font-weight: 600; font-size: 14px; color: var(--text); cursor: pointer; text-align: center; line-height: 1.25; }
+.jn-tile i { font-style: normal; font-size: 30px; }
+.jn-tile.ok { border-color: var(--ok); background: #f1faf5; }
+.jn-inv { background: #eef7ff; border-radius: 12px; padding: 10px 12px; margin: 12px 0 6px; line-height: 1.4; }
+.jn-lock { background: #f1faf5; color: #0f5e35; border-radius: 12px; padding: 10px 12px; margin: 6px 0 10px; line-height: 1.4; }
+.jn-phin { font-size: 22px !important; letter-spacing: 1px; text-align: center; }
+.jn-share { display: flex; align-items: center; gap: 8px; margin: 10px 0 4px; font-weight: 500; }
+.jn-share input { width: 22px; height: 22px; flex: 0 0 auto; }
+.jn-share.small { font-size: 13px; margin: 4px 0 0; }
+.jn-rows { margin: 4px 0 6px; }
+.jn-bad { background: #fff1f1; border-radius: 10px; padding: 6px 8px; margin: 4px 0; }
+.mf-guide { margin: 2px 0 8px; }
+@keyframes jnPop { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+@keyframes jnPulse { 50% { box-shadow: 0 0 0 8px rgba(198,40,40,.2); } }
+@media (max-width: 340px) { .jn-av.xl { width: 120px; height: 120px; } .jn-yn button { min-height: 80px; font-size: 28px; } .jn-grid, .jn-grid3 { gap: 6px; } .jn-card .jn-av { width: 54px; height: 54px; } }
+@media (prefers-reduced-motion: reduce) { .jn-tree, .jn-me, .jn-mic.on { animation: none; } }
+/* ▶ Play your family tree */
+.ftp-card { display: flex; align-items: center; gap: 12px; margin: 10px 0; padding: 12px 14px; border-radius: 16px; background: linear-gradient(135deg, #1f3a5f, #2f6d5a); color: #fff; box-shadow: 0 4px 14px rgba(31,58,95,.25); }
+.ftp-card-t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.ftp-card-t b { font-size: 17px; } .ftp-card-t small { opacity: .9; line-height: 1.35; }
+.ftp-play-btn { flex: 0 0 auto; width: 60px; height: 60px; border-radius: 50%; border: 0; background: #fff; color: #1f3a5f; font-size: 26px; padding-left: 5px; cursor: pointer; box-shadow: 0 0 0 0 rgba(255,255,255,.6); animation: ftpRing 2.2s infinite; }
+@keyframes ftpRing { 70% { box-shadow: 0 0 0 12px rgba(255,255,255,0); } 100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); } }
+.ftp { position: fixed; inset: 0; z-index: 25; background: radial-gradient(circle at 50% 30%, #23466f, #0f2238 75%); color: #fff; display: flex; flex-direction: column; }
+body.ftp-on .fab { display: none; }
+.ftp-top { display: flex; align-items: center; gap: 8px; padding: 10px 12px; padding-top: max(10px, env(safe-area-inset-top)); }
+.ftp-title { flex: 1 1 auto; font-size: 16px; }
+.ftp-ic { width: 42px; height: 42px; border-radius: 50%; border: 0; background: rgba(255,255,255,.14); color: #fff; font-size: 18px; cursor: pointer; flex: 0 0 auto; }
+.ftp-ic.on { background: #fff; color: #1f3a5f; }
+.ftp-ic.big { width: 52px; height: 52px; font-size: 22px; } .ftp-ic.main { width: 64px; height: 64px; background: #2fbf71; font-size: 26px; }
+.ftp-view { position: relative; flex: 1 1 auto; overflow: hidden; touch-action: none; }
+.ftp-stage { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; transition: transform 1.1s cubic-bezier(.4,.1,.2,1); will-change: transform; }
+.ftp-svg { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; }
+.ftp-l { fill: none; stroke: rgba(255,255,255,.55); stroke-width: 2.5; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.2s ease .35s; }
+.ftp-l.couple { stroke: #ffb3c7; stroke-width: 3; }
+.ftp-l.in { stroke-dashoffset: 0; }
+.ftp-n { position: absolute; width: 96px; margin-left: -48px; margin-top: -48px; display: flex; flex-direction: column; align-items: center; gap: 2px; border: 0; background: none; color: #fff; font: inherit; cursor: pointer; opacity: 0; transform: scale(.4); transition: opacity .5s ease, transform .6s cubic-bezier(.3,1.5,.5,1); pointer-events: none; }
+.ftp-n.in { opacity: 1; transform: none; pointer-events: auto; }
+.ftp-n.in.focus .ftp-av { box-shadow: 0 0 0 4px #ffd54a, 0 6px 18px rgba(0,0,0,.35); }
+.ftp-av { position: relative; width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; overflow: visible; background: #dbeafe; color: #1f3a5f; font-weight: 800; font-size: 26px; box-shadow: 0 4px 12px rgba(0,0,0,.3); transition: box-shadow .4s; }
+.ftp-n.g-f .ftp-av { background: #fde2e7; color: #8a3b5c; }
+.ftp-av img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.ftp-n.me .ftp-av { width: 84px; height: 84px; box-shadow: 0 0 0 4px #2fbf71, 0 6px 18px rgba(0,0,0,.35); }
+.ftp-n.dec .ftp-av img { filter: grayscale(.6); }
+.ftp-n b { font-size: 13px; max-width: 96px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-shadow: 0 1px 3px rgba(0,0,0,.5); }
+.ftp-n small { font-size: 11px; opacity: .8; }
+.ftp-n.ghost .ftp-av { background: rgba(255,255,255,.08); color: #ffd54a; border: 2.5px dashed #ffd54a; box-shadow: none; font-size: 30px; }
+.ftp-n.ghost.in .ftp-av { animation: ftpGhost 1.6s ease-in-out infinite; }
+.ftp-n.ghost.add .ftp-av { color: #9fe3bd; border-color: #9fe3bd; }
+.ftp-n.ghost small { color: #ffd54a; opacity: 1; font-weight: 700; }
+.ftp-n.ghost.add small { color: #9fe3bd; }
+@keyframes ftpGhost { 50% { transform: scale(1.08); } }
+.ftp-dot { position: absolute; top: -3px; right: -3px; min-width: 20px; height: 20px; border-radius: 10px; background: #d93636; color: #fff; font-style: normal; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; border: 2px solid #0f2238; }
+.ftp-cap { min-height: 74px; padding: 8px 16px 4px; text-align: center; font-size: 18px; line-height: 1.35; }
+.ftp-names { font-size: 15px; color: #ffd54a; margin-top: 2px; }
+.ftp-end { font-size: 15px; margin-bottom: 4px; } .ftp-end b { font-size: 22px; color: #2fbf71; } .ftp-end b.miss { color: #ffd54a; }
+.ftp-bar { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 6px 12px calc(12px + env(safe-area-inset-bottom)); flex-wrap: wrap; }
+.ftp-dots { flex-basis: 100%; display: flex; justify-content: center; gap: 5px; }
+.ftp-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.25); } .ftp-dots i.d { background: #2fbf71; } .ftp-dots i.c { background: #ffd54a; }
+@media (prefers-reduced-motion: reduce) { .ftp-stage, .ftp-n, .ftp-l { transition-duration: .01s; } .ftp-play-btn, .ftp-n.ghost.in .ftp-av { animation: none; } }
+.jn-nudge { position: fixed; left: 10px; right: 78px; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 12px); z-index: 20; display: flex; align-items: center; gap: 4px; background: #fff; border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,.22); border: 2px solid var(--ok); transform: translateY(140%); opacity: 0; transition: transform .45s cubic-bezier(.3,1.4,.5,1), opacity .3s; pointer-events: none; }
+.jn-nudge.in { transform: none; opacity: 1; pointer-events: auto; }
+.jn-nudge-go { flex: 1 1 auto; display: flex; align-items: center; gap: 10px; min-width: 0; border: 0; background: none; font: inherit; color: var(--text); padding: 9px 4px 9px 12px; text-align: left; cursor: pointer; }
+.jn-nudge-ico { font-size: 28px; animation: jnWave 1.4s ease-in-out 2; transform-origin: 70% 70%; }
+.jn-nudge-t { display: flex; flex-direction: column; min-width: 0; } .jn-nudge-t b { font-size: 16px; } .jn-nudge-t small { color: var(--muted); }
+.jn-nudge-btn { margin-left: auto; width: 42px; height: 42px; border-radius: 50%; background: var(--ok); display: flex; align-items: center; justify-content: center; font-size: 22px; flex: 0 0 auto; }
+.jn-nudge-x { border: 0; background: none; color: var(--muted); font-size: 16px; padding: 10px; cursor: pointer; }
+@keyframes jnWave { 25% { transform: rotate(18deg); } 75% { transform: rotate(-12deg); } }
+@media (prefers-reduced-motion: reduce) { .jn-nudge { transition: none; } .jn-nudge-ico { animation: none; } }
 </style>
 </head>
 <body>
@@ -987,6 +1125,11 @@ a.btn { text-decoration: none; }
             <h3>📢 Broadcast to everyone</h3>
             <p class="muted small">A message from you to the whole family: a pop-up on every open portal within seconds, and a card on the home screen.</p>
             <button class="btn ok" id="bcOpen" type="button">📢 Write a broadcast</button>
+          </div>
+          <div class="panel">
+            <h3>🧑‍🤝‍🧑 New members: family check</h3>
+            <p class="muted small">When someone picks their name, they are shown photos of their recorded relatives. A ✗ means they said that relative is wrong: check that person, or unlink the phone if they picked the wrong name.</p>
+            <div id="idCheckHost"></div>
           </div>
           <div class="panel">
             <h3>Unlink a lost phone</h3>
@@ -1487,7 +1630,7 @@ a.btn { text-decoration: none; }
     if (!fromCache && !S.loadedOnce) {
       S.loadedOnce = true;
       if (!S.hashDone) handleHash();
-      if ((hashParams().p || location.hash.match(/^#m=/)) && !member()) S.welcomeAfterShare = true; // came from a WhatsApp link: ask who they are once they close it
+      if ((hashParams().p || location.hash.match(/^#m=/)) && !member() && hashParams().me !== '1') S.welcomeAfterShare = true; // came from a WhatsApp link: ask who they are once they close it
       if (!LANG && !hashParams().p && !location.hash.match(/^#m=/)) openLangSheet(true);
       else if (!member() && !hashParams().p && !location.hash.match(/^#m=/) && d.people.length &&
         Date.now() - parseInt(localStorage.getItem(WELCOME_LATER_KEY) || '0', 10) > 864e5) openWelcome();
@@ -1725,7 +1868,7 @@ a.btn { text-decoration: none; }
     $('.sheet-body').scrollTop = 0;
   }
   function closeSheet() {
-    runSheetHook(); show('#sheet', false); $('#sheetContent').innerHTML = ''; mfReplayIfMissed(); if (/^#[pm]=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+    runSheetHook(); show('#sheet', false); $('#sheetContent').innerHTML = ''; mfReplayIfMissed(); if (FTP.open) setTimeout(ftpRefresh, 80); // added someone from ▶ Play: draw them in if (/^#[pm]=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
     if (S.welcomeAfterShare && LANG && !member() && S.data && Date.now() - parseInt(localStorage.getItem(WELCOME_LATER_KEY) || '0', 10) > 864e5) {
       S.welcomeAfterShare = false;
       setTimeout(function () { if ($('#sheet').classList.contains('hidden') && !member()) openWelcome(); }, 350);
@@ -1751,7 +1894,7 @@ a.btn { text-decoration: none; }
     if (p.birth_date) kv.push(['Born', p.birth_date]);
     if (isDeceased(p)) kv.push(['Died', p.death_date || 'Yes (date unknown)']);
     if (p.place) kv.push(['Place', p.place]);
-    if (p.phone) kv.push(['Phone', '<a href="tel:' + esc(p.phone.replace(/[^\d+]/g, '')) + '">' + esc(p.phone) + '</a>', true]);
+    if (p.phone) kv.push(['Phone', '<a href="tel:' + esc(p.phone.replace(/[^\d+]/g, '')) + '">' + esc(p.phone) + '</a>' + (S.me && S.me.isAdmin && p.phone_public !== 'YES' ? ' <span class="tag">🔒 <span>private</span></span>' : ''), true]);
     if (p.email) kv.push(['Email', '<a href="mailto:' + esc(p.email) + '">' + esc(p.email) + '</a>', true]);
     if (p.notes) kv.push(['Notes', p.notes]);
     if (kv.length) html += '<div class="kv">' + kv.map(function (r) { return '<div class="k">' + esc(r[0]) + '</div><div>' + (r[2] ? r[1] : esc(r[1])) + '</div>'; }).join('') + '</div>';
@@ -2071,7 +2214,8 @@ a.btn { text-decoration: none; }
       var id = hp.p;
       if (S.byId[id]) {
         if (S.view !== 'family' || window.innerWidth >= 760) focusTree(id); else { S.mainId = id; renderFamilyNav(); }
-        if (hp.ask && missingOf(S.byId[id]).length) openComplete(id); else openPerson(id);
+        if (hp.me === '1' && !member()) { S.welcomeAfterShare = false; jnFromInvite(id); }
+        else if (hp.ask && missingOf(S.byId[id]).length) openComplete(id); else openPerson(id);
       } else if (S.pendingById && S.pendingById[id]) { closeSheet(); toast('This person is waiting for the admin to approve them.'); }
       else if ($('.sprev')) { closeSheet(); toast('This person is not in the tree (any more).', true); }
     }
@@ -2128,7 +2272,8 @@ a.btn { text-decoration: none; }
       '<button type="button" class="link small hidden" id="phAdjust" style="margin-left:8px">✂️ Adjust crop</button>' +
       '<div class="muted small" id="phInfo">A clear face photo works best. It is resized automatically.</div></div></div>' +
       '<details' + (isEdit && (orig.phone || orig.email || orig.notes || orig.instagram) ? ' open' : '') + '><summary class="small muted">Contact and notes</summary>' +
-      '<div class="grid2"><div><label>Phone</label><input name="phone" type="tel" value="' + v('phone') + '"></div>' +
+      '<div class="grid2"><div><label>Phone</label><input name="phone" type="tel" value="' + v('phone') + '">' +
+        (isEdit && orig.id && (orig.id === meId() || (S.me && S.me.isAdmin)) ? '<label class="jn-share small"><input type="checkbox" name="phone_public"' + (orig.phone_public === 'YES' ? ' checked' : '') + '> <span>' + (orig.id === meId() ? 'Show my number to family members' : 'Show this number to the family (only with their permission)') + '</span></label>' : '<div class="muted small">🔒 <span>Private: only the admin sees it.</span></div>') + '</div>' +
       '<div><label>Email</label><input name="email" type="email" value="' + v('email') + '"></div></div>' +
       '<label>Instagram (optional)</label><input name="instagram" placeholder="@username" autocapitalize="none" autocomplete="off" value="' + v('instagram') + '">' +
       '<label>Notes</label><textarea name="notes">' + v('notes') + '</textarea></details>' +
@@ -2278,6 +2423,8 @@ a.btn { text-decoration: none; }
         instagram: igHandle(form.instagram.value), family_name: form.family_name.value.trim().replace(/\s+/g, ' ')
       };
       if (person.death_date) person.is_living = 'NO';
+      if (form.phone_public) person.phone_public = form.phone_public.checked ? 'YES' : '';
+      if (isEdit && !(S.me && S.me.isAdmin)) ['phone', 'email'].forEach(function (k) { if (!person[k]) delete person[k]; }); // hidden from visitors: an empty box must not erase it
       if (!person.name) { err.textContent = 'Please enter the full name.'; return; }
       if (!g) { err.textContent = 'Please choose male or female.'; return; }
       if (dupState.list.length && !dupState.answered) { err.textContent = 'This name may already be in the tree. Please answer the question above first.'; $('#dupBox').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
@@ -2659,7 +2806,7 @@ a.btn { text-decoration: none; }
         toast(/Unknown action/.test(m) ? 'The details could not be added yet (the Apps Script needs its latest update). Add them later with "Suggest a correction".' : m, true);
       });
     }
-    S.sheetHook = function () { send().then(function () { if (E.opts.onDone) E.opts.onDone(E.res, E.name); }); };
+    S.sheetHook = function () { send().then(function () { if (E.opts.onDone) E.opts.onDone(E.res, E.name, 'closed'); }); };
     function hasAnswers() { return !!E.photo || Object.keys(E.ans).some(function (k) { return E.ans[k] && !(k === 'is_living' && E.ans[k] === 'UNKNOWN'); }); }
     function finish() {
       if (E.needWho && !(E.who && E.who.name && E.who.phone) && hasAnswers() && steps()[E.i] !== 'who') { E.i = steps().indexOf('who'); render('who'); return; }
@@ -2744,8 +2891,9 @@ a.btn { text-decoration: none; }
         h = head(step) + '<div class="qa-q big">' + (E.gender === 'female' ? 'Her Instagram?' : 'His Instagram?') + '</div><p class="muted small">Optional. A small Instagram icon on the card will open the profile.</p>' +
           '<input class="qa-big" id="qaIn" placeholder="@username" autocapitalize="none" autocomplete="off" value="' + esc(E.ans.instagram || '') + '">' + foot;
       } else if (step === 'phone') {
-        h = head(step) + '<div class="qa-q big">' + (E.gender === 'female' ? 'Her phone number?' : 'His phone number?') + '</div><p class="muted small">Optional. Everyone in the family can see it.</p>' +
-          '<input class="qa-big" id="qaIn" type="tel" inputmode="tel" value="' + esc(E.ans.phone || '') + '">' + foot;
+        h = head(step) + '<div class="qa-q big">' + (E.gender === 'female' ? 'Her phone number?' : 'His phone number?') + '</div><p class="muted small">Optional. 🔒 It stays private: only the admin sees it, unless the person agrees to show it.</p>' +
+          '<input class="qa-big" id="qaIn" type="tel" inputmode="tel" value="' + esc(E.ans.phone || '') + '">' +
+          (E.ref && E.ref === meId() ? '<label class="jn-share"><input type="checkbox" id="qaPhPub"' + (E.ans.phone_public === 'YES' ? ' checked' : '') + '> <span>Show my number to family members</span></label>' : '') + foot;
       } else if (step === 'done' && complete) {
         var nxt = nextToComplete(E.ref);
         h = '<div class="qa-final"><div class="qa-big-ico">🙏</div><div class="qa-q big">Thank you!</div>' +
@@ -2794,6 +2942,7 @@ a.btn { text-decoration: none; }
       if (key && (key === 'birth_date' || key === 'death_date') && v && !QA_DATE_RE.test(v)) { $('#qaErr').textContent = 'Write the year (1965) or full date (1965-04-23).'; return; }
       if (key === 'instagram' && v) v = igHandle(v) || v;
       if (key) { if (v) E.ans[key] = v; else delete E.ans[key]; }
+      if (step === 'phone') { var pp = $('#qaPhPub'); if (pp && v) E.ans.phone_public = pp.checked ? 'YES' : ''; else delete E.ans.phone_public; }
       if (advance) next();
     }
     $('#sheetContent').onclick = function (e) {
@@ -2896,9 +3045,26 @@ a.btn { text-decoration: none; }
     var p = S.byId[E.ref];
     return '🌳 I just added ' + E.name + (p && relDesc(p) ? ' (' + relDesc(p) + ')' : '') + ' to ' + BRAND + ', our family tree.\nSee the tree and add your own family (no login needed): ' + siteUrl(p ? p.id : '');
   }
+  /** WhatsApp invites say what the portal is (relatives kept asking "what is this?"), in the sender's language. */
+  var INVITE_TX = {
+    en: ['🌳 {b} — our family tree\nWhat is it? Our whole family in one place: grandparents, uncles, aunts and cousins, with photos. {n} family members are already in it.\n👉 Open the link, find your name (or tap your photo), then add your children, parents and old photos.\n🔒 Only for our family · free · no app, no password · your phone number stays private.\n🔊 It can read aloud in English, Malayalam, Hindi and Kannada.\n{u}',
+      '🌳 {p}, you are in our family tree, {b}!\nOpen the link: you will see your own photo. Tap ✓ if it is you. Then see your parents, brothers, sisters and cousins with photos, and add your children and photos.\n🔒 Free · no app · no password · your phone number stays private · 🔊 it can read aloud for you.\n{u}'],
+    ml: ['🌳 {b} — നമ്മുടെ കുടുംബ വൃക്ഷം\nഇതെന്താണ്? നമ്മുടെ കുടുംബം മുഴുവൻ ഒരിടത്ത്: മുത്തച്ഛൻ, മുത്തശ്ശി, അമ്മാവന്മാർ, അമ്മായിമാർ, കസിൻസ്, ഫോട്ടോകളോടെ. ഇതിനകം {n} കുടുംബാംഗങ്ങൾ ഇതിലുണ്ട്.\n👉 ലിങ്ക് തുറക്കുക, നിങ്ങളുടെ പേര് കണ്ടെത്തുക (അല്ലെങ്കിൽ ഫോട്ടോയിൽ തൊടുക), എന്നിട്ട് മക്കളെയും മാതാപിതാക്കളെയും പഴയ ഫോട്ടോകളും ചേർക്കുക.\n🔒 നമ്മുടെ കുടുംബത്തിന് മാത്രം · സൗജന്യം · ആപ്പ് വേണ്ട, പാസ്‌വേഡ് വേണ്ട · നിങ്ങളുടെ ഫോൺ നമ്പർ സ്വകാര്യമായിരിക്കും.\n🔊 ഇത് മലയാളത്തിൽ ഉറക്കെ വായിച്ചു തരും.\n{u}',
+      '🌳 {p}, നിങ്ങൾ നമ്മുടെ കുടുംബ വൃക്ഷമായ {b}-ൽ ഉണ്ട്!\nലിങ്ക് തുറക്കുക: നിങ്ങളുടെ ഫോട്ടോ കാണാം. അത് നിങ്ങളാണെങ്കിൽ ✓ തൊടുക. പിന്നെ മാതാപിതാക്കൾ, സഹോദരങ്ങൾ, കസിൻസ് എന്നിവരെ ഫോട്ടോകളോടെ കാണാം, നിങ്ങളുടെ മക്കളെയും ഫോട്ടോകളും ചേർക്കാം.\n🔒 സൗജന്യം · ആപ്പ് വേണ്ട · പാസ്‌വേഡ് വേണ്ട · ഫോൺ നമ്പർ സ്വകാര്യം · 🔊 ഇത് ഉറക്കെ വായിച്ചു തരും.\n{u}'],
+    hi: ['🌳 {b} — हमारा पारिवारिक वृक्ष\nयह क्या है? हमारा पूरा परिवार एक जगह: दादा-दादी, चाचा-मामा, चाची-मौसी और भाई-बहन, फ़ोटो के साथ। इसमें पहले से {n} परिवार के सदस्य हैं।\n👉 लिंक खोलें, अपना नाम खोजें (या अपनी फ़ोटो पर टैप करें), फिर अपने बच्चे, माता-पिता और पुरानी फ़ोटो जोड़ें।\n🔒 सिर्फ़ हमारे परिवार के लिए · मुफ़्त · कोई ऐप नहीं, कोई पासवर्ड नहीं · आपका फ़ोन नंबर निजी रहेगा।\n🔊 यह हिंदी में पढ़कर सुना भी सकता है।\n{u}',
+      '🌳 {p}, आप हमारे पारिवारिक वृक्ष {b} में हैं!\nलिंक खोलें: आपको अपनी फ़ोटो दिखेगी। अगर यह आप हैं तो ✓ दबाएँ। फिर अपने माता-पिता, भाई-बहन और रिश्तेदारों को फ़ोटो के साथ देखें, और अपने बच्चे और फ़ोटो जोड़ें।\n🔒 मुफ़्त · कोई ऐप नहीं · कोई पासवर्ड नहीं · फ़ोन नंबर निजी · 🔊 यह पढ़कर सुना भी सकता है।\n{u}'],
+    kn: ['🌳 {b} — ನಮ್ಮ ಕುಟುಂಬ ವೃಕ್ಷ\nಇದೇನು? ನಮ್ಮ ಇಡೀ ಕುಟುಂಬ ಒಂದೇ ಕಡೆ: ಅಜ್ಜ-ಅಜ್ಜಿ, ಚಿಕ್ಕಪ್ಪ, ಅತ್ತೆ ಮತ್ತು ಸೋದರ ಸಂಬಂಧಿಗಳು, ಫೋಟೋಗಳೊಂದಿಗೆ. ಈಗಾಗಲೇ {n} ಕುಟುಂಬ ಸದಸ್ಯರು ಇದರಲ್ಲಿದ್ದಾರೆ.\n👉 ಲಿಂಕ್ ತೆರೆಯಿರಿ, ನಿಮ್ಮ ಹೆಸರನ್ನು ಹುಡುಕಿ (ಅಥವಾ ನಿಮ್ಮ ಫೋಟೋ ಒತ್ತಿ), ನಂತರ ಮಕ್ಕಳು, ತಂದೆ-ತಾಯಿ ಮತ್ತು ಹಳೆಯ ಫೋಟೋಗಳನ್ನು ಸೇರಿಸಿ.\n🔒 ನಮ್ಮ ಕುಟುಂಬಕ್ಕೆ ಮಾತ್ರ · ಉಚಿತ · ಆ್ಯಪ್ ಬೇಡ, ಪಾಸ್‌ವರ್ಡ್ ಬೇಡ · ನಿಮ್ಮ ಫೋನ್ ನಂಬರ್ ಖಾಸಗಿಯಾಗಿರುತ್ತದೆ.\n🔊 ಇದು ಕನ್ನಡದಲ್ಲಿ ಓದಿ ಹೇಳುತ್ತದೆ.\n{u}',
+      '🌳 {p}, ನೀವು ನಮ್ಮ ಕುಟುಂಬ ವೃಕ್ಷ {b} ನಲ್ಲಿ ಇದ್ದೀರಿ!\nಲಿಂಕ್ ತೆರೆಯಿರಿ: ನಿಮ್ಮ ಫೋಟೋ ಕಾಣುತ್ತದೆ. ಅದು ನೀವೇ ಆಗಿದ್ದರೆ ✓ ಒತ್ತಿ. ನಂತರ ತಂದೆ-ತಾಯಿ, ಸಹೋದರ-ಸಹೋದರಿಯರು ಮತ್ತು ಸಂಬಂಧಿಕರನ್ನು ಫೋಟೋಗಳೊಂದಿಗೆ ನೋಡಿ, ನಿಮ್ಮ ಮಕ್ಕಳು ಮತ್ತು ಫೋಟೋಗಳನ್ನು ಸೇರಿಸಿ.\n🔒 ಉಚಿತ · ಆ್ಯಪ್ ಬೇಡ · ಪಾಸ್‌ವರ್ಡ್ ಬೇಡ · ಫೋನ್ ನಂಬರ್ ಖಾಸಗಿ · 🔊 ಇದು ಓದಿ ಹೇಳುತ್ತದೆ.\n{u}']
+  };
+  function inviteFill(t, o) { return t.replace(/\{(\w)\}/g, function (m, k) { return o[k] != null ? o[k] : m; }); }
   function inviteText() {
-    return '🌳 ' + brandName(S.data.familyName) + ' — ' + TAGLINE + '\nOur family tree is online with ' + S.data.people.length + ' family members.\n' +
-      'See where you fit, add your children and parents, and share old photos. It takes a minute and needs no login:\n' + siteUrl('');
+    var n = S.data.people.filter(function (p) { return !isPh(p); }).length;
+    return inviteFill((INVITE_TX[LANG] || INVITE_TX.en)[0], { b: brandName(S.data.familyName), n: n, u: siteUrl('') });
+  }
+  /** A personal invite: the link opens on "Is this you?" with their own photo (#p=ID&me=1). */
+  function personInviteText(id) {
+    var p = S.byId[id];
+    return inviteFill((INVITE_TX[LANG] || INVITE_TX.en)[1], { b: brandName(S.data.familyName), p: p ? firstName(id) : '', u: siteUrl(id) + '&me=1' });
   }
   /** Home card: one missing fact at a time ("Do you know when X was born?") */
   function helpCardHtml() {
@@ -3076,10 +3242,12 @@ a.btn { text-decoration: none; }
     return bits.join(' · ');
   }
   /** Link this phone to person id ("log in"). then(member) runs after. */
-  function claimAs(id, then, code) {
+  function claimAs(id, then, code, check) {
     if (!S.byId[id]) { toast('Your name is waiting for the admin to approve it. You can follow and message after that.', true); return; }
     busy(true, 'Linking…');
-    api('claimMe', { personId: id, code: code || '' }).then(function (r) {
+    if (check != null) claimAs._check = check; // kept for the 6-digit code screen
+    api('claimMe', { personId: id, code: code || '', check: check != null ? check : (claimAs._check || '') }).then(function (r) {
+      claimAs._check = '';
       setMember({ id: id, secret: r.secret }); setMePerson(id, S.byId[id].name);
       if (S.data.members && S.data.members.indexOf(id) === -1) S.data.members.push(id);
       toast('This phone is now linked to ' + S.byId[id].name + '.');
@@ -3122,29 +3290,609 @@ a.btn { text-decoration: none; }
     if (m && S.byId[m.id]) { then(m); return; }
     openWelcome(then, why);
   }
-  /** First visit (and whenever a linked name is needed): "Who are you?" with son of / wife of labels. */
-  function openWelcome(then, why) {
-    var cur = S.byId[mePerson().id] ? mePerson().id : '';
-    openSheet('<h2 style="margin:0 36px 4px 0">' + (why ? 'Who are you?' : '👋 Welcome! Who are you?') + '</h2>' +
-      '<p class="muted small">' + esc(why || 'Type your name and pick yourself from the list. It shows whose son, daughter, wife or husband each person is.') + '</p>' +
-      '<div id="wcHost"></div><div id="wcPick"></div>' +
-      '<div class="qa-alt"><button type="button" class="btn light" data-wc-add>＋ <span>I am not in the list: add me</span></button></div>' +
-      (why ? '' : '<div class="qa-alt"><button type="button" class="link small" data-wc-later>Later, just looking</button></div>'));
-    function showPick(id) {
-      var p = S.byId[id]; if (!p) return;
-      $('#wcPick').innerHTML = '<div class="wcard"><span class="av">' + avatarInner(p) + '</span><div><b class="no-tr">' + esc(p.name) + '</b><div class="small muted no-tr">' + esc([lifeText(p), whoDesc(p)].filter(String).join(' · ')) + '</div></div></div>' +
-        '<button type="button" class="btn ok qa-main" data-wc-yes="' + esc(id) + '">✓ <span>Yes, this is me</span></button>';
-    }
-    personPicker($('#wcHost'), { placeholder: 'Type your name…', includePending: false, value: cur, onChange: function (v) { if (v) showPick(v); else $('#wcPick').innerHTML = ''; } });
-    if (cur) showPick(cur);
-    setTimeout(function () { var i = $('#wcHost input'); if (i) i.focus(); }, 80);
-    $('#sheetContent').onclick = function (e) {
-      var y = e.target.closest('[data-wc-yes]');
-      if (y) { var id = y.getAttribute('data-wc-yes'); claimAs(id, function (m) { toast('Welcome, ' + S.byId[id].name + '!'); if (!then) showMyFamily(id); else if (S.view === 'family') { S.mainId = id; renderFamilyNav(); } if (then) then(m); }); return; }
-      if (e.target.closest('[data-wc-add]')) { addMyself(then); return; }
-      if (e.target.closest('[data-wc-later]')) { localStorage.setItem(WELCOME_LATER_KEY, String(Date.now())); closeSheet(); }
-    };
+  /* ------------------------------ joining: new visitors (Dec 18) ------------------------------
+   * 1. "What is RootMap?" (first time only)   2. Find yourself: type, say (🎤) or tap faces through the family
+   * 3. "Is this you?"   4. Family check with photos: "Is this your father?" ✓ ✗ 🤷   5. Your phone (private)
+   * 6. Link this phone (claimMe)   7. Guide: fill what is missing, one tap at a time, then invite the family.
+   * Made for people who cannot read well: big photos and icons, 🔊 reads every screen aloud, 🎤 to say the name. */
+  var JN_INTRO_KEY = 'ft_intro_v1', JN_VOICE_KEY = 'ft_voice_v1';
+  var JN = { then: null, why: '', id: '', qs: [], qi: 0, ans: [], trail: [], q: '', invite: '', speech: [], filled: {} };
+  var JN_LOCALE = { en: 'en-IN', ml: 'ml-IN', hi: 'hi-IN', kn: 'kn-IN' };
+  function jnHasPhoto(id) { var p = S.byId[id]; return !!p && /^https:\/\//i.test(p.photo_url || ''); }
+  /* ---- voice: read the screen aloud (the phone's own text-to-speech, no cost) ---- */
+  function jnCanSpeak() { return 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function'; }
+  function jnVoiceOn() { return localStorage.getItem(JN_VOICE_KEY) === '1'; }
+  function jnSay(parts) {
+    if (!jnCanSpeak()) return;
+    var lc = JN_LOCALE[LANG] || 'en-IN';
+    var text = [].concat(parts || []).map(function (x) { var t = x && x.raw != null ? x.raw : trText(String(x || '')); t = String(t).trim(); return t && !/[.!?।:]$/.test(t) ? t + '.' : t; }).join(' ')
+      .replace(/[\u2190-\u2BFF\u2600-\u27BF\uFE0F\u200D]|[\uD83C-\uDBFF][\uDC00-\uDFFF]/g, '').replace(/\s+/g, ' ').trim();
+    if (!text) return;
+    var ss = window.speechSynthesis, vs = ss.getVoices() || [];
+    var want = lc.toLowerCase(), pre = want.slice(0, 2);
+    var v = vs.filter(function (x) { return String(x.lang || '').replace('_', '-').toLowerCase() === want; })[0] ||
+      vs.filter(function (x) { return String(x.lang || '').toLowerCase().indexOf(pre) === 0; })[0] || null;
+    if (vs.length && !v && LANG && LANG !== 'en') { if (!jnSay._warned) { jnSay._warned = 1; toast('This phone has no voice for this language. Add it in the phone settings (Text-to-speech).', true); } return; }
+    try {
+      ss.cancel();
+      var u = new SpeechSynthesisUtterance(text); u.lang = lc; if (v) u.voice = v; u.rate = 0.92;
+      ss.speak(u);
+    } catch (e) { /* no voice */ }
   }
+  function jnSpeak(parts, auto) { JN.speech = parts; if (auto && jnVoiceOn()) setTimeout(function () { jnSay(parts); }, 250); }
+  function jnSpk() { return jnCanSpeak() ? '<button type="button" class="jn-spk' + (jnVoiceOn() ? ' on' : '') + '" data-jn-say aria-label="Listen">🔊 <span>Listen</span></button>' : ''; }
+  function jnSpkClick() {
+    var ss = window.speechSynthesis;
+    if (ss && ss.speaking) { ss.cancel(); localStorage.setItem(JN_VOICE_KEY, '0'); $$('.jn-spk').forEach(function (b) { b.classList.remove('on'); }); return; }
+    localStorage.setItem(JN_VOICE_KEY, '1'); $$('.jn-spk').forEach(function (b) { b.classList.add('on'); });
+    jnSay(JN.speech);
+  }
+  /* ---- 🎤 say your name (the phone's speech recognition; names in the tree are mostly in English letters) ---- */
+  function jnCanListen() { return !!(window.SpeechRecognition || window.webkitSpeechRecognition); }
+  function jnListen(onText, btn) {
+    var R = window.SpeechRecognition || window.webkitSpeechRecognition; if (!R) return;
+    var r = new R(); r.lang = 'en-IN'; r.interimResults = false; r.maxAlternatives = 4;
+    if (btn) btn.classList.add('on');
+    r.onresult = function (e) {
+      var alts = []; var res = e.results && e.results[0]; if (res) for (var i = 0; i < res.length; i++) alts.push(res[i].transcript);
+      var best = alts[0] || '', most = -1;
+      alts.forEach(function (a) { var n = jnFind(a).length; if (n > most) { most = n; best = a; } });
+      onText(best);
+    };
+    r.onerror = function (e) { toast(e.error === 'not-allowed' ? 'Allow the microphone to say your name.' : 'Did not hear a name. Try again.', true); };
+    r.onend = function () { if (btn) btn.classList.remove('on'); };
+    try { r.start(); } catch (e) { if (btn) btn.classList.remove('on'); }
+  }
+  /* ---- name search that forgives spelling: Mohammed = Muhammad, Fathima = Fatima ---- */
+  function jnPhon(s) { // vowels -> a, silent h dropped, double letters single: mohammed / muhammad -> mamad
+    s = norm(s).replace(/[^a-z]/g, ''); if (!s) return '';
+    return (s[0] + s.slice(1).replace(/ph/g, 'f').replace(/([a-z])h/g, '$1')).replace(/[aeiouy]+/g, 'a').replace(/(.)\1+/g, '$1');
+  }
+  function jnFind(q) {
+    var toks = norm(q).split(/\s+/).filter(String); if (!toks.length) return [];
+    var ph = toks.map(jnPhon);
+    var out = [];
+    S.data.people.forEach(function (p) {
+      if (isPh(p)) return;
+      var hay = norm(p.name + ' ' + (p.alt_name || '') + ' ' + (p.name_en || '') + ' ' + famOf(p.id));
+      var words = hay.split(/[^a-z0-9\u0900-\u0D7F]+/).filter(String), pw = words.map(jnPhon);
+      var sc = 0, ok = toks.every(function (t, i) {
+        if (hay.indexOf(t) !== -1) { sc += words.some(function (w) { return w.indexOf(t) === 0; }) ? 3 : 2; return true; }
+        if (ph[i].length >= 3 && pw.some(function (w) { return w.indexOf(ph[i]) === 0; })) { sc += 1; return true; }
+        return false;
+      });
+      if (ok) out.push({ id: p.id, sc: sc + (jnHasPhoto(p.id) ? 0.5 : 0) + (isDeceased(p) ? 0 : 0.3) });
+    });
+    return out.sort(function (a, b) { return b.sc - a.sc; }).slice(0, 15).map(function (x) { return x.id; });
+  }
+  /* ---- pieces ---- */
+  function jnAv(id, cls) { var p = S.byId[id]; return '<span class="jn-av ' + (cls || '') + (p.gender === 'female' ? ' g-f' : ' g-m') + '">' + avatarInner(p) + '</span>'; }
+  function jnRow(id, attr, sub) {
+    var p = S.byId[id];
+    return '<button type="button" class="jn-row" ' + attr + '="' + esc(id) + '">' + jnAv(id) +
+      '<span class="jn-rt"><b class="no-tr">' + esc(p.name) + (isDeceased(p) ? ' †' : '') + '</b><small class="no-tr">' + esc(sub != null ? sub : [whoDesc(p), p.place].filter(String).join(' · ')) + '</small></span><span class="jn-go">›</span></button>';
+  }
+  function jnCard(id, attr) {
+    var p = S.byId[id], k = kidsOf(id).length;
+    return '<button type="button" class="jn-card" ' + attr + '="' + esc(id) + '">' + jnAv(id) + '<b class="no-tr">' + esc(p.name) + (isDeceased(p) ? ' †' : '') + '</b>' +
+      (k ? '<small>👶 <span class="no-tr">' + k + '</span></small>' : '<small class="no-tr">' + esc(lifeText(p)) + '</small>') + '</button>';
+  }
+  function jnHead(title, sub) { return '<div class="jn-hd">' + jnSpk() + '</div><h2 class="jn-h">' + title + '</h2>' + (sub ? '<p class="jn-sub">' + sub + '</p>' : ''); }
+  function jnDots(i, n) { var h = ''; for (var k = 0; k < n; k++) h += '<i class="' + (k < i ? 'd' : k === i ? 'c' : '') + '"></i>'; return '<div class="jn-dots">' + h + '</div>'; }
+
+  /** Kept name: every place that needs "who are you?" calls this. why = short reason (follow, chat...): then the intro is skipped. */
+  function openWelcome(then, why) {
+    JN.then = then || null; JN.why = why || ''; JN.q = ''; JN.trail = []; JN.invite = '';
+    if (!why && !localStorage.getItem(JN_INTRO_KEY)) jnIntro(); else jnFindScreen();
+  }
+  /** 1. What is RootMap? (the question relatives ask when they get the link) */
+  function jnIntro() {
+    var n = S.data.people.filter(function (p) { return !isPh(p); }).length;
+    var faces = S.data.people.filter(function (p) { return jnHasPhoto(p.id); }).slice(0, 40).sort(function () { return Math.random() - 0.5; }).slice(0, 7);
+    openSheet('<div class="jn">' + jnHead('') +
+      '<div class="jn-hero"><div class="jn-tree">🌳</div><div class="jn-brand no-tr">' + esc(brandName(S.data.familyName)) + '</div><div class="small muted">' + esc(TAGLINE) + '</div></div>' +
+      (faces.length ? '<div class="jn-faces">' + faces.map(function (p) { return jnAv(p.id, 'sm'); }).join('') + '</div>' : '') +
+      '<p class="jn-count"><b class="no-tr">' + n + '</b> <span>family members are already here</span></p>' +
+      '<div class="jn-why">' +
+        '<div><i>👨‍👩‍👧‍👦</i><span>Our whole family in one place: grandparents, uncles, aunts and cousins, with photos.</span></div>' +
+        '<div><i>🙋</i><span>Find yourself, then add your photo, your children and your parents.</span></div>' +
+        '<div><i>📸</i><span>Share old photos and memories. Chat with relatives.</span></div>' +
+        '<div><i>🔒</i><span>Only for our family. Free. No app, no password.</span></div></div>' +
+      '<button type="button" class="btn ok jn-big" data-jn-start>🙋 <span>Find myself</span></button>' +
+      '<button type="button" class="btn light jn-mid" data-jn-later>👀 <span>Just look around</span></button></div>');
+    jnSpeak(['This is ' + BRAND + ', our family tree.', 'Our whole family in one place: grandparents, uncles, aunts and cousins, with photos.',
+      'Find yourself, then add your photo, your children and your parents.', 'Share old photos and memories. Chat with relatives.',
+      'Only for our family. Free. No app, no password.', 'Tap the green button to find yourself.'], true);
+    jnBind();
+  }
+  /** 2. Find yourself: type or say your name, or tap through the family from the eldest. */
+  function jnFindScreen() {
+    localStorage.setItem(JN_INTRO_KEY, '1');
+    var sug = S.byId[mePerson().id] ? mePerson().id : '';
+    openSheet('<div class="jn">' + jnHead(JN.why ? 'Who are you?' : '👋 Who are you?', JN.why ? esc(JN.why) : '<span>Type or say your name.</span>') +
+      '<div class="jn-search"><input id="jnQ" type="search" autocomplete="off" placeholder="Your name…" value="' + esc(JN.q) + '">' +
+        (jnCanListen() ? '<button type="button" class="jn-mic" data-jn-mic aria-label="Say your name">🎤</button>' : '') + '</div>' +
+      '<div id="jnRes"></div>' +
+      '<div id="jnBrowse"></div>' +
+      '<div class="jn-alt"><button type="button" class="btn light jn-mid" data-jn-add>＋ <span>I am not here: add me</span></button>' +
+        (!JN.why ? '<button type="button" class="link small" data-jn-intro>ℹ️ <span>What is RootMap?</span></button> · <button type="button" class="link small" data-jn-later>Later, just looking</button>' : '') + '</div></div>');
+    var inp = $('#jnQ');
+    var paint = function () {
+      JN.q = inp.value;
+      var ids = jnFind(inp.value);
+      $('#jnRes').innerHTML = inp.value.trim()
+        ? (ids.length ? ids.map(function (id) { return jnRow(id, 'data-jn-pick'); }).join('') : '<p class="small muted jn-none">No one with that name yet. Try another spelling, find yourself through the family below, or add yourself.</p>')
+        : (sug ? '<div class="jn-lbl">Is this you?</div>' + jnRow(sug, 'data-jn-pick') : '');
+    };
+    inp.addEventListener('input', debounce(paint, 120));
+    paint(); jnBrowse();
+    jnSpeak(['Who are you?', 'Type or say your name. Tap the microphone and say your name.', 'Or tap the photos below to find yourself through your family.'], true);
+    jnBind();
+  }
+  /** The family from the eldest down, as photo cards: tap a person to see their children; "This is me" on the person. */
+  function jnRoots() {
+    var memo = {}, cnt = function (id) { if (memo[id] != null) return memo[id]; memo[id] = 0; var n = 0; kidsOf(id).forEach(function (c) { n += 1 + cnt(c); }); return (memo[id] = n); };
+    var realPar = function (p) { return (S.byId[p.father_id] && !isPh(S.byId[p.father_id])) || S.byId[p.mother_id]; };
+    var roots = S.data.people.filter(function (p) { return !isPh(p) && !realPar(p) && (kidsOf(p.id).length || isPh(S.byId[p.father_id])); });
+    var isRoot = {}; roots.forEach(function (p) { isRoot[p.id] = 1; });
+    roots = roots.filter(function (p) { // a couple shows once (under the husband); someone who married in is found through their spouse
+      return !(S.unionsOf[p.id] || []).some(function (u) { return S.byId[u.spouseId] && !isPh(S.byId[u.spouseId]) && (p.gender === 'female' || !isRoot[u.spouseId]); });
+    });
+    return roots.sort(function (a, b) { return cnt(b.id) - cnt(a.id); }).slice(0, 12).map(function (p) { return p.id; });
+  }
+  function jnBrowse() {
+    var host = $('#jnBrowse'); if (!host) return;
+    var at = JN.trail[JN.trail.length - 1];
+    if (!at || !S.byId[at]) {
+      var roots = jnRoots(); if (!roots.length) { host.innerHTML = ''; return; }
+      host.innerHTML = '<div class="jn-lbl">👇 <span>Or find yourself through your family. Tap the eldest you know:</span></div><div class="jn-grid">' + roots.map(function (id) { return jnCard(id, 'data-jn-down'); }).join('') + '</div>';
+      return;
+    }
+    var sps = (S.unionsOf[at] || []).map(function (u) { return u.spouseId; }).filter(function (x) { return S.byId[x] && !isPh(S.byId[x]); });
+    var me = function (id) { return '<div class="jn-meopt">' + jnAv(id, 'md') + '<b class="no-tr">' + esc(S.byId[id].name) + '</b><button type="button" class="btn ok" data-jn-pick="' + esc(id) + '">🙋 <span>This is me</span></button></div>'; };
+    var kids = kidsOf(at);
+    host.innerHTML = '<div class="jn-bhd"><button type="button" class="btn light small" data-jn-up>‹ <span>Back</span></button></div>' +
+      '<div class="jn-couple">' + (isPh(S.byId[at]) ? '' : me(at)) + sps.map(me).join('') + '</div>' +
+      (kids.length ? '<div class="jn-lbl">👶 <span>Their children. Tap to go down:</span></div><div class="jn-grid">' + kids.map(function (id) { return jnCard(id, 'data-jn-down'); }).join('') + '</div>'
+        : '<p class="small muted">No children recorded.</p>');
+  }
+  /** 3. "Is this you?" (also the first screen of a personal invite link) */
+  function jnConfirm(id) {
+    var p = S.byId[id]; if (!p) { jnFindScreen(); return; }
+    JN.id = id;
+    var inv = JN.invite === id;
+    openSheet('<div class="jn">' + jnHead(inv ? '👋 <span>Hello!</span> <span>Is this you?</span>' : '<span>Is this you?</span>') +
+      '<div class="jn-me">' + jnAv(id, 'xl') + '<b class="no-tr">' + esc(p.name) + '</b><small class="no-tr">' + esc([lifeText(p), whoDesc(p), p.place].filter(String).join(' · ')) + '</small>' +
+        (hasJoined(id) ? '<small class="jn-joined">📱 <span>This name is already linked to a phone.</span></small>' : '') + '</div>' +
+      '<div class="jn-yn"><button type="button" class="jn-yes" data-jn-me="yes">✓<span>Yes, this is me</span></button><button type="button" class="jn-no" data-jn-me="no">✗<span>No</span></button></div>' +
+      (inv ? '<div class="jn-inv">🌳 <span>Your family has added you to RootMap, our family tree. See everyone in the family with photos, and add your own family.</span> <button type="button" class="link" data-jn-intro>More</button></div>' : '') + '</div>');
+    jnSpeak(inv ? ['Hello!', 'Your family has added you to RootMap, our family tree.', { raw: p.name }, 'Is this you?', 'Tap the green tick for yes, or the red cross for no.']
+      : [{ raw: p.name }, 'Is this you?', 'Tap the green tick for yes, or the red cross for no.'], true);
+    jnBind();
+  }
+  /** 4. Family check: up to 3 of their recorded close relatives, photos first. */
+  function jnQuestions(id) {
+    var p = S.byId[id], out = [];
+    var role = function (ids, m, f, u) {
+      var c = ids.filter(function (x) { return S.byId[x] && !isPh(S.byId[x]); });
+      if (!c.length) return;
+      c.sort(function (a, b) { return (jnHasPhoto(b) ? 1 : 0) - (jnHasPhoto(a) ? 1 : 0); });
+      var g = S.byId[c[0]].gender; out.push({ id: c[0], rel: g === 'female' ? f : g === 'male' ? m : u });
+    };
+    var sib = siblingsOf(p);
+    role([p.father_id], 'father', 'father', 'father'); role([p.mother_id], 'mother', 'mother', 'mother');
+    role((S.unionsOf[id] || []).map(function (u) { return u.spouseId; }), 'husband', 'wife', 'husband or wife');
+    role(sib.full.concat(sib.half.map(function (h) { return h.id; })), 'brother', 'sister', 'brother or sister');
+    role(kidsOf(id), 'son', 'daughter', 'child');
+    out.forEach(function (q, i) { q.o = i; });
+    out.sort(function (a, b) { return ((jnHasPhoto(b.id) ? 1 : 0) - (jnHasPhoto(a.id) ? 1 : 0)) || a.o - b.o; });
+    return out.slice(0, 3);
+  }
+  function jnCheck() {
+    var q = JN.qs[JN.qi], p = S.byId[q.id], key = 'Is this your ' + q.rel + '?';
+    openSheet('<div class="jn">' + jnHead('') + jnDots(JN.qi, JN.qs.length) +
+      '<div class="jn-me">' + jnAv(q.id, 'xl') + '<b class="no-tr">' + esc(p.name) + (isDeceased(p) ? ' †' : '') + '</b>' +
+        (isDeceased(p) ? '<small>🕯️ <span>Passed away</span></small>' : '') + '</div>' +
+      '<h2 class="jn-h jn-q">' + esc(key) + '</h2>' +
+      '<div class="jn-yn three"><button type="button" class="jn-yes" data-jn-a="y">✓<span>Yes</span></button><button type="button" class="jn-no" data-jn-a="n">✗<span>No</span></button><button type="button" class="jn-ns" data-jn-a="s">🤷<span>Not sure</span></button></div>' +
+      '<div class="jn-alt"><button type="button" class="link small" data-jn-skipall>Skip these questions</button></div></div>');
+    jnSpeak([{ raw: p.name }, key], true);
+    jnBind();
+  }
+  function jnWrong() {
+    var q = JN.qs[JN.qi], me = S.byId[JN.id];
+    openSheet('<div class="jn">' + jnHead('🤔 <span>Did you choose the right name?</span>') +
+      '<div class="jn-me">' + jnAv(JN.id, 'lg') + '<b class="no-tr">' + esc(me.name) + '</b><small class="no-tr">' + esc(whoDesc(me)) + '</small></div>' +
+      '<div class="jn-grid2">' +
+        '<button type="button" class="jn-tile" data-jn-again><i>🔄</i><span>No, choose again</span></button>' +
+        '<button type="button" class="jn-tile ok" data-jn-sure><i>✓</i><span>Yes, this is me. The relative is wrong.</span></button></div>' +
+      '<p class="small muted center">We will tell the admin, who will check it.</p></div>');
+    jnSpeak(['Did you choose the right name?', { raw: me.name }, 'Tap the arrows to choose again.', 'Tap the tick if this is you and the relative is wrong.'], true);
+    jnBind();
+    void q;
+  }
+  function jnNextQ() { JN.qi++; if (JN.qi < JN.qs.length) jnCheck(); else jnPhone(); }
+  function jnCheckText() {
+    var mark = { y: '✓', n: '✗', s: '?' };
+    return JN.ans.map(function (a) { return a.rel.charAt(0).toUpperCase() + a.rel.slice(1) + ' ' + mark[a.a] + ' ' + (S.byId[a.id] ? S.byId[a.id].name : a.id); }).join(' · ');
+  }
+  /** 5. Your phone: private unless you say so. Also used for every later change, so it is asked only once. */
+  function jnPhone() {
+    var me = S.byId[JN.id], sub = savedSubmitter();
+    if (S.me && S.me.isAdmin) { jnLink(); return; }
+    openSheet('<div class="jn">' + jnHead('📞 <span>Your phone number</span>') +
+      '<div class="jn-lock">🔒 <span>Your number will not be shown or shared with anyone without your permission. Only the family admin can see it, to call you if something needs checking.</span></div>' +
+      '<input id="jnPh" class="qa-big jn-phin" type="tel" inputmode="tel" autocomplete="tel" placeholder="Phone number" value="' + esc(sub.phone || '') + '">' +
+      '<label class="jn-share"><input type="checkbox" id="jnPhPub"> <span>Show my number to family members</span></label>' +
+      '<div id="jnPhErr" class="error small"></div>' +
+      '<button type="button" class="btn ok jn-big" data-jn-phone>✓ <span>Next</span></button>' +
+      '<div class="jn-alt"><button type="button" class="link small" data-jn-phskip>Skip</button></div></div>');
+    jnSpeak(['Your phone number', 'Your number will not be shown or shared with anyone without your permission. Only the family admin can see it, to call you if something needs checking.'], true);
+    void me;
+    jnBind();
+  }
+  /** 6. Link this phone to the name, then the guide. */
+  function jnLink() {
+    var id = JN.id, then = JN.then, chk = jnCheckText();
+    claimAs(id, function (m) {
+      toast('Welcome, ' + S.byId[id].name + '!');
+      var ph = JN.phone; JN.phone = null;
+      if (ph && ph.phone) {
+        var person = { phone: ph.phone, phone_public: ph.pub ? 'YES' : '' };
+        queueSave('submitRequest', { request: { type: 'edit_person', target_id: id, person: person, submitter: { name: S.byId[id].name, phone: ph.phone, relation: 'self' } } },
+          { label: 'Phone of ' + S.byId[id].name, opt: { t: 'edit', admin: !!(S.me && S.me.isAdmin), id: id, person: person } });
+        var ms = lsJson(MFSENT_KEY, {}); delete ms[id]; lsSet(MFSENT_KEY, ms); // a phone number alone is not "details sent" for the family cards
+      }
+      if (then) { if (S.view === 'family') { S.mainId = id; renderFamilyNav(); } then(m); return; }
+      showMyFamily(id);
+      setTimeout(jnGuide, 600);
+    }, '', chk);
+  }
+  /** 7. Guide: what is missing about you and your closest family, photo first. Tapping a row asks one thing at a time. */
+  var JN_MISS_ICO = { living: '🙂', birth: '🎂', photo: '📷', place: '📍', family: '🏠' };
+  function jnGuide() {
+    var me = meId(); if (!me) { openWelcome(); return; }
+    var p = S.byId[me], rows = [], seen = {};
+    var row = function (id, rel) {
+      if (seen[id]) return; seen[id] = 1;
+      var q = S.byId[id], ph = isPh(q), n = mfMissing(id), done = JN.filled[id], wait = !done && n && mfSent()[id];
+      var c = ph ? { miss: [] } : completeness(q);
+      var icons = ph ? '✎' : c.miss.map(function (k) { return JN_MISS_ICO[k]; }).join(' ') + (c.noFather ? ' 👨' : '') + (c.noMother ? ' 👩' : '');
+      rows.push('<button type="button" class="jn-row' + (done ? ' done' : '') + '" data-jn-fill="' + esc(id) + '">' + jnAv(id) +
+        '<span class="jn-rt"><b class="no-tr">' + esc(ph ? trText('Name?') : q.name) + '</b><small><span>' + esc(trText(rel)) + '</span> <span class="jn-ico">' + icons + '</span></small></span>' +
+        (done ? '<span class="jn-badge ok">✓</span>' : wait ? '<span class="jn-badge wait" title="Sent, waiting for approval">⏳</span>' : n ? '<span class="jn-badge">' + n + '</span>' : '<span class="jn-badge ok">✓</span>') + '</button>');
+    };
+    if (mfMissing(me)) row(me, 'You');
+    connectedOf(me).filter(function (x) { return x.tier === 1 && mfMissing(x.id); })
+      .sort(function (a, b) { return (jnHasPhoto(a.id) ? 1 : 0) - (jnHasPhoto(b.id) ? 1 : 0); }).slice(0, 7).forEach(function (x) { row(x.id, x.rel); });
+    var add = function (act, ico, label) { return '<button type="button" class="jn-tile" data-jn-addrel="' + act + '"><i>' + ico + '</i><span>' + label + '</span></button>'; };
+    var adds = [];
+    if (!S.byId[p.father_id]) adds.push(add('father', '👨', 'Father'));
+    if (!S.byId[p.mother_id]) adds.push(add('mother', '👩', 'Mother'));
+    if (!(S.unionsOf[me] || []).length) adds.push(add('spouse', '💍', p.gender === 'female' ? 'Husband' : 'Wife'));
+    adds.push(add('child', '👶', 'Child'));
+    adds.push(add('sibling', '🧑', 'Brother / Sister'));
+    var invitable = connectedOf(me).filter(function (x) { var q = S.byId[x.id]; return x.tier <= 2 && !isPh(q) && !isDeceased(q) && !hasJoined(x.id); });
+    openSheet('<div class="jn">' + jnHead('🎉 <span>Welcome,</span> <span class="no-tr">' + esc(firstName(me)) + '</span>!', '<span>Let us complete your family. Tap a picture to add what is missing.</span>') +
+      (rows.length ? '<div class="jn-rows">' + rows.join('') + '</div>' : '<div class="okbox">🎉 <span>Everyone close to you is complete!</span></div>') +
+      '<div class="jn-lbl">＋ <span>Add someone who is missing</span></div><div class="jn-grid3">' + adds.join('') + '</div>' +
+      (invitable.length ? '<button type="button" class="btn light jn-mid wa" data-jn-invite>📲 <span>Invite your family on WhatsApp</span></button>' : '') +
+      '<button type="button" class="btn light jn-mid" data-jn-play>▶ <span>Play your family tree</span></button>' +
+      '<button type="button" class="btn ok jn-big" data-jn-done>✓ <span>Done, show my family</span></button></div>');
+    jnSpeak(['Welcome', { raw: firstName(me) }, 'Let us complete your family. Tap a picture to add what is missing.', 'Or tap a plus to add someone who is missing.'], true);
+    jnBind();
+  }
+  /** One person's missing details as one-question cards (photo first), then back to the guide. */
+  function jnFill(id) {
+    var p = S.byId[id]; if (!p) return;
+    if (isPh(p)) { namePlaceholder(p); return; }
+    var c = completeness(p), miss = missingOf(p);
+    if (!miss.length) { if (c.noFather) addParent(p, 'male'); else if (c.noMother) addParent(p, 'female'); else jnGuide(); return; }
+    miss = miss.filter(function (k) { return k === 'photo'; }).concat(miss.filter(function (k) { return k !== 'photo'; }));
+    var admin = !!(S.me && S.me.isAdmin), who = qaWho(), meP = S.byId[meId()];
+    if (!who.name && meP) who.name = meP.name;
+    openSheet('<div></div>');
+    openEnrich({ mode: 'complete', ref: id, pending: false, name: p.name, gender: p.gender, kind: 'complete', only: miss,
+      needWho: !admin && !(who.name && who.phone), who: { name: who.name, phone: who.phone, relation: '' },
+      opts: { onDone: function (res, name, closed) { JN.filled[id] = 1; if (!closed) setTimeout(jnGuide, 60); } } });
+  }
+  /** WhatsApp invite for one relative: the link opens straight on "Is this you?" with their photo. */
+  function jnInviteSheet() {
+    var me = meId(); if (!me) return;
+    var list = connectedOf(me).filter(function (x) { var q = S.byId[x.id]; return x.tier <= 2 && !isPh(q) && !isDeceased(q) && !hasJoined(x.id); });
+    openSheet('<div class="jn">' + jnHead('📲 <span>Invite your family</span>', '<span>Tap a person. WhatsApp opens with a message for them. The link opens on their own photo, so they only need to tap ✓.</span>') +
+      '<div class="jn-rows">' + list.map(function (x) { return jnRow(x.id, 'data-jn-inv', trText(x.rel)); }).join('') + '</div>' +
+      '<button type="button" class="btn light jn-mid wa" data-jn-invall>📲 <span>Send one message to the family group</span></button>' +
+      '<div class="jn-alt"><button type="button" class="link small" data-jn-guide>‹ <span>Back</span></button></div></div>');
+    jnSpeak(['Invite your family', 'Tap a person. WhatsApp opens with a message for them.'], true);
+    jnBind();
+  }
+  function jnBind() {
+    $('#sheetContent').onclick = function (e) {
+      var t = e.target;
+      if (t.closest('[data-jn-say]')) { jnSpkClick(); return; }
+      if (t.closest('[data-jn-later]')) { localStorage.setItem(WELCOME_LATER_KEY, String(Date.now())); localStorage.setItem(JN_INTRO_KEY, '1'); if (window.speechSynthesis) speechSynthesis.cancel(); closeSheet(); return; }
+      if (t.closest('[data-jn-start]')) { jnFindScreen(); return; }
+      if (t.closest('[data-jn-intro]')) { jnIntro(); return; }
+      if (t.closest('[data-jn-mic]')) { var mb = t.closest('[data-jn-mic]'); jnListen(function (txt) { var i = $('#jnQ'); if (!i) return; i.value = txt; i.dispatchEvent(new Event('input')); }, mb); return; }
+      if (t.closest('[data-jn-add]')) { addMyself(JN.then); return; }
+      var dn = t.closest('[data-jn-down]'); if (dn) { JN.trail.push(dn.getAttribute('data-jn-down')); jnBrowse(); var b = $('#jnBrowse'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'start' }); jnSpeak(['Is one of these you? Tap This is me. Or tap a child to go down the family.'], true); return; }
+      if (t.closest('[data-jn-up]')) { JN.trail.pop(); jnBrowse(); return; }
+      var pk = t.closest('[data-jn-pick]'); if (pk) { jnConfirm(pk.getAttribute('data-jn-pick')); return; }
+      var me = t.closest('[data-jn-me]');
+      if (me) {
+        if (me.getAttribute('data-jn-me') === 'no') { JN.invite = ''; jnFindScreen(); return; }
+        JN.qs = jnQuestions(JN.id); JN.qi = 0; JN.ans = [];
+        if (JN.qs.length) jnCheck(); else jnPhone();
+        return;
+      }
+      var an = t.closest('[data-jn-a]');
+      if (an) {
+        var a = an.getAttribute('data-jn-a'), q = JN.qs[JN.qi];
+        JN.ans = JN.ans.filter(function (x) { return x.id !== q.id; }); JN.ans.push({ id: q.id, rel: q.rel, a: a });
+        if (a === 'n') jnWrong(); else jnNextQ();
+        return;
+      }
+      if (t.closest('[data-jn-again]')) { JN.ans = []; JN.invite = ''; jnFindScreen(); return; }
+      if (t.closest('[data-jn-sure]')) { jnNextQ(); return; }
+      if (t.closest('[data-jn-skipall]')) { jnPhone(); return; }
+      if (t.closest('[data-jn-phone]') || t.closest('[data-jn-phskip]')) {
+        var skip = !!t.closest('[data-jn-phskip]'), v = skip ? '' : ($('#jnPh').value || '').trim();
+        if (!skip && v.replace(/\D/g, '').length < 7) { $('#jnPhErr').textContent = trText('Please type the full phone number, or tap Skip.'); return; }
+        JN.phone = v ? { phone: v, pub: !!($('#jnPhPub') && $('#jnPhPub').checked) } : null;
+        if (v) localStorage.setItem(SUBMITTER_KEY, JSON.stringify({ name: S.byId[JN.id].name, phone: v }));
+        jnLink(); return;
+      }
+      var fl = t.closest('[data-jn-fill]'); if (fl) { jnFill(fl.getAttribute('data-jn-fill')); return; }
+      var ar = t.closest('[data-jn-addrel]'); if (ar) { var mp = S.byId[meId()]; if (mp) mfAct(ar.getAttribute('data-jn-addrel'), mp); return; }
+      if (t.closest('[data-jn-invite]')) { jnInviteSheet(); return; }
+      var iv = t.closest('[data-jn-inv]'); if (iv) { waShare(personInviteText(iv.getAttribute('data-jn-inv'))); return; }
+      if (t.closest('[data-jn-invall]')) { waShare(inviteText()); return; }
+      if (t.closest('[data-jn-guide]')) { jnGuide(); return; }
+      if (t.closest('[data-jn-play]')) { if (window.speechSynthesis) speechSynthesis.cancel(); closeSheet(); openFamilyPlayer(); return; }
+      if (t.closest('[data-jn-done]')) { if (window.speechSynthesis) speechSynthesis.cancel(); closeSheet(); var m2 = meId(); if (m2) showMyFamily(m2); }
+    };
+    var ph = $('#jnPh'); if (ph) ph.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); var b = $('[data-jn-phone]'); if (b) b.click(); } };
+  }
+  /** Opened from a personal invite link (#p=ID&me=1): straight to "Is this you?" with their photo. */
+  function jnFromInvite(id) {
+    JN.then = null; JN.why = ''; JN.q = ''; JN.trail = []; JN.invite = id;
+    localStorage.setItem(JN_INTRO_KEY, '1');
+    jnConfirm(id);
+  }
+
+  /* ------------------------------ ▶ Play your family tree (Dec 18) ------------------------------
+   * A short animated story of how you are connected: you, then parents, grandparents, uncles and aunts, husband / wife,
+   * brothers and sisters, children, grandchildren. Lines draw slowly, the camera follows, 🔊 reads each step.
+   * Missing people show as dashed "?" cards with ＋: tap to add them. Tap anyone to see / fill what is missing.
+   * Plain DOM + one SVG, only CSS transforms are animated (fast on phones). */
+  var FTP = { open: false, me: '', nodes: {}, links: [], steps: [], i: 0, playing: false, timer: 0, token: 0 };
+  var FTP_W = 112, FTP_H = 158;
+  function ftpPlayCardHtml() {
+    var me = meId();
+    return '<div class="ftp-card"><div class="ftp-card-t"><b>▶ <span>Play your family tree</span></b>' +
+      '<small>' + (me ? '<span>Watch how your family is connected, one by one. Missing people show with a ＋.</span>' : '<span>Find your name first, then watch your family appear, one by one.</span>') + '</small></div>' +
+      '<button type="button" class="ftp-play-btn" data-ftp-play aria-label="Play your family tree">▶</button></div>';
+  }
+  /** Build the picture: nodes {key, id|null, x, y, label, act} and links, plus the story steps. */
+  function ftpBuild(me) {
+    var N = {}, L = [], steps = [];
+    var p = S.byId[me];
+    var node = function (key, id, x, y, label, miss) { N[key] = { key: key, id: id || '', x: x, y: y, label: label, miss: miss || null }; return key; };
+    var real = function (id) { return id && S.byId[id] && !isPh(S.byId[id]) ? id : ''; };
+    var link = function (a, b, kind) { if (N[a] && N[b]) L.push({ a: a, b: b, kind: kind }); };
+    var nameList = function (keys) { return keys.map(function (k) { return N[k] && N[k].id ? firstName(N[k].id) : ''; }).filter(String); };
+    // you
+    node('me', me, 0, 0, 'You');
+    steps.push({ show: ['me'], say: ['This is you.'], names: [p.name] });
+    // parents
+    var fa = real(p.father_id), mo = real(p.mother_id), phF = isPh(S.byId[p.father_id]);
+    node('fa', fa || (phF ? p.father_id : ''), -0.6, -1, 'Father', fa ? null : { act: phF ? 'phname' : 'father', of: me });
+    node('mo', mo, 0.6, -1, 'Mother', mo ? null : { act: 'mother', of: me });
+    link('fa', 'mo', 'couple'); link('fa', 'me', 'child'); link('mo', 'me', 'child');
+    var ps = []; if (fa) ps.push('fa'); if (mo) ps.push('mo');
+    steps.push({ show: ['fa', 'mo'], say: fa && mo ? ['Your father and mother.'] : fa ? ['Your father.', 'Your mother is missing. Do you know her? Tap the plus.'] : mo ? ['Your mother.', 'Your father is missing. Do you know him? Tap the plus.'] : ['Your father and mother are missing. Do you know them? Tap the plus.'], names: nameList(['fa', 'mo']) });
+    // grandparents (only above parents who are in the tree)
+    var gp = [];
+    [['fa', fa, -1], ['mo', mo, 1]].forEach(function (x) {
+      var k = x[0], pid = x[1], side = x[2]; if (!pid) return;
+      var pp = S.byId[pid], gf = real(pp.father_id), gm = real(pp.mother_id);
+      var cx = side * 1.5;
+      node(k + 'f', gf, cx - 0.55, -2, 'Grandfather', gf ? null : { act: 'father', of: pid });
+      node(k + 'm', gm, cx + 0.55, -2, 'Grandmother', gm ? null : { act: 'mother', of: pid });
+      link(k + 'f', k + 'm', 'couple'); link(k + 'f', k, 'child'); link(k + 'm', k, 'child');
+      gp.push(k + 'f', k + 'm');
+    });
+    if (gp.length) steps.push({ show: gp, say: ['Your grandparents.'], names: nameList(gp) });
+    // uncles and aunts (parents' brothers and sisters), outside the parents
+    var ua = [];
+    [['fa', fa, -1], ['mo', mo, 1]].forEach(function (x) {
+      var k = x[0], pid = x[1], side = x[2]; if (!pid) return;
+      var sb = siblingsOf(S.byId[pid]), ids = sb.full.concat(sb.half.map(function (h) { return h.id; })).filter(function (s) { return real(s); }).slice(0, 6);
+      ids.forEach(function (sid, i) {
+        var key = 'ua_' + sid; node(key, sid, side * (1.65 + i * 1.02), -1, relWord(sid, 'Uncle', 'Aunt'));
+        var par = N[k + 'f'] && N[k + 'f'].id ? k + 'f' : N[k + 'm'] && N[k + 'm'].id ? k + 'm' : '';
+        if (par) link(par, key, 'child');
+        ua.push(key);
+      });
+    });
+    if (ua.length) steps.push({ show: ua, say: ['Your uncles and aunts.'], names: nameList(ua) });
+    // husband / wife, on the right
+    var sps = (S.unionsOf[me] || []).map(function (u) { return u.spouseId; }).filter(real);
+    var spk = sps.map(function (s, i) { var k = 'sp_' + s; node(k, s, 1.05 + i * 1.05, 0, relWord(s, 'Husband', 'Wife')); link('me', k, 'couple'); return k; });
+    if (spk.length) steps.push({ show: spk, say: [spk.length > 1 ? 'Your marriages.' : p.gender === 'female' ? 'Your husband.' : 'Your wife.'], names: nameList(spk) });
+    // brothers and sisters, on the left
+    var sb = siblingsOf(p), sibs = sb.full.concat(sb.half.map(function (h) { return h.id; })).filter(real).slice(0, 10);
+    var sk = sibs.map(function (s, i) {
+      var k = 'sb_' + s; node(k, s, -1.05 - i * 1.02, 0, relWord(s, 'Brother', 'Sister'));
+      var q = S.byId[s];
+      if (fa && q.father_id === fa) link('fa', k, 'child'); if (mo && q.mother_id === mo) link('mo', k, 'child');
+      return k;
+    });
+    node('sb_add', '', -1.05 - sk.length * 1.02, 0, 'Brother / Sister', { act: 'sibling', of: me, add: true });
+    steps.push({ show: sk.concat('sb_add'), say: sk.length ? ['Your brothers and sisters.'] : ['No brothers or sisters yet. Tap the plus to add them.'], names: nameList(sk) });
+    // children (under you and their other parent), then grandchildren
+    var kids = kidsOf(me).slice(0, 12), ck = [];
+    var x0 = (spk.length ? 0.5 : 0) - (kids.length) * 1.02 / 2;
+    kids.forEach(function (c, i) {
+      var k = 'ch_' + c; node(k, c, x0 + i * 1.02, 1, relWord(c, 'Son', 'Daughter'));
+      link('me', k, 'child');
+      var q = S.byId[c], other = q.father_id === me ? q.mother_id : q.father_id;
+      if (N['sp_' + other]) link('sp_' + other, k, 'child');
+      ck.push(k);
+    });
+    node('ch_add', '', x0 + kids.length * 1.02, 1, 'Child', { act: 'child', of: me, add: true });
+    steps.push({ show: ck.concat('ch_add'), say: ck.length ? ['Your children.'] : ['No children yet. Tap the plus to add them.'], names: nameList(ck) });
+    var gk = [], gi = 0, gcount = 0;
+    kids.forEach(function (c) { gcount += kidsOf(c).length; });
+    var gx0 = 0.25 - Math.min(gcount, 16) * 1.02 / 2;
+    kids.forEach(function (c) {
+      kidsOf(c).forEach(function (g) {
+        if (gi >= 16) return;
+        var k = 'gc_' + g; node(k, g, gx0 + gi * 1.02, 2, relWord(g, 'Grandson', 'Granddaughter')); link('ch_' + c, k, 'child'); gk.push(k); gi++;
+      });
+    });
+    if (gk.length) steps.push({ show: gk, say: ['Your grandchildren.'], names: nameList(gk) });
+    // the end: everyone, and what is missing
+    var all = Object.keys(N), people = all.filter(function (k) { return N[k].id; }).length - 1;
+    var holes = all.filter(function (k) { return N[k].miss && !N[k].miss.add; }).length;
+    steps.push({ show: [], all: true, end: true, say: holes ? ['This is your family.', 'Some people are missing. Tap a question mark to add them.'] : ['This is your family.', 'Tap anyone to see more, or add someone with a plus.'], names: [], count: people, holes: holes });
+    return { nodes: N, links: L, steps: steps };
+  }
+  function ftpNodeHtml(n) {
+    var p = n.id ? S.byId[n.id] : null, ph = p && isPh(p);
+    if (!p || ph) {
+      return '<button type="button" class="ftp-n ghost' + (n.miss && n.miss.add ? ' add' : '') + '" data-ftp-k="' + esc(n.key) + '" style="left:' + (n.x * FTP_W) + 'px;top:' + (n.y * FTP_H) + 'px">' +
+        '<span class="ftp-av">' + (n.miss && n.miss.add ? '＋' : '?') + '</span><b>' + esc(trText(n.label)) + '</b><small>' + (n.miss && n.miss.add ? '＋ ' + esc(trText('Add')) : esc(trText(ph ? 'Name?' : 'Missing'))) + '</small></button>';
+    }
+    var miss = mfMissing(n.id);
+    return '<button type="button" class="ftp-n' + (n.key === 'me' ? ' me' : '') + (p.gender === 'female' ? ' g-f' : ' g-m') + (isDeceased(p) ? ' dec' : '') + '" data-ftp-k="' + esc(n.key) + '" style="left:' + (n.x * FTP_W) + 'px;top:' + (n.y * FTP_H) + 'px">' +
+      '<span class="ftp-av">' + avatarInner(p) + (miss ? '<i class="ftp-dot">' + miss + '</i>' : '') + '</span><b class="no-tr">' + esc(firstName(n.id)) + (isDeceased(p) ? ' †' : '') + '</b><small>' + esc(trText(n.label)) + '</small></button>';
+  }
+  function ftpLinkD(l) {
+    var a = FTP.nodes[l.a], b = FTP.nodes[l.b];
+    var ax = a.x * FTP_W, ay = a.y * FTP_H, bx = b.x * FTP_W, by = b.y * FTP_H;
+    if (l.kind === 'couple') return 'M' + ax + ' ' + (ay + 4) + ' L' + bx + ' ' + (by + 4);
+    var my = (ay + by) / 2 + 10;
+    return 'M' + ax + ' ' + (ay + 40) + ' C' + ax + ' ' + my + ' ' + bx + ' ' + my + ' ' + bx + ' ' + (by - 48);
+  }
+  function openFamilyPlayer(me) {
+    me = me || meId();
+    if (!me || !S.byId[me]) { openWelcome(); return; }
+    var built = ftpBuild(me);
+    FTP.open = true; FTP.me = me; FTP.nodes = built.nodes; FTP.links = built.links; FTP.steps = built.steps; FTP.i = -1; FTP.token++;
+    var ov = $('#ftp');
+    if (!ov) { ov = document.createElement('div'); ov.id = 'ftp'; ov.className = 'ftp'; document.body.appendChild(ov); }
+    var keys = Object.keys(FTP.nodes);
+    ov.innerHTML = '<div class="ftp-top"><b class="ftp-title">🌳 <span>Play your family tree</span></b>' + (jnCanSpeak() ? '<button type="button" class="ftp-ic' + (jnVoiceOn() ? ' on' : '') + '" data-ftp-voice aria-label="Listen">🔊</button>' : '') + '<button type="button" class="ftp-ic" data-ftp-close aria-label="Close">✕</button></div>' +
+      '<div class="ftp-view"><div class="ftp-stage" id="ftpStage"><svg class="ftp-svg" id="ftpSvg" overflow="visible">' +
+        FTP.links.map(function (l, i) { return '<path data-ftp-l="' + i + '" class="ftp-l ' + l.kind + '" d="' + ftpLinkD(l) + '" pathLength="1"/>'; }).join('') + '</svg>' +
+        keys.map(function (k) { return ftpNodeHtml(FTP.nodes[k]); }).join('') + '</div></div>' +
+      '<div class="ftp-cap" id="ftpCap" aria-live="polite"></div>' +
+      '<div class="ftp-bar"><button type="button" class="ftp-ic big" data-ftp-replay aria-label="Play again">⟲</button><button type="button" class="ftp-ic big main" data-ftp-pp aria-label="Play">⏸</button><button type="button" class="ftp-ic big" data-ftp-next aria-label="Next">⏭</button><div class="ftp-dots" id="ftpDots"></div></div>';
+    show(ov, true); document.body.classList.add('ftp-on');
+    ov.onclick = ftpClick;
+    ftpPaintDots();
+    FTP.playing = true; ftpPP();
+    setTimeout(function () { ftpStep(0); }, 300);
+  }
+  function ftpPaintDots() { var d = $('#ftpDots'); if (d) d.innerHTML = FTP.steps.map(function (s, i) { return '<i class="' + (i < FTP.i ? 'd' : i === FTP.i ? 'c' : '') + '"></i>'; }).join(''); }
+  function ftpPP() { var b = $('[data-ftp-pp]'); if (b) { b.textContent = FTP.playing ? '⏸' : '▶'; b.setAttribute('aria-label', trText(FTP.playing ? 'Pause' : 'Play')); } }
+  /** Show step i: reveal its people and lines, move the camera to them, say it. */
+  function ftpStep(i) {
+    clearTimeout(FTP.timer);
+    if (!FTP.open || i >= FTP.steps.length) return;
+    FTP.i = i; var st = FTP.steps[i], tok = ++FTP.token;
+    var shown = {};
+    FTP.steps.slice(0, i + 1).forEach(function (s) { (s.all ? Object.keys(FTP.nodes) : s.show).forEach(function (k) { shown[k] = 1; }); });
+    if (st.all) Object.keys(FTP.nodes).forEach(function (k) { shown[k] = 1; });
+    Object.keys(FTP.nodes).forEach(function (k) {
+      var el = $('[data-ftp-k="' + k + '"]'); if (!el) return;
+      el.classList.toggle('in', !!shown[k]);
+      el.classList.toggle('focus', !st.all && st.show.indexOf(k) !== -1);
+    });
+    FTP.links.forEach(function (l, j) { var el = $('[data-ftp-l="' + j + '"]'); if (el) el.classList.toggle('in', !!(shown[l.a] && shown[l.b])); });
+    ftpCamera(st.all ? Object.keys(shown) : st.show.concat(i === 0 ? [] : ['me']));
+    var cap = $('#ftpCap');
+    if (cap) cap.innerHTML = (st.end ? '<div class="ftp-end"><b class="no-tr">' + st.count + '</b> <span>people connected to you</span>' + (st.holes ? ' · <b class="no-tr miss">' + st.holes + '</b> <span>missing</span>' : '') + '</div>' : '') +
+      st.say.map(function (s) { return '<div>' + esc(s) + '</div>'; }).join('') + (st.names.length ? '<div class="ftp-names no-tr">' + esc(st.names.join(', ')) + '</div>' : '');
+    ftpPaintDots();
+    if (st.end) { FTP.playing = false; ftpPP(); }
+    var wait = 2600 + st.names.join(' ').length * 40;
+    if (jnVoiceOn() && jnCanSpeak()) {
+      jnSay(st.say.concat(st.names.length ? [{ raw: st.names.join(', ') }] : []));
+      wait = Math.max(wait, 1500 + (st.say.join(' ').length + st.names.join(' ').length) * 75);
+    }
+    if (FTP.playing && !st.end) FTP.timer = setTimeout(function () { if (tok === FTP.token && FTP.playing) ftpStep(i + 1); }, Math.min(wait, 11000));
+  }
+  /** Fit the given nodes in the view (zoom between 0.45x and 1.15x), smooth CSS transform. */
+  function ftpCamera(keys) {
+    var view = $('.ftp-view'), stage = $('#ftpStage'); if (!view || !stage) return;
+    var ks = keys.filter(function (k) { return FTP.nodes[k]; }); if (!ks.length) ks = ['me'];
+    var xs = ks.map(function (k) { return FTP.nodes[k].x * FTP_W; }), ys = ks.map(function (k) { return FTP.nodes[k].y * FTP_H; });
+    var minX = Math.min.apply(null, xs) - FTP_W * 0.6, maxX = Math.max.apply(null, xs) + FTP_W * 0.6;
+    var minY = Math.min.apply(null, ys) - FTP_H * 0.45, maxY = Math.max.apply(null, ys) + FTP_H * 0.5;
+    var vw = view.clientWidth, vh = view.clientHeight;
+    var sc = Math.max(0.45, Math.min(1.0, vw / (maxX - minX), vh / (maxY - minY)));
+    var cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+    stage.style.transform = 'translate(' + Math.round(vw / 2 - cx * sc) + 'px,' + Math.round(vh / 2 - cy * sc) + 'px) scale(' + sc.toFixed(3) + ')';
+  }
+  function closeFamilyPlayer() {
+    FTP.open = false; FTP.playing = false; FTP.token++; clearTimeout(FTP.timer);
+    if (window.speechSynthesis) try { speechSynthesis.cancel(); } catch (e) { /* none */ }
+    var ov = $('#ftp'); if (ov) { show(ov, false); ov.innerHTML = ''; }
+    document.body.classList.remove('ftp-on');
+  }
+  /** After adding someone from the player: draw it again at the end state (no replay). */
+  function ftpRefresh() {
+    if (!FTP.open || !S.byId[FTP.me]) return;
+    var me = FTP.me; openFamilyPlayer(me); FTP.playing = false; FTP.token++; clearTimeout(FTP.timer); ftpPP();
+    setTimeout(function () { ftpStep(FTP.steps.length - 1); }, 320);
+  }
+  function ftpClick(e) {
+    var t = e.target;
+    if (t.closest('[data-ftp-close]')) { closeFamilyPlayer(); return; }
+    if (t.closest('[data-ftp-voice]')) {
+      var on = !jnVoiceOn(); localStorage.setItem(JN_VOICE_KEY, on ? '1' : '0'); t.closest('[data-ftp-voice]').classList.toggle('on', on);
+      if (!on && window.speechSynthesis) speechSynthesis.cancel(); else if (on && FTP.i >= 0) { var s0 = FTP.steps[FTP.i]; jnSay(s0.say.concat(s0.names.length ? [{ raw: s0.names.join(', ') }] : [])); }
+      return;
+    }
+    if (t.closest('[data-ftp-replay]')) { FTP.playing = true; ftpPP(); ftpStep(0); return; }
+    if (t.closest('[data-ftp-next]')) { ftpStep(Math.min(FTP.i + 1, FTP.steps.length - 1)); return; }
+    if (t.closest('[data-ftp-pp]')) {
+      FTP.playing = !FTP.playing; ftpPP();
+      if (FTP.playing) ftpStep(FTP.i >= FTP.steps.length - 1 ? 0 : FTP.i + 1); else { clearTimeout(FTP.timer); FTP.token++; }
+      return;
+    }
+    var nb = t.closest('[data-ftp-k]'); if (!nb) return;
+    var n = FTP.nodes[nb.getAttribute('data-ftp-k')]; if (!n) return;
+    FTP.playing = false; FTP.token++; clearTimeout(FTP.timer); ftpPP();
+    if (n.id && S.byId[n.id] && isPh(S.byId[n.id])) { namePlaceholder(S.byId[n.id]); return; }
+    if (n.id && S.byId[n.id]) { var rel = n.key === 'me' ? 'You' : n.label; openMfSheet(n.id, rel); return; }
+    if (n.miss) { var of = S.byId[n.miss.of]; if (of) mfAct(n.miss.act, of); }
+  }
+
+  /** Ansar (Dec 18): ask the name again every 15 seconds. A visitor who has not picked their name sees a small bar
+   *  (not a pop-up) 15 s after opening or after closing / dismissing anything, until they pick it. */
+  var JN_NUDGE = { at: Date.now(), on: false };
+  function jnNudgeTick() {
+    var sheetOpen = !$('#sheet').classList.contains('hidden'), bar = $('#jnNudge');
+    var need = !!(S.data && S.data.people && S.data.people.length && LANG && !member() && !(S.me && S.me.isAdmin) && !sheetOpen && !FTP.open && !$('#loading:not(.hidden)'));
+    if (!need) { JN_NUDGE.at = Date.now(); if (JN_NUDGE.on && bar) { bar.classList.remove('in'); JN_NUDGE.on = false; } return; }
+    if (JN_NUDGE.on || Date.now() - JN_NUDGE.at < 15000) return;
+    if (!bar) {
+      bar = document.createElement('div'); bar.id = 'jnNudge'; bar.className = 'jn-nudge';
+      bar.innerHTML = '<button type="button" class="jn-nudge-go" data-nudge-go><span class="jn-nudge-ico">👋</span><span class="jn-nudge-t"><b>Who are you?</b><small>Tap to find your name</small></span><span class="jn-nudge-btn">🙋</span></button><button type="button" class="jn-nudge-x" data-nudge-x aria-label="Later">✕</button>';
+      document.body.appendChild(bar);
+      bar.onclick = function (e) {
+        if (e.target.closest('[data-nudge-x]')) { bar.classList.remove('in'); JN_NUDGE.on = false; JN_NUDGE.at = Date.now(); return; }
+        if (e.target.closest('[data-nudge-go]')) { bar.classList.remove('in'); JN_NUDGE.on = false; JN_NUDGE.at = Date.now(); openWelcome(); }
+      };
+    }
+    JN_NUDGE.on = true; void bar.offsetWidth; bar.classList.add('in');
+    if (jnVoiceOn()) jnSay(['Who are you?', 'Tap to find your name']);
+  }
+  setInterval(function () { try { jnNudgeTick(); } catch (e) { /* page still starting */ } }, 1000);
 
   /* ---- follow ---- */
   function toggleFollow(id, btn) {
@@ -4820,6 +5568,18 @@ a.btn { text-decoration: none; }
   var mergeKeep, mergeDup, unionPerson;
   function renderAdminTools() {
     $('#bcOpen').onclick = openBroadcastComposer;
+    var ic = (S.data.memberChecks || []).slice().reverse().sort(function (a, b) { return (/✗/.test(b.check) ? 1 : 0) - (/✗/.test(a.check) ? 1 : 0); });
+    $('#idCheckHost').innerHTML = ic.length ? '<ul class="plist">' + ic.slice(0, 30).map(function (x) {
+      return '<li' + (/✗/.test(x.check) ? ' class="jn-bad"' : '') + '>' + (S.byId[x.id] ? '<button type="button" class="link no-tr" data-open="' + esc(x.id) + '">' + esc(S.byId[x.id].name) + '</button>' : '<b class="no-tr">' + esc(x.name) + '</b>') +
+        '<div class="small muted no-tr">' + esc(x.check) + '</div>' + (/✗/.test(x.check) ? '<button type="button" class="btn danger small" data-unlink="' + esc(x.id) + '">Unlink phone</button>' : '') + '</li>';
+    }).join('') + '</ul>' : '<p class="muted small">No one has joined with the family check yet.</p>';
+    $('#idCheckHost').onclick = function (e) {
+      var o = e.target.closest('[data-open]'); if (o) { openPerson(o.getAttribute('data-open')); return; }
+      var u = e.target.closest('[data-unlink]'); if (!u) return;
+      var uid = u.getAttribute('data-unlink');
+      if (!confirm('Unlink the phone(s) of ' + (S.byId[uid] ? S.byId[uid].name : uid) + '?')) return;
+      api('adminResetMember', { personId: uid }).then(function (r) { toast(r.reset ? 'Unlinked.' : 'That person has not linked a phone yet.'); }).catch(function (e2) { toast(e2.message, true); });
+    };
     var unlinkPick = personPicker($('#unlinkHost'), { placeholder: 'Pick a person…' });
     $('#unlinkBtn').onclick = function () {
       var id = unlinkPick.get(); if (!id) { toast('Pick a person first.', true); return; }
@@ -6066,6 +6826,112 @@ a.btn { text-decoration: none; }
    ['Please pick a man (the father).', 'ദയവായി ഒരു പുരുഷനെ (പിതാവിനെ) തിരഞ്ഞെടുക്കുക.', 'कृपया एक पुरुष (पिता) चुनें।', 'ದಯವಿಟ್ಟು ಒಬ್ಬ ಪುರುಷನನ್ನು (ತಂದೆ) ಆರಿಸಿ.']
   ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
 
+  // Dec 18 (later): joining screens for new visitors, private phone numbers (Claude's translations, not native-checked)
+  [['Listen', 'കേൾക്കുക', 'सुनें', 'ಕೇಳಿ'],
+   ['This is RootMap, our family tree.', 'ഇത് RootMap, നമ്മുടെ കുടുംബ വൃക്ഷം.', 'यह RootMap है, हमारा पारिवारिक वृक्ष।', 'ಇದು RootMap, ನಮ್ಮ ಕುಟುಂಬ ವೃಕ್ಷ.'],
+   ['family members are already here', 'കുടുംബാംഗങ്ങൾ ഇതിനകം ഇവിടെയുണ്ട്', 'परिवार के सदस्य पहले से यहाँ हैं', 'ಕುಟುಂಬ ಸದಸ್ಯರು ಈಗಾಗಲೇ ಇಲ್ಲಿದ್ದಾರೆ'],
+   ['Our whole family in one place: grandparents, uncles, aunts and cousins, with photos.', 'നമ്മുടെ കുടുംബം മുഴുവൻ ഒരിടത്ത്: മുത്തച്ഛൻ, മുത്തശ്ശി, അമ്മാവന്മാർ, അമ്മായിമാർ, കസിൻസ്, ഫോട്ടോകളോടെ.', 'हमारा पूरा परिवार एक जगह: दादा-दादी, चाचा-मामा, चाची-मौसी और भाई-बहन, फ़ोटो के साथ।', 'ನಮ್ಮ ಇಡೀ ಕುಟುಂಬ ಒಂದೇ ಕಡೆ: ಅಜ್ಜ-ಅಜ್ಜಿ, ಚಿಕ್ಕಪ್ಪ, ಅತ್ತೆ ಮತ್ತು ಸೋದರ ಸಂಬಂಧಿಗಳು, ಫೋಟೋಗಳೊಂದಿಗೆ.'],
+   ['Find yourself, then add your photo, your children and your parents.', 'നിങ്ങളെ കണ്ടെത്തുക, എന്നിട്ട് നിങ്ങളുടെ ഫോട്ടോയും മക്കളെയും മാതാപിതാക്കളെയും ചേർക്കുക.', 'खुद को खोजें, फिर अपनी फ़ोटो, अपने बच्चे और माता-पिता जोड़ें।', 'ನಿಮ್ಮನ್ನು ಹುಡುಕಿ, ನಂತರ ನಿಮ್ಮ ಫೋಟೋ, ಮಕ್ಕಳು ಮತ್ತು ತಂದೆ-ತಾಯಿಯನ್ನು ಸೇರಿಸಿ.'],
+   ['Share old photos and memories. Chat with relatives.', 'പഴയ ഫോട്ടോകളും ഓർമ്മകളും പങ്കിടുക. ബന്ധുക്കളുമായി ചാറ്റ് ചെയ്യുക.', 'पुरानी फ़ोटो और यादें साझा करें। रिश्तेदारों से बात करें।', 'ಹಳೆಯ ಫೋಟೋಗಳು ಮತ್ತು ನೆನಪುಗಳನ್ನು ಹಂಚಿಕೊಳ್ಳಿ. ಸಂಬಂಧಿಕರೊಂದಿಗೆ ಚಾಟ್ ಮಾಡಿ.'],
+   ['Only for our family. Free. No app, no password.', 'നമ്മുടെ കുടുംബത്തിന് മാത്രം. സൗജന്യം. ആപ്പ് വേണ്ട, പാസ്‌വേഡ് വേണ്ട.', 'सिर्फ़ हमारे परिवार के लिए। मुफ़्त। कोई ऐप नहीं, कोई पासवर्ड नहीं।', 'ನಮ್ಮ ಕುಟುಂಬಕ್ಕೆ ಮಾತ್ರ. ಉಚಿತ. ಆ್ಯಪ್ ಬೇಡ, ಪಾಸ್‌ವರ್ಡ್ ಬೇಡ.'],
+   ['Find myself', 'എന്നെ കണ്ടെത്തുക', 'खुद को खोजें', 'ನನ್ನನ್ನು ಹುಡುಕಿ'], ['Just look around', 'ചുമ്മാ നോക്കട്ടെ', 'बस देखना है', 'ಸುಮ್ಮನೆ ನೋಡುತ್ತೇನೆ'],
+   ['Tap the green button to find yourself.', 'നിങ്ങളെ കണ്ടെത്താൻ പച്ച ബട്ടണിൽ തൊടുക.', 'खुद को खोजने के लिए हरा बटन दबाएँ।', 'ನಿಮ್ಮನ್ನು ಹುಡುಕಲು ಹಸಿರು ಬಟನ್ ಒತ್ತಿ.'],
+   ['Type or say your name.', 'നിങ്ങളുടെ പേര് ടൈപ്പ് ചെയ്യുക അല്ലെങ്കിൽ പറയുക.', 'अपना नाम लिखें या बोलें।', 'ನಿಮ್ಮ ಹೆಸರನ್ನು ಟೈಪ್ ಮಾಡಿ ಅಥವಾ ಹೇಳಿ.'],
+   ['Your name…', 'നിങ്ങളുടെ പേര്…', 'आपका नाम…', 'ನಿಮ್ಮ ಹೆಸರು…'], ['Say your name', 'പേര് പറയുക', 'नाम बोलें', 'ಹೆಸರು ಹೇಳಿ'],
+   ['No one with that name yet. Try another spelling, find yourself through the family below, or add yourself.', 'ഈ പേരിൽ ആരുമില്ല. മറ്റൊരു സ്പെല്ലിംഗ് നോക്കുക, താഴെ കുടുംബത്തിലൂടെ നിങ്ങളെ കണ്ടെത്തുക, അല്ലെങ്കിൽ നിങ്ങളെ ചേർക്കുക.', 'इस नाम से कोई नहीं मिला। दूसरी स्पेलिंग आज़माएँ, नीचे परिवार से खुद को खोजें, या खुद को जोड़ें।', 'ಈ ಹೆಸರಿನಲ್ಲಿ ಯಾರೂ ಇಲ್ಲ. ಬೇರೆ ಸ್ಪೆಲ್ಲಿಂಗ್ ಪ್ರಯತ್ನಿಸಿ, ಕೆಳಗೆ ಕುಟುಂಬದ ಮೂಲಕ ನಿಮ್ಮನ್ನು ಹುಡುಕಿ, ಅಥವಾ ನಿಮ್ಮನ್ನು ಸೇರಿಸಿ.'],
+   ['Is this you?', 'ഇത് നിങ്ങളാണോ?', 'क्या यह आप हैं?', 'ಇದು ನೀವೇನಾ?'],
+   ['I am not here: add me', 'ഞാൻ ഇവിടെ ഇല്ല: എന്നെ ചേർക്കുക', 'मैं यहाँ नहीं हूँ: मुझे जोड़ें', 'ನಾನು ಇಲ್ಲಿಲ್ಲ: ನನ್ನನ್ನು ಸೇರಿಸಿ'],
+   ['What is RootMap?', 'എന്താണ് RootMap?', 'RootMap क्या है?', 'RootMap ಎಂದರೇನು?'],
+   ['Type or say your name. Tap the microphone and say your name.', 'നിങ്ങളുടെ പേര് ടൈപ്പ് ചെയ്യുക അല്ലെങ്കിൽ മൈക്കിൽ തൊട്ട് പേര് പറയുക.', 'अपना नाम लिखें, या माइक दबाकर अपना नाम बोलें।', 'ನಿಮ್ಮ ಹೆಸರನ್ನು ಟೈಪ್ ಮಾಡಿ, ಅಥವಾ ಮೈಕ್ ಒತ್ತಿ ಹೆಸರು ಹೇಳಿ.'],
+   ['Or tap the photos below to find yourself through your family.', 'അല്ലെങ്കിൽ താഴെയുള്ള ഫോട്ടോകളിൽ തൊട്ട് കുടുംബത്തിലൂടെ നിങ്ങളെ കണ്ടെത്തുക.', 'या नीचे फ़ोटो पर टैप करके परिवार से खुद को खोजें।', 'ಅಥವಾ ಕೆಳಗಿನ ಫೋಟೋಗಳನ್ನು ಒತ್ತಿ ಕುಟುಂಬದ ಮೂಲಕ ನಿಮ್ಮನ್ನು ಹುಡುಕಿ.'],
+   ['Or find yourself through your family. Tap the eldest you know:', 'അല്ലെങ്കിൽ കുടുംബത്തിലൂടെ നിങ്ങളെ കണ്ടെത്തുക. നിങ്ങൾക്കറിയാവുന്ന മുതിർന്നയാളിൽ തൊടുക:', 'या परिवार से खुद को खोजें। जिन बुज़ुर्ग को आप जानते हैं उन पर टैप करें:', 'ಅಥವಾ ಕುಟುಂಬದ ಮೂಲಕ ನಿಮ್ಮನ್ನು ಹುಡುಕಿ. ನಿಮಗೆ ಗೊತ್ತಿರುವ ಹಿರಿಯರನ್ನು ಒತ್ತಿ:'],
+   ['This is me', 'ഇത് ഞാനാണ്', 'यह मैं हूँ', 'ಇದು ನಾನು'], ['Back', 'തിരികെ', 'वापस', 'ಹಿಂದೆ'],
+   ['Their children. Tap to go down:', 'അവരുടെ മക്കൾ. താഴേക്ക് പോകാൻ തൊടുക:', 'उनके बच्चे। नीचे जाने के लिए टैप करें:', 'ಅವರ ಮಕ್ಕಳು. ಕೆಳಗೆ ಹೋಗಲು ಒತ್ತಿ:'],
+   ['No children recorded.', 'മക്കളെ ചേർത്തിട്ടില്ല.', 'कोई बच्चा दर्ज नहीं है।', 'ಮಕ್ಕಳನ್ನು ದಾಖಲಿಸಿಲ್ಲ.'],
+   ['Hello!', 'നമസ്കാരം!', 'नमस्ते!', 'ನಮಸ್ಕಾರ!'], ['More', 'കൂടുതൽ', 'और', 'ಇನ್ನಷ್ಟು'],
+   ['Your family has added you to RootMap, our family tree. See everyone in the family with photos, and add your own family.', 'നിങ്ങളുടെ കുടുംബം നിങ്ങളെ നമ്മുടെ കുടുംബ വൃക്ഷമായ RootMap-ൽ ചേർത്തിട്ടുണ്ട്. കുടുംബത്തിലെ എല്ലാവരെയും ഫോട്ടോകളോടെ കാണുക, നിങ്ങളുടെ കുടുംബത്തെയും ചേർക്കുക.', 'आपके परिवार ने आपको हमारे पारिवारिक वृक्ष RootMap में जोड़ा है। परिवार के सभी लोगों को फ़ोटो के साथ देखें, और अपना परिवार जोड़ें।', 'ನಿಮ್ಮ ಕುಟುಂಬ ನಿಮ್ಮನ್ನು ನಮ್ಮ ಕುಟುಂಬ ವೃಕ್ಷ RootMap ಗೆ ಸೇರಿಸಿದೆ. ಕುಟುಂಬದ ಎಲ್ಲರನ್ನೂ ಫೋಟೋಗಳೊಂದಿಗೆ ನೋಡಿ, ನಿಮ್ಮ ಕುಟುಂಬವನ್ನೂ ಸೇರಿಸಿ.'],
+   ['Your family has added you to RootMap, our family tree.', 'നിങ്ങളുടെ കുടുംബം നിങ്ങളെ നമ്മുടെ കുടുംബ വൃക്ഷമായ RootMap-ൽ ചേർത്തിട്ടുണ്ട്.', 'आपके परिवार ने आपको हमारे पारिवारिक वृक्ष RootMap में जोड़ा है।', 'ನಿಮ್ಮ ಕುಟುಂಬ ನಿಮ್ಮನ್ನು ನಮ್ಮ ಕುಟುಂಬ ವೃಕ್ಷ RootMap ಗೆ ಸೇರಿಸಿದೆ.'],
+   ['This name is already linked to a phone.', 'ഈ പേര് ഇതിനകം ഒരു ഫോണുമായി ബന്ധിപ്പിച്ചിട്ടുണ്ട്.', 'यह नाम पहले से एक फ़ोन से जुड़ा है।', 'ಈ ಹೆಸರು ಈಗಾಗಲೇ ಒಂದು ಫೋನ್‌ಗೆ ಜೋಡಣೆಯಾಗಿದೆ.'],
+   ['No', 'അല്ല', 'नहीं', 'ಇಲ್ಲ'], ['Next', 'അടുത്തത്', 'आगे', 'ಮುಂದೆ'],
+   ['Tap the green tick for yes, or the red cross for no.', 'അതെ എങ്കിൽ പച്ച ടിക്കിൽ, അല്ലെങ്കിൽ ചുവന്ന ക്രോസിൽ തൊടുക.', 'हाँ के लिए हरा टिक, नहीं के लिए लाल क्रॉस दबाएँ।', 'ಹೌದು ಎಂದರೆ ಹಸಿರು ಟಿಕ್, ಇಲ್ಲ ಎಂದರೆ ಕೆಂಪು ಕ್ರಾಸ್ ಒತ್ತಿ.'],
+   ['Is this your father?', 'ഇത് നിങ്ങളുടെ പിതാവാണോ?', 'क्या ये आपके पिता हैं?', 'ಇವರು ನಿಮ್ಮ ತಂದೆಯೇ?'],
+   ['Is this your mother?', 'ഇത് നിങ്ങളുടെ മാതാവാണോ?', 'क्या ये आपकी माँ हैं?', 'ಇವರು ನಿಮ್ಮ ತಾಯಿಯೇ?'],
+   ['Is this your husband?', 'ഇത് നിങ്ങളുടെ ഭർത്താവാണോ?', 'क्या ये आपके पति हैं?', 'ಇವರು ನಿಮ್ಮ ಗಂಡನೇ?'],
+   ['Is this your wife?', 'ഇത് നിങ്ങളുടെ ഭാര്യയാണോ?', 'क्या ये आपकी पत्नी हैं?', 'ಇವರು ನಿಮ್ಮ ಹೆಂಡತಿಯೇ?'],
+   ['Is this your husband or wife?', 'ഇത് നിങ്ങളുടെ ജീവിതപങ്കാളിയാണോ?', 'क्या ये आपके जीवनसाथी हैं?', 'ಇವರು ನಿಮ್ಮ ಸಂಗಾತಿಯೇ?'],
+   ['Is this your brother?', 'ഇത് നിങ്ങളുടെ സഹോദരനാണോ?', 'क्या ये आपके भाई हैं?', 'ಇವರು ನಿಮ್ಮ ಸಹೋದರನೇ?'],
+   ['Is this your sister?', 'ഇത് നിങ്ങളുടെ സഹോദരിയാണോ?', 'क्या ये आपकी बहन हैं?', 'ಇವರು ನಿಮ್ಮ ಸಹೋದರಿಯೇ?'],
+   ['Is this your brother or sister?', 'ഇത് നിങ്ങളുടെ സഹോദരനോ സഹോദരിയോ ആണോ?', 'क्या ये आपके भाई या बहन हैं?', 'ಇವರು ನಿಮ್ಮ ಸಹೋದರ ಅಥವಾ ಸಹೋದರಿಯೇ?'],
+   ['Is this your son?', 'ഇത് നിങ്ങളുടെ മകനാണോ?', 'क्या ये आपका बेटा है?', 'ಇವನು ನಿಮ್ಮ ಮಗನೇ?'],
+   ['Is this your daughter?', 'ഇത് നിങ്ങളുടെ മകളാണോ?', 'क्या ये आपकी बेटी है?', 'ಇವಳು ನಿಮ್ಮ ಮಗಳೇ?'],
+   ['Is this your child?', 'ഇത് നിങ്ങളുടെ കുട്ടിയാണോ?', 'क्या यह आपका बच्चा है?', 'ಇದು ನಿಮ್ಮ ಮಗುವೇ?'],
+   ['Skip these questions', 'ഈ ചോദ്യങ്ങൾ ഒഴിവാക്കുക', 'ये सवाल छोड़ें', 'ಈ ಪ್ರಶ್ನೆಗಳನ್ನು ಬಿಡಿ'],
+   ['Did you choose the right name?', 'ശരിയായ പേരാണോ നിങ്ങൾ തിരഞ്ഞെടുത്തത്?', 'क्या आपने सही नाम चुना?', 'ನೀವು ಸರಿಯಾದ ಹೆಸರನ್ನು ಆರಿಸಿದ್ದೀರಾ?'],
+   ['No, choose again', 'അല്ല, വീണ്ടും തിരഞ്ഞെടുക്കുക', 'नहीं, फिर से चुनें', 'ಇಲ್ಲ, ಮತ್ತೆ ಆರಿಸಿ'],
+   ['Yes, this is me. The relative is wrong.', 'അതെ, ഇത് ഞാനാണ്. ബന്ധുവിന്റെ വിവരം തെറ്റാണ്.', 'हाँ, यह मैं हूँ। रिश्तेदार गलत है।', 'ಹೌದು, ಇದು ನಾನು. ಸಂಬಂಧಿಕರ ಮಾಹಿತಿ ತಪ್ಪಾಗಿದೆ.'],
+   ['We will tell the admin, who will check it.', 'ഞങ്ങൾ അഡ്മിനെ അറിയിക്കും, അവർ പരിശോധിക്കും.', 'हम एडमिन को बताएँगे, वे इसे जाँचेंगे।', 'ನಾವು ಅಡ್ಮಿನ್‌ಗೆ ತಿಳಿಸುತ್ತೇವೆ, ಅವರು ಪರಿಶೀಲಿಸುತ್ತಾರೆ.'],
+   ['Tap the arrows to choose again.', 'വീണ്ടും തിരഞ്ഞെടുക്കാൻ അമ്പടയാളങ്ങളിൽ തൊടുക.', 'फिर से चुनने के लिए तीर वाला बटन दबाएँ।', 'ಮತ್ತೆ ಆರಿಸಲು ಬಾಣದ ಗುರುತು ಒತ್ತಿ.'],
+   ['Tap the tick if this is you and the relative is wrong.', 'ഇത് നിങ്ങളാണെങ്കിൽ, ബന്ധുവിന്റെ വിവരം തെറ്റാണെങ്കിൽ, ടിക്കിൽ തൊടുക.', 'अगर यह आप हैं और रिश्तेदार गलत है, तो टिक दबाएँ।', 'ಇದು ನೀವೇ ಆಗಿದ್ದು ಸಂಬಂಧಿಕರು ತಪ್ಪಾಗಿದ್ದರೆ ಟಿಕ್ ಒತ್ತಿ.'],
+   ['Your phone number', 'നിങ്ങളുടെ ഫോൺ നമ്പർ', 'आपका फ़ोन नंबर', 'ನಿಮ್ಮ ಫೋನ್ ನಂಬರ್'],
+   ['Your number will not be shown or shared with anyone without your permission. Only the family admin can see it, to call you if something needs checking.', 'നിങ്ങളുടെ അനുമതിയില്ലാതെ നിങ്ങളുടെ നമ്പർ ആരെയും കാണിക്കുകയോ പങ്കിടുകയോ ഇല്ല. എന്തെങ്കിലും പരിശോധിക്കാനുണ്ടെങ്കിൽ വിളിക്കാൻ കുടുംബ അഡ്മിന് മാത്രമേ ഇത് കാണാനാകൂ.', 'आपकी अनुमति के बिना आपका नंबर किसी को दिखाया या साझा नहीं किया जाएगा। सिर्फ़ परिवार के एडमिन इसे देख सकते हैं, ताकि कुछ जाँचना हो तो आपको फ़ोन कर सकें।', 'ನಿಮ್ಮ ಅನುಮತಿ ಇಲ್ಲದೆ ನಿಮ್ಮ ನಂಬರ್ ಅನ್ನು ಯಾರಿಗೂ ತೋರಿಸುವುದಿಲ್ಲ ಅಥವಾ ಹಂಚುವುದಿಲ್ಲ. ಏನಾದರೂ ಪರಿಶೀಲಿಸಬೇಕಿದ್ದರೆ ನಿಮಗೆ ಕರೆ ಮಾಡಲು ಕುಟುಂಬದ ಅಡ್ಮಿನ್ ಮಾತ್ರ ನೋಡಬಹುದು.'],
+   ['Phone number', 'ഫോൺ നമ്പർ', 'फ़ोन नंबर', 'ಫೋನ್ ನಂಬರ್'],
+   ['Show my number to family members', 'എന്റെ നമ്പർ കുടുംബാംഗങ്ങൾക്ക് കാണിക്കുക', 'मेरा नंबर परिवार के सदस्यों को दिखाएँ', 'ನನ್ನ ನಂಬರ್ ಕುಟುಂಬ ಸದಸ್ಯರಿಗೆ ತೋರಿಸಿ'],
+   ['Please type the full phone number, or tap Skip.', 'ദയവായി മുഴുവൻ ഫോൺ നമ്പർ ടൈപ്പ് ചെയ്യുക, അല്ലെങ്കിൽ ഒഴിവാക്കുക അമർത്തുക.', 'कृपया पूरा फ़ोन नंबर लिखें, या छोड़ें दबाएँ।', 'ದಯವಿಟ್ಟು ಪೂರ್ಣ ಫೋನ್ ನಂಬರ್ ಟೈಪ್ ಮಾಡಿ, ಅಥವಾ ಬಿಡಿ ಒತ್ತಿ.'],
+   ['Welcome', 'സ്വാഗതം', 'स्वागत है', 'ಸ್ವಾಗತ'],
+   ['Let us complete your family. Tap a picture to add what is missing.', 'നമുക്ക് നിങ്ങളുടെ കുടുംബം പൂർത്തിയാക്കാം. വിട്ടുപോയത് ചേർക്കാൻ ഒരു ചിത്രത്തിൽ തൊടുക.', 'चलिए आपका परिवार पूरा करें। जो कमी है उसे जोड़ने के लिए किसी तस्वीर पर टैप करें।', 'ನಿಮ್ಮ ಕುಟುಂಬವನ್ನು ಪೂರ್ಣಗೊಳಿಸೋಣ. ಕೊರತೆಯನ್ನು ಸೇರಿಸಲು ಒಂದು ಚಿತ್ರವನ್ನು ಒತ್ತಿ.'],
+   ['Or tap a plus to add someone who is missing.', 'അല്ലെങ്കിൽ ഇല്ലാത്ത ഒരാളെ ചേർക്കാൻ പ്ലസിൽ തൊടുക.', 'या जो नहीं है उसे जोड़ने के लिए प्लस दबाएँ।', 'ಅಥವಾ ಇಲ್ಲದವರನ್ನು ಸೇರಿಸಲು ಪ್ಲಸ್ ಒತ್ತಿ.'],
+   ['Everyone close to you is complete!', 'നിങ്ങളുടെ അടുത്ത എല്ലാവരുടെയും വിവരങ്ങൾ പൂർണ്ണമാണ്!', 'आपके करीबी सभी लोगों की जानकारी पूरी है!', 'ನಿಮ್ಮ ಹತ್ತಿರದ ಎಲ್ಲರ ಮಾಹಿತಿ ಪೂರ್ಣವಾಗಿದೆ!'],
+   ['Add someone who is missing', 'ഇല്ലാത്ത ഒരാളെ ചേർക്കുക', 'जो नहीं है उसे जोड़ें', 'ಇಲ್ಲದವರನ್ನು ಸೇರಿಸಿ'],
+   ['Invite your family on WhatsApp', 'കുടുംബത്തെ WhatsApp-ൽ ക്ഷണിക്കുക', 'परिवार को WhatsApp पर बुलाएँ', 'ಕುಟುಂಬವನ್ನು WhatsApp ನಲ್ಲಿ ಆಹ್ವಾನಿಸಿ'],
+   ['Done, show my family', 'കഴിഞ്ഞു, എന്റെ കുടുംബം കാണിക്കുക', 'हो गया, मेरा परिवार दिखाएँ', 'ಆಯಿತು, ನನ್ನ ಕುಟುಂಬ ತೋರಿಸಿ'],
+   ['Invite your family', 'കുടുംബത്തെ ക്ഷണിക്കുക', 'परिवार को बुलाएँ', 'ಕುಟುಂಬವನ್ನು ಆಹ್ವಾನಿಸಿ'],
+   ['Tap a person. WhatsApp opens with a message for them. The link opens on their own photo, so they only need to tap ✓.', 'ഒരാളിൽ തൊടുക. അവർക്കുള്ള സന്ദേശവുമായി WhatsApp തുറക്കും. ലിങ്ക് അവരുടെ സ്വന്തം ഫോട്ടോയിൽ തുറക്കും, അവർ ✓ തൊട്ടാൽ മതി.', 'किसी व्यक्ति पर टैप करें। उनके लिए संदेश के साथ WhatsApp खुलेगा। लिंक उनकी अपनी फ़ोटो पर खुलेगा, उन्हें बस ✓ दबाना है।', 'ಒಬ್ಬರನ್ನು ಒತ್ತಿ. ಅವರಿಗಾಗಿ ಸಂದೇಶದೊಂದಿಗೆ WhatsApp ತೆರೆಯುತ್ತದೆ. ಲಿಂಕ್ ಅವರ ಸ್ವಂತ ಫೋಟೋದಲ್ಲಿ ತೆರೆಯುತ್ತದೆ, ಅವರು ✓ ಒತ್ತಿದರೆ ಸಾಕು.'],
+   ['Tap a person. WhatsApp opens with a message for them.', 'ഒരാളിൽ തൊടുക. അവർക്കുള്ള സന്ദേശവുമായി WhatsApp തുറക്കും.', 'किसी व्यक्ति पर टैप करें। उनके लिए संदेश के साथ WhatsApp खुलेगा।', 'ಒಬ್ಬರನ್ನು ಒತ್ತಿ. ಅವರಿಗಾಗಿ ಸಂದೇಶದೊಂದಿಗೆ WhatsApp ತೆರೆಯುತ್ತದೆ.'],
+   ['Send one message to the family group', 'കുടുംബ ഗ്രൂപ്പിലേക്ക് ഒരു സന്ദേശം അയയ്ക്കുക', 'परिवार के ग्रुप में एक संदेश भेजें', 'ಕುಟುಂಬದ ಗುಂಪಿಗೆ ಒಂದು ಸಂದೇಶ ಕಳುಹಿಸಿ'],
+   ['Is one of these you? Tap This is me. Or tap a child to go down the family.', 'ഇവരിൽ ഒരാൾ നിങ്ങളാണോ? ഇത് ഞാനാണ് എന്നതിൽ തൊടുക. അല്ലെങ്കിൽ താഴേക്ക് പോകാൻ ഒരു കുട്ടിയിൽ തൊടുക.', 'क्या इनमें से कोई आप हैं? यह मैं हूँ दबाएँ। या नीचे जाने के लिए किसी बच्चे पर टैप करें।', 'ಇವರಲ್ಲಿ ಒಬ್ಬರು ನೀವೇನಾ? ಇದು ನಾನು ಒತ್ತಿ. ಅಥವಾ ಕೆಳಗೆ ಹೋಗಲು ಒಂದು ಮಗುವನ್ನು ಒತ್ತಿ.'],
+   ['This phone has no voice for this language. Add it in the phone settings (Text-to-speech).', 'ഈ ഫോണിൽ ഈ ഭാഷയ്ക്ക് ശബ്ദമില്ല. ഫോൺ സെറ്റിംഗ്സിൽ (Text-to-speech) ചേർക്കുക.', 'इस फ़ोन में इस भाषा की आवाज़ नहीं है। फ़ोन की सेटिंग (Text-to-speech) में जोड़ें।', 'ಈ ಫೋನ್‌ನಲ್ಲಿ ಈ ಭಾಷೆಯ ಧ್ವನಿ ಇಲ್ಲ. ಫೋನ್ ಸೆಟ್ಟಿಂಗ್ಸ್‌ನಲ್ಲಿ (Text-to-speech) ಸೇರಿಸಿ.'],
+   ['Allow the microphone to say your name.', 'പേര് പറയാൻ മൈക്രോഫോൺ അനുവദിക്കുക.', 'नाम बोलने के लिए माइक्रोफ़ोन की अनुमति दें।', 'ಹೆಸರು ಹೇಳಲು ಮೈಕ್ರೋಫೋನ್‌ಗೆ ಅನುಮತಿ ನೀಡಿ.'],
+   ['Did not hear a name. Try again.', 'പേര് കേട്ടില്ല. വീണ്ടും ശ്രമിക്കുക.', 'नाम सुनाई नहीं दिया। फिर से कोशिश करें।', 'ಹೆಸರು ಕೇಳಿಸಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.'],
+   ['Optional. 🔒 It stays private: only the admin sees it, unless the person agrees to show it.', 'ഐച്ഛികം. 🔒 ഇത് സ്വകാര്യമായിരിക്കും: ആ വ്യക്തി സമ്മതിക്കാതെ അഡ്മിന് മാത്രമേ കാണാനാകൂ.', 'वैकल्पिक। 🔒 यह निजी रहेगा: जब तक वह व्यक्ति अनुमति न दे, सिर्फ़ एडमिन देख सकते हैं।', 'ಐಚ್ಛಿಕ. 🔒 ಇದು ಖಾಸಗಿಯಾಗಿರುತ್ತದೆ: ಆ ವ್ಯಕ್ತಿ ಒಪ್ಪದಿದ್ದರೆ ಅಡ್ಮಿನ್ ಮಾತ್ರ ನೋಡಬಹುದು.'],
+   ['Show this number to the family (only with their permission)', 'ഈ നമ്പർ കുടുംബത്തിന് കാണിക്കുക (അവരുടെ അനുമതിയോടെ മാത്രം)', 'यह नंबर परिवार को दिखाएँ (सिर्फ़ उनकी अनुमति से)', 'ಈ ನಂಬರ್ ಕುಟುಂಬಕ್ಕೆ ತೋರಿಸಿ (ಅವರ ಅನುಮತಿಯೊಂದಿಗೆ ಮಾತ್ರ)'],
+   ['Private: only the admin sees it.', 'സ്വകാര്യം: അഡ്മിന് മാത്രം കാണാം.', 'निजी: सिर्फ़ एडमिन देख सकते हैं।', 'ಖಾಸಗಿ: ಅಡ್ಮಿನ್ ಮಾತ್ರ ನೋಡಬಹುದು.'],
+   ['private', 'സ്വകാര്യം', 'निजी', 'ಖಾಸಗಿ'],
+   ['Guide me, one by one', 'ഓരോന്നായി കാണിച്ചു തരൂ', 'एक-एक करके बताएँ', 'ಒಂದೊಂದಾಗಿ ತೋರಿಸಿ'],
+   ['Invite on WhatsApp', 'WhatsApp-ൽ ക്ഷണിക്കുക', 'WhatsApp पर बुलाएँ', 'WhatsApp ನಲ್ಲಿ ಆಹ್ವಾನಿಸಿ'],
+   ['New members: family check', 'പുതിയ അംഗങ്ങൾ: കുടുംബ പരിശോധന', 'नए सदस्य: परिवार जाँच', 'ಹೊಸ ಸದಸ್ಯರು: ಕುಟುಂಬ ಪರಿಶೀಲನೆ'],
+   ['When someone picks their name, they are shown photos of their recorded relatives. A ✗ means they said that relative is wrong: check that person, or unlink the phone if they picked the wrong name.', 'ഒരാൾ പേര് തിരഞ്ഞെടുക്കുമ്പോൾ, ചേർത്തിട്ടുള്ള ബന്ധുക്കളുടെ ഫോട്ടോകൾ കാണിക്കും. ✗ എന്നാൽ ആ ബന്ധു തെറ്റാണെന്ന് അവർ പറഞ്ഞു: ആ വ്യക്തിയെ പരിശോധിക്കുക, അല്ലെങ്കിൽ തെറ്റായ പേരാണെങ്കിൽ ഫോൺ അൺലിങ്ക് ചെയ്യുക.', 'जब कोई अपना नाम चुनता है, तो उसे दर्ज रिश्तेदारों की फ़ोटो दिखाई जाती हैं। ✗ का मतलब है उन्होंने कहा वह रिश्तेदार गलत है: उस व्यक्ति को जाँचें, या गलत नाम चुना हो तो फ़ोन अनलिंक करें।', 'ಯಾರಾದರೂ ತಮ್ಮ ಹೆಸರನ್ನು ಆರಿಸಿದಾಗ, ದಾಖಲಾದ ಸಂಬಂಧಿಕರ ಫೋಟೋಗಳನ್ನು ತೋರಿಸಲಾಗುತ್ತದೆ. ✗ ಎಂದರೆ ಆ ಸಂಬಂಧಿಕರು ತಪ್ಪು ಎಂದು ಅವರು ಹೇಳಿದ್ದಾರೆ: ಆ ವ್ಯಕ್ತಿಯನ್ನು ಪರಿಶೀಲಿಸಿ, ಅಥವಾ ತಪ್ಪು ಹೆಸರು ಆರಿಸಿದ್ದರೆ ಫೋನ್ ಅನ್‌ಲಿಂಕ್ ಮಾಡಿ.'],
+   ['No one has joined with the family check yet.', 'ഇതുവരെ ആരും കുടുംബ പരിശോധനയോടെ ചേർന്നിട്ടില്ല.', 'अभी तक कोई परिवार जाँच के साथ नहीं जुड़ा।', 'ಇನ್ನೂ ಯಾರೂ ಕುಟುಂಬ ಪರಿಶೀಲನೆಯೊಂದಿಗೆ ಸೇರಿಲ್ಲ.'],
+   ['Unlink phone', 'ഫോൺ അൺലിങ്ക് ചെയ്യുക', 'फ़ोन अनलिंक करें', 'ಫೋನ್ ಅನ್‌ಲಿಂಕ್ ಮಾಡಿ']
+  ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
+
+  // Dec 18: ▶ Play your family tree (Claude's translations, not native-checked)
+  [['Play your family tree', 'നിങ്ങളുടെ കുടുംബ വൃക്ഷം പ്ലേ ചെയ്യുക', 'अपना पारिवारिक वृक्ष चलाएँ', 'ನಿಮ್ಮ ಕುಟುಂಬ ವೃಕ್ಷ ಪ್ಲೇ ಮಾಡಿ'],
+   ['Watch how your family is connected, one by one. Missing people show with a ＋.', 'നിങ്ങളുടെ കുടുംബം എങ്ങനെ ബന്ധപ്പെട്ടിരിക്കുന്നു എന്ന് ഓരോന്നായി കാണുക. ഇല്ലാത്തവർ ＋ ആയി കാണാം.', 'देखें आपका परिवार कैसे जुड़ा है, एक-एक करके। जो नहीं हैं वे ＋ के साथ दिखेंगे।', 'ನಿಮ್ಮ ಕುಟುಂಬ ಹೇಗೆ ಜೋಡಣೆಯಾಗಿದೆ ಎಂದು ಒಂದೊಂದಾಗಿ ನೋಡಿ. ಇಲ್ಲದವರು ＋ ಆಗಿ ಕಾಣುತ್ತಾರೆ.'],
+   ['Find your name first, then watch your family appear, one by one.', 'ആദ്യം നിങ്ങളുടെ പേര് കണ്ടെത്തുക, എന്നിട്ട് കുടുംബം ഓരോന്നായി വരുന്നത് കാണുക.', 'पहले अपना नाम खोजें, फिर अपने परिवार को एक-एक करके आते देखें।', 'ಮೊದಲು ನಿಮ್ಮ ಹೆಸರು ಹುಡುಕಿ, ನಂತರ ಕುಟುಂಬ ಒಂದೊಂದಾಗಿ ಬರುವುದನ್ನು ನೋಡಿ.'],
+   ['This is you.', 'ഇത് നിങ്ങളാണ്.', 'यह आप हैं।', 'ಇದು ನೀವು.'],
+   ['Your father and mother.', 'നിങ്ങളുടെ പിതാവും മാതാവും.', 'आपके पिता और माँ।', 'ನಿಮ್ಮ ತಂದೆ ಮತ್ತು ತಾಯಿ.'],
+   ['Your father.', 'നിങ്ങളുടെ പിതാവ്.', 'आपके पिता।', 'ನಿಮ್ಮ ತಂದೆ.'], ['Your mother.', 'നിങ്ങളുടെ മാതാവ്.', 'आपकी माँ।', 'ನಿಮ್ಮ ತಾಯಿ.'],
+   ['Your mother is missing. Do you know her? Tap the plus.', 'നിങ്ങളുടെ മാതാവിനെ ചേർത്തിട്ടില്ല. അറിയാമോ? പ്ലസിൽ തൊടുക.', 'आपकी माँ नहीं जुड़ी हैं। क्या आप उन्हें जानते हैं? प्लस दबाएँ।', 'ನಿಮ್ಮ ತಾಯಿಯನ್ನು ಸೇರಿಸಿಲ್ಲ. ಗೊತ್ತಿದೆಯೇ? ಪ್ಲಸ್ ಒತ್ತಿ.'],
+   ['Your father is missing. Do you know him? Tap the plus.', 'നിങ്ങളുടെ പിതാവിനെ ചേർത്തിട്ടില്ല. അറിയാമോ? പ്ലസിൽ തൊടുക.', 'आपके पिता नहीं जुड़े हैं। क्या आप उन्हें जानते हैं? प्लस दबाएँ।', 'ನಿಮ್ಮ ತಂದೆಯನ್ನು ಸೇರಿಸಿಲ್ಲ. ಗೊತ್ತಿದೆಯೇ? ಪ್ಲಸ್ ಒತ್ತಿ.'],
+   ['Your father and mother are missing. Do you know them? Tap the plus.', 'നിങ്ങളുടെ മാതാപിതാക്കളെ ചേർത്തിട്ടില്ല. അറിയാമോ? പ്ലസിൽ തൊടുക.', 'आपके माता-पिता नहीं जुड़े हैं। क्या आप उन्हें जानते हैं? प्लस दबाएँ।', 'ನಿಮ್ಮ ತಂದೆ-ತಾಯಿಯನ್ನು ಸೇರಿಸಿಲ್ಲ. ಗೊತ್ತಿದೆಯೇ? ಪ್ಲಸ್ ಒತ್ತಿ.'],
+   ['Your grandparents.', 'നിങ്ങളുടെ മുത്തച്ഛനും മുത്തശ്ശിയും.', 'आपके दादा-दादी और नाना-नानी।', 'ನಿಮ್ಮ ಅಜ್ಜ-ಅಜ್ಜಿ.'],
+   ['Your uncles and aunts.', 'നിങ്ങളുടെ അമ്മാവന്മാരും അമ്മായിമാരും.', 'आपके चाचा, मामा, बुआ और मौसी।', 'ನಿಮ್ಮ ಚಿಕ್ಕಪ್ಪ, ಮಾವ ಮತ್ತು ಅತ್ತೆಯರು.'],
+   ['Your marriages.', 'നിങ്ങളുടെ വിവാഹങ്ങൾ.', 'आपकी शादियाँ।', 'ನಿಮ್ಮ ವಿವಾಹಗಳು.'], ['Your husband.', 'നിങ്ങളുടെ ഭർത്താവ്.', 'आपके पति।', 'ನಿಮ್ಮ ಗಂಡ.'], ['Your wife.', 'നിങ്ങളുടെ ഭാര്യ.', 'आपकी पत्नी।', 'ನಿಮ್ಮ ಹೆಂಡತಿ.'],
+   ['Your brothers and sisters.', 'നിങ്ങളുടെ സഹോദരങ്ങൾ.', 'आपके भाई-बहन।', 'ನಿಮ್ಮ ಸಹೋದರ-ಸಹೋದರಿಯರು.'],
+   ['No brothers or sisters yet. Tap the plus to add them.', 'സഹോദരങ്ങളെ ഇതുവരെ ചേർത്തിട്ടില്ല. ചേർക്കാൻ പ്ലസിൽ തൊടുക.', 'अभी कोई भाई-बहन नहीं जुड़े। जोड़ने के लिए प्लस दबाएँ।', 'ಇನ್ನೂ ಸಹೋದರರನ್ನು ಸೇರಿಸಿಲ್ಲ. ಸೇರಿಸಲು ಪ್ಲಸ್ ಒತ್ತಿ.'],
+   ['Your children.', 'നിങ്ങളുടെ മക്കൾ.', 'आपके बच्चे।', 'ನಿಮ್ಮ ಮಕ್ಕಳು.'],
+   ['No children yet. Tap the plus to add them.', 'മക്കളെ ഇതുവരെ ചേർത്തിട്ടില്ല. ചേർക്കാൻ പ്ലസിൽ തൊടുക.', 'अभी कोई बच्चे नहीं जुड़े। जोड़ने के लिए प्लस दबाएँ।', 'ಇನ್ನೂ ಮಕ್ಕಳನ್ನು ಸೇರಿಸಿಲ್ಲ. ಸೇರಿಸಲು ಪ್ಲಸ್ ಒತ್ತಿ.'],
+   ['Your grandchildren.', 'നിങ്ങളുടെ പേരക്കുട്ടികൾ.', 'आपके पोते-पोतियाँ।', 'ನಿಮ್ಮ ಮೊಮ್ಮಕ್ಕಳು.'],
+   ['This is your family.', 'ഇതാണ് നിങ്ങളുടെ കുടുംബം.', 'यह है आपका परिवार।', 'ಇದು ನಿಮ್ಮ ಕುಟುಂಬ.'],
+   ['Some people are missing. Tap a question mark to add them.', 'ചിലരെ ചേർത്തിട്ടില്ല. ചേർക്കാൻ ചോദ്യചിഹ്നത്തിൽ തൊടുക.', 'कुछ लोग नहीं जुड़े हैं। जोड़ने के लिए प्रश्न चिह्न दबाएँ।', 'ಕೆಲವರನ್ನು ಸೇರಿಸಿಲ್ಲ. ಸೇರಿಸಲು ಪ್ರಶ್ನಾರ್ಥಕ ಚಿಹ್ನೆ ಒತ್ತಿ.'],
+   ['Tap anyone to see more, or add someone with a plus.', 'കൂടുതൽ കാണാൻ ആരിലെങ്കിലും തൊടുക, അല്ലെങ്കിൽ പ്ലസ് വഴി ഒരാളെ ചേർക്കുക.', 'और देखने के लिए किसी पर भी टैप करें, या प्लस से किसी को जोड़ें।', 'ಇನ್ನಷ್ಟು ನೋಡಲು ಯಾರನ್ನಾದರೂ ಒತ್ತಿ, ಅಥವಾ ಪ್ಲಸ್ ಮೂಲಕ ಸೇರಿಸಿ.'],
+   ['people connected to you', 'പേർ നിങ്ങളുമായി ബന്ധപ്പെട്ടവർ', 'लोग आपसे जुड़े हैं', 'ಜನರು ನಿಮ್ಮೊಂದಿಗೆ ಜೋಡಣೆಯಾಗಿದ್ದಾರೆ'],
+   ['missing', 'ഇല്ലാത്തവർ', 'नहीं जुड़े', 'ಇಲ್ಲದವರು'], ['Missing', 'ഇല്ല', 'नहीं है', 'ಇಲ್ಲ'],
+   ['Pause', 'നിർത്തുക', 'रोकें', 'ನಿಲ್ಲಿಸಿ'], ['Play', 'പ്ലേ', 'चलाएँ', 'ಪ್ಲೇ'], ['Play again', 'വീണ്ടും പ്ലേ', 'फिर से चलाएँ', 'ಮತ್ತೆ ಪ್ಲೇ'], ['Close', 'അടയ്ക്കുക', 'बंद करें', 'ಮುಚ್ಚಿ']
+  ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
+
+  [['Tap to find your name', 'നിങ്ങളുടെ പേര് കണ്ടെത്താൻ തൊടുക', 'अपना नाम खोजने के लिए टैप करें', 'ನಿಮ್ಮ ಹೆಸರು ಹುಡುಕಲು ಒತ್ತಿ'], ['Later', 'പിന്നീട്', 'बाद में', 'ನಂತರ']
+  ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
   function trText(s) {
     if (!s || !(LANG in LANG_IDX)) return s;
     var key = s.replace(/\s+/g, ' ').trim();
@@ -7280,6 +8146,7 @@ a.btn { text-decoration: none; }
       (joined ? '<div class="mf-hello"><button type="button" class="mf-x" data-mf-hi aria-label="Hide">✕</button><i class="mf-wave">👋</i> <span>Welcome,</span> <b class="no-tr">' + esc(firstName(me)) + '</b>! <span>Here is your family. Tap anyone with a red number to add what is missing.</span></div>' : '') +
       '<div class="mf-hd"><b>👨‍👩‍👧 <span>Your family</span></b><span class="mf-sum"><span class="no-tr">' + list.length + '</span> <span>connected</span> · <span class="no-tr">' + needs.length + '</span> <span>need info</span></span></div>' +
       '<div class="mf-prog"><span class="cbar"><i style="width:' + avg + '%"></i></span><span class="small no-tr">' + avg + '%</span></div>' +
+      (needs.length ? '<button type="button" class="btn small ok mf-guide" data-mf-guide>🧭 <span>Guide me, one by one</span></button>' : '') +
       '<div class="mf-seg"><button type="button" data-mf-f="all" class="' + (filt === 'all' ? 'on' : '') + '">All</button><button type="button" data-mf-f="miss" class="' + (filt === 'miss' ? 'on' : '') + '">❗ <span>Needs info</span> <span class="no-tr">' + needs.length + '</span></button></div>' +
       '<div class="mf-grid">' + cards.join('') + adds.join('') + '</div>' +
       (hidden > 0 ? '<button type="button" class="link small mf-more" data-mf-more>' + esc(trText('Show more relatives')) + ' (<span class="no-tr">' + hidden + '</span>)</button>' : '') +
@@ -7302,7 +8169,8 @@ a.btn { text-decoration: none; }
       completeBox(id, 'data-mfa') +
       '<div class="qa-q small"><span>Add a relative of</span> <b class="no-tr">' + esc(firstName(id)) + '</b></div>' +
       '<div class="qa-grid">' + btn('sibling', '🧑', 'Brother / Sister') + btn('child', '👶', 'Child') + btn('spouse', '💍', p.gender === 'female' ? 'Husband' : 'Wife') +
-        (dead ? '' : btn('photo', '📷', /^https:\/\//i.test(p.photo_url || '') ? 'Change photo' : 'Add photo')) + '</div>' +
+        (dead ? '' : btn('photo', '📷', /^https:\/\//i.test(p.photo_url || '') ? 'Change photo' : 'Add photo')) +
+        (!dead && id !== meId() && !hasJoined(id) ? btn('invite', '📲', 'Invite on WhatsApp') : '') + '</div>' +
       '<div class="actions" style="margin-top:12px"><button type="button" class="btn light" data-mfa="open">👤 <span>Full profile</span></button><button type="button" class="btn light" data-mfa="nav">🌳 <span>Their family</span></button></div>');
     $('#sheetContent').onclick = function (e) {
       var a = e.target.closest('[data-mfa]'); if (!a) return;
@@ -7319,8 +8187,9 @@ a.btn { text-decoration: none; }
     else if (act === 'child') addChildOf(p, '');
     else if (act === 'spouse') openQuickAdd({ prefill: { spouse_id: p.id, gender: p.gender === 'female' ? 'male' : 'female' }, title: 'Add a spouse of ' + p.name });
     else if (act === 'photo') changePhoto(p);
+    else if (act === 'invite') waShare(personInviteText(p.id));
     else if (act === 'open') openPerson(p.id);
-    else if (act === 'nav') { closeSheet(); if (S.tab !== 'tree') switchTab('tree'); if (S.view !== 'family') setView('family'); S.mainId = p.id; renderFamilyNav(); $('#FamilyNav').scrollTo({ top: 0, behavior: 'smooth' }); }
+    else if (act === 'nav') { if (FTP.open) closeFamilyPlayer(); closeSheet(); if (S.tab !== 'tree') switchTab('tree'); if (S.view !== 'family') setView('family'); S.mainId = p.id; renderFamilyNav(); $('#FamilyNav').scrollTo({ top: 0, behavior: 'smooth' }); }
   }
   function mfAnimate() { S.mfAnimUntil = Date.now() + 1800; }
   /** The first pop-up of a visit (language, admin message, welcome) can hide the card animation: play it once more when it closes. */
@@ -7346,6 +8215,8 @@ a.btn { text-decoration: none; }
     if (e.target.closest('[data-mf-more]')) { S.mfMore = true; mfAnimate(); renderFamilyNav(); return true; }
     if (e.target.closest('[data-mf-less]')) { S.mfMore = false; renderFamilyNav(); return true; }
     if (e.target.closest('[data-mf-join]')) { openWelcome(); return true; }
+    if (e.target.closest('[data-mf-guide]')) { jnGuide(); return true; }
+    if (e.target.closest('[data-ftp-play]')) { if (meId()) openFamilyPlayer(); else openWelcome(); return true; }
     return false;
   }
   /** After someone links their phone to a name: go to Home and show their family with a small welcome animation. */
@@ -7585,7 +8456,7 @@ a.btn { text-decoration: none; }
       '<button type="button" class="qbtn wa" data-nav-act="invite">📲 <span>Invite</span></button>' +
       '<span class="qstat no-tr">👥 ' + S.data.people.length + '</span></div>';
     if (S.navTrail.length <= 1) { // only on the first screen, so moving around stays compact
-      html += broadcastHtml() + myFamilyHtml() + pulseHtml() + eventsHomeHtml() + helpCardHtml() + newsCardHtml();
+      html += broadcastHtml() + myFamilyHtml() + ftpPlayCardHtml() + pulseHtml() + eventsHomeHtml() + helpCardHtml() + newsCardHtml();
       var ev = upcomingEvents();
       if (ev.length) {
         html += '<div class="events">' + ev.map(function (x) {
