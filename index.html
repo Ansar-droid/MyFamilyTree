@@ -4952,13 +4952,15 @@ body.ftp-on .chatfab { display: none; }
     };
     var local = function () { setTimeout(function () { done(mcLocal(text)); }, 550 + Math.random() * 500); };
     if (!S.data.memorialAi) { local(); return; }
-    var me = meId(), rk = me ? mcRelKey(me, id) : '';
-    api('memorialChat', { personId: id, text: text, style: MC.style, askerId: me || '', relation: rk ? MC_REL.en[rk] : '',
+    var me = meId(), rk = me ? mcRelKey(me, id) : '', late = false;
+    var slow = setTimeout(function () { late = true; done(mcLocal(text)); }, 9000); // never keep them waiting: a simple reply after 9 s
+    var aiCall = api('memorialChat', { personId: id, text: text, style: MC.style, askerId: me || '', relation: rk ? MC_REL.en[rk] : '',
       history: MC.log.slice(-9, -1).map(function (x) { return { me: !!x.me, text: x.text }; }), lang: LANG })
-      .then(function (r) {
+    aiCall.then(function (r) {
+        clearTimeout(slow); if (late) return;
         if (r && r.reply) { var ask = r.ask === 'child' || MC_BTN[r.ask] ? r.ask : ''; if (!ask) { MC.turn++; } done({ t: r.reply, ask: ask }); }
         else done(mcLocal(text));
-      }).catch(function () { done(mcLocal(text)); });
+      }).catch(function () { clearTimeout(slow); if (!late) done(mcLocal(text)); });
   }
   function mcDo(k) {
     var p = S.byId[MC.id]; if (!p) return;
@@ -4991,6 +4993,7 @@ body.ftp-on .chatfab { display: none; }
       '<form id="mcForm" class="chatform">' + mic + '<textarea id="mcIn" rows="1" maxlength="500" placeholder="Write a message…"></textarea><button class="btn ok" type="submit" aria-label="Send">➤</button></form>');
     mcPaint(); mcSave();
     if (MC.log.length === 1) mcSpeak(MC.log[0].text);
+    if (S.data.memorialAi) api('memorialChat', { personId: id, warm: 1 }).catch(function () { /* only a warm-up */ });
     var inp = $('#mcIn');
     $('#mcForm').onsubmit = function (e) { e.preventDefault(); var t = inp.value; inp.value = ''; mcSend(t); };
     inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#mcForm').requestSubmit ? $('#mcForm').requestSubmit() : $('#mcForm').onsubmit(e); } });
