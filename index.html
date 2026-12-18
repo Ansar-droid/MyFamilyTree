@@ -619,6 +619,17 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
 
 /* ---- follow / chats / notifications ---- */
 .bell { position: relative; font-size: 18px; }
+.qx-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 10px 0 14px; }
+.qx-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; min-height: 52px; border: 1px solid var(--line); border-radius: 12px; background: #fff; text-align: left; cursor: pointer; font: inherit; }
+.qx-item:active { background: #f3f6fb; }
+.qx-av { width: 38px; height: 38px; flex: 0 0 38px; border-radius: 50%; background: #e8eef8; display: flex; align-items: center; justify-content: center; overflow: hidden; font-weight: 700; color: #1d3a63; }
+.qx-av img { width: 100%; height: 100%; object-fit: cover; }
+.qx-nm { display: flex; flex-direction: column; min-width: 0; }
+.qx-nm b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qx-nm small { color: var(--muted, #667); }
+.qx-q { font-size: 17px; margin: 4px 0 10px; }
+#qxBox .qa-main { width: 100%; margin-top: 8px; }
+.qx-tip { margin-top: 10px; }
 .topbar .bell, .topbar .postchip { min-height: 38px; min-width: 40px; }
 .bell .badge { position: absolute; top: -2px; right: -4px; }
 .nlist .badge { position: static; align-self: center; }
@@ -2756,6 +2767,52 @@ body.ftp-on .chatfab { display: none; }
     openQuickAdd({ prefill: pre, rel: 'child', of: p.id, title: 'Add a child of ' + p.name + (spP ? ' and ' + spP.name : '') });
   }
 
+  /** Who is already recorded (or waiting for approval) as husband/wife, child or brother/sister of the person. */
+  function qaExisting(kind, opts, pre) {
+    var pend = function (f) { return Object.keys(S.pendingById || {}).map(function (k) { return S.pendingById[k]; }).filter(f); };
+    var base, ids = [], waiting = [];
+    if (kind === 'spouse') {
+      base = pre.spouse_id; if (!S.byId[base]) return null;
+      ids = (S.unionsOf[base] || []).map(function (u) { return u.spouseId; });
+      waiting = pend(function (x) { return x.spouse_of === base; });
+    } else if (kind === 'child') {
+      base = opts.of || (S.byId[pre.father_id] ? pre.father_id : pre.mother_id); if (!S.byId[base]) return null;
+      ids = kidsOf(base);
+      waiting = pend(function (x) { return x.father_id === base || x.mother_id === base; });
+    } else if (kind === 'sibling') {
+      base = opts.sibOf; var bp = S.byId[base]; if (!bp) return null;
+      var sb = siblingsOf(bp); ids = sb.full.concat(sb.half.map(function (h) { return h.id; }));
+      waiting = pend(function (x) { return (bp.father_id && x.father_id === bp.father_id) || (bp.mother_id && x.mother_id === bp.mother_id); });
+    } else return null;
+    var list = ids.filter(function (x) { return S.byId[x] && !isPh(S.byId[x]); }).map(function (x) { return { id: x, p: S.byId[x], wait: false }; })
+      .concat(waiting.map(function (x) { return { id: x.id, p: x, wait: true }; }));
+    return { base: base, list: list };
+  }
+  function qaPreCheck(kind, qx, opts) {
+    var bp = S.byId[qx.base], n = qx.list.length;
+    var head = kind === 'spouse' ? 'Husband / wife already in the family tree' : kind === 'child' ? 'Children already in the family tree' : 'Brothers and sisters already in the family tree';
+    var row = function (r) {
+      var y = r.p.birth_date ? yearOf(r.p.birth_date) : '', g = r.p.gender === 'female' ? '👩' : r.p.gender === 'male' ? '👨' : '';
+      return '<button type="button" class="qx-item" data-qx-p="' + esc(r.id) + '"><span class="qx-av">' + avatarInner(r.p) + '</span>' +
+        '<span class="qx-nm"><b class="no-tr">' + esc(r.p.name) + '</b><small>' + (r.wait ? '⏳ <span>waiting for approval</span>' : g + (y ? ' <span class="no-tr">' + esc(y) + '</span>' : '')) + '</small></span></button>';
+    };
+    openSheet('<div id="qxBox"><h2 style="margin:0 36px 4px 0">👀 <span>' + head + '</span></h2>' +
+      '<p class="muted small"><b class="no-tr">' + esc(bp ? bp.name : '') + '</b> · <span class="no-tr">' + n + '</span> <span>' + (n === 1 ? 'person' : 'people') + '</span></p>' +
+      '<div class="qx-list">' + qx.list.map(row).join('') + '</div>' +
+      '<div class="qx-q">🤔 <b>Is someone still missing?</b></div>' +
+      '<button type="button" class="btn ok qa-main" data-qx-yes>✓ <span>Yes, someone is missing. Add</span></button>' +
+      '<button type="button" class="btn light qa-main" data-qx-no>✗ <span>No, everyone is here</span></button>' +
+      '<p class="small muted qx-tip">👆 <span>Tap a name to see or fix their details.</span></p></div>');
+    if (typeof jnVoiceOn === 'function' && jnVoiceOn()) jnSay([head, { raw: qx.list.map(function (r) { return r.p.name; }).join(', ') }, 'Is someone still missing?']);
+    $('#qxBox').addEventListener('click', function (e) {
+      if (e.target.closest('[data-qx-yes]')) { var o = {}; Object.keys(opts).forEach(function (k) { o[k] = opts[k]; }); o.checked = true; openQuickAdd(o); return; }
+      if (e.target.closest('[data-qx-no]')) { closeSheet(); toast(trText('Thank you! Nothing was added.')); return; }
+      var it = e.target.closest('[data-qx-p]'); if (!it) return;
+      var id = it.getAttribute('data-qx-p');
+      if (S.byId[id]) openPerson(id); else toast(trText('This person is waiting for the admin to approve them.'));
+    });
+  }
+
   function openQuickAdd(opts) {
     opts = opts || {};
     if (S.addCtx && S.addCtx.self && !opts.onDone) { // "add me": the new person is the visitor
@@ -2767,6 +2824,8 @@ body.ftp-on .chatfab { display: none; }
     var admin = !!(S.me && S.me.isAdmin);
     var childIds = ((pre.child_ids && pre.child_ids.length) ? pre.child_ids : (pre.child_id ? [pre.child_id] : [])).filter(function (c) { return S.byId[c]; });
     var kind = opts.rel || (childIds.length ? 'parent' : pre.spouse_id ? 'spouse' : (pre.father_id || pre.mother_id) ? 'child' : 'none');
+    // Ansar (Dec 18): before adding a husband/wife, child or brother/sister, show who is already there and ask "still missing?"
+    if (!opts.checked && !opts.self) { var qx = qaExisting(kind, opts, pre); if (qx && qx.list.length) { qaPreCheck(kind, qx, opts); return; } }
     var st = { gender: pre.gender || '', father: pre.father_id || '', mother: pre.mother_id || '', otherPicked: false };
     // child of someone with marriages: ask which marriage (the other parent), one tap
     var anchorId = kind === 'child' ? (opts.of || (S.byId[pre.father_id] ? pre.father_id : pre.mother_id)) : '';
@@ -8294,6 +8353,17 @@ body.ftp-on .chatfab { display: none; }
   ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
   [['More', 'കൂടുതൽ', 'और', 'ಇನ್ನಷ್ಟು'], ['Active now', 'ഇപ്പോൾ ഓൺലൈൻ', 'अभी सक्रिय', 'ಈಗ ಸಕ್ರಿಯ'], ['My submissions', 'ഞാൻ അയച്ചവ', 'मेरी भेजी चीज़ें', 'ನಾನು ಕಳುಹಿಸಿದವು'],
    ['Language', 'ഭാഷ', 'भाषा', 'ಭಾಷೆ'], ['Refresh', 'പുതുക്കുക', 'रीफ़्रेश', 'ರಿಫ್ರೆಶ್'], ['Events', 'പരിപാടികൾ', 'कार्यक्रम', 'ಕಾರ್ಯಕ್ರಮಗಳು']
+  ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
+  [['Husband / wife already in the family tree', 'ഫാമിലി ട്രീയിൽ ഇപ്പോൾ ഉള്ള ഭർത്താവ് / ഭാര്യ', 'परिवार वृक्ष में पहले से पति / पत्नी', 'ಕುಟುಂಬ ವೃಕ್ಷದಲ್ಲಿ ಈಗಾಗಲೇ ಇರುವ ಗಂಡ / ಹೆಂಡತಿ'],
+   ['Children already in the family tree', 'ഫാമിലി ട്രീയിൽ ഇപ്പോൾ ഉള്ള മക്കൾ', 'परिवार वृक्ष में पहले से बच्चे', 'ಕುಟುಂಬ ವೃಕ್ಷದಲ್ಲಿ ಈಗಾಗಲೇ ಇರುವ ಮಕ್ಕಳು'],
+   ['Brothers and sisters already in the family tree', 'ഫാമിലി ട്രീയിൽ ഇപ്പോൾ ഉള്ള സഹോദരങ്ങൾ', 'परिवार वृक्ष में पहले से भाई-बहन', 'ಕುಟುಂಬ ವೃಕ್ಷದಲ್ಲಿ ಈಗಾಗಲೇ ಇರುವ ಸಹೋದರ ಸಹೋದರಿಯರು'],
+   ['person', 'ആൾ', 'व्यक्ति', 'ವ್ಯಕ್ತಿ'], ['people', 'പേർ', 'लोग', 'ಜನ'],
+   ['waiting for approval', 'അംഗീകാരത്തിനായി കാത്തിരിക്കുന്നു', 'मंज़ूरी का इंतज़ार', 'ಅನುಮೋದನೆಗೆ ಕಾಯುತ್ತಿದೆ'],
+   ['Is someone still missing?', 'ഇനിയും ആരെങ്കിലും വിട്ടുപോയിട്ടുണ്ടോ?', 'क्या अब भी कोई छूट गया है?', 'ಇನ್ನೂ ಯಾರಾದರೂ ಬಿಟ್ಟುಹೋಗಿದ್ದಾರಾ?'],
+   ['Yes, someone is missing. Add', 'അതെ, ഒരാൾ വിട്ടുപോയി. ചേർക്കാം', 'हाँ, कोई छूट गया है। जोड़ें', 'ಹೌದು, ಒಬ್ಬರು ಬಿಟ್ಟುಹೋಗಿದ್ದಾರೆ. ಸೇರಿಸಿ'],
+   ['No, everyone is here', 'ഇല്ല, എല്ലാവരും ഉണ്ട്', 'नहीं, सब यहाँ हैं', 'ಇಲ್ಲ, ಎಲ್ಲರೂ ಇದ್ದಾರೆ'],
+   ['Tap a name to see or fix their details.', 'വിവരങ്ങൾ കാണാനോ തിരുത്താനോ പേരിൽ തൊടൂ.', 'जानकारी देखने या सुधारने के लिए नाम दबाएँ।', 'ವಿವರ ನೋಡಲು ಅಥವಾ ಸರಿಪಡಿಸಲು ಹೆಸರನ್ನು ಒತ್ತಿ.'],
+   ['Thank you! Nothing was added.', 'നന്ദി! ഒന്നും ചേർത്തില്ല.', 'धन्यवाद! कुछ नहीं जोड़ा गया।', 'ಧನ್ಯವಾದ! ಏನೂ ಸೇರಿಸಲಿಲ್ಲ.']
   ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
   function trText(s) {
     if (!s || !(LANG in LANG_IDX)) return s;
