@@ -1077,6 +1077,28 @@ body.ftp-on .chatfab { display: none; }
 .ct-pk { display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px 0 4px; border: 1.5px solid var(--line); border-radius: 20px; background: #fff; font: inherit; font-size: 14px; cursor: pointer; }
 .ct-pk .gp-av { width: 30px; height: 30px; font-size: 14px; } .ct-pk small { color: var(--muted); }
 #gGo { position: sticky; bottom: 0; z-index: 2; box-shadow: 0 -6px 14px rgba(255,255,255,.9); }
+
+/* memorial chat */
+.mc-head { display: flex; align-items: center; gap: 12px; margin: 0 40px 8px 0; }
+.mc-av { width: 60px; height: 60px; border-radius: 50%; overflow: hidden; flex: none; display: inline-flex; align-items: center; justify-content: center; background: #ece7dc; font-size: 24px; font-weight: 700; box-shadow: 0 0 0 3px #fff, 0 0 0 5px #d9c9a3; }
+.mc-av img { width: 100%; height: 100%; object-fit: cover; filter: sepia(.25); }
+.mc-head b { font-size: 18px; } .mc-new { margin-left: auto; }
+.mc-note { background: #fbf7ee; border: 1px solid #eadfc6; color: #6b5b3a; border-radius: 12px; padding: 8px 10px; margin-bottom: 8px; }
+.mc-lang { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 8px; }
+.mc-lang button { flex: none; border: 1.5px solid var(--line); background: #fff; border-radius: 16px; padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer; }
+.mc-lang button.on { background: #6b5b3a; border-color: #6b5b3a; color: #fff; font-weight: 700; }
+.mc-log { min-height: 180px; }
+.bub.mc-them { background: #fbf7ee; border: 1px solid #eadfc6; }
+.mc-ask { margin-top: 8px; display: inline-flex; gap: 6px; }
+.mc-sugg { display: flex; gap: 6px; overflow-x: auto; margin: 8px 0; } .mc-sugg .qa-pchip { flex: none; min-height: 36px; padding: 6px 12px; font-size: 14px; }
+.mc-dots { display: inline-flex; gap: 4px; } .mc-dots i { width: 7px; height: 7px; border-radius: 50%; background: #b9a77f; animation: tdot 1s infinite; } .mc-dots i:nth-child(2) { animation-delay: .15s; } .mc-dots i:nth-child(3) { animation-delay: .3s; }
+.mc-hub { background: #fbf7ee; border: 1px solid #eadfc6; border-radius: 16px; padding: 12px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 6px; }
+.mc-hub b { font-size: 16px; } .mc-hub small { color: #6b5b3a; font-size: 13px; }
+.mc-faces { display: flex; gap: 10px; overflow-x: auto; padding: 4px 0; }
+.mc-face { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; border: 0; background: none; font: inherit; font-size: 13px; cursor: pointer; max-width: 64px; }
+.mc-face .gp-av { width: 52px; height: 52px; font-size: 20px; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #d9c9a3; } .mc-face img { filter: sepia(.25); }
+.mc-face span:last-child { max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mc-pbtn { background: #6b5b3a; color: #fff; }
 </style>
 </head>
 <body>
@@ -1610,12 +1632,26 @@ body.ftp-on .chatfab { display: none; }
     obPaint(); if (OB.items.length) obKick(1500); // changes left from last time: send them
     $('#syncPill').onclick = openOutbox;
     var hp = hashParams();
+    if (/(^|[#&?])admin(=|&|$)/.test(location.hash + '&' + location.search.slice(1))) { localStorage.setItem(ADMIN_DEV_KEY, '1'); setTimeout(function () { if (!(S.me && S.me.isAdmin)) adminSheet(); }, 1200); }
     if (hp.p && S.byId && S.byId[hp.p]) { handleHash(); S.hashDone = true; } // opened from a shared link: show it at once from this phone's copy
     else if (hp.p) sharePreview(hp);
     else if (!(cached && cached.people)) busy(true, 'Loading the family tree…');
     load().finally(function () { busy(false); });
   }
 
+  /* The admin login is hidden from relatives. It shows only on a phone that was unlocked before,
+     after opening the site with #admin at the end of the link, or after tapping the 🌳 title 5 times quickly. */
+  var ADMIN_DEV_KEY = 'ft_admin_dev_v1';
+  function adminDevice() { return !!(localStorage.getItem(ADMIN_KEY) || localStorage.getItem(ADMIN_DEV_KEY)); }
+  function adminReveal() { localStorage.setItem(ADMIN_DEV_KEY, '1'); adminSheet(); }
+  (function () {
+    var taps = [];
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest || !e.target.closest('.topbar .title')) return;
+      var now = Date.now(); taps = taps.filter(function (t) { return now - t < 2500; }); taps.push(now);
+      if (taps.length >= 5) { taps = []; adminReveal(); }
+    });
+  })();
   function adminSheet() {
     if (S.me && S.me.isAdmin) {
       openSheet('<h2 style="margin:0 36px 8px 0">Admin mode is on</h2><p class="muted">This browser is unlocked for approving changes. Log out on shared phones.</p>' +
@@ -2027,7 +2063,8 @@ body.ftp-on .chatfab { display: none; }
         ? 'Share a moment, a story, a saying or something you learned. It helps the younger ones know them too.'
         : 'A good quality, a thank-you, or a happy moment together. A few words are enough; a photo is optional.') + '</p>' +
       '<div class="iacts">' + (gone
-        ? '<button class="btn small" data-act="memory">🕯️ Share a memory</button><button class="btn small light" data-act="tribute">💐 Write kind words</button>'
+        ? (mcOn(id) ? '<button class="btn small mc-pbtn" data-act="mchat">🕯️ <span>Talk with their memories</span></button>' : '') +
+          (S.me && S.me.isAdmin && S.data.memorialChat !== false ? '<button class="btn small light" data-act="mcoff">' + ((S.data.memorialOff || []).indexOf(id) === -1 ? '🚫 <span>Turn off the memorial chat</span>' : '🕯️ <span>Turn on the memorial chat</span>') + '</button>' : '') + '<button class="btn small" data-act="memory">🕯️ Share a memory</button><button class="btn small light" data-act="tribute">💐 Write kind words</button>'
         : '<button class="btn small" data-act="tribute">💐 Write kind words</button><button class="btn small light" data-act="memory">📖 Share a memory</button>') +
       (stOn() ? '<button class="btn small st-pbtn" data-act="story">🎙️ <span>Tell a story (voice)</span></button>' : '') +
       '<button class="btn small ftp-pbtn" data-act="play">▶ <span>Play family tree</span></button>' +
@@ -2070,6 +2107,8 @@ body.ftp-on .chatfab { display: none; }
       if (act === 'memory') openMemoryForm({ about: id, kind: 'memory' });
       if (act === 'tribute') openMemoryForm({ about: id, kind: 'tribute' });
       if (act === 'story') openStoryRecorder(id);
+      if (act === 'mchat') openMemorialChat(id);
+      if (act === 'mcoff') mcSetOff(id, (S.data.memorialOff || []).indexOf(id) === -1, function () { openPerson(id); });
       if (act === 'play') { closeSheet(); openFamilyPlayer(id); }
       if (act === 'edit') openForm('edit', { person: p });
       if (act === 'photo') changePhoto(p);
@@ -4210,12 +4249,14 @@ body.ftp-on .chatfab { display: none; }
         '<label>Email for alerts</label><div class="st-mail"><input id="stMail" type="email" value="' + esc(st.ADMIN_EMAIL || '') + '" placeholder="you@gmail.com"><button type="button" class="btn small" data-st-mail>Save</button></div>' +
         '<div class="actions">' + (cfg && cfg.folderUrl ? '<a class="btn small light" href="' + esc(cfg.folderUrl) + '" target="_blank" rel="noopener">📁 <span>Open the Drive folder</span></a>' : '') +
         '<button type="button" class="btn small light" data-st-try>🎙️ <span>Try it yourself</span></button></div>' +
-        '<p class="muted small">Stories are listed under Pending › 🎙️ Voice stories. The Drive folder "Family Tree Voice Stories" is private: only you can open it.</p>';
+        '<p class="muted small">Stories are listed under Pending › 🎙️ Voice stories. The Drive folder "Family Tree Voice Stories" is private: only you can open it.</p>' + mcAdminHtml();
     };
     paint(S.storyCfg || null);
     api('adminStories', {}).then(function (res) { if (res && !Array.isArray(res)) { S.storyCfg = res; paint(res); } }).catch(function () { paint(null); });
     host.onclick = function (e) {
       if (e.target.closest('[data-st-try]')) { openStoryRecorder(''); return; }
+      var mo = e.target.closest('[data-mc-on]'); if (mo) { mcSetOff(mo.getAttribute('data-mc-on'), false, renderStorySettings); return; }
+      if (e.target.closest('[data-mc-try]')) { var t = mcPeople()[0] || (S.data.people.filter(function (x) { return mcOn(x.id); })[0] || {}).id; if (t) openMemorialChat(t); else toast('No one who passed away is in the tree yet.'); return; }
       if (e.target.closest('[data-st-mail]')) {
         var v = $('#stMail').value.trim();
         api('adminSetSetting', { key: 'ADMIN_EMAIL', value: v }).then(function () { toast('Saved.'); }).catch(function (e2) { toast(e2.message, true); });
@@ -4224,11 +4265,28 @@ body.ftp-on .chatfab { display: none; }
     host.onchange = function (e) {
       var c = e.target.closest('[data-st-cfg]'); if (!c) return;
       var key = c.getAttribute('data-st-cfg'), val = c.checked ? 'YES' : 'NO';
+      if (key === 'MEMORIAL_CHAT') { api('adminSetSetting', { key: key, value: val }).then(function () { toast('Saved.'); S.data.memorialChat = val === 'YES'; }).catch(function (e2) { c.checked = !c.checked; toast(e2.message, true); }); return; }
       api('adminSetSetting', { key: key, value: val }).then(function () {
         toast('Saved.');
         if (key === 'VOICE_STORIES' && S.data) { S.data.voiceStories = val === 'YES'; if (S.storyCfg) S.storyCfg.settings[key] = val; }
       }).catch(function (e2) { c.checked = !c.checked; toast(e2.message, true); });
     };
+  }
+  /* ---- admin: memorial chat switches ---- */
+  function mcAdminHtml() {
+    var d = S.data || {}, off = (d.memorialOff || []).filter(function (x) { return S.byId[x]; });
+    return '<h3 style="margin-top:16px">🕯️ <span>Talk with those who passed away</span></h3>' +
+      '<label class="st-tg"><input type="checkbox" data-st-cfg="MEMORIAL_CHAT"' + (d.memorialChat !== false ? ' checked' : '') + '><span><b>' + esc(trText('Show the memorial chat')) + '</b><small>' + esc(trText('On every person who passed away: profile, family card and Chats.')) + '</small></span></label>' +
+      '<div class="' + (d.memorialAi ? 'okbox' : 'warnbox') + ' small">' + (d.memorialAi ? '✓ <span>Natural replies are on (Gemini key found).</span>' : '<span>Simple replies from the tree. For natural replies, paste a free Gemini key in Settings › AI_API_KEY (see SETUP.md).</span>') + '</div>' +
+      (off.length ? '<div class="small muted" style="margin:6px 0 2px">' + esc(trText('Turned off for:')) + '</div><div class="qa-quick">' + off.map(function (x) { return '<button type="button" class="qa-pchip" data-mc-on="' + esc(x) + '"><span class="no-tr">' + esc(S.byId[x].name) + '</span> · <span>Turn on</span></button>'; }).join('') + '</div>' : '') +
+      '<div class="actions"><button type="button" class="btn small light" data-mc-try>🕯️ <span>Try it yourself</span></button></div>' +
+      '<p class="muted small">' + esc(trText('A family can ask you to turn it off for one person: open that profile and tap "Turn off the memorial chat".')) + '</p>';
+  }
+  function mcSetOff(id, off, then) {
+    var list = (S.data.memorialOff || []).filter(function (x) { return x !== id; }); if (off) list.push(id);
+    busy(true, 'Saving…');
+    api('adminSetSetting', { key: 'MEMORIAL_CHAT_OFF', value: list.join(',') }).then(function () { S.data.memorialOff = list; toast('Saved.'); if (then) then(); })
+      .catch(function (e) { toast(/cannot be changed/.test(e.message) ? 'Deploy the latest Apps Script (New version) first.' : e.message, true); }).finally(function () { busy(false); });
   }
   /* ---- admin: listen to the stories ---- */
   function renderAdminStories() {
@@ -4613,6 +4671,357 @@ body.ftp-on .chatfab { display: none; }
     hi: '👨‍👩‍👧 {m} ने आपको हमारे पारिवारिक वृक्ष {b} के फ़ैमिली ग्रुप "{g}" में जोड़ा है।\n👉 लिंक खोलें, अपना नाम या फ़ोटो दबाएँ, फिर 💬 चैट दबाकर पढ़ें और जवाब दें। मुफ़्त, कोई ऐप या पासवर्ड नहीं।\n{u}',
     kn: '👨‍👩‍👧 {m} ನಿಮ್ಮನ್ನು ನಮ್ಮ ಕುಟುಂಬ ವೃಕ್ಷ {b} ನ "{g}" ಫ್ಯಾಮಿಲಿ ಗುಂಪಿಗೆ ಸೇರಿಸಿದ್ದಾರೆ.\n👉 ಲಿಂಕ್ ತೆರೆಯಿರಿ, ನಿಮ್ಮ ಹೆಸರು ಅಥವಾ ಫೋಟೋ ಒತ್ತಿ, ನಂತರ 💬 ಚಾಟ್ ಒತ್ತಿ ಓದಿ ಮತ್ತು ಉತ್ತರಿಸಿ. ಉಚಿತ, ಆಪ್ ಅಥವಾ ಪಾಸ್‌ವರ್ಡ್ ಬೇಡ.\n{u}'
   };
+  /* ---- 🕯️ Memorial chat: talk with the memories of family members who passed away ----
+   * Speaks warmly in first person, ONLY from what the family recorded. Greets the visitor by name + relation,
+   * asks about their life, and asks them to help add what is missing (one-tap buttons), see the family animation,
+   * or tell a story by voice. With AI_API_KEY in Settings the Apps Script writes natural replies; otherwise simple ones. */
+  var MC = { id: null, style: 'en', log: [], busy: false, turn: 0, memI: 0 };
+  var MC_STYLE_KEY = 'ft_mc_style_v1';
+  var MC_STYLES = [['en', 'English'], ['manglish', 'Manglish'], ['ml', 'മലയാളം'], ['hi', 'हिन्दी'], ['kn', 'ಕನ್ನಡ']];
+  function mcOn(id) { var p = S.byId[id]; return !!(p && S.data && S.data.memorialChat !== false && isDeceased(p) && !isPh(p) && (S.data.memorialOff || []).indexOf(id) === -1); }
+  function mcDefaultStyle() { var s = localStorage.getItem(MC_STYLE_KEY); return s || (LANG === 'ml' ? 'manglish' : LANG); }
+  var MC_REL = {
+    en: { father: 'father', mother: 'mother', son: 'son', daughter: 'daughter', grandson: 'grandson', granddaughter: 'granddaughter', great_grandson: 'great-grandson', great_granddaughter: 'great-granddaughter', brother: 'brother', sister: 'sister', nephew: 'nephew', niece: 'niece', uncle: 'uncle', aunt: 'aunt', cousin: 'cousin', husband: 'husband', wife: 'wife', son_in_law: 'son-in-law', daughter_in_law: 'daughter-in-law', family: 'dear one' },
+    manglish: { father: 'uppa', mother: 'umma', son: 'mone', daughter: 'mole', grandson: 'kochumone', granddaughter: 'kochumole', great_grandson: 'kochumone', great_granddaughter: 'kochumole', brother: 'sahodara', sister: 'sahodari', nephew: 'marumone', niece: 'marumole', uncle: 'maama', aunt: 'aunty', cousin: 'cousin', husband: 'ente priyappetta bharthave', wife: 'ente priyappetta bharye', son_in_law: 'marumone', daughter_in_law: 'marumole', family: 'ente priyappettavane' },
+    ml: { father: 'ഉപ്പ', mother: 'ഉമ്മ', son: 'മോനേ', daughter: 'മോളേ', grandson: 'കൊച്ചുമോനേ', granddaughter: 'കൊച്ചുമോളേ', great_grandson: 'കൊച്ചുമോനേ', great_granddaughter: 'കൊച്ചുമോളേ', brother: 'സഹോദരാ', sister: 'സഹോദരീ', nephew: 'മരുമോനേ', niece: 'മരുമോളേ', uncle: 'മാമാ', aunt: 'ആന്റീ', cousin: 'കസിൻ', husband: 'എന്റെ പ്രിയ ഭർത്താവേ', wife: 'എന്റെ പ്രിയ ഭാര്യേ', son_in_law: 'മരുമോനേ', daughter_in_law: 'മരുമോളേ', family: 'എന്റെ പ്രിയപ്പെട്ടവനേ' },
+    hi: { father: 'पिताजी', mother: 'माँ', son: 'बेटा', daughter: 'बेटी', grandson: 'मेरे पोते', granddaughter: 'मेरी पोती', great_grandson: 'मेरे परपोते', great_granddaughter: 'मेरी परपोती', brother: 'भाई', sister: 'बहन', nephew: 'भतीजे', niece: 'भतीजी', uncle: 'चाचा', aunt: 'चाची', cousin: 'कज़िन', husband: 'मेरे प्यारे पति', wife: 'मेरी प्यारी पत्नी', son_in_law: 'दामाद जी', daughter_in_law: 'बहू', family: 'मेरे प्यारे' },
+    kn: { father: 'ಅಪ್ಪ', mother: 'ಅಮ್ಮ', son: 'ಮಗನೇ', daughter: 'ಮಗಳೇ', grandson: 'ಮೊಮ್ಮಗನೇ', granddaughter: 'ಮೊಮ್ಮಗಳೇ', great_grandson: 'ಮರಿಮೊಮ್ಮಗನೇ', great_granddaughter: 'ಮರಿಮೊಮ್ಮಗಳೇ', brother: 'ಸಹೋದರ', sister: 'ಸಹೋದರಿ', nephew: 'ಅಳಿಯ', niece: 'ಸೊಸೆ', uncle: 'ಮಾವ', aunt: 'ಅತ್ತೆ', cousin: 'ಕಸಿನ್', husband: 'ನನ್ನ ಪ್ರೀತಿಯ ಗಂಡನೇ', wife: 'ನನ್ನ ಪ್ರೀತಿಯ ಹೆಂಡತಿಯೇ', son_in_law: 'ಅಳಿಯ', daughter_in_law: 'ಸೊಸೆ', family: 'ನನ್ನ ಪ್ರೀತಿಯವರೇ' }
+  };
+  var MC_WHAT = {
+    en: { photo: 'photo', birth: 'birth year', place: 'home place', father: "father's name", mother: "mother's name", spouse: "husband's or wife's name", child: "children's names" },
+    manglish: { photo: 'photo', birth: 'janicha varsham', place: 'naadu', father: 'uppayude peru', mother: 'ummayude peru', spouse: 'jeevithapankaliyude peru', child: 'makkalude perukal' },
+    ml: { photo: 'ഫോട്ടോ', birth: 'ജനിച്ച വർഷം', place: 'നാട്', father: 'പിതാവിന്റെ പേര്', mother: 'മാതാവിന്റെ പേര്', spouse: 'ജീവിതപങ്കാളിയുടെ പേര്', child: 'മക്കളുടെ പേരുകൾ' },
+    hi: { photo: 'फ़ोटो', birth: 'जन्म का साल', place: 'गाँव / शहर', father: 'पिता का नाम', mother: 'माँ का नाम', spouse: 'जीवनसाथी का नाम', child: 'बच्चों के नाम' },
+    kn: { photo: 'ಫೋಟೋ', birth: 'ಹುಟ್ಟಿದ ವರ್ಷ', place: 'ಊರು', father: 'ತಂದೆಯ ಹೆಸರು', mother: 'ತಾಯಿಯ ಹೆಸರು', spouse: 'ಸಂಗಾತಿಯ ಹೆಸರು', child: 'ಮಕ್ಕಳ ಹೆಸರುಗಳು' }
+  };
+  var MCT = {
+    en: {
+      hello: '{first}, my dear {rel}! I am so happy to chat with you. 😊 How is life these days? What work are you doing now?',
+      hello_anon: 'Hello! I am so happy you came to talk with me. 😊 Who are you? Tap "Pick my name" so I know you.',
+      who: 'I am {name}{years}. The family keeps my memory here, from what they recorded about me.',
+      father_y: 'My father was {x}.', father_n: 'My father\'s name is not in the family tree yet. Do you know it? Please help add it.',
+      mother_y: 'My mother was {x}.', mother_n: 'My mother\'s name is not in the family tree yet. Do you know it? Please help add it.',
+      spouse_y: 'I was married to {x}.', spouse_n: 'My marriage is not written in the family tree yet. Can you add it?',
+      kids_y: 'I have {n} children: {x}. 💛', kids_n: 'My children are not in the family tree yet. Can you add them?',
+      grand_y: 'My grandchildren: {x}. I hope they all know their roots.', grand_n: 'No grandchildren are in the tree yet. Can you add my children and their children?',
+      sibs_y: 'My brothers and sisters: {x}.', sibs_n: 'My brothers and sisters are not in the tree yet. Can you add them?',
+      birth_y: 'I was born in {x}.', birth_n: 'My birth year is not in the family tree yet. Do you know it? Please help add it.',
+      death_y: 'I left this world in {x}.', death_n: 'The year I passed away is not written in the tree yet.',
+      place_y: 'My home place was {x}.', place_n: 'Where I lived is not in the family tree yet. Can you add my place?',
+      mem_y: '{who} remembered this about me: "{x}"', mem_n: 'No one has shared a memory about me yet. Will you be the first? Tap 🎙️ and tell a story about me.',
+      miss: 'Thank you for remembering me, {first}. 💛 Tell a story about me with the 🎙️ mic button, so the little ones know me too.',
+      photo_y: 'Yes, the family has my photo. You can see it at the top. 🙂', photo_n: 'There is no photo of me in the tree yet. If you have one, please add it.',
+      dunno: 'I only know what the family wrote about me. Ask about my parents, my children or my place, or tell me about your life.',
+      f_life: 'So good to hear that, {first}! 😊 How is everyone at home?',
+      f_fam_y: 'I see {x} in the family tree with you. How are they doing?', f_fam_n: 'Tell me about your family, {first}. Are you married? Any children?',
+      f_ask: 'One thing, {first}: my {what} is missing in the family tree. Can you help add it?',
+      f_play: 'Have you seen our family come alive? Tap ▶ and watch how we are all connected.',
+      f_story: 'Do you remember something about me? Tap 🎙️ and tell a story about me. The admin will listen and add it for the family.',
+      f_you_photo: 'I cannot see your photo in the tree, {first}. Add one so the family can see you. 🙂',
+      f_more: 'Tell me more, {first}. What else is happening in your life?',
+      sugg: ['Who are your children?', 'Where did you live?', 'When were you born?', 'Tell me a memory']
+    },
+    manglish: {
+      hello: '{first}, ente {rel}! Ninnodu samsarikkan pattiyathil orupaadu santhosham. 😊 Jeevitham okke engane pokunnu? Ippo enthu joliyaanu cheyyunnathu?',
+      hello_anon: 'Hai! Ennodu samsarikkan vannathil orupaadu santhosham. 😊 Ningal aaraanu? "Pick my name" thottu ningalude peru edukkoo.',
+      who: 'Njan {name}{years}. Kudumbam ezhuthi vechathil ninnaanu ente ormakal.',
+      father_y: 'Ente uppa {x} aayirunnu.', father_n: 'Ente uppayude peru ippozhum family tree-il illa. Ariyamo? Onnu add cheyyamo?',
+      mother_y: 'Ente umma {x} aayirunnu.', mother_n: 'Ente ummayude peru ippozhum family tree-il illa. Ariyamenkil onnu add cheyyamo?',
+      spouse_y: 'Njan {x}-ne aanu kalyanam kazhichathu.', spouse_n: 'Ente kalyanatheppatti ippozhum ezhuthiyittilla. Onnu add cheyyamo?',
+      kids_y: 'Enikku {n} makkal undu: {x}. 💛', kids_n: 'Ente makkalude perukal ippozhum tree-il illa. Onnu add cheyyamo?',
+      grand_y: 'Ente perakkuttikal: {x}. Avar ellarum nammude veru ariyanam.', grand_n: 'Perakkuttikale ippozhum tree-il cherthittilla. Add cheyyamo?',
+      sibs_y: 'Ente koodappirappukal: {x}.', sibs_n: 'Ente koodappirappukalude perukal ippozhum illa. Add cheyyamo?',
+      birth_y: 'Njan {x}-il aanu janichathu.', birth_n: 'Njan janicha varsham ippozhum tree-il illa. Ariyamenkil onnu add cheyyu.',
+      death_y: 'Njan {x}-il aanu ee lokam vittu poyathu.', death_n: 'Njan maricha varsham ippozhum ezhuthiyittilla.',
+      place_y: 'Ente naadu {x} aayirunnu.', place_n: 'Ente naadu ethaanennu ippozhum ezhuthiyittilla. Add cheyyamo?',
+      mem_y: '{who} enne patti ormichathu: "{x}"', mem_n: 'Enne patti aarum ithuvare oru ormayum share cheythittilla. Ningal aadyam aakumo? 🎙️ thottu ente oru kadha parayu.',
+      miss: 'Enne orthathinu nanni, {first}. 💛 🎙️ mic thottu enne patti oru kadha parayu, kuttikalum enne ariyatte.',
+      photo_y: 'Ente photo tree-il undu, mukalil kaanaam. 🙂', photo_n: 'Ente photo ippozhum tree-il illa. Kayyil undenkil onnu add cheyyamo?',
+      dunno: 'Kudumbam ezhuthi vechathu maathrame enikku ariyoo. Ente uppa, umma, makkal, naadu ivaye patti chodikku, allenkil ninte vishesham parayu.',
+      f_life: 'Kettappo santhoshamaayi, {first}! 😊 Veettil ellarkkum sukhamaano?',
+      f_fam_y: 'Family tree-il ninte koode {x} undallo. Avarkkokke sukhamaano?', f_fam_n: 'Ninte kudumbatheppatti parayu, {first}. Kalyanam kazhinjo? Makkal undo?',
+      f_ask: 'Oru kaaryam, {first}: ente {what} family tree-il illa. Onnu add cheyyan sahayikkamo?',
+      f_play: 'Nammude kudumbam jeevanodu kaananamo? ▶ thottu nokku, nammal ellarum engane bandhappettirikkunnu ennu.',
+      f_story: 'Enne patti enthenkilum ormayundo? 🎙️ thottu ente oru kadha parayu. Admin kettu kudumbathinu vendi cherkkum.',
+      f_you_photo: 'Tree-il ninte photo kaanunnilla, {first}. Onnu add cheyyu, ellarum ninne kaanatte. 🙂',
+      f_more: 'Pinne enthokke undu vishesham, {first}? Parayu.',
+      sugg: ['Ningalude makkal aaraa?', 'Evideyaayirunnu thamasam?', 'Eppozhaanu janichathu?', 'Oru ormma parayu']
+    },
+    ml: {
+      hello: '{first}, എന്റെ {rel}! നിന്നോട് സംസാരിക്കാൻ പറ്റിയതിൽ ഒരുപാട് സന്തോഷം. 😊 ജീവിതം എങ്ങനെ പോകുന്നു? ഇപ്പോൾ എന്ത് ജോലിയാണ് ചെയ്യുന്നത്?',
+      hello_anon: 'ഹായ്! എന്നോട് സംസാരിക്കാൻ വന്നതിൽ ഒരുപാട് സന്തോഷം. 😊 നിങ്ങൾ ആരാണ്? "എന്റെ പേര്" തൊട്ട് പേര് തിരഞ്ഞെടുക്കൂ.',
+      who: 'ഞാൻ {name}{years}. കുടുംബം എഴുതിവെച്ചതിൽ നിന്നാണ് എന്റെ ഓർമ്മകൾ.',
+      father_y: 'എന്റെ പിതാവ് {x} ആയിരുന്നു.', father_n: 'എന്റെ പിതാവിന്റെ പേര് ഇപ്പോഴും കുടുംബ വൃക്ഷത്തിൽ ഇല്ല. അറിയാമോ? ഒന്ന് ചേർക്കാമോ?',
+      mother_y: 'എന്റെ മാതാവ് {x} ആയിരുന്നു.', mother_n: 'എന്റെ മാതാവിന്റെ പേര് ഇപ്പോഴും ഇല്ല. അറിയാമെങ്കിൽ ഒന്ന് ചേർക്കാമോ?',
+      spouse_y: 'ഞാൻ {x}-നെയാണ് വിവാഹം കഴിച്ചത്.', spouse_n: 'എന്റെ വിവാഹത്തെപ്പറ്റി ഇപ്പോഴും എഴുതിയിട്ടില്ല. ചേർക്കാമോ?',
+      kids_y: 'എനിക്ക് {n} മക്കൾ ഉണ്ട്: {x}. 💛', kids_n: 'എന്റെ മക്കളുടെ പേരുകൾ ഇപ്പോഴും ഇല്ല. ഒന്ന് ചേർക്കാമോ?',
+      grand_y: 'എന്റെ പേരക്കുട്ടികൾ: {x}. അവരെല്ലാം നമ്മുടെ വേര് അറിയണം.', grand_n: 'പേരക്കുട്ടികളെ ഇപ്പോഴും ചേർത്തിട്ടില്ല. ചേർക്കാമോ?',
+      sibs_y: 'എന്റെ കൂടപ്പിറപ്പുകൾ: {x}.', sibs_n: 'എന്റെ കൂടപ്പിറപ്പുകളുടെ പേരുകൾ ഇപ്പോഴും ഇല്ല. ചേർക്കാമോ?',
+      birth_y: 'ഞാൻ {x}-ൽ ആണ് ജനിച്ചത്.', birth_n: 'ഞാൻ ജനിച്ച വർഷം ഇപ്പോഴും ഇല്ല. അറിയാമെങ്കിൽ ഒന്ന് ചേർക്കൂ.',
+      death_y: '{x}-ൽ ഞാൻ ഈ ലോകം വിട്ടുപോയി.', death_n: 'ഞാൻ മരിച്ച വർഷം ഇപ്പോഴും എഴുതിയിട്ടില്ല.',
+      place_y: 'എന്റെ നാട് {x} ആയിരുന്നു.', place_n: 'എന്റെ നാട് ഏതാണെന്ന് ഇപ്പോഴും എഴുതിയിട്ടില്ല. ചേർക്കാമോ?',
+      mem_y: '{who} എന്നെപ്പറ്റി ഓർത്തത്: "{x}"', mem_n: 'എന്നെപ്പറ്റി ആരും ഇതുവരെ ഒരു ഓർമ്മയും പങ്കുവെച്ചിട്ടില്ല. 🎙️ തൊട്ട് എന്റെ ഒരു കഥ പറയാമോ?',
+      miss: 'എന്നെ ഓർത്തതിന് നന്ദി, {first}. 💛 🎙️ മൈക്ക് തൊട്ട് എന്നെപ്പറ്റി ഒരു കഥ പറയൂ, കുട്ടികളും എന്നെ അറിയട്ടെ.',
+      photo_y: 'എന്റെ ഫോട്ടോ മുകളിൽ കാണാം. 🙂', photo_n: 'എന്റെ ഫോട്ടോ ഇപ്പോഴും ഇല്ല. കൈയിൽ ഉണ്ടെങ്കിൽ ഒന്ന് ചേർക്കാമോ?',
+      dunno: 'കുടുംബം എഴുതിവെച്ചത് മാത്രമേ എനിക്കറിയൂ. എന്റെ മാതാപിതാക്കൾ, മക്കൾ, നാട് ഇവയെപ്പറ്റി ചോദിക്കൂ, അല്ലെങ്കിൽ നിന്റെ വിശേഷം പറയൂ.',
+      f_life: 'കേട്ടപ്പോൾ സന്തോഷമായി, {first}! 😊 വീട്ടിൽ എല്ലാവർക്കും സുഖമാണോ?',
+      f_fam_y: 'കുടുംബ വൃക്ഷത്തിൽ നിന്റെ കൂടെ {x} ഉണ്ടല്ലോ. അവർക്കൊക്കെ സുഖമാണോ?', f_fam_n: 'നിന്റെ കുടുംബത്തെപ്പറ്റി പറയൂ, {first}. കല്യാണം കഴിഞ്ഞോ? മക്കളുണ്ടോ?',
+      f_ask: 'ഒരു കാര്യം, {first}: എന്റെ {what} കുടുംബ വൃക്ഷത്തിൽ ഇല്ല. ഒന്ന് ചേർക്കാൻ സഹായിക്കാമോ?',
+      f_play: 'നമ്മുടെ കുടുംബം ജീവനോടെ കാണണോ? ▶ തൊട്ട് നോക്കൂ, നമ്മളെല്ലാം എങ്ങനെ ബന്ധപ്പെട്ടിരിക്കുന്നു എന്ന്.',
+      f_story: 'എന്നെപ്പറ്റി എന്തെങ്കിലും ഓർമ്മയുണ്ടോ? 🎙️ തൊട്ട് ഒരു കഥ പറയൂ. അഡ്മിൻ കേട്ട് കുടുംബത്തിനായി ചേർക്കും.',
+      f_you_photo: 'നിന്റെ ഫോട്ടോ വൃക്ഷത്തിൽ കാണുന്നില്ല, {first}. ഒന്ന് ചേർക്കൂ, എല്ലാവരും നിന്നെ കാണട്ടെ. 🙂',
+      f_more: 'പിന്നെ എന്തൊക്കെയുണ്ട് വിശേഷം, {first}? പറയൂ.',
+      sugg: ['നിങ്ങളുടെ മക്കൾ ആരൊക്കെ?', 'എവിടെയായിരുന്നു താമസം?', 'എപ്പോഴാണ് ജനിച്ചത്?', 'ഒരു ഓർമ്മ പറയൂ']
+    },
+    hi: {
+      hello: '{first}, {rel}! तुमसे बात करके मुझे बहुत ख़ुशी हो रही है। 😊 ज़िंदगी कैसी चल रही है? आजकल क्या काम कर रहे हो?',
+      hello_anon: 'नमस्ते! मुझसे बात करने आए, बहुत ख़ुशी हुई। 😊 आप कौन हैं? "मेरा नाम" दबाकर अपना नाम चुनिए।',
+      who: 'मैं {name} हूँ{years}। परिवार ने जो लिखा है, उसी से मेरी यादें यहाँ हैं।',
+      father_y: 'मेरे पिता {x} थे।', father_n: 'मेरे पिता का नाम अभी पारिवारिक वृक्ष में नहीं है। आपको पता है? कृपया जोड़ दीजिए।',
+      mother_y: 'मेरी माँ {x} थीं।', mother_n: 'मेरी माँ का नाम अभी नहीं है। पता हो तो कृपया जोड़ दीजिए।',
+      spouse_y: 'मेरी शादी {x} से हुई थी।', spouse_n: 'मेरी शादी के बारे में अभी कुछ नहीं लिखा है। जोड़ देंगे?',
+      kids_y: 'मेरे {n} बच्चे हैं: {x}। 💛', kids_n: 'मेरे बच्चों के नाम अभी नहीं हैं। जोड़ देंगे?',
+      grand_y: 'मेरे पोते-पोतियाँ: {x}। सब अपनी जड़ें जानें।', grand_n: 'पोते-पोतियाँ अभी नहीं जोड़े गए। जोड़ देंगे?',
+      sibs_y: 'मेरे भाई-बहन: {x}।', sibs_n: 'मेरे भाई-बहनों के नाम अभी नहीं हैं। जोड़ देंगे?',
+      birth_y: 'मेरा जन्म {x} में हुआ था।', birth_n: 'मेरे जन्म का साल अभी नहीं लिखा है। पता हो तो जोड़ दीजिए।',
+      death_y: '{x} में मैंने यह दुनिया छोड़ी।', death_n: 'मेरे जाने का साल अभी नहीं लिखा है।',
+      place_y: 'मेरा गाँव/शहर {x} था।', place_n: 'मैं कहाँ रहता था, यह अभी नहीं लिखा है। जोड़ देंगे?',
+      mem_y: '{who} ने मेरे बारे में याद किया: "{x}"', mem_n: 'अभी तक किसी ने मेरी कोई याद नहीं बाँटी। 🎙️ दबाकर मेरी कोई कहानी सुनाइए।',
+      miss: 'मुझे याद करने के लिए शुक्रिया, {first}। 💛 🎙️ माइक दबाकर मेरी कोई कहानी सुनाइए, ताकि बच्चे भी मुझे जानें।',
+      photo_y: 'मेरी फ़ोटो ऊपर दिख रही है। 🙂', photo_n: 'मेरी फ़ोटो अभी नहीं है। आपके पास हो तो जोड़ दीजिए।',
+      dunno: 'परिवार ने जो लिखा है, बस वही मुझे पता है। मेरे माता-पिता, बच्चों या गाँव के बारे में पूछिए, या अपनी ज़िंदगी के बारे में बताइए।',
+      f_life: 'सुनकर बहुत अच्छा लगा, {first}! 😊 घर पर सब कैसे हैं?',
+      f_fam_y: 'पारिवारिक वृक्ष में तुम्हारे साथ {x} हैं। वे सब कैसे हैं?', f_fam_n: 'अपने परिवार के बारे में बताओ, {first}। शादी हो गई? बच्चे हैं?',
+      f_ask: 'एक बात, {first}: मेरा {what} पारिवारिक वृक्ष में नहीं है। जोड़ने में मदद करोगे?',
+      f_play: 'हमारे परिवार को चलते-फिरते देखना है? ▶ दबाओ और देखो हम सब कैसे जुड़े हैं।',
+      f_story: 'मेरी कोई याद है? 🎙️ दबाकर मेरी कहानी सुनाओ। एडमिन सुनकर परिवार के लिए जोड़ देंगे।',
+      f_you_photo: 'वृक्ष में तुम्हारी फ़ोटो नहीं दिख रही, {first}। एक लगा दो ताकि सब तुम्हें देख सकें। 🙂',
+      f_more: 'और बताओ, {first}, ज़िंदगी में और क्या चल रहा है?',
+      sugg: ['आपके बच्चे कौन हैं?', 'आप कहाँ रहते थे?', 'आपका जन्म कब हुआ?', 'कोई याद सुनाइए']
+    },
+    kn: {
+      hello: '{first}, {rel}! ನಿನ್ನ ಜೊತೆ ಮಾತಾಡಲು ತುಂಬಾ ಸಂತೋಷ. 😊 ಜೀವನ ಹೇಗಿದೆ? ಈಗ ಏನು ಕೆಲಸ ಮಾಡುತ್ತಿದ್ದೀಯ?',
+      hello_anon: 'ನಮಸ್ಕಾರ! ನನ್ನ ಜೊತೆ ಮಾತಾಡಲು ಬಂದಿದ್ದಕ್ಕೆ ತುಂಬಾ ಸಂತೋಷ. 😊 ನೀವು ಯಾರು? "ನನ್ನ ಹೆಸರು" ಒತ್ತಿ ಹೆಸರು ಆಯ್ಕೆಮಾಡಿ.',
+      who: 'ನಾನು {name}{years}. ಕುಟುಂಬ ಬರೆದಿಟ್ಟದ್ದರಿಂದಲೇ ನನ್ನ ನೆನಪುಗಳು ಇಲ್ಲಿವೆ.',
+      father_y: 'ನನ್ನ ತಂದೆ {x}.', father_n: 'ನನ್ನ ತಂದೆಯ ಹೆಸರು ಇನ್ನೂ ಕುಟುಂಬ ವೃಕ್ಷದಲ್ಲಿ ಇಲ್ಲ. ಗೊತ್ತಿದೆಯೇ? ದಯವಿಟ್ಟು ಸೇರಿಸಿ.',
+      mother_y: 'ನನ್ನ ತಾಯಿ {x}.', mother_n: 'ನನ್ನ ತಾಯಿಯ ಹೆಸರು ಇನ್ನೂ ಇಲ್ಲ. ಗೊತ್ತಿದ್ದರೆ ಸೇರಿಸಿ.',
+      spouse_y: 'ನನ್ನ ಮದುವೆ {x} ಅವರೊಂದಿಗೆ ಆಗಿತ್ತು.', spouse_n: 'ನನ್ನ ಮದುವೆಯ ಬಗ್ಗೆ ಇನ್ನೂ ಬರೆದಿಲ್ಲ. ಸೇರಿಸುತ್ತೀರಾ?',
+      kids_y: 'ನನಗೆ {n} ಮಕ್ಕಳು: {x}. 💛', kids_n: 'ನನ್ನ ಮಕ್ಕಳ ಹೆಸರುಗಳು ಇನ್ನೂ ಇಲ್ಲ. ಸೇರಿಸುತ್ತೀರಾ?',
+      grand_y: 'ನನ್ನ ಮೊಮ್ಮಕ್ಕಳು: {x}. ಎಲ್ಲರೂ ನಮ್ಮ ಬೇರುಗಳನ್ನು ತಿಳಿಯಲಿ.', grand_n: 'ಮೊಮ್ಮಕ್ಕಳನ್ನು ಇನ್ನೂ ಸೇರಿಸಿಲ್ಲ. ಸೇರಿಸುತ್ತೀರಾ?',
+      sibs_y: 'ನನ್ನ ಅಣ್ಣ-ತಮ್ಮ, ಅಕ್ಕ-ತಂಗಿಯರು: {x}.', sibs_n: 'ನನ್ನ ಸಹೋದರ ಸಹೋದರಿಯರ ಹೆಸರುಗಳು ಇನ್ನೂ ಇಲ್ಲ. ಸೇರಿಸುತ್ತೀರಾ?',
+      birth_y: 'ನಾನು {x} ರಲ್ಲಿ ಹುಟ್ಟಿದೆ.', birth_n: 'ನಾನು ಹುಟ್ಟಿದ ವರ್ಷ ಇನ್ನೂ ಇಲ್ಲ. ಗೊತ್ತಿದ್ದರೆ ಸೇರಿಸಿ.',
+      death_y: '{x} ರಲ್ಲಿ ನಾನು ಈ ಲೋಕ ಬಿಟ್ಟೆ.', death_n: 'ನಾನು ತೀರಿಕೊಂಡ ವರ್ಷ ಇನ್ನೂ ಬರೆದಿಲ್ಲ.',
+      place_y: 'ನನ್ನ ಊರು {x}.', place_n: 'ನನ್ನ ಊರು ಯಾವುದು ಎಂದು ಇನ್ನೂ ಬರೆದಿಲ್ಲ. ಸೇರಿಸುತ್ತೀರಾ?',
+      mem_y: '{who} ನನ್ನ ಬಗ್ಗೆ ನೆನಪಿಸಿಕೊಂಡದ್ದು: "{x}"', mem_n: 'ಇನ್ನೂ ಯಾರೂ ನನ್ನ ನೆನಪು ಹಂಚಿಕೊಂಡಿಲ್ಲ. 🎙️ ಒತ್ತಿ ನನ್ನ ಒಂದು ಕಥೆ ಹೇಳಿ.',
+      miss: 'ನನ್ನನ್ನು ನೆನಪಿಸಿಕೊಂಡಿದ್ದಕ್ಕೆ ಧನ್ಯವಾದ, {first}. 💛 🎙️ ಮೈಕ್ ಒತ್ತಿ ನನ್ನ ಬಗ್ಗೆ ಕಥೆ ಹೇಳಿ, ಮಕ್ಕಳೂ ನನ್ನನ್ನು ತಿಳಿಯಲಿ.',
+      photo_y: 'ನನ್ನ ಫೋಟೋ ಮೇಲೆ ಕಾಣುತ್ತಿದೆ. 🙂', photo_n: 'ನನ್ನ ಫೋಟೋ ಇನ್ನೂ ಇಲ್ಲ. ನಿಮ್ಮ ಬಳಿ ಇದ್ದರೆ ಸೇರಿಸಿ.',
+      dunno: 'ಕುಟುಂಬ ಬರೆದದ್ದು ಮಾತ್ರ ನನಗೆ ಗೊತ್ತು. ನನ್ನ ತಂದೆ-ತಾಯಿ, ಮಕ್ಕಳು, ಊರಿನ ಬಗ್ಗೆ ಕೇಳಿ, ಅಥವಾ ನಿಮ್ಮ ಜೀವನದ ಬಗ್ಗೆ ಹೇಳಿ.',
+      f_life: 'ಕೇಳಿ ತುಂಬಾ ಖುಷಿ ಆಯಿತು, {first}! 😊 ಮನೆಯಲ್ಲಿ ಎಲ್ಲರೂ ಹೇಗಿದ್ದಾರೆ?',
+      f_fam_y: 'ಕುಟುಂಬ ವೃಕ್ಷದಲ್ಲಿ ನಿನ್ನ ಜೊತೆ {x} ಇದ್ದಾರೆ. ಅವರೆಲ್ಲ ಹೇಗಿದ್ದಾರೆ?', f_fam_n: 'ನಿನ್ನ ಕುಟುಂಬದ ಬಗ್ಗೆ ಹೇಳು, {first}. ಮದುವೆ ಆಯಿತೇ? ಮಕ್ಕಳಿದ್ದಾರೆಯೇ?',
+      f_ask: 'ಒಂದು ವಿಷಯ, {first}: ನನ್ನ {what} ಕುಟುಂಬ ವೃಕ್ಷದಲ್ಲಿ ಇಲ್ಲ. ಸೇರಿಸಲು ಸಹಾಯ ಮಾಡುತ್ತೀಯಾ?',
+      f_play: 'ನಮ್ಮ ಕುಟುಂಬವನ್ನು ಚಲನೆಯಲ್ಲಿ ನೋಡಬೇಕೇ? ▶ ಒತ್ತಿ, ನಾವೆಲ್ಲ ಹೇಗೆ ಸಂಬಂಧಿಕರು ಎಂದು ನೋಡು.',
+      f_story: 'ನನ್ನ ಬಗ್ಗೆ ಏನಾದರೂ ನೆನಪಿದೆಯೇ? 🎙️ ಒತ್ತಿ ನನ್ನ ಕಥೆ ಹೇಳು. ಅಡ್ಮಿನ್ ಕೇಳಿ ಕುಟುಂಬಕ್ಕಾಗಿ ಸೇರಿಸುತ್ತಾರೆ.',
+      f_you_photo: 'ವೃಕ್ಷದಲ್ಲಿ ನಿನ್ನ ಫೋಟೋ ಕಾಣುತ್ತಿಲ್ಲ, {first}. ಒಂದು ಸೇರಿಸು, ಎಲ್ಲರೂ ನಿನ್ನನ್ನು ನೋಡಲಿ. 🙂',
+      f_more: 'ಇನ್ನೇನು ವಿಶೇಷ, {first}? ಹೇಳು.',
+      sugg: ['ನಿಮ್ಮ ಮಕ್ಕಳು ಯಾರು?', 'ನೀವು ಎಲ್ಲಿ ವಾಸವಾಗಿದ್ದಿರಿ?', 'ನೀವು ಯಾವಾಗ ಹುಟ್ಟಿದಿರಿ?', 'ಒಂದು ನೆನಪು ಹೇಳಿ']
+    }
+  };
+  var MC_INT = [ // order matters: the first match wins
+    ['grand', /grand|perakk|kochumak|പേരക്കുട്ടി|കൊച്ചുമ|पोत|नाती|ಮೊಮ್ಮ/i],
+    ['kids', /child|children|kids|\bsons?\b|daughter|makkal|makan|makal|മക്കൾ|മകൻ|മകൾ|बच्च|बेटा|बेटी|ಮಕ್ಕಳ|ಮಗ/i],
+    ['father', /father|\bdad|uppa|vappa|baapa|bappa|achan|abba|pithav|പിതാവ്|ഉപ്പ|ബാപ്പ|അച്ഛ|पिता|पापा|ತಂದೆ|ಅಪ್ಪ/i],
+    ['mother', /mother|\bmom|\bumma|\bamma|ummachi|maathav|മാതാവ്|ഉമ്മ|അമ്മ|माँ|माता|ತಾಯಿ|ಅಮ್ಮ/i],
+    ['spouse', /wife|husband|married|marriage|bharya|bhartha|kalyan|nikah|ഭാര്യ|ഭർത്താവ|കല്യാണ|വിവാഹ|पत्नी|पति|शादी|ಹೆಂಡತಿ|ಗಂಡ|ಮದುವೆ/i],
+    ['sibs', /brother|sister|sibling|aniyan|ikka|itha|chechi|chettan|sahodar|koodappir|സഹോദര|അനിയ|ഇക്ക|ഇത്ത|കൂടപ്പിറപ്പ|भाई|बहन|ಅಣ್ಣ|ಅಕ್ಕ|ತಮ್ಮ|ತಂಗಿ|ಸಹೋದರ/i],
+    ['birth', /born|birth|how old|janich|janana|vayass|ജനിച്ച|ജനന|വയസ്സ|जन्म|उम्र|पैदा|ಹುಟ್ಟ|ವಯಸ್ಸ/i],
+    ['death', /\bdie|died|death|passed|maranich|maricha|maranam|vafath|മരിച്ച|മരണ|വഫാത്ത|मृत्यु|निधन|ಮರಣ|ತೀರಿ/i],
+    ['place', /where|place|native|\bnaad|\bnadu|veedu|evide|thamas|താമസ|എവിടെ|നാട്|വീട്|कहाँ|गाँव|शहर|ಎಲ್ಲಿ|ಊರು/i],
+    ['photo', /photo|picture|\bpic\b|padam|ഫോട്ടോ|ചിത്രം|फ़ोटो|फोटो|तस्वीर|ಫೋಟೋ/i],
+    ['mem', /story|memory|memories|remember|kadha|katha|ormma|orma|tell me about|ഓർമ്മ|ഓർമ|കഥ|याद सुना|कहानी|ನೆನಪು|ಕಥೆ/i],
+    ['who', /who are you\b(?!r)|what is your name|ningal aar|ningalaar|നിങ്ങൾ ആര|आप कौन|तुम कौन|ನೀವು ಯಾರು/i],
+    ['miss', /miss|love you|sad|crying|ishtam|sneham|orkkunnu|ഇഷ്ട|സ്നേഹ|മിസ്|ഓർക്കുന്നു|याद आती|प्यार|ಪ್ರೀತಿ|ನೆನಪಾಗ/i]
+  ];
+  function mcT(k, o) { var t = (MCT[MC.style] || MCT.en)[k] || MCT.en[k] || ''; return t.replace(/\{(\w+)\}/g, function (m, x) { return o && o[x] != null ? o[x] : m; }); }
+  function mcNames(ids) { return ids.map(function (x) { return S.byId[x] ? S.byId[x].name : ''; }).filter(String).join(', '); }
+  /** What the visitor (a) is to the person who passed away (b): son, granddaughter, nephew… */
+  function mcRelKey(a, b) {
+    if (!S.byId[a] || !S.byId[b] || a === b) return '';
+    var g = S.byId[a].gender, gw = function (m, f) { return g === 'female' ? f : m; };
+    if ((S.unionsOf[b] || []).some(function (x) { return x.spouseId === a; })) return gw('husband', 'wife');
+    var A = ancestors(a), B = ancestors(b), best = null;
+    Object.keys(A).forEach(function (x) { if (B[x] !== undefined && (!best || A[x] + B[x] < best.s)) best = { s: A[x] + B[x], da: A[x], db: B[x] }; });
+    if (best) {
+      var da = best.da, db = best.db;
+      if (da === 0) return gw('father', 'mother');
+      if (db === 0) return da === 1 ? gw('son', 'daughter') : (da > 2 ? 'great_' : '') + gw('grandson', 'granddaughter');
+      if (da === 1 && db === 1) return gw('brother', 'sister');
+      if (db === 1) return gw('nephew', 'niece');
+      if (da === 1) return gw('uncle', 'aunt');
+      return 'cousin';
+    }
+    var sp = (S.unionsOf[a] || []).map(function (x) { return x.spouseId; });
+    if (sp.some(function (s) { var q = S.byId[s]; return q && (q.father_id === b || q.mother_id === b); })) return gw('son_in_law', 'daughter_in_law');
+    return 'family';
+  }
+  function mcYears(p) { var b = yearOf(p.birth_date), d = yearOf(p.death_date); return b || d ? ' (' + (b || '?') + ' – ' + (d || '?') + ')' : ''; }
+  /** What is missing about the person who passed away, most useful first. */
+  function mcMissing(p) {
+    var m = missingOf(p).filter(function (k) { return k === 'photo' || k === 'birth' || k === 'place'; });
+    if (!S.byId[p.father_id] || isPh(S.byId[p.father_id])) m.push('father');
+    if (!S.byId[p.mother_id]) m.push('mother');
+    if (!(S.unionsOf[p.id] || []).length) m.push('spouse');
+    if (!kidsOf(p.id).length) m.push('child');
+    return m;
+  }
+  function mcMems(id) { return (S.memOf[id] || []).map(function (mid) { return S.memById[mid]; }).filter(function (m) { return m && String(m.caption || '').trim(); }); }
+  var MC_BTN = { photo: ['📷', 'Add a photo'], birth: ['🎂', 'Add birth year'], place: ['📍', 'Add place'], father: ['👨', 'Add father'], mother: ['👩', 'Add mother'], spouse: ['💍', 'Add husband / wife'],
+    child: ['👶', 'Add a child'], sibling: ['🧑', 'Add brother / sister'], story: ['🎙️', 'Tell a story about me'], play: ['▶', 'Play the family tree'], memory: ['🕯️', 'Share a memory'], you_photo: ['📷', 'Add your photo'], who: ['🙋', 'Pick my name'], death: ['✎', 'Open the profile'] };
+  /** Simple replies from the tree (works without any AI key). */
+  function mcLocal(q) {
+    var p = S.byId[MC.id], me = meId(), first = me && S.byId[me] ? firstName(me) : '';
+    var intent = ''; for (var i = 0; i < MC_INT.length; i++) if (MC_INT[i][1].test(q)) { intent = MC_INT[i][0]; break; }
+    var sib = siblingsOf(p), sibIds = sib.full.concat(sib.half.map(function (h) { return h.id; }));
+    var kids = kidsOf(p.id), grand = []; kids.forEach(function (k) { grand = grand.concat(kidsOf(k)); });
+    var sp = (S.unionsOf[p.id] || []).map(function (u) { return u.spouseId; });
+    switch (intent) {
+      case 'who': return { t: mcT('who', { name: p.name, years: mcYears(p) }) };
+      case 'father': return S.byId[p.father_id] && !isPh(S.byId[p.father_id]) ? { t: mcT('father_y', { x: S.byId[p.father_id].name }) } : { t: mcT('father_n'), ask: 'father' };
+      case 'mother': return S.byId[p.mother_id] ? { t: mcT('mother_y', { x: S.byId[p.mother_id].name }) } : { t: mcT('mother_n'), ask: 'mother' };
+      case 'spouse': return sp.length ? { t: mcT('spouse_y', { x: mcNames(sp) }) } : { t: mcT('spouse_n'), ask: 'spouse' };
+      case 'kids': return kids.length ? { t: mcT('kids_y', { n: kids.length, x: mcNames(kids) }), ask: 'play' } : { t: mcT('kids_n'), ask: 'child' };
+      case 'grand': return grand.length ? { t: mcT('grand_y', { x: mcNames(grand.slice(0, 20)) }), ask: 'play' } : { t: mcT('grand_n'), ask: 'child' };
+      case 'sibs': return sibIds.length ? { t: mcT('sibs_y', { x: mcNames(sibIds) }) } : { t: mcT('sibs_n'), ask: 'sibling' };
+      case 'birth': return yearOf(p.birth_date) ? { t: mcT('birth_y', { x: yearOf(p.birth_date) }) } : { t: mcT('birth_n'), ask: 'birth' };
+      case 'death': return yearOf(p.death_date) ? { t: mcT('death_y', { x: yearOf(p.death_date) }) } : { t: mcT('death_n'), ask: 'death' };
+      case 'place': return p.place ? { t: mcT('place_y', { x: p.place }) } : { t: mcT('place_n'), ask: 'place' };
+      case 'photo': return /^https:\/\//i.test(p.photo_url || '') ? { t: mcT('photo_y') } : { t: mcT('photo_n'), ask: 'photo' };
+      case 'mem': var ms = mcMems(p.id); if (!ms.length) return { t: mcT('mem_n'), ask: 'story' };
+        var m = ms[MC.memI++ % ms.length]; return { t: mcT('mem_y', { who: m.uploader_name || '…', x: String(m.caption).slice(0, 300) }), ask: 'story' };
+      case 'miss': return { t: mcT('miss', { first: first }), ask: 'story' };
+    }
+    if (!me) return { t: mcT('hello_anon'), ask: 'who' };
+    // conversation: ask about their life, family, then ask for help with what is missing, the animation, a story
+    var meP = S.byId[me], mine = (S.unionsOf[me] || []).map(function (u) { return u.spouseId; }).concat(kidsOf(me)).filter(function (x) { return S.byId[x]; });
+    var miss = mcMissing(p), steps = [];
+    steps.push({ t: mcT('f_life', { first: first }) });
+    steps.push(mine.length ? { t: mcT('f_fam_y', { x: mcNames(mine.slice(0, 6)) }) } : { t: mcT('f_fam_n', { first: first }) });
+    if (miss[0]) steps.push({ t: mcT('f_ask', { first: first, what: (MC_WHAT[MC.style] || MC_WHAT.en)[miss[0]] }), ask: miss[0] });
+    steps.push({ t: mcT('f_play'), ask: 'play' });
+    steps.push({ t: mcT('f_story'), ask: 'story' });
+    if (meP && !/^https:\/\//i.test(meP.photo_url || '')) steps.push({ t: mcT('f_you_photo', { first: first }), ask: 'you_photo' });
+    if (miss[1]) steps.push({ t: mcT('f_ask', { first: first, what: (MC_WHAT[MC.style] || MC_WHAT.en)[miss[1]] }), ask: miss[1] });
+    var r = MC.turn < steps.length ? steps[MC.turn] : { t: mcT('f_more', { first: first }) };
+    MC.turn++;
+    return r;
+  }
+  function mcGreeting() {
+    var me = meId(), p = S.byId[MC.id];
+    if (!me || !S.byId[me] || me === MC.id) return { t: mcT('hello_anon'), ask: 'who' };
+    var rk = mcRelKey(me, MC.id);
+    return { t: mcT('hello', { first: firstName(me), rel: (MC_REL[MC.style] || MC_REL.en)[rk] || (MC_REL[MC.style] || MC_REL.en).family, name: p.name }) };
+  }
+  function mcKey(id) { return 'ft_mc_v1_' + (meId() || 'anon') + '_' + id; }
+  function mcSave() { lsSet(mcKey(MC.id), { log: MC.log.slice(-40), turn: MC.turn, style: MC.style }); }
+  function mcSpeak(text) {
+    if (!jnVoiceOn() || !text) return;
+    try {
+      var u = new SpeechSynthesisUtterance(String(text).replace(/[\u2190-\u2BFF\u2600-\u27BF\uFE0F\u200D]|[\uD83C-\uDBFF][\uDC00-\uDFFF]/g, ''));
+      u.lang = { manglish: 'en-IN', en: 'en-IN', ml: 'ml-IN', hi: 'hi-IN', kn: 'kn-IN' }[MC.style] || 'en-IN'; u.rate = 0.92;
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+    } catch (e) { /* no voice */ }
+  }
+  function mcPaint() {
+    var log = $('#mcLog'); if (!log) return;
+    var p = S.byId[MC.id];
+    log.innerHTML = MC.log.map(function (x) {
+      var b = x.ask && MC_BTN[x.ask] ? '<button type="button" class="btn small ok mc-ask" data-mc-ask="' + esc(x.ask) + '">' + MC_BTN[x.ask][0] + ' <span>' + esc(trText(MC_BTN[x.ask][1])) + '</span></button>' : '';
+      return '<div class="bub ' + (x.me ? 'me' : 'them mc-them') + '"><div class="t no-tr">' + esc(x.text) + '</div>' + b + '</div>';
+    }).join('') + (MC.busy ? '<div class="bub them mc-them"><span class="mc-dots"><i></i><i></i><i></i></span></div>' : '');
+    log.scrollTop = log.scrollHeight;
+    var sg = $('#mcSugg'); if (sg) sg.innerHTML = ((MCT[MC.style] || MCT.en).sugg || []).map(function (s) { return '<button type="button" class="qa-pchip" data-mc-q="' + esc(s) + '">' + esc(s) + '</button>'; }).join('');
+    $$('[data-mc-style]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-mc-style') === MC.style); });
+    if (p) { var ph = $('#mcIn'); if (ph) ph.placeholder = trText('Write a message…'); }
+  }
+  function mcSend(text) {
+    text = String(text || '').trim(); if (!text || MC.busy) return;
+    var id = MC.id;
+    MC.log.push({ me: true, text: text }); MC.busy = true; mcPaint();
+    var done = function (r) {
+      if (MC.id !== id) return;
+      MC.busy = false; MC.log.push({ text: r.t, ask: r.ask || '' }); mcSave(); mcPaint(); mcSpeak(r.t);
+    };
+    var local = function () { setTimeout(function () { done(mcLocal(text)); }, 550 + Math.random() * 500); };
+    if (!S.data.memorialAi) { local(); return; }
+    var me = meId(), rk = me ? mcRelKey(me, id) : '';
+    api('memorialChat', { personId: id, text: text, style: MC.style, askerId: me || '', relation: rk ? MC_REL.en[rk] : '',
+      history: MC.log.slice(-9, -1).map(function (x) { return { me: !!x.me, text: x.text }; }), lang: LANG })
+      .then(function (r) {
+        if (r && r.reply) { var ask = r.ask === 'child' || MC_BTN[r.ask] ? r.ask : ''; if (!ask) { MC.turn++; } done({ t: r.reply, ask: ask }); }
+        else done(mcLocal(text));
+      }).catch(function () { done(mcLocal(text)); });
+  }
+  function mcDo(k) {
+    var p = S.byId[MC.id]; if (!p) return;
+    if (k === 'photo') changePhoto(p);
+    else if (k === 'birth' || k === 'place') openComplete(p.id, k);
+    else if (k === 'father' || k === 'mother') addParent(p, k === 'father' ? 'male' : 'female');
+    else if (k === 'spouse' || k === 'child' || k === 'sibling' || k === 'story') mfAct(k, p);
+    else if (k === 'play') { closeSheet(); openFamilyPlayer(p.id); }
+    else if (k === 'memory') openMemoryForm({ about: p.id, kind: 'memory' });
+    else if (k === 'you_photo') { var me = S.byId[meId()]; if (me) changePhoto(me); }
+    else if (k === 'who') { var pid = p.id; ensureMember(function () { openMemorialChat(pid, true); }, 'Pick your own name once, so they can greet you.'); }
+    else openPerson(p.id);
+  }
+  function openMemorialChat(id, fresh) {
+    var p = S.byId[id]; if (!p) return;
+    if (!mcOn(id)) { toast('The memorial chat is not available for this person.', true); return; }
+    var saved = lsJson(mcKey(id), null);
+    MC.id = id; MC.busy = false;
+    MC.style = saved && saved.style || mcDefaultStyle();
+    MC.log = !fresh && saved && saved.log && saved.log.length ? saved.log : [];
+    MC.turn = !fresh && saved ? saved.turn || 0 : 0; MC.memI = 0;
+    if (!MC.log.length) { var g = mcGreeting(); MC.log.push({ text: g.t, ask: g.ask || '' }); }
+    var mic = window.SpeechRecognition || window.webkitSpeechRecognition ? '<button type="button" class="btn light ch-mic" data-mc-mic aria-label="Speak your message">🎤</button>' : '';
+    openSheet('<div class="mc-head"><span class="mc-av">' + avatarInner(p) + '</span><div><b class="no-tr">' + esc(p.name) + '</b>' +
+      '<div class="small muted">🕯️ <span>In loving memory</span><span class="no-tr">' + esc(mcYears(p)) + '</span></div></div>' +
+      '<button type="button" class="btn small light mc-new" data-mc-reset title="Start again">↺</button></div>' +
+      '<div class="mc-note small">🕯️ <span>This is not really them. Replies come only from what the family wrote in the tree. If something is missing, you can help add it.</span></div>' +
+      '<div class="mc-lang no-tr">' + MC_STYLES.map(function (s) { return '<button type="button" data-mc-style="' + s[0] + '">' + esc(s[1]) + '</button>'; }).join('') + '</div>' +
+      '<div id="mcLog" class="chatlist mc-log"></div><div id="mcSugg" class="mc-sugg no-tr"></div>' +
+      '<form id="mcForm" class="chatform">' + mic + '<textarea id="mcIn" rows="1" maxlength="500" placeholder="Write a message…"></textarea><button class="btn ok" type="submit" aria-label="Send">➤</button></form>');
+    mcPaint(); mcSave();
+    if (MC.log.length === 1) mcSpeak(MC.log[0].text);
+    var inp = $('#mcIn');
+    $('#mcForm').onsubmit = function (e) { e.preventDefault(); var t = inp.value; inp.value = ''; mcSend(t); };
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#mcForm').requestSubmit ? $('#mcForm').requestSubmit() : $('#mcForm').onsubmit(e); } });
+    $('#sheetContent').onclick = function (e) {
+      var st = e.target.closest('[data-mc-style]');
+      if (st) {
+        MC.style = st.getAttribute('data-mc-style'); localStorage.setItem(MC_STYLE_KEY, MC.style);
+        if (MC.log.length === 1 && !MC.log[0].me) { var g2 = mcGreeting(); MC.log = [{ text: g2.t, ask: g2.ask || '' }]; mcSpeak(g2.t); }
+        mcSave(); mcPaint(); return;
+      }
+      var q = e.target.closest('[data-mc-q]'); if (q) { mcSend(q.getAttribute('data-mc-q')); return; }
+      var a = e.target.closest('[data-mc-ask]'); if (a) { mcDo(a.getAttribute('data-mc-ask')); return; }
+      if (e.target.closest('[data-mc-reset]')) { lsSet(mcKey(id), null); openMemorialChat(id, true); return; }
+      var mc = e.target.closest('[data-mc-mic]'); if (mc) chDictateLang(inp, mc, { manglish: 'en-IN', en: 'en-IN', ml: 'ml-IN', hi: 'hi-IN', kn: 'kn-IN' }[MC.style]);
+    };
+  }
+  /** People who passed away, closest relatives first, for the Chats hub. */
+  function mcPeople() {
+    var me = meId(), seen = {}, out = [];
+    var near = me ? connectedOf(me).map(function (x) { return x.id; }) : [];
+    near.concat(S.data.people.filter(function (p) { return /^https:\/\//i.test(p.photo_url || ''); }).map(function (p) { return p.id; })).forEach(function (x) {
+      if (!seen[x] && mcOn(x)) { seen[x] = 1; out.push(x); }
+    });
+    return out;
+  }
+  function mcHubHtml() {
+    if (!S.data || S.data.memorialChat === false) return '';
+    var ids = mcPeople().slice(0, 12); if (!ids.length) return '';
+    return '<div class="mc-hub"><b>🕯️ <span>Talk with those who passed away</span></b><small><span>A gentle chat from what the family remembers. Help add what is missing.</span></small>' +
+      '<div class="mc-faces">' + ids.map(function (x) { return '<button type="button" class="mc-face" data-mc-open="' + esc(x) + '"><span class="av gp-av">' + avatarInner(S.byId[x]) + '</span><span class="no-tr">' + esc(firstName(x)) + '</span></button>'; }).join('') + '</div></div>';
+  }
   /* ---- chat tabs: several chats open, switch with one tap ---- */
   var CT_KEY = 'ft_chattabs_v1';
   function ctValid(id) { return isGroupId(id) ? !!groupById(id) : !!S.byId[id]; }
@@ -4652,9 +5061,10 @@ body.ftp-on .chatfab { display: none; }
   function ctPaint() { var b = $('#ctBar'); if (b && S.chatWith) b.innerHTML = ctHtml(S.chatWith); }
   function gNotJoined(g) { var me = meId(); return (g && g.members || []).filter(function (x) { return x !== me && S.byId[x] && !hasJoined(x); }); }
   /** 🎤 speak instead of typing (browser speech-to-text, in the chosen language). */
-  function chDictate(inp, btn) {
+  function chDictate(inp, btn) { chDictateLang(inp, btn, JN_LOCALE[LANG] || 'en-IN'); }
+  function chDictateLang(inp, btn, lang) {
     var R = window.SpeechRecognition || window.webkitSpeechRecognition; if (!R || btn.classList.contains('on')) return;
-    var r = new R(); r.lang = JN_LOCALE[LANG] || 'en-IN'; r.interimResults = false;
+    var r = new R(); r.lang = lang || 'en-IN'; r.interimResults = false;
     btn.classList.add('on');
     r.onresult = function (e) { var t = e.results && e.results[0] && e.results[0][0] ? e.results[0][0].transcript : ''; if (t) { inp.value = (inp.value ? inp.value.replace(/\s*$/, ' ') : '') + t; inp.focus(); } };
     r.onerror = function (e) { toast(e.error === 'not-allowed' ? 'Allow the microphone to speak your message.' : 'Did not hear anything. Try again.', true); };
@@ -5204,7 +5614,7 @@ body.ftp-on .chatfab { display: none; }
           });
           var fol = followingOf(m.id).filter(function (x) { return !list.some(function (c) { return c.other === x; }); }).slice(0, 8);
           var tabs = ctTabs();
-          host.innerHTML = (tabs.length ? '<div class="small muted" style="margin:0 0 4px">🗂️ <span>Your open chats</span></div><div class="ct-bar" style="margin-right:0">' + ctHtml('') + '</div>' : '') + ghHeroHtml(m) +
+          host.innerHTML = (tabs.length ? '<div class="small muted" style="margin:0 0 4px">🗂️ <span>Your open chats</span></div><div class="ct-bar" style="margin-right:0">' + ctHtml('') + '</div>' : '') + ghHeroHtml(m) + mcHubHtml() +
             (rows.length ? '<ul class="nlist">' + rows.join('') + '</ul>' : loading ? '<div class="spin"></div>' : '<div class="empty small">No chats yet. Open any relative\'s profile and tap 💬 Message, or make a family group.</div>') +
             '<button type="button" class="link small gh-bot" data-ib-bot>🤖 <span>Questions about the family? Ask here</span></button>' +
             (fol.length && !loading ? '<div class="small muted" style="margin-top:10px">Start a chat with someone you follow</div><div class="qa-quick">' + fol.map(function (x) { return '<button type="button" class="qa-pchip no-tr" data-chat="' + esc(x) + '">💬 ' + esc(S.byId[x].name) + '</button>'; }).join('') + '</div>' : '');
@@ -5225,6 +5635,7 @@ body.ftp-on .chatfab { display: none; }
         if (e.target.closest('[data-new-group]')) { openGroupCreate(); return; }
         if (e.target.closest('[data-gh-fam]')) { openGroupCreate(closeFamily(m.id), defaultGroupName(m.id)); return; }
         if (e.target.closest('[data-ib-bot]')) { openChat(); return; }
+        var mco = e.target.closest('[data-mc-open]'); if (mco) { openMemorialChat(mco.getAttribute('data-mc-open')); return; }
         var ctx2 = e.target.closest('[data-ct-x]'); if (ctx2) { ctDrop(ctx2.getAttribute('data-ct-x')); setTab('chats'); return; }
         var ct2 = e.target.closest('[data-ct]'); if (ct2) { openChatWith(ct2.getAttribute('data-ct')); return; }
         if (e.target.closest('[data-ct-new]')) { var f = $('.gh-hero'); if (f) f.scrollIntoView({ behavior: 'smooth' }); return; }
@@ -5309,7 +5720,7 @@ body.ftp-on .chatfab { display: none; }
   }
   function openAccount() {
     var m = member(), p = m && S.byId[m.id], admin = S.me && S.me.isAdmin;
-    var adminBtn = admin ? '<button type="button" class="btn light" data-acc="admin">🔑 <span>Admin mode on</span></button>' : '<button type="button" class="btn light" data-acc="admin">🔑 <span>Admin login</span></button>';
+    var adminBtn = admin ? '<button type="button" class="btn light" data-acc="admin">🔑 <span>Admin mode on</span></button>' : adminDevice() ? '<button type="button" class="btn light" data-acc="admin">🔑 <span>Admin login</span></button>' : '';
     if (p) {
       openSheet('<h2 style="margin:0 36px 8px 0">This phone is linked to</h2>' +
         '<div class="acct"><span class="av' + (isOnline(p.id) ? ' on' : '') + '">' + avatarInner(p) + '</span><div><b class="no-tr" style="font-size:18px">' + esc(p.name) + '</b>' +
@@ -7480,6 +7891,33 @@ body.ftp-on .chatfab { display: none; }
    ['Type a name to chat…', 'ചാറ്റ് ചെയ്യാൻ പേര് ടൈപ്പ് ചെയ്യൂ…', 'चैट के लिए नाम लिखें…', 'ಚಾಟ್ ಮಾಡಲು ಹೆಸರು ಟೈಪ್ ಮಾಡಿ…'],
    ['Open another chat', 'മറ്റൊരു ചാറ്റ് തുറക്കുക', 'दूसरी चैट खोलें', 'ಇನ್ನೊಂದು ಚಾಟ್ ತೆರೆಯಿರಿ']
   ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
+  [['Talk with their memories', 'അവരുടെ ഓർമ്മകളോട് സംസാരിക്കൂ', 'उनकी यादों से बात करें', 'ಅವರ ನೆನಪುಗಳೊಂದಿಗೆ ಮಾತಾಡಿ'],
+   ['Talk with those who passed away', 'വിട്ടുപോയവരോട് സംസാരിക്കൂ', 'जो चले गए, उनसे बात करें', 'ಅಗಲಿದವರೊಂದಿಗೆ ಮಾತಾಡಿ'],
+   ['A gentle chat from what the family remembers. Help add what is missing.', 'കുടുംബം ഓർക്കുന്നതിൽ നിന്നുള്ള ഒരു സ്നേഹ സംഭാഷണം. ഇല്ലാത്തത് ചേർക്കാൻ സഹായിക്കൂ.', 'परिवार की यादों से एक प्यारी बातचीत। जो कमी है, उसे जोड़ने में मदद करें।', 'ಕುಟುಂಬದ ನೆನಪುಗಳಿಂದ ಒಂದು ಮೃದು ಮಾತುಕತೆ. ಇಲ್ಲದ್ದನ್ನು ಸೇರಿಸಲು ಸಹಾಯ ಮಾಡಿ.'],
+   ['In loving memory', 'സ്നേഹസ്മരണയിൽ', 'प्यार भरी याद में', 'ಪ್ರೀತಿಯ ನೆನಪಿನಲ್ಲಿ'],
+   ['This is not really them. Replies come only from what the family wrote in the tree. If something is missing, you can help add it.', 'ഇത് ശരിക്കും അവരല്ല. കുടുംബം വൃക്ഷത്തിൽ എഴുതിയതിൽ നിന്ന് മാത്രമാണ് മറുപടികൾ. എന്തെങ്കിലും ഇല്ലെങ്കിൽ ചേർക്കാൻ സഹായിക്കാം.', 'यह सच में वे नहीं हैं। जवाब सिर्फ़ उसी से आते हैं जो परिवार ने वृक्ष में लिखा है। कुछ कमी हो तो आप जोड़ सकते हैं।', 'ಇದು ನಿಜವಾಗಿ ಅವರಲ್ಲ. ಕುಟುಂಬ ವೃಕ್ಷದಲ್ಲಿ ಬರೆದದ್ದರಿಂದ ಮಾತ್ರ ಉತ್ತರಗಳು. ಏನಾದರೂ ಇಲ್ಲದಿದ್ದರೆ ನೀವು ಸೇರಿಸಬಹುದು.'],
+   ['Add birth year', 'ജനിച്ച വർഷം ചേർക്കൂ', 'जन्म का साल जोड़ें', 'ಹುಟ್ಟಿದ ವರ್ಷ ಸೇರಿಸಿ'],
+   ['Add place', 'സ്ഥലം ചേർക്കൂ', 'जगह जोड़ें', 'ಊರು ಸೇರಿಸಿ'],
+   ['Add father', 'പിതാവിനെ ചേർക്കൂ', 'पिता जोड़ें', 'ತಂದೆಯನ್ನು ಸೇರಿಸಿ'],
+   ['Add mother', 'മാതാവിനെ ചേർക്കൂ', 'माँ जोड़ें', 'ತಾಯಿಯನ್ನು ಸೇರಿಸಿ'],
+   ['Add husband / wife', 'ഭർത്താവ് / ഭാര്യയെ ചേർക്കൂ', 'पति / पत्नी जोड़ें', 'ಗಂಡ / ಹೆಂಡತಿ ಸೇರಿಸಿ'],
+   ['Add a child', 'ഒരു കുട്ടിയെ ചേർക്കൂ', 'बच्चा जोड़ें', 'ಮಗುವನ್ನು ಸೇರಿಸಿ'],
+   ['Add brother / sister', 'സഹോദരനെ / സഹോദരിയെ ചേർക്കൂ', 'भाई / बहन जोड़ें', 'ಸಹೋದರ / ಸಹೋದರಿ ಸೇರಿಸಿ'],
+   ['Tell a story about me', 'എന്നെപ്പറ്റി ഒരു കഥ പറയൂ', 'मेरी कहानी सुनाइए', 'ನನ್ನ ಬಗ್ಗೆ ಕಥೆ ಹೇಳಿ'],
+   ['Play the family tree', 'കുടുംബ വൃക്ഷം പ്ലേ ചെയ്യൂ', 'पारिवारिक वृक्ष चलाएँ', 'ಕುಟುಂಬ ವೃಕ್ಷ ಪ್ಲೇ ಮಾಡಿ'],
+   ['Add your photo', 'നിങ്ങളുടെ ഫോട്ടോ ചേർക്കൂ', 'अपनी फ़ोटो जोड़ें', 'ನಿಮ್ಮ ಫೋಟೋ ಸೇರಿಸಿ'],
+   ['Pick my name', 'എന്റെ പേര്', 'मेरा नाम', 'ನನ್ನ ಹೆಸರು'],
+   ['Open the profile', 'പ്രൊഫൈൽ തുറക്കൂ', 'प्रोफ़ाइल खोलें', 'ಪ್ರೊಫೈಲ್ ತೆರೆಯಿರಿ'],
+   ['Pick your own name once, so they can greet you.', 'അവർക്ക് നിങ്ങളെ വിളിക്കാൻ ഒരിക്കൽ നിങ്ങളുടെ പേര് തിരഞ്ഞെടുക്കൂ.', 'एक बार अपना नाम चुनें, ताकि वे आपको नाम से बुला सकें।', 'ಅವರು ನಿಮ್ಮನ್ನು ಕರೆಯಲು ಒಮ್ಮೆ ನಿಮ್ಮ ಹೆಸರು ಆಯ್ಕೆಮಾಡಿ.'],
+   ['The memorial chat is not available for this person.', 'ഈ വ്യക്തിക്ക് സ്മരണ ചാറ്റ് ലഭ്യമല്ല.', 'इस व्यक्ति के लिए यह चैट उपलब्ध नहीं है।', 'ಈ ವ್ಯಕ್ತಿಗೆ ಈ ಚಾಟ್ ಲಭ್ಯವಿಲ್ಲ.']
+  ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
+  [['Show the memorial chat', 'സ്മരണ ചാറ്റ് കാണിക്കൂ', 'स्मृति चैट दिखाएँ', 'ಸ್ಮರಣೆ ಚಾಟ್ ತೋರಿಸಿ'],
+   ['On every person who passed away: profile, family card and Chats.', 'മരിച്ച എല്ലാവരിലും: പ്രൊഫൈൽ, കുടുംബ കാർഡ്, ചാറ്റുകൾ.', 'हर गुज़रे व्यक्ति पर: प्रोफ़ाइल, परिवार कार्ड और चैट।', 'ಅಗಲಿದ ಪ್ರತಿಯೊಬ್ಬರ ಮೇಲೆ: ಪ್ರೊಫೈಲ್, ಕುಟುಂಬ ಕಾರ್ಡ್, ಚಾಟ್.'],
+   ['Turned off for:', 'ഓഫ് ചെയ്തത്:', 'इनके लिए बंद:', 'ಇವರಿಗೆ ಆಫ್:'],
+   ['Turn on', 'ഓൺ ചെയ്യൂ', 'चालू करें', 'ಆನ್ ಮಾಡಿ'],
+   ['Turn off the memorial chat', 'സ്മരണ ചാറ്റ് ഓഫ് ചെയ്യൂ', 'स्मृति चैट बंद करें', 'ಸ್ಮರಣೆ ಚಾಟ್ ಆಫ್ ಮಾಡಿ'],
+   ['Turn on the memorial chat', 'സ്മരണ ചാറ്റ് ഓൺ ചെയ്യൂ', 'स्मृति चैट चालू करें', 'ಸ್ಮರಣೆ ಚಾಟ್ ಆನ್ ಮಾಡಿ']
+  ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
   function trText(s) {
     if (!s || !(LANG in LANG_IDX)) return s;
     var key = s.replace(/\s+/g, ' ').trim();
@@ -8719,7 +9157,7 @@ body.ftp-on .chatfab { display: none; }
       '<div class="qa-q small"><span>Add a relative of</span> <b class="no-tr">' + esc(firstName(id)) + '</b></div>' +
       '<div class="qa-grid">' + btn('sibling', '🧑', 'Brother / Sister') + btn('child', '👶', 'Child') + btn('spouse', '💍', p.gender === 'female' ? 'Husband' : 'Wife') +
         (dead ? '' : btn('photo', '📷', /^https:\/\//i.test(p.photo_url || '') ? 'Change photo' : 'Add photo')) +
-        (!dead && id !== meId() && !hasJoined(id) ? btn('invite', '📲', 'Invite on WhatsApp') : '') + (stOn() ? btn('story', '🎙️', 'Tell a story') : '') + btn('play', '▶', 'Play family tree') + '</div>' +
+        (!dead && id !== meId() && !hasJoined(id) ? btn('invite', '📲', 'Invite on WhatsApp') : '') + (dead && mcOn(id) ? btn('mchat', '🕯️', 'Talk with their memories') : '') + (stOn() ? btn('story', '🎙️', 'Tell a story') : '') + btn('play', '▶', 'Play family tree') + '</div>' +
       '<div class="actions" style="margin-top:12px"><button type="button" class="btn light" data-mfa="open">👤 <span>Full profile</span></button><button type="button" class="btn light" data-mfa="nav">🌳 <span>Their family</span></button></div>');
     $('#sheetContent').onclick = function (e) {
       var a = e.target.closest('[data-mfa]'); if (!a) return;
@@ -8738,6 +9176,7 @@ body.ftp-on .chatfab { display: none; }
     else if (act === 'photo') changePhoto(p);
     else if (act === 'invite') waShare(personInviteText(p.id));
     else if (act === 'story') openStoryRecorder(p.id);
+    else if (act === 'mchat') openMemorialChat(p.id);
     else if (act === 'play') { closeSheet(); openFamilyPlayer(p.id); }
     else if (act === 'open') openPerson(p.id);
     else if (act === 'nav') { if (FTP.open) closeFamilyPlayer(); closeSheet(); if (S.tab !== 'tree') switchTab('tree'); if (S.view !== 'family') setView('family'); S.mainId = p.id; renderFamilyNav(); $('#FamilyNav').scrollTo({ top: 0, behavior: 'smooth' }); }
