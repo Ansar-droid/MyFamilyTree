@@ -1099,6 +1099,16 @@ body.ftp-on .chatfab { display: none; }
 .mc-face .gp-av { width: 52px; height: 52px; font-size: 20px; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #d9c9a3; } .mc-face img { filter: sepia(.25); }
 .mc-face span:last-child { max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mc-pbtn { background: #6b5b3a; color: #fff; }
+
+.mc-card { background: #fff; border: 1.5px dashed #b9a77f; border-radius: 14px; padding: 10px 12px; margin: 6px 0 6px 0; max-width: 92%; }
+.mc-card.done { border-style: solid; border-color: #d9e8d9; background: #f6fbf6; }
+.mc-card-t { font-size: 14px; margin-bottom: 4px; } .mc-card-l { font-size: 15px; }
+.mc-card-q, .mc-card-a { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.mc-card-q .btn { display: inline-flex; align-items: center; gap: 4px; }
+.mc-card-ph { margin-top: 8px; width: 100%; }
+.mc-card-a .btn[disabled] { opacity: .45; }
+.pf-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); }
+.pf-row .btn { margin-left: 4px; }
 </style>
 </head>
 <body>
@@ -1220,6 +1230,7 @@ body.ftp-on .chatfab { display: none; }
           <button data-a="history">History</button>
         </div>
         <div id="admin-stories"></div>
+        <div id="admin-profiles"></div>
         <div id="admin-memq"></div>
         <div id="admin-queue"></div>
         <div id="admin-tools" class="hidden">
@@ -1736,7 +1747,7 @@ body.ftp-on .chatfab { display: none; }
     $('#signinTitle').textContent = d.familyName;
     renderMeChip();
     show('#adminNav', d.me.isAdmin);
-    setBadge('#adminBadge', d.me.isAdmin ? d.pendingCount + (d.pendingMemoryCount || 0) + (d.newStoryCount || 0) : 0);
+    setBadge('#adminBadge', d.me.isAdmin ? d.pendingCount + (d.pendingMemoryCount || 0) + (d.newStoryCount || 0) + (d.newProfileCount || 0) : 0);
     setBadge('#mineBadge', d.myPendingCount);
 
     renderTree(!S.loadedOnce);
@@ -4296,7 +4307,7 @@ body.ftp-on .chatfab { display: none; }
       if (res && !Array.isArray(res)) S.storyCfg = res;
       S.stories = list;
       var nw = S.stories.filter(function (x) { return x.status === 'new'; }).length;
-      if (S.data) { S.data.newStoryCount = nw; setBadge('#adminBadge', (S.data.pendingCount || 0) + (S.data.pendingMemoryCount || 0) + nw); }
+      if (S.data) { S.data.newStoryCount = nw; setBadge('#adminBadge', (S.data.pendingCount || 0) + (S.data.pendingMemoryCount || 0) + nw + (S.data.newProfileCount || 0)); }
       if (!S.stories.length) { host.innerHTML = ''; return; }
       var open = S.storiesAll ? S.stories : S.stories.filter(function (x) { return x.status !== 'done'; }).slice(0, 30);
       host.innerHTML = '<div class="panel st-admin"><h3>🎙️ <span>Voice stories</span>' + (nw ? ' <span class="badge">' + nw + '</span>' : '') + '</h3>' +
@@ -4719,6 +4730,7 @@ body.ftp-on .chatfab { display: none; }
       f_story: 'Do you remember something about me? Tap 🎙️ and tell a story about me. The admin will listen and add it for the family.',
       f_you_photo: 'I cannot see your photo in the tree, {first}. Add one so the family can see you. 🙂',
       f_more: 'Tell me more, {first}. What else is happening in your life?',
+      thanks_add: 'Thank you, {first}! 💛 Please check it and tap ✓ to add it to the family tree.', hint: ' You can just type it here.',
       sugg: ['Who are your children?', 'Where did you live?', 'When were you born?', 'Tell me a memory']
     },
     manglish: {
@@ -4745,6 +4757,7 @@ body.ftp-on .chatfab { display: none; }
       f_story: 'Enne patti enthenkilum ormayundo? 🎙️ thottu ente oru kadha parayu. Admin kettu kudumbathinu vendi cherkkum.',
       f_you_photo: 'Tree-il ninte photo kaanunnilla, {first}. Onnu add cheyyu, ellarum ninne kaanatte. 🙂',
       f_more: 'Pinne enthokke undu vishesham, {first}? Parayu.',
+      thanks_add: 'Nanni, {first}! 💛 Onnu nokkiyittu ✓ thottu family tree-il cherkku.', hint: ' Ivide type cheythaal mathi.',
       sugg: ['Ningalude makkal aaraa?', 'Evideyaayirunnu thamasam?', 'Eppozhaanu janichathu?', 'Oru ormma parayu']
     },
     ml: {
@@ -4771,6 +4784,7 @@ body.ftp-on .chatfab { display: none; }
       f_story: 'എന്നെപ്പറ്റി എന്തെങ്കിലും ഓർമ്മയുണ്ടോ? 🎙️ തൊട്ട് ഒരു കഥ പറയൂ. അഡ്മിൻ കേട്ട് കുടുംബത്തിനായി ചേർക്കും.',
       f_you_photo: 'നിന്റെ ഫോട്ടോ വൃക്ഷത്തിൽ കാണുന്നില്ല, {first}. ഒന്ന് ചേർക്കൂ, എല്ലാവരും നിന്നെ കാണട്ടെ. 🙂',
       f_more: 'പിന്നെ എന്തൊക്കെയുണ്ട് വിശേഷം, {first}? പറയൂ.',
+      thanks_add: 'നന്ദി, {first}! 💛 ഒന്ന് നോക്കി ✓ തൊട്ട് കുടുംബ വൃക്ഷത്തിൽ ചേർക്കൂ.', hint: ' ഇവിടെ ടൈപ്പ് ചെയ്താൽ മതി.',
       sugg: ['നിങ്ങളുടെ മക്കൾ ആരൊക്കെ?', 'എവിടെയായിരുന്നു താമസം?', 'എപ്പോഴാണ് ജനിച്ചത്?', 'ഒരു ഓർമ്മ പറയൂ']
     },
     hi: {
@@ -4797,6 +4811,7 @@ body.ftp-on .chatfab { display: none; }
       f_story: 'मेरी कोई याद है? 🎙️ दबाकर मेरी कहानी सुनाओ। एडमिन सुनकर परिवार के लिए जोड़ देंगे।',
       f_you_photo: 'वृक्ष में तुम्हारी फ़ोटो नहीं दिख रही, {first}। एक लगा दो ताकि सब तुम्हें देख सकें। 🙂',
       f_more: 'और बताओ, {first}, ज़िंदगी में और क्या चल रहा है?',
+      thanks_add: 'शुक्रिया, {first}! 💛 एक बार देखकर ✓ दबाइए, यह पारिवारिक वृक्ष में जुड़ जाएगा।', hint: ' यहीं लिख दीजिए।',
       sugg: ['आपके बच्चे कौन हैं?', 'आप कहाँ रहते थे?', 'आपका जन्म कब हुआ?', 'कोई याद सुनाइए']
     },
     kn: {
@@ -4823,6 +4838,7 @@ body.ftp-on .chatfab { display: none; }
       f_story: 'ನನ್ನ ಬಗ್ಗೆ ಏನಾದರೂ ನೆನಪಿದೆಯೇ? 🎙️ ಒತ್ತಿ ನನ್ನ ಕಥೆ ಹೇಳು. ಅಡ್ಮಿನ್ ಕೇಳಿ ಕುಟುಂಬಕ್ಕಾಗಿ ಸೇರಿಸುತ್ತಾರೆ.',
       f_you_photo: 'ವೃಕ್ಷದಲ್ಲಿ ನಿನ್ನ ಫೋಟೋ ಕಾಣುತ್ತಿಲ್ಲ, {first}. ಒಂದು ಸೇರಿಸು, ಎಲ್ಲರೂ ನಿನ್ನನ್ನು ನೋಡಲಿ. 🙂',
       f_more: 'ಇನ್ನೇನು ವಿಶೇಷ, {first}? ಹೇಳು.',
+      thanks_add: 'ಧನ್ಯವಾದ, {first}! 💛 ಒಮ್ಮೆ ನೋಡಿ ✓ ಒತ್ತಿ, ಕುಟುಂಬ ವೃಕ್ಷಕ್ಕೆ ಸೇರುತ್ತದೆ.', hint: ' ಇಲ್ಲೇ ಟೈಪ್ ಮಾಡಿದರೆ ಸಾಕು.',
       sugg: ['ನಿಮ್ಮ ಮಕ್ಕಳು ಯಾರು?', 'ನೀವು ಎಲ್ಲಿ ವಾಸವಾಗಿದ್ದಿರಿ?', 'ನೀವು ಯಾವಾಗ ಹುಟ್ಟಿದಿರಿ?', 'ಒಂದು ನೆನಪು ಹೇಳಿ']
     }
   };
@@ -4903,8 +4919,8 @@ body.ftp-on .chatfab { display: none; }
     // conversation: ask about their life, family, then ask for help with what is missing, the animation, a story
     var meP = S.byId[me], mine = (S.unionsOf[me] || []).map(function (u) { return u.spouseId; }).concat(kidsOf(me)).filter(function (x) { return S.byId[x]; });
     var miss = mcMissing(p), steps = [];
-    steps.push({ t: mcT('f_life', { first: first }) });
-    steps.push(mine.length ? { t: mcT('f_fam_y', { x: mcNames(mine.slice(0, 6)) }) } : { t: mcT('f_fam_n', { first: first }) });
+    steps.push({ t: mcT('f_life', { first: first }), pf: 'family' });
+    steps.push(mine.length ? { t: mcT('f_fam_y', { x: mcNames(mine.slice(0, 6)) }), pf: 'family' } : { t: mcT('f_fam_n', { first: first }), pf: 'family' });
     if (miss[0]) steps.push({ t: mcT('f_ask', { first: first, what: (MC_WHAT[MC.style] || MC_WHAT.en)[miss[0]] }), ask: miss[0] });
     steps.push({ t: mcT('f_play'), ask: 'play' });
     steps.push({ t: mcT('f_story'), ask: 'story' });
@@ -4918,22 +4934,46 @@ body.ftp-on .chatfab { display: none; }
     var me = meId(), p = S.byId[MC.id];
     if (!me || !S.byId[me] || me === MC.id) return { t: mcT('hello_anon'), ask: 'who' };
     var rk = mcRelKey(me, MC.id);
-    return { t: mcT('hello', { first: firstName(me), rel: (MC_REL[MC.style] || MC_REL.en)[rk] || (MC_REL[MC.style] || MC_REL.en).family, name: p.name }) };
+    return { t: mcT('hello', { first: firstName(me), rel: (MC_REL[MC.style] || MC_REL.en)[rk] || (MC_REL[MC.style] || MC_REL.en).family, name: p.name }), pf: 'job' };
   }
   function mcKey(id) { return 'ft_mc_v1_' + (meId() || 'anon') + '_' + id; }
   function mcSave() { lsSet(mcKey(MC.id), { log: MC.log.slice(-40), turn: MC.turn, style: MC.style }); }
+  /* Voice that matches the person: a man's voice for a man, a woman's for a woman.
+     Browsers do not say which voice is male or female, so we go by the voice name (Windows, Edge, Mac, Google),
+     and if no matching voice is installed we lower or raise the pitch of the voice there is. */
+  var MC_VOICE_F = /female|woman|zira|heera|kalpana|neerja|swara|sobhana|sapna|veena|lekha|aditi|raveena|kajal|ananya|aarohi|priya|google|samantha|karen|moira|tessa|fiona|susan|hazel|catherine/i;
+  var MC_VOICE_M = /\bmale|\bman\b|ravi|hemant|prabhat|madhur|midhun|gagan|aarav|kunal|rishi|david|mark|george|daniel|alex|fred|rahul|arjun|thomas/i;
+  function mcVoice(locale, gender) {
+    var all = []; try { all = speechSynthesis.getVoices() || []; } catch (e) { /* none */ }
+    var lang = locale.slice(0, 2), same = all.filter(function (v) { return String(v.lang || '').replace('_', '-').toLowerCase() === locale.toLowerCase(); });
+    if (!same.length) same = all.filter(function (v) { return String(v.lang || '').toLowerCase().slice(0, 2) === lang; });
+    var want = gender === 'female' ? MC_VOICE_F : MC_VOICE_M, other = gender === 'female' ? MC_VOICE_M : MC_VOICE_F;
+    var male = gender === 'male', female = gender === 'female';
+    if (!male && !female) return { voice: same[0] || null, pitch: 1 };
+    var hit = same.filter(function (v) { return want.test(v.name) && !(male && /female/i.test(v.name)); })
+      .sort(function (x, y) { return (/natural|neural|online/i.test(y.name) ? 1 : 0) - (/natural|neural|online/i.test(x.name) ? 1 : 0); })[0];
+    if (hit) return { voice: hit, pitch: male ? 0.95 : 1.05 };
+    var neutral = same.filter(function (v) { return !other.test(v.name); })[0];
+    if (neutral) return { voice: neutral, pitch: male ? 0.75 : 1.15 };
+    return { voice: same[0] || null, pitch: male ? 0.7 : 1.2 }; // only the other kind of voice: shift the pitch
+  }
   function mcSpeak(text) {
     if (!jnVoiceOn() || !text) return;
     try {
+      var p = S.byId[MC.id] || {};
+      var locale = { manglish: 'en-IN', en: 'en-IN', ml: 'ml-IN', hi: 'hi-IN', kn: 'kn-IN' }[MC.style] || 'en-IN';
       var u = new SpeechSynthesisUtterance(String(text).replace(/[\u2190-\u2BFF\u2600-\u27BF\uFE0F\u200D]|[\uD83C-\uDBFF][\uDC00-\uDFFF]/g, ''));
-      u.lang = { manglish: 'en-IN', en: 'en-IN', ml: 'ml-IN', hi: 'hi-IN', kn: 'kn-IN' }[MC.style] || 'en-IN'; u.rate = 0.92;
+      var v = mcVoice(locale, p.gender);
+      u.lang = locale; if (v.voice) u.voice = v.voice; u.pitch = v.pitch; u.rate = 0.9; // a little slower, like an elder
       speechSynthesis.cancel(); speechSynthesis.speak(u);
     } catch (e) { /* no voice */ }
   }
+  try { if (window.speechSynthesis) speechSynthesis.getVoices(); } catch (e) { /* voices load late in Chrome */ }
   function mcPaint() {
     var log = $('#mcLog'); if (!log) return;
     var p = S.byId[MC.id];
     log.innerHTML = MC.log.map(function (x) {
+      if (x.card) return mcCardHtml(x.card);
       var b = x.ask && MC_BTN[x.ask] ? '<button type="button" class="btn small ok mc-ask" data-mc-ask="' + esc(x.ask) + '">' + MC_BTN[x.ask][0] + ' <span>' + esc(trText(MC_BTN[x.ask][1])) + '</span></button>' : '';
       return '<div class="bub ' + (x.me ? 'me' : 'them mc-them') + '"><div class="t no-tr">' + esc(x.text) + '</div>' + b + '</div>';
     }).join('') + (MC.busy ? '<div class="bub them mc-them"><span class="mc-dots"><i></i><i></i><i></i></span></div>' : '');
@@ -4944,21 +4984,32 @@ body.ftp-on .chatfab { display: none; }
   }
   function mcSend(text) {
     text = String(text || '').trim(); if (!text || MC.busy) return;
-    var id = MC.id;
-    MC.log.push({ me: true, text: text }); MC.busy = true; mcPaint();
-    var done = function (r) {
+    var id = MC.id, ai = !!S.data.memorialAi;
+    var lastThem = MC.log.filter(function (x) { return !x.me && !x.card; }).slice(-1)[0] || {};
+    MC.log.push({ me: true, text: text });
+    if (!ai) {
+      // simple mode: the answer to "do you know my wife's name?" becomes an "Add to the tree?" card
+      var n = lastThem.slot ? mcAddCards(mcParseSlot(lastThem.slot, text)) : 0;
+      if (n) { var me0 = meId(), tx = mcT('thanks_add', { first: me0 && S.byId[me0] ? firstName(me0) : '' }); MC.log.push({ text: tx }); mcSave(); mcPaint(); mcSpeak(tx); return; }
+      if (lastThem.pf && member()) socialApiSoft('memorialProfile', { field: lastThem.pf, text: text, chatWith: id }).catch(function () { /* old Apps Script */ });
+    }
+    MC.busy = true; mcPaint();
+    var done = function (r, facts) {
       if (MC.id !== id) return;
-      MC.busy = false; MC.log.push({ text: r.t, ask: r.ask || '' }); mcSave(); mcPaint(); mcSpeak(r.t);
+      var sp0 = S.byId[id] || {}, slot = !ai && r.ask && MC_SLOT[r.ask] && !(r.ask === 'sibling' && !S.byId[sp0.father_id] && !S.byId[sp0.mother_id]) ? { about: id, field: r.ask } : null;
+      MC.busy = false; MC.log.push({ text: r.t + (slot ? mcT('hint') : ''), ask: r.ask || '', pf: r.pf || '', slot: slot });
+      if (facts && facts.length) mcAddCards(facts);
+      mcSave(); mcPaint(); mcSpeak(r.t);
     };
     var local = function () { setTimeout(function () { done(mcLocal(text)); }, 550 + Math.random() * 500); };
-    if (!S.data.memorialAi) { local(); return; }
+    if (!ai) { local(); return; }
     var me = meId(), rk = me ? mcRelKey(me, id) : '', late = false;
     var slow = setTimeout(function () { late = true; done(mcLocal(text)); }, 9000); // never keep them waiting: a simple reply after 9 s
-    var aiCall = api('memorialChat', { personId: id, text: text, style: MC.style, askerId: me || '', relation: rk ? MC_REL.en[rk] : '',
+    var aiCall = socialApiSoft('memorialChat', { personId: id, text: text, style: MC.style, askerId: me || '', relation: rk ? MC_REL.en[rk] : '',
       history: MC.log.slice(-9, -1).map(function (x) { return { me: !!x.me, text: x.text }; }), lang: LANG })
     aiCall.then(function (r) {
         clearTimeout(slow); if (late) return;
-        if (r && r.reply) { var ask = r.ask === 'child' || MC_BTN[r.ask] ? r.ask : ''; if (!ask) { MC.turn++; } done({ t: r.reply, ask: ask }); }
+        if (r && r.reply) { var ask = MC_BTN[r.ask] ? r.ask : ''; if (!ask) { MC.turn++; } done({ t: r.reply, ask: ask }, r.facts); }
         else done(mcLocal(text));
       }).catch(function () { clearTimeout(slow); if (!late) done(mcLocal(text)); });
   }
@@ -4982,12 +5033,12 @@ body.ftp-on .chatfab { display: none; }
     MC.style = saved && saved.style || mcDefaultStyle();
     MC.log = !fresh && saved && saved.log && saved.log.length ? saved.log : [];
     MC.turn = !fresh && saved ? saved.turn || 0 : 0; MC.memI = 0;
-    if (!MC.log.length) { var g = mcGreeting(); MC.log.push({ text: g.t, ask: g.ask || '' }); }
+    if (!MC.log.length) { var g = mcGreeting(); MC.log.push({ text: g.t, ask: g.ask || '', pf: g.pf || '' }); }
     var mic = window.SpeechRecognition || window.webkitSpeechRecognition ? '<button type="button" class="btn light ch-mic" data-mc-mic aria-label="Speak your message">🎤</button>' : '';
     openSheet('<div class="mc-head"><span class="mc-av">' + avatarInner(p) + '</span><div><b class="no-tr">' + esc(p.name) + '</b>' +
       '<div class="small muted">🕯️ <span>In loving memory</span><span class="no-tr">' + esc(mcYears(p)) + '</span></div></div>' +
       '<button type="button" class="btn small light mc-new" data-mc-reset title="Start again">↺</button></div>' +
-      '<div class="mc-note small">🕯️ <span>This is not really them. Replies come only from what the family wrote in the tree. If something is missing, you can help add it.</span></div>' +
+      '<div class="mc-note small">🕯️ <span>This is not really them. Replies come only from what the family wrote in the tree. If something is missing, you can help add it.</span> <span>What you say about yourself (work, place, family) is shared only with the family admin.</span></div>' +
       '<div class="mc-lang no-tr">' + MC_STYLES.map(function (s) { return '<button type="button" data-mc-style="' + s[0] + '">' + esc(s[1]) + '</button>'; }).join('') + '</div>' +
       '<div id="mcLog" class="chatlist mc-log"></div><div id="mcSugg" class="mc-sugg no-tr"></div>' +
       '<form id="mcForm" class="chatform">' + mic + '<textarea id="mcIn" rows="1" maxlength="500" placeholder="Write a message…"></textarea><button class="btn ok" type="submit" aria-label="Send">➤</button></form>');
@@ -5001,14 +5052,181 @@ body.ftp-on .chatfab { display: none; }
       var st = e.target.closest('[data-mc-style]');
       if (st) {
         MC.style = st.getAttribute('data-mc-style'); localStorage.setItem(MC_STYLE_KEY, MC.style);
-        if (MC.log.length === 1 && !MC.log[0].me) { var g2 = mcGreeting(); MC.log = [{ text: g2.t, ask: g2.ask || '' }]; mcSpeak(g2.t); }
+        if (MC.log.length === 1 && !MC.log[0].me) { var g2 = mcGreeting(); MC.log = [{ text: g2.t, ask: g2.ask || '', pf: g2.pf || '' }]; mcSpeak(g2.t); }
         mcSave(); mcPaint(); return;
       }
+      if (mcCardClick(e)) return;
       var q = e.target.closest('[data-mc-q]'); if (q) { mcSend(q.getAttribute('data-mc-q')); return; }
       var a = e.target.closest('[data-mc-ask]'); if (a) { mcDo(a.getAttribute('data-mc-ask')); return; }
       if (e.target.closest('[data-mc-reset]')) { lsSet(mcKey(id), null); openMemorialChat(id, true); return; }
       var mc = e.target.closest('[data-mc-mic]'); if (mc) chDictateLang(inp, mc, { manglish: 'en-IN', en: 'en-IN', ml: 'ml-IN', hi: 'hi-IN', kn: 'kn-IN' }[MC.style]);
     };
+  }
+  /* ---- memorial chat: things the relative tells us -> "Add to the family tree?" cards (normal requests, admin approves) ---- */
+  var MC_SLOT = { father: 'father', mother: 'mother', spouse: 'spouse', child: 'child', sibling: 'sibling', birth: 'birth_year', place: 'place', death: 'death_year' };
+  var MC_FILLER = /^(is|was|are|were|his|her|my|your|our|the|name|names|wife|husband|son|sons|daughter|daughters|children|child|kids|father|mother|brother|brothers|sister|sisters|uppa|umma|vappa|peru|perukal|aanu|anu|aayirunnu|ayirunnu|undu|und|yes|ok|okay|i|think|know|it|its|he|she|they|called|named|hai|athe|ente|ninte|ningalude|avarude|makkal|makan|makal|bharya|bharthavu|aniyan|chechi|ikka|itha)$/i;
+  function mcName(t) {
+    var w = String(t || '').replace(/[.!"“”]/g, ' ').split(/\s+/).filter(function (x) { return x && !MC_FILLER.test(x); });
+    if (!w.length || w.length > 4) return '';
+    var n = w.map(function (x) { return /^[a-z]/.test(x) ? x.charAt(0).toUpperCase() + x.slice(1) : x; }).join(' ');
+    return n.length >= 2 && n.length <= 60 && /[A-Za-z\u0900-\u0D7F]/.test(n) && !/\d/.test(n) ? n : '';
+  }
+  /** Simple-reply mode: the answer to "do you know my wife's name?" becomes a card. */
+  function mcParseSlot(slot, text) {
+    if (!slot || /\?/.test(text) || /^(no|illa|ariyilla|don.?t know|not sure|nahi|gottilla)\b/i.test(text.trim())) return [];
+    var f = MC_SLOT[slot.field]; if (!f) return [];
+    if (f === 'birth_year' || f === 'death_year') { var y = (text.match(/\b(1[89]\d\d|20\d\d)\b/) || [])[1]; return y ? [{ about_id: slot.about, field: f, value: y }] : []; }
+    if (f === 'place') { var pl = text.replace(/^(he|she|they|you|i)?\s*(lived|was|were|stayed|lives)?\s*(in|at)\s+/i, '').replace(/\b(aanu|aayirunnu|ayirunnu|il)\b/gi, '').replace(/[.!]/g, '').trim(); return pl.length >= 2 && pl.length <= 60 && pl.split(/\s+/).length <= 5 ? [{ about_id: slot.about, field: 'place', value: pl }] : []; }
+    var parts = text.split(/,|\band\b|&|\n|;|\/|\bum\b|\bvum\b/i).map(mcName).filter(String);
+    if (f !== 'child' && f !== 'sibling') parts = parts.slice(0, 1);
+    var subj = S.byId[slot.about] || {};
+    return parts.slice(0, 6).map(function (n) {
+      return { about_id: slot.about, field: f, name: n, gender: f === 'father' ? 'male' : f === 'mother' ? 'female' : f === 'spouse' ? (subj.gender === 'male' ? 'female' : subj.gender === 'female' ? 'male' : '') : '' };
+    });
+  }
+  function mcSameName(a, b) { a = norm(a).replace(/[^a-z\u0900-\u0D7F ]/g, ''); b = norm(b).replace(/[^a-z\u0900-\u0D7F ]/g, ''); return !!a && !!b && (a === b || jnPhon(a.replace(/ /g, '')) === jnPhon(b.replace(/ /g, ''))); }
+  /** Keep only facts that are new, possible and not already in the tree (we never overwrite what is recorded). */
+  function mcValidFact(f) {
+    var p = S.byId[f.about_id]; if (!p || isPh(p)) return false;
+    var nowY = new Date().getFullYear(), y = parseInt(f.value, 10);
+    var sib = function () { var s = siblingsOf(p); return s.full.concat(s.half.map(function (h) { return h.id; })); };
+    var named = function (ids) { return ids.some(function (x) { return S.byId[x] && mcSameName(S.byId[x].name, f.name); }); };
+    switch (f.field) {
+      case 'birth_year': return !p.birth_date && y >= 1800 && y <= nowY && (!yearOf(p.death_date) || y < yearOf(p.death_date));
+      case 'death_year': return isDeceased(p) && !p.death_date && y >= 1800 && y <= nowY && (!yearOf(p.birth_date) || y > yearOf(p.birth_date));
+      case 'place': return !p.place && !!f.value && f.value.length <= 60;
+    }
+    if (!f.name || f.name.length < 2 || mcSameName(f.name, p.name)) return false;
+    if (f.field === 'spouse') return !named((S.unionsOf[p.id] || []).map(function (u) { return u.spouseId; }));
+    if (f.field === 'child') return (p.gender === 'male' || p.gender === 'female') && !named(kidsOf(p.id));
+    if (f.field === 'father') return !S.byId[p.father_id] || isPh(S.byId[p.father_id]);
+    if (f.field === 'mother') return !S.byId[p.mother_id];
+    if (f.field === 'sibling') return (!!S.byId[p.father_id] || !!S.byId[p.mother_id]) && !named(sib());
+    return false;
+  }
+  function mcAddCards(facts) {
+    var n = 0;
+    (facts || []).forEach(function (f) {
+      if (!mcValidFact(f)) return;
+      if (MC.log.some(function (x) { return x.card && x.card.about_id === f.about_id && x.card.field === f.field && (x.card.name ? mcSameName(x.card.name, f.name) : x.card.value === f.value); })) return;
+      var dups = f.name ? jnFind(f.name).filter(function (id) { return id !== f.about_id && mcSameName(S.byId[id].name.split(/\s+/)[0], f.name.split(/\s+/)[0]); }).slice(0, 3) : [];
+      MC.log.push({ card: { id: 'c' + Date.now().toString(36) + n, about_id: f.about_id, field: f.field, name: f.name || '', gender: f.gender || '', value: f.value || '', dups: dups, dup: dups.length ? '' : 'new', status: 'open' } });
+      n++;
+    });
+    return n;
+  }
+  var MC_LBL = { spouse: ['husband of', 'wife of', 'husband / wife of'], child: ['son of', 'daughter of', 'child of'], father: ['father of'], mother: ['mother of'], sibling: ['brother of', 'sister of', 'brother / sister of'],
+    birth_year: ['birth year of'], death_year: ['year of passing of'], place: ['place of'] };
+  var MC_LBL_YOU = { spouse: ['your husband', 'your wife', 'your husband / wife'], child: ['your son', 'your daughter', 'your child'], father: ['your father'], mother: ['your mother'],
+    sibling: ['your brother', 'your sister', 'your brother / sister'], birth_year: ['your birth year'], death_year: ['year of passing of'], place: ['your place'] };
+  function mcCardHtml(c) {
+    var s = S.byId[c.about_id]; if (!s) return '';
+    var mine = s.id === meId(), l = (mine ? MC_LBL_YOU : MC_LBL)[c.field] || ['of'], lbl = l.length > 1 ? (c.gender === 'male' ? l[0] : c.gender === 'female' ? l[1] : l[2]) : l[0];
+    var head = '<div class="mc-card-l"><b class="no-tr">' + esc(c.name || c.value) + '</b> · <span>' + esc(trText(lbl)) + '</span>' + (mine ? '' : ' <b class="no-tr">' + esc(s.name) + '</b>') + '</div>';
+    if (c.status === 'sent') return '<div class="mc-card done">' + head + '<div class="small">✓ <span>' + esc(trText(S.me && S.me.isAdmin ? 'Added to the tree.' : 'Sent. The admin will check it and add it.')) + '</span></div></div>';
+    if (c.status === 'no') return '<div class="mc-card done muted">' + head + '<div class="small">✗ <span>' + esc(trText('Not added.')) + '</span></div></div>';
+    var person = !!c.name, h = '<div class="mc-card" data-mcc="' + esc(c.id) + '"><div class="mc-card-t">📝 <b>' + esc(trText('Add to the family tree?')) + '</b></div>' + head;
+    if (person && (c.field === 'child' || c.field === 'sibling') && !c.gender) {
+      h += '<div class="mc-card-q">' + (c.field === 'child'
+        ? '<button type="button" class="btn small light" data-mcc-g="male">👦 <span>Son</span></button><button type="button" class="btn small light" data-mcc-g="female">👧 <span>Daughter</span></button>'
+        : '<button type="button" class="btn small light" data-mcc-g="male">🧑 <span>Brother</span></button><button type="button" class="btn small light" data-mcc-g="female">👩 <span>Sister</span></button>') + '</div>';
+    }
+    if (person && c.dups.length && !c.dup) {
+      h += '<div class="small" style="margin-top:6px">' + esc(trText('Is it someone already in the tree?')) + '</div><div class="mc-card-q">' + c.dups.map(function (id) {
+        var p = S.byId[id]; return '<button type="button" class="btn small light" data-mcc-dup="' + esc(id) + '"><span class="av gc-av">' + avatarInner(p) + '</span><span class="no-tr">' + esc(p.name) + '</span> <small class="muted no-tr">' + esc(whoDesc(p)) + '</small></button>';
+      }).join('') + '<button type="button" class="btn small light" data-mcc-dup="new">＋ <span>Someone new</span></button></div>';
+    } else if (c.dup && c.dup !== 'new') h += '<div class="small">🔗 <span>' + esc(trText('Link to the one already in the tree:')) + '</span> <b class="no-tr">' + esc(S.byId[c.dup] ? S.byId[c.dup].name : '') + '</b></div>';
+    var who = qaWho(), admin = !!(S.me && S.me.isAdmin);
+    if (!admin && !who.phone) h += '<input class="mc-card-ph" inputmode="tel" maxlength="20" placeholder="' + esc(trText('Your phone number (asked once)')) + '">';
+    var ready = (!person || ((c.field !== 'child' && c.field !== 'sibling') || c.gender) && c.dup);
+    h += '<div class="mc-card-a"><button type="button" class="btn small ok" data-mcc-yes' + (ready ? '' : ' disabled') + '>✓ <span>Yes, add</span></button><button type="button" class="btn small light" data-mcc-no>✗ <span>No</span></button></div></div>';
+    return h;
+  }
+  function mcApplyCard(c, phoneInput) {
+    var s = S.byId[c.about_id]; if (!s) return false;
+    var admin = !!(S.me && S.me.isAdmin), who = qaWho();
+    if (!who.name && S.byId[meId()]) who.name = S.byId[meId()].name;
+    if (!admin && !who.phone) {
+      var ph = phoneInput ? phoneInput.value.replace(/[^\d+ ]/g, '').trim() : '';
+      if (ph.replace(/\D/g, '').length < 8) { toast('Please type your phone number first.', true); if (phoneInput) phoneInput.focus(); return false; }
+      who.phone = ph; localStorage.setItem(SUBMITTER_KEY, JSON.stringify({ name: who.name, phone: ph }));
+    }
+    if (!who.name) { toast('Pick your own name first.', true); return false; }
+    var sub = { name: who.name, phone: who.phone, relation: 'memorial chat' };
+    var edit = function (id, person, spouse, label) {
+      var r = { type: 'edit_person', target_id: id, person: person, submitter: sub }; if (spouse) r.spouse = spouse;
+      queueSave('submitRequest', { request: r }, { label: label, opt: { t: 'edit', admin: admin, id: id, person: person, spouse: spouse || undefined } });
+    };
+    var add = function (person, spouse) {
+      var op = obNewId(), tid = tempId(op);
+      queueSave('submitRequest', { request: { type: 'add_person', person: person, spouse: spouse || null, submitter: sub, photo_data: '' } },
+        { op: op, label: 'Add ' + person.name, opt: { t: 'add', admin: admin, person: Object.assign({}, person, { id: tid }), spouse_id: spouse ? spouse.id : undefined } });
+      return tid;
+    };
+    var f = c.field, dup = c.dup && c.dup !== 'new' ? c.dup : '';
+    if (f === 'birth_year') edit(s.id, { birth_date: c.value }, null, 'Birth year of ' + s.name);
+    else if (f === 'death_year') edit(s.id, { death_date: c.value, is_living: 'NO' }, null, 'Year of passing of ' + s.name);
+    else if (f === 'place') edit(s.id, { place: c.value }, null, 'Place of ' + s.name);
+    else if (f === 'spouse') {
+      if (dup) edit(s.id, {}, { id: dup, status: 'married', start_date: '' }, 'Marriage of ' + s.name);
+      else add({ name: c.name, gender: c.gender || (s.gender === 'male' ? 'female' : 'male'), is_living: 'UNKNOWN' }, { id: s.id, status: 'married', start_date: '' });
+    } else if (f === 'child') {
+      var key = s.gender === 'female' ? 'mother_id' : 'father_id', okey = key === 'father_id' ? 'mother_id' : 'father_id';
+      var sps = (S.unionsOf[s.id] || []).map(function (u) { return u.spouseId; }).filter(function (x) { return S.byId[x]; });
+      if (dup) { var lk = {}; if (!S.byId[dup][key]) { lk[key] = s.id; lk[key.replace('_id', '_type')] = 'biological'; edit(dup, lk, null, 'Link ' + S.byId[dup].name); } else { toast('They already have a parent in the tree. Ask the admin to check.', true); return false; } }
+      else { var per = { name: c.name, gender: c.gender, is_living: 'UNKNOWN' }; per[key] = s.id; per[key.replace('_id', '_type')] = 'biological';
+        if (sps.length === 1) { per[okey] = sps[0]; per[okey.replace('_id', '_type')] = 'biological'; }
+        add(per); }
+    } else if (f === 'father' || f === 'mother') {
+      var k2 = f + '_id', lk2 = {};
+      if (dup) lk2[k2] = dup; else lk2[k2] = add({ name: c.name, gender: f === 'father' ? 'male' : 'female', is_living: 'UNKNOWN' });
+      lk2[f + '_type'] = 'biological'; edit(s.id, lk2, null, 'Link ' + s.name);
+    } else if (f === 'sibling') {
+      if (dup) { var lk3 = {}; if (s.father_id && !S.byId[dup].father_id) lk3.father_id = s.father_id; if (s.mother_id && !S.byId[dup].mother_id) lk3.mother_id = s.mother_id; if (Object.keys(lk3).length) edit(dup, lk3, null, 'Link ' + S.byId[dup].name); }
+      else add({ name: c.name, gender: c.gender, is_living: 'UNKNOWN', father_id: s.father_id || '', mother_id: s.mother_id || '', father_type: s.father_id ? 'biological' : '', mother_type: s.mother_id ? 'biological' : '' });
+    }
+    return true;
+  }
+  function mcCardClick(e) {
+    var box = e.target.closest('[data-mcc]'); if (!box) return false;
+    var cid = box.getAttribute('data-mcc'), it = MC.log.filter(function (x) { return x.card && x.card.id === cid; })[0]; if (!it) return true;
+    var c = it.card, g = e.target.closest('[data-mcc-g]'), d = e.target.closest('[data-mcc-dup]');
+    if (g) { c.gender = g.getAttribute('data-mcc-g'); }
+    else if (d) { c.dup = d.getAttribute('data-mcc-dup'); }
+    else if (e.target.closest('[data-mcc-no]')) c.status = 'no';
+    else if (e.target.closest('[data-mcc-yes]')) { if (mcApplyCard(c, $('.mc-card-ph', box))) { c.status = 'sent'; toast(S.me && S.me.isAdmin ? 'Saved ✓' : 'Sent! The admin will check it.'); } }
+    else return true;
+    mcSave(); mcPaint(); return true;
+  }
+  /* ---- admin: approve what relatives told about themselves (sheet tabs "Profile Updates" -> "Visitor Profiles") ---- */
+  function renderAdminProfiles() {
+    var host = $('#admin-profiles'); if (!host || !(S.me && S.me.isAdmin)) return;
+    api('adminProfileUpdates', {}).then(function (list) {
+      list = Array.isArray(list) ? list : [];
+      var nw = list.filter(function (x) { return x.status === 'new'; });
+      if (S.data) S.data.newProfileCount = nw.length;
+      if (!nw.length) { host.innerHTML = ''; return; }
+      var by = {}; nw.forEach(function (x) { (by[x.person_id] = by[x.person_id] || []).push(x); });
+      host.innerHTML = '<div class="panel st-admin"><h3>🧑 <span>About relatives (from the memorial chat)</span> <span class="badge">' + nw.length + '</span></h3>' +
+        '<p class="muted small">' + esc(trText('What relatives said about themselves while chatting. Approve to keep it in the sheet tab "Visitor Profiles".')) + '</p>' +
+        Object.keys(by).map(function (pid) {
+          var p = S.byId[pid], rows = by[pid];
+          return '<div class="st-row"><div class="st-row-h"><b class="no-tr">' + esc(p ? p.name : rows[0].name) + '</b><button type="button" class="btn small ok" data-pf-all="' + esc(pid) + '">✓ <span>Approve all</span></button></div>' +
+            rows.map(function (x) {
+              return '<div class="pf-row" data-pf="' + esc(x.id) + '"><span class="small"><b>' + esc(trText(x.field)) + ':</b> <span class="no-tr">' + esc(x.value) + '</span>' + (x.chat_with ? ' <span class="muted">· 🕯️ <span class="no-tr">' + esc(x.chat_with) + '</span></span>' : '') + '</span>' +
+                '<span><button type="button" class="btn small light" data-pf-ok>✓</button><button type="button" class="btn small light danger-txt" data-pf-no>✗</button></span></div>';
+            }).join('') + '</div>';
+        }).join('') + '</div>';
+      host.onclick = function (e) {
+        var all = e.target.closest('[data-pf-all]'), r = e.target.closest('[data-pf]'), ids = [], ok = true;
+        if (all) ids = by[all.getAttribute('data-pf-all')].map(function (x) { return x.id; });
+        else if (r && e.target.closest('[data-pf-ok]')) ids = [r.getAttribute('data-pf')];
+        else if (r && e.target.closest('[data-pf-no]')) { ids = [r.getAttribute('data-pf')]; ok = false; }
+        if (!ids.length) return;
+        busy(true, 'Saving…');
+        api('adminProfileDecide', { ids: ids, ok: ok }).then(function () { toast('Saved.'); renderAdminProfiles(); }).catch(function (e2) { toast(e2.message, true); }).finally(function () { busy(false); });
+      };
+    }).catch(function () { host.innerHTML = ''; });
   }
   /** People who passed away, closest relatives first, for the Chats hub. */
   function mcPeople() {
@@ -6405,7 +6623,7 @@ body.ftp-on .chatfab { display: none; }
     var paintQ = function (list) {
       list = deciding(list);
       S.adminReqCount = list.length;
-      setBadge('#adminBadge', list.length + ((S.data && S.data.pendingMemoryCount) || 0) + ((S.data && S.data.newStoryCount) || 0));
+      setBadge('#adminBadge', list.length + ((S.data && S.data.pendingMemoryCount) || 0) + ((S.data && S.data.newStoryCount) || 0) + ((S.data && S.data.newProfileCount) || 0));
       if (!list.length) { host.innerHTML = '<div class="empty">Nothing waiting. All caught up. ✅</div>'; return; }
       host.innerHTML = list.map(function (r) {
         var isAdd = r.type === 'add_person';
@@ -7920,6 +8138,34 @@ body.ftp-on .chatfab { display: none; }
    ['Turn on', 'ഓൺ ചെയ്യൂ', 'चालू करें', 'ಆನ್ ಮಾಡಿ'],
    ['Turn off the memorial chat', 'സ്മരണ ചാറ്റ് ഓഫ് ചെയ്യൂ', 'स्मृति चैट बंद करें', 'ಸ್ಮರಣೆ ಚಾಟ್ ಆಫ್ ಮಾಡಿ'],
    ['Turn on the memorial chat', 'സ്മരണ ചാറ്റ് ഓൺ ചെയ്യൂ', 'स्मृति चैट चालू करें', 'ಸ್ಮರಣೆ ಚಾಟ್ ಆನ್ ಮಾಡಿ']
+  ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
+  [['Add to the family tree?', 'കുടുംബ വൃക്ഷത്തിൽ ചേർക്കട്ടെ?', 'पारिवारिक वृक्ष में जोड़ें?', 'ಕುಟುಂಬ ವೃಕ್ಷಕ್ಕೆ ಸೇರಿಸಲೇ?'],
+   ['wife of', 'ഭാര്യ:', 'पत्नी:', 'ಹೆಂಡತಿ:'], ['husband of', 'ഭർത്താവ്:', 'पति:', 'ಗಂಡ:'], ['husband / wife of', 'ജീവിതപങ്കാളി:', 'जीवनसाथी:', 'ಸಂಗಾತಿ:'],
+   ['son of', 'മകൻ:', 'बेटा:', 'ಮಗ:'], ['daughter of', 'മകൾ:', 'बेटी:', 'ಮಗಳು:'], ['child of', 'കുട്ടി:', 'संतान:', 'ಮಗು:'],
+   ['father of', 'പിതാവ്:', 'पिता:', 'ತಂದೆ:'], ['mother of', 'മാതാവ്:', 'माँ:', 'ತಾಯಿ:'],
+   ['brother of', 'സഹോദരൻ:', 'भाई:', 'ಸಹೋದರ:'], ['sister of', 'സഹോദരി:', 'बहन:', 'ಸಹೋದರಿ:'], ['brother / sister of', 'സഹോദരൻ / സഹോദരി:', 'भाई / बहन:', 'ಸಹೋದರ / ಸಹೋದರಿ:'],
+   ['birth year of', 'ജനിച്ച വർഷം:', 'जन्म वर्ष:', 'ಹುಟ್ಟಿದ ವರ್ಷ:'], ['year of passing of', 'മരിച്ച വർഷം:', 'निधन वर्ष:', 'ಮರಣ ವರ್ಷ:'], ['place of', 'നാട്:', 'जगह:', 'ಊರು:'],
+   ['you', 'നിങ്ങൾ', 'आप', 'ನೀವು'],
+   ['Is it someone already in the tree?', 'ഇത് വൃക്ഷത്തിൽ ഇപ്പോഴുള്ള ആരെങ്കിലുമാണോ?', 'क्या यह वृक्ष में पहले से मौजूद कोई है?', 'ಇವರು ಈಗಾಗಲೇ ವೃಕ್ಷದಲ್ಲಿ ಇರುವವರೇ?'],
+   ['Someone new', 'പുതിയ ഒരാൾ', 'कोई नया', 'ಹೊಸಬರು'],
+   ['Link to the one already in the tree:', 'വൃക്ഷത്തിലുള്ള ആളുമായി ബന്ധിപ്പിക്കും:', 'वृक्ष में मौजूद व्यक्ति से जोड़ेंगे:', 'ವೃಕ್ಷದಲ್ಲಿರುವವರೊಂದಿಗೆ ಜೋಡಿಸುತ್ತೇವೆ:'],
+   ['Your phone number (asked once)', 'നിങ്ങളുടെ ഫോൺ നമ്പർ (ഒരിക്കൽ മാത്രം)', 'आपका फ़ोन नंबर (बस एक बार)', 'ನಿಮ್ಮ ಫೋನ್ ಸಂಖ್ಯೆ (ಒಮ್ಮೆ ಮಾತ್ರ)'],
+   ['Yes, add', 'ശരി, ചേർക്കൂ', 'हाँ, जोड़ें', 'ಹೌದು, ಸೇರಿಸಿ'],
+   ['Added to the tree.', 'വൃക്ഷത്തിൽ ചേർത്തു.', 'वृक्ष में जोड़ दिया।', 'ವೃಕ್ಷಕ್ಕೆ ಸೇರಿಸಲಾಗಿದೆ.'],
+   ['Sent. The admin will check it and add it.', 'അയച്ചു. അഡ്മിൻ പരിശോധിച്ച് ചേർക്കും.', 'भेज दिया। एडमिन जाँचकर जोड़ देंगे।', 'ಕಳುಹಿಸಲಾಗಿದೆ. ಅಡ್ಮಿನ್ ಪರಿಶೀಲಿಸಿ ಸೇರಿಸುತ್ತಾರೆ.'],
+   ['Not added.', 'ചേർത്തില്ല.', 'नहीं जोड़ा।', 'ಸೇರಿಸಲಿಲ್ಲ.'],
+   ['Please type your phone number first.', 'ആദ്യം നിങ്ങളുടെ ഫോൺ നമ്പർ ടൈപ്പ് ചെയ്യൂ.', 'पहले अपना फ़ोन नंबर लिखें।', 'ಮೊದಲು ನಿಮ್ಮ ಫೋನ್ ಸಂಖ್ಯೆ ಟೈಪ್ ಮಾಡಿ.'],
+   ['Sent! The admin will check it.', 'അയച്ചു! അഡ്മിൻ പരിശോധിക്കും.', 'भेज दिया! एडमिन जाँचेंगे।', 'ಕಳುಹಿಸಲಾಗಿದೆ! ಅಡ್ಮಿನ್ ಪರಿಶೀಲಿಸುತ್ತಾರೆ.'],
+   ['What you say about yourself (work, place, family) is shared only with the family admin.', 'നിങ്ങളെപ്പറ്റി പറയുന്നത് (ജോലി, സ്ഥലം, കുടുംബം) കുടുംബ അഡ്മിനുമായി മാത്രം പങ്കിടും.', 'आप अपने बारे में जो बताते हैं (काम, जगह, परिवार), वह सिर्फ़ परिवार के एडमिन को दिखता है।', 'ನಿಮ್ಮ ಬಗ್ಗೆ ಹೇಳುವುದು (ಕೆಲಸ, ಊರು, ಕುಟುಂಬ) ಕುಟುಂಬದ ಅಡ್ಮಿನ್‌ಗೆ ಮಾತ್ರ.'],
+   ['Son', 'മകൻ', 'बेटा', 'ಮಗ'], ['Daughter', 'മകൾ', 'बेटी', 'ಮಗಳು'], ['Brother', 'സഹോദരൻ', 'भाई', 'ಸಹೋದರ'], ['Sister', 'സഹോദരി', 'बहन', 'ಸಹೋದರಿ']
+  ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
+  [['your husband', 'നിങ്ങളുടെ ഭർത്താവ്', 'आपके पति', 'ನಿಮ್ಮ ಗಂಡ'], ['your wife', 'നിങ്ങളുടെ ഭാര്യ', 'आपकी पत्नी', 'ನಿಮ್ಮ ಹೆಂಡತಿ'], ['your husband / wife', 'നിങ്ങളുടെ ജീവിതപങ്കാളി', 'आपके जीवनसाथी', 'ನಿಮ್ಮ ಸಂಗಾತಿ'],
+   ['your son', 'നിങ്ങളുടെ മകൻ', 'आपका बेटा', 'ನಿಮ್ಮ ಮಗ'], ['your daughter', 'നിങ്ങളുടെ മകൾ', 'आपकी बेटी', 'ನಿಮ್ಮ ಮಗಳು'], ['your child', 'നിങ്ങളുടെ കുട്ടി', 'आपकी संतान', 'ನಿಮ್ಮ ಮಗು'],
+   ['your father', 'നിങ്ങളുടെ പിതാവ്', 'आपके पिता', 'ನಿಮ್ಮ ತಂದೆ'], ['your mother', 'നിങ്ങളുടെ മാതാവ്', 'आपकी माँ', 'ನಿಮ್ಮ ತಾಯಿ'],
+   ['your brother', 'നിങ്ങളുടെ സഹോദരൻ', 'आपके भाई', 'ನಿಮ್ಮ ಸಹೋದರ'], ['your sister', 'നിങ്ങളുടെ സഹോദരി', 'आपकी बहन', 'ನಿಮ್ಮ ಸಹೋದರಿ'], ['your brother / sister', 'നിങ്ങളുടെ സഹോദരൻ / സഹോദരി', 'आपके भाई / बहन', 'ನಿಮ್ಮ ಸಹೋದರ / ಸಹೋದರಿ'],
+   ['your birth year', 'നിങ്ങൾ ജനിച്ച വർഷം', 'आपका जन्म वर्ष', 'ನೀವು ಹುಟ್ಟಿದ ವರ್ಷ'], ['your place', 'നിങ്ങളുടെ നാട്', 'आपकी जगह', 'ನಿಮ್ಮ ಊರು'],
+   ['About relatives (from the memorial chat)', 'ബന്ധുക്കളെപ്പറ്റി (സ്മരണ ചാറ്റിൽ നിന്ന്)', 'रिश्तेदारों के बारे में (स्मृति चैट से)', 'ಸಂಬಂಧಿಕರ ಬಗ್ಗೆ (ಸ್ಮರಣೆ ಚಾಟ್‌ನಿಂದ)'],
+   ['Approve all', 'എല്ലാം അംഗീകരിക്കൂ', 'सब मंज़ूर करें', 'ಎಲ್ಲವನ್ನೂ ಅನುಮೋದಿಸಿ']
   ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
   function trText(s) {
     if (!s || !(LANG in LANG_IDX)) return s;
@@ -9606,8 +9852,8 @@ body.ftp-on .chatfab { display: none; }
   function setAdminSeg(a) {
     $$('#adminSeg button').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-a') === a); });
     ['queue', 'tools', 'history'].forEach(function (x) { show('#admin-' + x, x === a); });
-    show('#admin-memq', a === 'queue'); show('#admin-stories', a === 'queue');
-    if (a === 'queue') { renderAdminQueue(); renderAdminStories(); }
+    show('#admin-memq', a === 'queue'); show('#admin-stories', a === 'queue'); show('#admin-profiles', a === 'queue');
+    if (a === 'queue') { renderAdminQueue(); renderAdminStories(); renderAdminProfiles(); }
     if (a === 'tools') renderAdminTools();
     if (a === 'history') renderHistory();
   }
