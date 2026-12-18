@@ -998,6 +998,20 @@ body.ftp-on .fab { display: none; }
 .jn-nudge-x { border: 0; background: none; color: var(--muted); font-size: 16px; padding: 10px; cursor: pointer; }
 @keyframes jnWave { 25% { transform: rotate(18deg); } 75% { transform: rotate(-12deg); } }
 @media (prefers-reduced-motion: reduce) { .jn-nudge { transition: none; } .jn-nudge-ico { animation: none; } }
+/* 🎙️ voice stories */
+.st-about { display: flex; align-items: center; gap: 10px; margin: 4px 0 8px; } .st-about b { font-size: 18px; }
+.st-rec { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 10px 0 6px; }
+.st-mic { width: 112px; height: 112px; border-radius: 50%; border: 0; background: #d93636; color: #fff; font-size: 48px; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 8px 22px rgba(217,54,54,.35); }
+.st-mic.on { background: #1f3a5f; font-size: 40px; animation: jnPulse 1.2s infinite; box-shadow: 0 0 0 0 rgba(217,54,54,.4); }
+.st-time { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.st-hint { color: var(--muted); font-weight: 600; }
+.st-audio { width: 100%; margin: 4px 0; }
+.st-rec .jn-grid2 { width: 100%; }
+.st-who { margin-top: 8px; } .st-who input { width: 100%; margin: 6px 0 0; box-sizing: border-box; }
+.st-row { border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; margin: 8px 0; background: #fff; }
+.st-row.new { border-color: #d93636; background: #fff8f8; } .st-row.done { opacity: .65; }
+.st-row-a { display: flex; gap: 8px; align-items: center; margin-top: 6px; flex-wrap: wrap; }
+.st-admin .badge { background: #d93636; color: #fff; border-radius: 10px; padding: 0 7px; font-size: 13px; }
 </style>
 </head>
 <body>
@@ -1118,6 +1132,7 @@ body.ftp-on .fab { display: none; }
           <button data-a="tools">Tools</button>
           <button data-a="history">History</button>
         </div>
+        <div id="admin-stories"></div>
         <div id="admin-memq"></div>
         <div id="admin-queue"></div>
         <div id="admin-tools" class="hidden">
@@ -1619,7 +1634,7 @@ body.ftp-on .fab { display: none; }
     $('#signinTitle').textContent = d.familyName;
     renderMeChip();
     show('#adminNav', d.me.isAdmin);
-    setBadge('#adminBadge', d.me.isAdmin ? d.pendingCount + (d.pendingMemoryCount || 0) : 0);
+    setBadge('#adminBadge', d.me.isAdmin ? d.pendingCount + (d.pendingMemoryCount || 0) + (d.newStoryCount || 0) : 0);
     setBadge('#mineBadge', d.myPendingCount);
 
     renderTree(!S.loadedOnce);
@@ -3415,6 +3430,7 @@ body.ftp-on .fab { display: none; }
       '<div id="jnRes"></div>' +
       '<div id="jnBrowse"></div>' +
       '<div class="jn-alt"><button type="button" class="btn light jn-mid" data-jn-add>＋ <span>I am not here: add me</span></button>' +
+        '<button type="button" class="btn light jn-mid" data-jn-story>🎙️ <span>Tell us a story instead</span></button>' +
         (!JN.why ? '<button type="button" class="link small" data-jn-intro>ℹ️ <span>What is RootMap?</span></button> · <button type="button" class="link small" data-jn-later>Later, just looking</button>' : '') + '</div></div>');
     var inp = $('#jnQ');
     var paint = function () {
@@ -3572,6 +3588,7 @@ body.ftp-on .fab { display: none; }
     if (!(S.unionsOf[me] || []).length) adds.push(add('spouse', '💍', p.gender === 'female' ? 'Husband' : 'Wife'));
     adds.push(add('child', '👶', 'Child'));
     adds.push(add('sibling', '🧑', 'Brother / Sister'));
+    adds.push(add('story', '🎙️', 'Tell a story'));
     var invitable = connectedOf(me).filter(function (x) { var q = S.byId[x.id]; return x.tier <= 2 && !isPh(q) && !isDeceased(q) && !hasJoined(x.id); });
     openSheet('<div class="jn">' + jnHead('🎉 <span>Welcome,</span> <span class="no-tr">' + esc(firstName(me)) + '</span>!', '<span>Let us complete your family. Tap a picture to add what is missing.</span>') +
       (rows.length ? '<div class="jn-rows">' + rows.join('') + '</div>' : '<div class="okbox">🎉 <span>Everyone close to you is complete!</span></div>') +
@@ -3616,6 +3633,7 @@ body.ftp-on .fab { display: none; }
       if (t.closest('[data-jn-intro]')) { jnIntro(); return; }
       if (t.closest('[data-jn-mic]')) { var mb = t.closest('[data-jn-mic]'); jnListen(function (txt) { var i = $('#jnQ'); if (!i) return; i.value = txt; i.dispatchEvent(new Event('input')); }, mb); return; }
       if (t.closest('[data-jn-add]')) { addMyself(JN.then); return; }
+      if (t.closest('[data-jn-story]')) { openStoryRecorder(''); return; }
       var dn = t.closest('[data-jn-down]'); if (dn) { JN.trail.push(dn.getAttribute('data-jn-down')); jnBrowse(); var b = $('#jnBrowse'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'start' }); jnSpeak(['Is one of these you? Tap This is me. Or tap a child to go down the family.'], true); return; }
       if (t.closest('[data-jn-up]')) { JN.trail.pop(); jnBrowse(); return; }
       var pk = t.closest('[data-jn-pick]'); if (pk) { jnConfirm(pk.getAttribute('data-jn-pick')); return; }
@@ -3893,6 +3911,155 @@ body.ftp-on .fab { display: none; }
     if (jnVoiceOn()) jnSay(['Who are you?', 'Tap to find your name']);
   }
   setInterval(function () { try { jnNudgeTick(); } catch (e) { /* page still starting */ } }, 1000);
+
+  /* ------------------------------ 🎙️ Tell a story (voice notes for the admin, Dec 18) ------------------------------
+   * For people who cannot type: press the big button and speak about yourself or a relative. The voice note goes to a
+   * PRIVATE Drive folder; only the admin can list and play it (Admin › Queue › Voice stories), then adds the people. */
+  var ST = { rec: null, chunks: [], blob: null, url: '', t0: 0, secs: 0, timer: 0, about: '', stream: null };
+  var ST_MAX = 300;
+  function stCanRecord() { return !!(window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }
+  function stMime() {
+    var c = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+    for (var i = 0; i < c.length; i++) if (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(c[i])) return c[i];
+    return '';
+  }
+  function stClock(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+  function stStopStream() { if (ST.stream) { ST.stream.getTracks().forEach(function (t) { t.stop(); }); ST.stream = null; } clearInterval(ST.timer); }
+  function stReset() { stStopStream(); if (ST.url) URL.revokeObjectURL(ST.url); ST.rec = null; ST.chunks = []; ST.blob = null; ST.url = ''; ST.secs = 0; }
+  function openStoryRecorder(aboutId) {
+    stReset(); ST.about = S.byId[aboutId] ? aboutId : '';
+    var a = S.byId[ST.about], me = meId(), sub = savedSubmitter();
+    var needWho = !me && !(S.me && S.me.isAdmin);
+    openSheet('<div class="jn st">' + jnHead('🎙️ <span>Tell us a story</span>',
+      a ? '<span>Tell us about this person: who their parents, husband or wife and children are, where they live.</span>'
+        : '<span>Can\'t find someone, or want to tell us about your family? Press the big button and speak, in any language.</span>') +
+      (a ? '<div class="st-about">' + jnAv(ST.about, 'md') + '<b class="no-tr">' + esc(a.name) + '</b></div>' : '') +
+      '<div class="jn-lock">👂 <span>Our admin will listen to your story and help add them to the tree.</span></div>' +
+      '<div class="st-rec" id="stBox"></div>' +
+      (needWho ? '<details class="st-who"' + (sub.name || sub.phone ? '' : ' open') + '><summary class="small">👤 <span>Your name and phone (so the admin can call you back)</span></summary>' +
+        '<input id="stName" placeholder="Your name" autocomplete="name" value="' + esc(sub.name || '') + '">' +
+        '<input id="stPhone" type="tel" inputmode="tel" placeholder="Phone number" autocomplete="tel" value="' + esc(sub.phone || '') + '">' +
+        '<div class="muted small">🔒 <span>Your number will not be shown or shared with anyone without your permission.</span></div></details>' : '') +
+      '</div>');
+    stPaint('idle');
+    jnSpeak(['Tell us a story', a ? 'Tell us about this person: who their parents, husband or wife and children are, where they live.' : 'Press the big red button and speak.', 'Our admin will listen to your story and help add them to the tree.'], true);
+    $('#sheetContent').onclick = stClick;
+    S.sheetHook = function () { stStopStream(); if (ST.rec && ST.rec.state === 'recording') try { ST.rec.stop(); } catch (e) { /* closed */ } };
+  }
+  function stPaint(state) {
+    var box = $('#stBox'); if (!box) return;
+    if (state === 'idle') {
+      box.innerHTML = stCanRecord()
+        ? '<button type="button" class="st-mic" data-st="start" aria-label="Start recording">🎙️</button><div class="st-hint">Press and speak</div>'
+        : '<label class="st-mic" aria-label="Record"><input type="file" accept="audio/*" capture hidden id="stFile">🎙️</label><div class="st-hint">Record with your phone, then send</div>';
+      var f = $('#stFile'); if (f) f.onchange = function () { var x = this.files && this.files[0]; if (x) { ST.blob = x; ST.secs = 0; ST.url = URL.createObjectURL(x); stPaint('done'); } };
+    } else if (state === 'rec') {
+      box.innerHTML = '<button type="button" class="st-mic on" data-st="stop" aria-label="Stop">■</button><div class="st-time" id="stTime">0:00</div><div class="st-hint">Speaking… press ■ when you finish</div>';
+    } else if (state === 'done') {
+      box.innerHTML = '<audio controls src="' + ST.url + '" class="st-audio"></audio>' + (ST.secs ? '<div class="small muted center no-tr">' + stClock(ST.secs) + '</div>' : '') +
+        '<div class="jn-grid2"><button type="button" class="jn-tile" data-st="again"><i>🔄</i><span>Record again</span></button>' +
+        '<button type="button" class="jn-tile ok" data-st="send"><i>📤</i><span>Send to the admin</span></button></div>';
+      jnSpeak(['Listen to your story. Press send when it is good.'], true);
+    } else if (state === 'sent') {
+      box.innerHTML = '<div class="qa-final"><div class="qa-big-ico">🙏</div><div class="qa-q big">Thank you!</div><p>Our admin will listen to your story and help add them to the tree.</p>' +
+        '<div class="jn-grid2"><button type="button" class="jn-tile" data-st="more"><i>🎙️</i><span>Tell another story</span></button><button type="button" class="jn-tile ok" data-st="close"><i>✓</i><span>Done</span></button></div></div>';
+      var w = $('.st-who'); if (w) w.remove();
+      jnSpeak(['Thank you!', 'Our admin will listen to your story and help add them to the tree.'], true);
+    }
+  }
+  function stStart() {
+    if (window.speechSynthesis) try { speechSynthesis.cancel(); } catch (e) { /* none */ }
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then(function (stream) {
+      ST.stream = stream; ST.chunks = [];
+      var mt = stMime(), o = { audioBitsPerSecond: 32000 }; if (mt) o.mimeType = mt;
+      var r; try { r = new MediaRecorder(stream, o); } catch (e) { r = new MediaRecorder(stream); }
+      ST.rec = r;
+      r.ondataavailable = function (e) { if (e.data && e.data.size) ST.chunks.push(e.data); };
+      r.onstop = function () {
+        stStopStream();
+        ST.secs = (Date.now() - ST.t0) / 1000;
+        ST.blob = new Blob(ST.chunks, { type: (r.mimeType || mt || 'audio/webm') });
+        if (!ST.blob.size) { toast('Nothing was recorded. Please try again.', true); stPaint('idle'); return; }
+        ST.url = URL.createObjectURL(ST.blob); stPaint('done');
+      };
+      r.start(1000); ST.t0 = Date.now(); stPaint('rec');
+      ST.timer = setInterval(function () {
+        var s = (Date.now() - ST.t0) / 1000, el = $('#stTime'); if (el) el.textContent = stClock(s) + ' / ' + stClock(ST_MAX);
+        if (s >= ST_MAX && ST.rec && ST.rec.state === 'recording') ST.rec.stop();
+      }, 250);
+    }).catch(function () { toast('Allow the microphone to record your story.', true); });
+  }
+  function stSend() {
+    if (!ST.blob) return;
+    if (ST.blob.size > 14 * 1024 * 1024) { toast('The voice note is too long. Please keep it under 5 minutes.', true); return; }
+    var me = meId(), nm = $('#stName'), ph = $('#stPhone');
+    var who = { name: nm ? nm.value.trim() : '', phone: ph ? ph.value.trim() : '' };
+    if (nm && (who.name || who.phone)) localStorage.setItem(SUBMITTER_KEY, JSON.stringify({ name: who.name || savedSubmitter().name || '', phone: who.phone || savedSubmitter().phone || '' }));
+    var sub = savedSubmitter();
+    var fr = new FileReader();
+    fr.onload = function () {
+      var data = String(fr.result).replace(/^data:audio\/x-m4a/, 'data:audio/mp4').replace(/^data:video\/(webm|mp4)/, 'data:audio/$1');
+      busy(true, 'Sending your story…');
+      api('submitStory', { audio_data: data, seconds: Math.round(ST.secs), about_id: ST.about, from_id: me, from_name: me ? S.byId[me].name : (who.name || sub.name || ''), from_phone: who.phone || sub.phone || '' })
+        .then(function () { stPaint('sent'); })
+        .catch(function (e) { toast(/Unknown action/.test(e.message) ? 'The admin has to update the website first (Apps Script).' : e.message, true); })
+        .finally(function () { busy(false); });
+    };
+    fr.readAsDataURL(ST.blob);
+  }
+  function stClick(e) {
+    var t = e.target;
+    if (t.closest('[data-jn-say]')) { jnSpkClick(); return; }
+    var b = t.closest('[data-st]'); if (!b) return;
+    var k = b.getAttribute('data-st');
+    if (k === 'start') stStart();
+    else if (k === 'stop') { if (ST.rec && ST.rec.state === 'recording') ST.rec.stop(); }
+    else if (k === 'again') { stReset(); stPaint('idle'); }
+    else if (k === 'send') stSend();
+    else if (k === 'more') openStoryRecorder(ST.about);
+    else if (k === 'close') closeSheet();
+  }
+  /* ---- admin: listen to the stories ---- */
+  function renderAdminStories() {
+    var host = $('#admin-stories'); if (!host || !(S.me && S.me.isAdmin)) return;
+    api('adminStories', {}).then(function (list) {
+      S.stories = list || [];
+      var nw = S.stories.filter(function (x) { return x.status === 'new'; }).length;
+      if (S.data) S.data.newStoryCount = nw;
+      if (!S.stories.length) { host.innerHTML = ''; return; }
+      var open = S.storiesAll ? S.stories : S.stories.filter(function (x) { return x.status !== 'done'; }).slice(0, 30);
+      host.innerHTML = '<div class="panel st-admin"><h3>🎙️ <span>Voice stories</span>' + (nw ? ' <span class="badge">' + nw + '</span>' : '') + '</h3>' +
+        '<p class="muted small">Recorded by relatives who find typing hard. Only you can listen (private Drive folder "Family Tree Voice Stories").</p>' +
+        (open.length ? open.map(function (x) {
+          var fromP = S.byId[x.from_id], ab = S.byId[x.about_id];
+          return '<div class="st-row ' + esc(x.status) + '" data-sid="' + esc(x.id) + '">' +
+            '<div class="st-row-h"><b class="no-tr">' + (fromP ? esc(fromP.name) : esc(x.from_name || '?')) + '</b>' +
+              (x.from_phone ? ' · <a class="no-tr" href="tel:' + esc(String(x.from_phone).replace(/[^\d+]/g, '')) + '">📞 ' + esc(x.from_phone) + '</a>' : '') +
+              '<span class="small muted"> · ' + esc(fmtDate(x.created_at)) + (x.seconds ? ' · ' + stClock(x.seconds) : '') + '</span></div>' +
+            (ab ? '<div class="small">🗣️ <span>About</span> <button type="button" class="link no-tr" data-open="' + esc(ab.id) + '">' + esc(ab.name) + '</button></div>' : '') +
+            '<div class="st-row-a"><button type="button" class="btn small ok" data-st-play="' + esc(x.id) + '">▶ <span>Listen</span></button>' +
+              (x.status !== 'done' ? '<button type="button" class="btn small light" data-st-set="done">✓ <span>Added to the tree</span></button>' : '<span class="small muted">✓ <span>Done</span></span>') +
+              (x.url ? '<a class="small" href="' + esc(x.url) + '" target="_blank" rel="noopener">Drive</a>' : '') + '</div><div class="st-play"></div></div>';
+        }).join('') : '<p class="small muted">All stories are done.</p>') +
+        (S.stories.length > open.length || S.storiesAll ? '<button type="button" class="link small" data-st-all>' + (S.storiesAll ? 'Show open only' : 'Show all') + '</button>' : '') + '</div>';
+      host.onclick = function (e) {
+        var o = e.target.closest('[data-open]'); if (o) { openPerson(o.getAttribute('data-open')); return; }
+        if (e.target.closest('[data-st-all]')) { S.storiesAll = !S.storiesAll; renderAdminStories(); return; }
+        var row = e.target.closest('[data-sid]'); if (!row) return;
+        var sid = row.getAttribute('data-sid'), x = S.stories.filter(function (y) { return y.id === sid; })[0];
+        if (e.target.closest('[data-st-play]')) {
+          var pl = $('.st-play', row); pl.innerHTML = '<span class="small muted">Loading…</span>';
+          api('adminStoryAudio', { id: sid }).then(function (r) {
+            pl.innerHTML = '<audio controls autoplay src="data:' + esc(r.mime) + ';base64,' + r.data + '" class="st-audio"></audio>';
+            if (x && x.status === 'new') { x.status = 'heard'; api('adminStorySet', { id: sid, status: 'heard' }).catch(function () { /* later */ }); }
+          }).catch(function (e2) { pl.innerHTML = ''; toast(e2.message, true); });
+          return;
+        }
+        var st = e.target.closest('[data-st-set]');
+        if (st) { api('adminStorySet', { id: sid, status: st.getAttribute('data-st-set') }).then(function () { toast('Saved.'); renderAdminStories(); }).catch(function (e3) { toast(e3.message, true); }); }
+      };
+    }).catch(function () { host.innerHTML = ''; }); // old Apps Script: no stories yet
+  }
 
   /* ---- follow ---- */
   function toggleFollow(id, btn) {
@@ -5517,7 +5684,7 @@ body.ftp-on .fab { display: none; }
     var paintQ = function (list) {
       list = deciding(list);
       S.adminReqCount = list.length;
-      setBadge('#adminBadge', list.length + ((S.data && S.data.pendingMemoryCount) || 0));
+      setBadge('#adminBadge', list.length + ((S.data && S.data.pendingMemoryCount) || 0) + ((S.data && S.data.newStoryCount) || 0));
       if (!list.length) { host.innerHTML = '<div class="empty">Nothing waiting. All caught up. ✅</div>'; return; }
       host.innerHTML = list.map(function (r) {
         var isAdd = r.type === 'add_person';
@@ -6932,6 +7099,29 @@ body.ftp-on .fab { display: none; }
 
   [['Tap to find your name', 'നിങ്ങളുടെ പേര് കണ്ടെത്താൻ തൊടുക', 'अपना नाम खोजने के लिए टैप करें', 'ನಿಮ್ಮ ಹೆಸರು ಹುಡುಕಲು ಒತ್ತಿ'], ['Later', 'പിന്നീട്', 'बाद में', 'ನಂತರ']
   ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
+  // Dec 18: 🎙️ voice stories (Claude's translations, not native-checked)
+  [['Tell us a story', 'ഞങ്ങളോട് ഒരു കഥ പറയൂ', 'हमें एक कहानी सुनाइए', 'ನಮಗೆ ಒಂದು ಕಥೆ ಹೇಳಿ'],
+   ['Tell a story', 'ഒരു കഥ പറയുക', 'कहानी सुनाएँ', 'ಕಥೆ ಹೇಳಿ'],
+   ['Tell us a story instead', 'പകരം ഒരു കഥ പറയൂ', 'इसके बजाय कहानी सुनाइए', 'ಬದಲಿಗೆ ಒಂದು ಕಥೆ ಹೇಳಿ'],
+   ['Can\'t find someone, or want to tell us about your family? Press the big button and speak, in any language.', 'ആരെയെങ്കിലും കണ്ടെത്താനായില്ലേ, അല്ലെങ്കിൽ കുടുംബത്തെക്കുറിച്ച് പറയണോ? വലിയ ബട്ടൺ അമർത്തി ഏത് ഭാഷയിലും സംസാരിക്കുക.', 'कोई नहीं मिल रहा, या अपने परिवार के बारे में बताना है? बड़ा बटन दबाएँ और किसी भी भाषा में बोलें।', 'ಯಾರಾದರೂ ಸಿಗುತ್ತಿಲ್ಲವೇ, ಅಥವಾ ನಿಮ್ಮ ಕುಟುಂಬದ ಬಗ್ಗೆ ಹೇಳಬೇಕೇ? ದೊಡ್ಡ ಬಟನ್ ಒತ್ತಿ ಯಾವುದೇ ಭಾಷೆಯಲ್ಲಿ ಮಾತನಾಡಿ.'],
+   ['Tell us about this person: who their parents, husband or wife and children are, where they live.', 'ഈ വ്യക്തിയെക്കുറിച്ച് പറയൂ: മാതാപിതാക്കൾ, ഭർത്താവ് അല്ലെങ്കിൽ ഭാര്യ, മക്കൾ ആരൊക്കെ, എവിടെ താമസിക്കുന്നു.', 'इस व्यक्ति के बारे में बताइए: उनके माता-पिता, पति या पत्नी और बच्चे कौन हैं, वे कहाँ रहते हैं।', 'ಈ ವ್ಯಕ್ತಿಯ ಬಗ್ಗೆ ಹೇಳಿ: ಅವರ ತಂದೆ-ತಾಯಿ, ಗಂಡ ಅಥವಾ ಹೆಂಡತಿ ಮತ್ತು ಮಕ್ಕಳು ಯಾರು, ಎಲ್ಲಿ ವಾಸಿಸುತ್ತಾರೆ.'],
+   ['Our admin will listen to your story and help add them to the tree.', 'ഞങ്ങളുടെ അഡ്മിൻ നിങ്ങളുടെ കഥ കേട്ട് അവരെ വൃക്ഷത്തിൽ ചേർക്കാൻ സഹായിക്കും.', 'हमारे एडमिन आपकी कहानी सुनेंगे और उन्हें वृक्ष में जोड़ने में मदद करेंगे।', 'ನಮ್ಮ ಅಡ್ಮಿನ್ ನಿಮ್ಮ ಕಥೆ ಕೇಳಿ ಅವರನ್ನು ವೃಕ್ಷಕ್ಕೆ ಸೇರಿಸಲು ಸಹಾಯ ಮಾಡುತ್ತಾರೆ.'],
+   ['Press the big red button and speak.', 'വലിയ ചുവന്ന ബട്ടൺ അമർത്തി സംസാരിക്കുക.', 'बड़ा लाल बटन दबाएँ और बोलें।', 'ದೊಡ್ಡ ಕೆಂಪು ಬಟನ್ ಒತ್ತಿ ಮಾತನಾಡಿ.'],
+   ['Press and speak', 'അമർത്തി സംസാരിക്കുക', 'दबाएँ और बोलें', 'ಒತ್ತಿ ಮಾತನಾಡಿ'],
+   ['Record with your phone, then send', 'ഫോണിൽ റെക്കോർഡ് ചെയ്ത് അയയ്ക്കുക', 'फ़ोन से रिकॉर्ड करें, फिर भेजें', 'ಫೋನ್‌ನಲ್ಲಿ ರೆಕಾರ್ಡ್ ಮಾಡಿ, ನಂತರ ಕಳುಹಿಸಿ'],
+   ['Speaking… press ■ when you finish', 'സംസാരിക്കുന്നു… കഴിഞ്ഞാൽ ■ അമർത്തുക', 'बोल रहे हैं… खत्म होने पर ■ दबाएँ', 'ಮಾತನಾಡುತ್ತಿದ್ದೀರಿ… ಮುಗಿದ ನಂತರ ■ ಒತ್ತಿ'],
+   ['Record again', 'വീണ്ടും റെക്കോർഡ് ചെയ്യുക', 'फिर से रिकॉर्ड करें', 'ಮತ್ತೆ ರೆಕಾರ್ಡ್ ಮಾಡಿ'], ['Send to the admin', 'അഡ്മിന് അയയ്ക്കുക', 'एडमिन को भेजें', 'ಅಡ್ಮಿನ್‌ಗೆ ಕಳುಹಿಸಿ'],
+   ['Listen to your story. Press send when it is good.', 'നിങ്ങളുടെ കഥ കേൾക്കുക. ശരിയാണെങ്കിൽ അയയ്ക്കുക അമർത്തുക.', 'अपनी कहानी सुनें। ठीक लगे तो भेजें दबाएँ।', 'ನಿಮ್ಮ ಕಥೆ ಕೇಳಿ. ಸರಿಯಾಗಿದ್ದರೆ ಕಳುಹಿಸಿ ಒತ್ತಿ.'],
+   ['Tell another story', 'മറ്റൊരു കഥ പറയുക', 'एक और कहानी सुनाएँ', 'ಇನ್ನೊಂದು ಕಥೆ ಹೇಳಿ'], ['Done', 'കഴിഞ്ഞു', 'हो गया', 'ಆಯಿತು'],
+   ['Your name and phone (so the admin can call you back)', 'നിങ്ങളുടെ പേരും ഫോണും (അഡ്മിന് തിരിച്ചു വിളിക്കാൻ)', 'आपका नाम और फ़ोन (ताकि एडमिन आपको वापस फ़ोन कर सकें)', 'ನಿಮ್ಮ ಹೆಸರು ಮತ್ತು ಫೋನ್ (ಅಡ್ಮಿನ್ ಮರಳಿ ಕರೆ ಮಾಡಲು)'],
+   ['Your name', 'നിങ്ങളുടെ പേര്', 'आपका नाम', 'ನಿಮ್ಮ ಹೆಸರು'],
+   ['Your number will not be shown or shared with anyone without your permission.', 'നിങ്ങളുടെ അനുമതിയില്ലാതെ നിങ്ങളുടെ നമ്പർ ആരെയും കാണിക്കുകയോ പങ്കിടുകയോ ഇല്ല.', 'आपकी अनुमति के बिना आपका नंबर किसी को दिखाया या साझा नहीं किया जाएगा।', 'ನಿಮ್ಮ ಅನುಮತಿ ಇಲ್ಲದೆ ನಿಮ್ಮ ನಂಬರ್ ಅನ್ನು ಯಾರಿಗೂ ತೋರಿಸುವುದಿಲ್ಲ ಅಥವಾ ಹಂಚುವುದಿಲ್ಲ.'],
+   ['Allow the microphone to record your story.', 'കഥ റെക്കോർഡ് ചെയ്യാൻ മൈക്രോഫോൺ അനുവദിക്കുക.', 'कहानी रिकॉर्ड करने के लिए माइक्रोफ़ोन की अनुमति दें।', 'ಕಥೆ ರೆಕಾರ್ಡ್ ಮಾಡಲು ಮೈಕ್ರೋಫೋನ್‌ಗೆ ಅನುಮತಿ ನೀಡಿ.'],
+   ['Nothing was recorded. Please try again.', 'ഒന്നും റെക്കോർഡ് ആയില്ല. വീണ്ടും ശ്രമിക്കുക.', 'कुछ रिकॉर्ड नहीं हुआ। फिर से कोशिश करें।', 'ಏನೂ ರೆಕಾರ್ಡ್ ಆಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.'],
+   ['Sending your story…', 'നിങ്ങളുടെ കഥ അയയ്ക്കുന്നു…', 'आपकी कहानी भेजी जा रही है…', 'ನಿಮ್ಮ ಕಥೆ ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ…'],
+   ['The voice note is too long. Please keep it under 5 minutes.', 'വോയ്സ് നോട്ട് വളരെ നീളമുള്ളതാണ്. 5 മിനിറ്റിൽ താഴെയാക്കുക.', 'वॉइस नोट बहुत लंबा है। 5 मिनट से कम रखें।', 'ವಾಯ್ಸ್ ನೋಟ್ ತುಂಬಾ ಉದ್ದವಾಗಿದೆ. 5 ನಿಮಿಷಕ್ಕಿಂತ ಕಡಿಮೆ ಇರಲಿ.'],
+   ['The admin has to update the website first (Apps Script).', 'അഡ്മിൻ ആദ്യം വെബ്സൈറ്റ് അപ്ഡേറ്റ് ചെയ്യണം (Apps Script).', 'एडमिन को पहले वेबसाइट अपडेट करनी होगी (Apps Script)।', 'ಅಡ್ಮಿನ್ ಮೊದಲು ವೆಬ್‌ಸೈಟ್ ಅಪ್‌ಡೇಟ್ ಮಾಡಬೇಕು (Apps Script).']
+  ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
   function trText(s) {
     if (!s || !(LANG in LANG_IDX)) return s;
     var key = s.replace(/\s+/g, ' ').trim();
@@ -8170,7 +8360,7 @@ body.ftp-on .fab { display: none; }
       '<div class="qa-q small"><span>Add a relative of</span> <b class="no-tr">' + esc(firstName(id)) + '</b></div>' +
       '<div class="qa-grid">' + btn('sibling', '🧑', 'Brother / Sister') + btn('child', '👶', 'Child') + btn('spouse', '💍', p.gender === 'female' ? 'Husband' : 'Wife') +
         (dead ? '' : btn('photo', '📷', /^https:\/\//i.test(p.photo_url || '') ? 'Change photo' : 'Add photo')) +
-        (!dead && id !== meId() && !hasJoined(id) ? btn('invite', '📲', 'Invite on WhatsApp') : '') + '</div>' +
+        (!dead && id !== meId() && !hasJoined(id) ? btn('invite', '📲', 'Invite on WhatsApp') : '') + btn('story', '🎙️', 'Tell a story') + '</div>' +
       '<div class="actions" style="margin-top:12px"><button type="button" class="btn light" data-mfa="open">👤 <span>Full profile</span></button><button type="button" class="btn light" data-mfa="nav">🌳 <span>Their family</span></button></div>');
     $('#sheetContent').onclick = function (e) {
       var a = e.target.closest('[data-mfa]'); if (!a) return;
@@ -8188,6 +8378,7 @@ body.ftp-on .fab { display: none; }
     else if (act === 'spouse') openQuickAdd({ prefill: { spouse_id: p.id, gender: p.gender === 'female' ? 'male' : 'female' }, title: 'Add a spouse of ' + p.name });
     else if (act === 'photo') changePhoto(p);
     else if (act === 'invite') waShare(personInviteText(p.id));
+    else if (act === 'story') openStoryRecorder(p.id);
     else if (act === 'open') openPerson(p.id);
     else if (act === 'nav') { if (FTP.open) closeFamilyPlayer(); closeSheet(); if (S.tab !== 'tree') switchTab('tree'); if (S.view !== 'family') setView('family'); S.mainId = p.id; renderFamilyNav(); $('#FamilyNav').scrollTo({ top: 0, behavior: 'smooth' }); }
   }
@@ -8607,8 +8798,8 @@ body.ftp-on .fab { display: none; }
   function setAdminSeg(a) {
     $$('#adminSeg button').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-a') === a); });
     ['queue', 'tools', 'history'].forEach(function (x) { show('#admin-' + x, x === a); });
-    show('#admin-memq', a === 'queue');
-    if (a === 'queue') renderAdminQueue();
+    show('#admin-memq', a === 'queue'); show('#admin-stories', a === 'queue');
+    if (a === 'queue') { renderAdminQueue(); renderAdminStories(); }
     if (a === 'tools') renderAdminTools();
     if (a === 'history') renderHistory();
   }
