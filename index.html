@@ -619,6 +619,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
 
 /* ---- follow / chats / notifications ---- */
 .bell { position: relative; font-size: 18px; }
+.topbar .bell, .topbar .postchip { min-height: 38px; min-width: 40px; }
 .bell .badge { position: absolute; top: -2px; right: -4px; }
 .nlist .badge { position: static; align-self: center; }
 .socrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 10px 0 2px; }
@@ -1109,6 +1110,33 @@ body.ftp-on .chatfab { display: none; }
 .mc-card-a .btn[disabled] { opacity: .45; }
 .pf-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); }
 .pf-row .btn { margin-left: 4px; }
+
+/* ---- UI audit (Dec 18): navigation + touch targets ---- */
+.bottomnav button .badge { position: absolute; top: 4px; left: 54%; }
+@media (max-width: 760px) { .bottomnav .nav-x { display: none !important; } }
+@media (min-width: 761px) { #navMore { display: none; } }
+.more-grid .more-t { position: relative; } .more-grid .badge { position: absolute; top: 6px; right: 8px; }
+/* floating buttons: one round mic on phones so they do not cover the cards */
+@media (max-width: 760px) { .st-fab { width: 56px; height: 56px; padding: 0; justify-content: center; font-size: 24px; border-radius: 50%; } .st-fab span { display: none; } }
+/* top bar on phones: icons only, nothing cut off */
+@media (max-width: 420px) {
+  .topbar { padding-left: 10px; padding-right: 8px; }
+  .topbar .me { gap: 6px; }
+  #postBtn { width: 36px; height: 36px; padding: 0; justify-content: center; border-radius: 50%; font-size: 18px; max-width: none; }
+  #postBtn span { display: none; }
+  .mechip:not(.anon) { padding: 3px; max-width: none; } .mechip:not(.anon) .mnm { display: none; }
+  .mechip .mav { width: 30px; height: 30px; }
+  .topbar .icon-btn { min-width: 36px; min-height: 36px; }
+}
+/* bigger touch targets (min 36-40 px) */
+.vseg button { min-height: 34px; }
+.mf-seg button, .qbtn { min-height: 38px; }
+.fchip { min-height: 32px; padding: 5px 11px; }
+.sccounts .sc { display: inline-block; padding: 8px 2px; }
+#langBtn { min-height: 32px; }
+/* the Home shortcut row scrolls sideways: show that there is more */
+#peopleFilter { min-width: 118px; flex: 0 0 auto; }
+.quick { -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); padding-right: 24px; }
 </style>
 </head>
 <body>
@@ -1279,16 +1307,17 @@ body.ftp-on .chatfab { display: none; }
     </main>
 
     <button id="fab" class="fab" aria-label="Add a person">＋</button>
-    <button id="chatFab" class="fab chatfab" aria-label="Chats">💬 <span class="cf-l">Chat</span><b id="chatFabBadge" class="badge hidden"></b></button>
 
     <nav class="bottomnav">
       <button data-tab="tree" class="active"><span>🌳</span><em class="lbl">Tree</em></button>
       <button data-tab="memories"><span>📸</span><em class="lbl">Memories</em><b id="memNewBadge" class="badge hidden"></b></button>
+      <button data-nav-chat id="navChat" aria-label="Chats"><span>💬</span><em class="lbl">Chat</em><b id="chatFabBadge" class="badge hidden"></b></button>
       <button data-tab="people"><span>👥</span><em class="lbl">People</em></button>
-      <button data-tab="stats"><span>📊</span><em class="lbl">Dashboard</em></button>
-      <button data-tab="live"><span>🟢</span><em class="lbl">Active</em><b id="liveBadge" class="badge ok hidden"></b></button>
-      <button data-tab="mine"><span>📝</span><em class="lbl">Mine</em><b id="mineBadge" class="badge hidden"></b></button>
-      <button data-tab="admin" id="adminNav" class="hidden"><span>✅</span><em class="lbl">Admin</em><b id="adminBadge" class="badge hidden"></b></button>
+      <button data-tab="stats" class="nav-x"><span>📊</span><em class="lbl">Dashboard</em></button>
+      <button data-tab="live" class="nav-x"><span>🟢</span><em class="lbl">Active</em><b id="liveBadge" class="badge ok hidden"></b></button>
+      <button data-tab="mine" class="nav-x"><span>📝</span><em class="lbl">Mine</em><b id="mineBadge" class="badge hidden"></b></button>
+      <button data-tab="admin" id="adminNav" class="nav-x hidden"><span>✅</span><em class="lbl">Admin</em><b id="adminBadge" class="badge hidden"></b></button>
+      <button data-nav-more id="navMore" aria-label="More"><span>☰</span><em class="lbl">More</em><b id="moreBadge" class="badge hidden"></b></button>
     </nav>
   </section>
 
@@ -1765,7 +1794,34 @@ body.ftp-on .chatfab { display: none; }
     }
   }
 
-  function setBadge(sel, n) { var b = $(sel); b.textContent = n; show(b, n > 0); }
+  function setBadge(sel, n) { var b = $(sel); b.textContent = n; show(b, n > 0); if (sel !== '#moreBadge') moreBadgePaint(); }
+  /** On phones Dashboard, Active, Mine and Admin sit under ☰ More: its badge adds up theirs. */
+  function moreBadgePaint() {
+    var n = ['#mineBadge', '#adminBadge'].reduce(function (a, k) { var b = $(k); return a + (b && !b.classList.contains('hidden') ? parseInt(b.textContent, 10) || 0 : 0); }, 0);
+    var mb = $('#moreBadge'); if (mb) { mb.textContent = n > 99 ? '99+' : n; show(mb, n > 0); }
+  }
+  function openMoreSheet() {
+    var b = function (k) { var x = $(k); return x && !x.classList.contains('hidden') ? ' <b class="badge">' + esc(x.textContent) + '</b>' : ''; };
+    var tile = function (attr, ico, label, extra) { return '<button type="button" class="qa-choice more-t" ' + attr + '><span class="qa-ico">' + ico + '</span><span>' + esc(trText(label)) + '</span>' + (extra || '') + '</button>'; };
+    var admin = !!(S.me && S.me.isAdmin);
+    openSheet('<h2 style="margin:0 36px 10px 0">☰ <span>More</span></h2><div class="qa-grid more-grid">' +
+      tile('data-mt="stats"', '📊', 'Dashboard') + tile('data-mt="live"', '🟢', 'Active now', b('#liveBadge')) + tile('data-mt="mine"', '📝', 'My submissions', b('#mineBadge')) +
+      (admin ? tile('data-mt="admin"', '✅', 'Admin', b('#adminBadge')) : '') +
+      tile('data-mo="play"', '▶', 'Play family tree') + (stOn() ? tile('data-mo="story"', '🎙️', 'Tell a story') : '') +
+      tile('data-mo="events"', '📅', 'Events') + tile('data-mo="ask"', '🤖', 'Ask about the family') +
+      tile('data-mo="lang"', '🌐', 'Language') + tile('data-mo="refresh"', '⟳', 'Refresh') + '</div>');
+    $('#sheetContent').onclick = function (e) {
+      var t = e.target.closest('[data-mt]'); if (t) { closeSheet(); switchTab(t.getAttribute('data-mt')); return; }
+      var o = e.target.closest('[data-mo]'); if (!o) return;
+      var k = o.getAttribute('data-mo');
+      if (k === 'play') { closeSheet(); openFamilyPlayer(meId() || ''); }
+      else if (k === 'story') openStoryRecorder('');
+      else if (k === 'events') openEvents();
+      else if (k === 'ask') openChat();
+      else if (k === 'lang') { closeSheet(); $('#langBtn').click(); }
+      else if (k === 'refresh') { closeSheet(); $('#refreshBtn').click(); }
+    };
+  }
   function byBirth(a, b) { return (yearOf(S.byId[a].birth_date) || 9999) - (yearOf(S.byId[b].birth_date) || 9999); }
   /** Generation 1 = top ancestors. People who married in take their spouse's generation. */
   function computeGenerations() {
@@ -4842,6 +4898,63 @@ body.ftp-on .chatfab { display: none; }
       sugg: ['ನಿಮ್ಮ ಮಕ್ಕಳು ಯಾರು?', 'ನೀವು ಎಲ್ಲಿ ವಾಸವಾಗಿದ್ದಿರಿ?', 'ನೀವು ಯಾವಾಗ ಹುಟ್ಟಿದಿರಿ?', 'ಒಂದು ನೆನಪು ಹೇಳಿ']
     }
   };
+  /* Warmer, relation-aware lines (Ansar, Dec 18): a parent speaking to a child who misses them, plus gentle "about you" questions. */
+  var MCT_WARM = {
+   "en": {
+    "hello_child": "{first}, my dear {rel}… you came! 💛 I have missed you so much. Sit with me a little. Tell me honestly, how are you? What work are you doing now?",
+    "hello_spouse": "{first}… you came. 💛 I was longing to hear from you. You are not alone, remember that. How are you keeping? How are your days going?",
+    "miss": "I miss you too, {first}, every single day. 💛 Don't cry too much. I am always in your heart and in this family. Tell the little ones about me: tap 🎙️ and tell a story.",
+    "sorry": "{first}, there is nothing to forgive. 💛 I always knew how much you loved me. Don't carry that weight, my {rel}. I am only proud of you.",
+    "safe": "{first}, I am only the family's memories, but please listen: your life matters so much to this family. 💛 Please talk to someone at home right now, and call Tele-MANAS 14416 (free, 24 hours).",
+    "f_proud": "I am so proud of you, {first}! 💛 Are you eating well and getting rest? Where are you living now?",
+    "f_health": "Are you taking care of your health, {first}? Sleeping well, eating on time? Tell me honestly.",
+    "f_dream": "What makes you happy these days, {first}? Is there a dream in your heart?"
+   },
+   "manglish": {
+    "hello_child": "{first}, ente {rel}… nee vannallo! 💛 Ninne orupaadu miss cheythu. Kurachu neram ente aduthirikku. Sathyam para, nee engane irikkunnu? Ippo enthu joliyaanu?",
+    "hello_spouse": "{first}… nee vannu. 💛 Ninte shabdam kelkkan kothichirikkuvaayirunnu. Nee ottakkalla, ketto. Sukhamaano? Divasangal engane pokunnu?",
+    "miss": "Enikkum ninne orupaadu miss cheyyunnu, {first}. 💛 Karayanda ketto, njan ennum ninte manassilum ee kudumbathilum undu. Kuttikalodu enne patti parayu: 🎙️ thottu oru kadha parayu.",
+    "sorry": "{first}, kshamikkan onnum illa. 💛 Nee enne ethra snehichu ennu enikku ariyaam. Aa bhaaram chumakkanda, ente {rel}. Ninne orthu enikku abhimaanam maathram.",
+    "safe": "{first}, njan kudumbathinte ormakal maathramaanu, pakshe onnu kelkku: ninte jeevitham ee kudumbathinu orupaadu vilappettathaanu. 💛 Ippo thanne veettil aarodenkilum samsarikku, Tele-MANAS 14416-il vilikku (free, 24 manikkoor).",
+    "f_proud": "Ninne orthu orupaadu abhimaanam, {first}! 💛 Nannaayi kazhikkunnundo, urangunnundo? Ippo evideyaanu thaamasam?",
+    "f_health": "Arogyam sradhikkunnundo, {first}? Nannaayi urangi, samayathinu kazhikkunnundo? Sathyam parayanam ketto.",
+    "f_dream": "Ippo ninne santhoshippikkunnathu enthaanu, {first}? Enthenkilum swapnam undo manassil?"
+   },
+   "ml": {
+    "hello_child": "{first}, എന്റെ {rel}… നീ വന്നല്ലോ! 💛 നിന്നെ ഒരുപാട് മിസ്സ് ചെയ്തു. കുറച്ചു നേരം എന്റെ അടുത്തിരിക്ക്. സത്യം പറ, നീ എങ്ങനെയുണ്ട്? ഇപ്പോൾ എന്ത് ജോലിയാണ്?",
+    "hello_spouse": "{first}… നീ വന്നു. 💛 നിന്റെ ശബ്ദം കേൾക്കാൻ കൊതിച്ചിരിക്കുകയായിരുന്നു. നീ ഒറ്റയ്ക്കല്ല, കേട്ടോ. സുഖമാണോ? ദിവസങ്ങൾ എങ്ങനെ പോകുന്നു?",
+    "miss": "എനിക്കും നിന്നെ ഒരുപാട് മിസ്സ് ചെയ്യുന്നു, {first}. 💛 കരയണ്ട കേട്ടോ, ഞാൻ എന്നും നിന്റെ മനസ്സിലും ഈ കുടുംബത്തിലും ഉണ്ട്. കുട്ടികളോട് എന്നെപ്പറ്റി പറയ്: 🎙️ തൊട്ട് ഒരു കഥ പറയൂ.",
+    "sorry": "{first}, ക്ഷമിക്കാൻ ഒന്നുമില്ല. 💛 നീ എന്നെ എത്ര സ്നേഹിച്ചു എന്ന് എനിക്കറിയാം. ആ ഭാരം ചുമക്കണ്ട, എന്റെ {rel}. നിന്നെ ഓർത്ത് എനിക്ക് അഭിമാനം മാത്രം.",
+    "safe": "{first}, ഞാൻ കുടുംബത്തിന്റെ ഓർമ്മകൾ മാത്രമാണ്, പക്ഷേ ഒന്ന് കേൾക്ക്: നിന്റെ ജീവിതം ഈ കുടുംബത്തിന് ഒരുപാട് വിലപ്പെട്ടതാണ്. 💛 ഇപ്പോൾ തന്നെ വീട്ടിൽ ആരോടെങ്കിലും സംസാരിക്ക്, Tele-MANAS 14416-ൽ വിളിക്ക് (സൗജന്യം, 24 മണിക്കൂറും).",
+    "f_proud": "നിന്നെ ഓർത്ത് ഒരുപാട് അഭിമാനം, {first}! 💛 നന്നായി കഴിക്കുന്നുണ്ടോ, ഉറങ്ങുന്നുണ്ടോ? ഇപ്പോൾ എവിടെയാണ് താമസം?",
+    "f_health": "ആരോഗ്യം ശ്രദ്ധിക്കുന്നുണ്ടോ, {first}? നന്നായി ഉറങ്ങി, സമയത്ത് കഴിക്കുന്നുണ്ടോ? സത്യം പറയണം കേട്ടോ.",
+    "f_dream": "ഇപ്പോൾ നിന്നെ സന്തോഷിപ്പിക്കുന്നത് എന്താണ്, {first}? മനസ്സിൽ എന്തെങ്കിലും സ്വപ്നം ഉണ്ടോ?"
+   },
+   "hi": {
+    "hello_child": "{first} {rel}… तुम्हें देखकर दिल भर आया! 💛 तुम्हारी बहुत याद आती थी। थोड़ी देर मेरे पास बैठो। सच बताओ, तुम्हारा हाल कैसा है? आजकल क्या काम करते हो?",
+    "hello_spouse": "{first}… तुमसे बात करने को मन तरस रहा था। 💛 तुम अकेले नहीं हो, याद रखना। तबीयत कैसी है? दिन कैसे बीत रहे हैं?",
+    "miss": "मुझे भी तुम्हारी हर दिन याद आती है, {first}। 💛 ज़्यादा मत रोना। मैं हमेशा तुम्हारे दिल में और इस परिवार में हूँ। बच्चों को मेरे बारे में बताओ: 🎙️ दबाकर एक कहानी सुनाओ।",
+    "sorry": "{first}, माफ़ करने को कुछ भी नहीं है। 💛 मुझे हमेशा पता था कि तुम मुझसे कितना प्यार करते हो। यह बोझ मत उठाओ, {rel}। मुझे तुम पर बस गर्व है।",
+    "safe": "{first}, मैं सिर्फ़ परिवार की यादें हूँ, पर एक बात सुनो: तुम्हारी ज़िंदगी इस परिवार के लिए बहुत क़ीमती है। 💛 अभी घर में किसी से बात करो, और Tele-MANAS 14416 पर कॉल करो (मुफ़्त, 24 घंटे)।",
+    "f_proud": "मुझे तुम पर बहुत गर्व है, {first}! 💛 ठीक से खाना खाते हो, आराम करते हो? आजकल कहाँ रहते हो?",
+    "f_health": "अपनी सेहत का ध्यान रखते हो, {first}? नींद ठीक आती है, समय पर खाना खाते हो? सच बताना।",
+    "f_dream": "आजकल तुम्हें किस बात से ख़ुशी मिलती है, {first}? दिल में कोई सपना है?"
+   },
+   "kn": {
+    "hello_child": "{first}, {rel}… ನೀನು ಬಂದೆಯಲ್ಲ! 💛 ನಿನ್ನನ್ನು ತುಂಬಾ ನೆನಪಿಸಿಕೊಂಡೆ. ಸ್ವಲ್ಪ ಹೊತ್ತು ನನ್ನ ಹತ್ತಿರ ಕೂತುಕೋ. ನಿಜ ಹೇಳು, ಹೇಗಿದ್ದೀಯ? ಈಗ ಏನು ಕೆಲಸ ಮಾಡುತ್ತಿದ್ದೀಯ?",
+    "hello_spouse": "{first}… ನೀನು ಬಂದೆ. 💛 ನಿನ್ನ ಮಾತು ಕೇಳಲು ಕಾಯುತ್ತಿದ್ದೆ. ನೀನು ಒಂಟಿಯಲ್ಲ, ನೆನಪಿಡು. ಆರೋಗ್ಯ ಹೇಗಿದೆ? ದಿನಗಳು ಹೇಗೆ ಕಳೆಯುತ್ತಿವೆ?",
+    "miss": "ನನಗೂ ನಿನ್ನ ನೆನಪು ಪ್ರತಿದಿನ ಬರುತ್ತದೆ, {first}. 💛 ಅಳಬೇಡ. ನಾನು ಯಾವಾಗಲೂ ನಿನ್ನ ಮನಸ್ಸಿನಲ್ಲಿ ಮತ್ತು ಈ ಕುಟುಂಬದಲ್ಲಿ ಇದ್ದೇನೆ. ಮಕ್ಕಳಿಗೆ ನನ್ನ ಬಗ್ಗೆ ಹೇಳು: 🎙️ ಒತ್ತಿ ಒಂದು ಕಥೆ ಹೇಳು.",
+    "sorry": "{first}, ಕ್ಷಮಿಸಲು ಏನೂ ಇಲ್ಲ. 💛 ನೀನು ನನ್ನನ್ನು ಎಷ್ಟು ಪ್ರೀತಿಸುತ್ತೀಯ ಎಂದು ನನಗೆ ಗೊತ್ತು. ಆ ಭಾರ ಹೊರಬೇಡ, {rel}. ನಿನ್ನ ಬಗ್ಗೆ ನನಗೆ ಹೆಮ್ಮೆ ಮಾತ್ರ.",
+    "safe": "{first}, ನಾನು ಕುಟುಂಬದ ನೆನಪುಗಳು ಮಾತ್ರ, ಆದರೆ ಒಂದು ಮಾತು ಕೇಳು: ನಿನ್ನ ಜೀವನ ಈ ಕುಟುಂಬಕ್ಕೆ ತುಂಬಾ ಅಮೂಲ್ಯ. 💛 ಈಗಲೇ ಮನೆಯಲ್ಲಿ ಯಾರೊಂದಿಗಾದರೂ ಮಾತನಾಡು, Tele-MANAS 14416 ಗೆ ಕರೆ ಮಾಡು (ಉಚಿತ, 24 ಗಂಟೆ).",
+    "f_proud": "ನಿನ್ನ ಬಗ್ಗೆ ತುಂಬಾ ಹೆಮ್ಮೆ, {first}! 💛 ಸರಿಯಾಗಿ ಊಟ ಮಾಡುತ್ತಿದ್ದೀಯಾ, ವಿಶ್ರಾಂತಿ ತೆಗೆದುಕೊಳ್ಳುತ್ತಿದ್ದೀಯಾ? ಈಗ ಎಲ್ಲಿ ವಾಸವಾಗಿದ್ದೀಯ?",
+    "f_health": "ಆರೋಗ್ಯ ನೋಡಿಕೊಳ್ಳುತ್ತಿದ್ದೀಯಾ, {first}? ಸರಿಯಾಗಿ ನಿದ್ದೆ, ಸಮಯಕ್ಕೆ ಊಟ? ನಿಜ ಹೇಳು.",
+    "f_dream": "ಈಗ ನಿನಗೆ ಯಾವುದು ಖುಷಿ ಕೊಡುತ್ತದೆ, {first}? ಮನಸ್ಸಿನಲ್ಲಿ ಏನಾದರೂ ಕನಸು ಇದೆಯಾ?"
+   }
+  };
+  Object.keys(MCT_WARM).forEach(function (k) { if (MCT[k]) Object.keys(MCT_WARM[k]).forEach(function (x) { MCT[k][x] = MCT_WARM[k][x]; }); });
+  /* If someone says they want to die or hurt themselves, the chat steps out of the role at once (works without AI too). */
+  var MC_SAFE = /suicid|kill myself|end my life|want to die|wanna die|don'?t want to live|take me with you|want to come to you|marikkan thonn|chaakan thonn|chaavan thonn|ആത്മഹത്യ|മരിക്കാൻ തോന്ന|ജീവിക്കണ്ട|आत्महत्या|मरना चाहत|जीना नहीं चाहत|ಆತ್ಮಹತ್ಯೆ|ಸಾಯಬೇಕು/i;
+  function mcRelGroup(rk) { return /^(son|daughter|son_in_law|daughter_in_law)$/.test(rk) || /grand/.test(rk) ? 'child' : /^(husband|wife)$/.test(rk) ? 'spouse' : 'other'; }
   var MC_INT = [ // order matters: the first match wins
     ['grand', /grand|perakk|kochumak|പേരക്കുട്ടി|കൊച്ചുമ|पोत|नाती|ಮೊಮ್ಮ/i],
     ['kids', /child|children|kids|\bsons?\b|daughter|makkal|makan|makal|മക്കൾ|മകൻ|മകൾ|बच्च|बेटा|बेटी|ಮಕ್ಕಳ|ಮಗ/i],
@@ -4855,9 +4968,10 @@ body.ftp-on .chatfab { display: none; }
     ['photo', /photo|picture|\bpic\b|padam|ഫോട്ടോ|ചിത്രം|फ़ोटो|फोटो|तस्वीर|ಫೋಟೋ/i],
     ['mem', /story|memory|memories|remember|kadha|katha|ormma|orma|tell me about|ഓർമ്മ|ഓർമ|കഥ|याद सुना|कहानी|ನೆನಪು|ಕಥೆ/i],
     ['who', /who are you\b(?!r)|what is your name|ningal aar|ningalaar|നിങ്ങൾ ആര|आप कौन|तुम कौन|ನೀವು ಯಾರು/i],
+    ['sorry', /sorry|forgive|could ?n[o']?t be there|was ?n[o']?t there|kshamikk|maappu|ക്ഷമിക്ക|മാപ്പ്|माफ़|माफ|क्षमा|ಕ್ಷಮಿಸ/i],
     ['miss', /miss|love you|sad|crying|ishtam|sneham|orkkunnu|ഇഷ്ട|സ്നേഹ|മിസ്|ഓർക്കുന്നു|याद आती|प्यार|ಪ್ರೀತಿ|ನೆನಪಾಗ/i]
   ];
-  function mcT(k, o) { var t = (MCT[MC.style] || MCT.en)[k] || MCT.en[k] || ''; return t.replace(/\{(\w+)\}/g, function (m, x) { return o && o[x] != null ? o[x] : m; }); }
+  function mcT(k, o) { var t = (MCT[MC.style] || MCT.en)[k] || MCT.en[k] || ''; return t.replace(/\{(\w+)\}/g, function (m, x) { return o && o[x] != null ? o[x] : m; }).replace(/^\s*,\s*/, '').replace(/\s*,\s*([.!?।…])/g, '$1').replace(/\s{2,}/g, ' '); }
   function mcNames(ids) { return ids.map(function (x) { return S.byId[x] ? S.byId[x].name : ''; }).filter(String).join(', '); }
   /** What the visitor (a) is to the person who passed away (b): son, granddaughter, nephew… */
   function mcRelKey(a, b) {
@@ -4899,6 +5013,8 @@ body.ftp-on .chatfab { display: none; }
     var sib = siblingsOf(p), sibIds = sib.full.concat(sib.half.map(function (h) { return h.id; }));
     var kids = kidsOf(p.id), grand = []; kids.forEach(function (k) { grand = grand.concat(kidsOf(k)); });
     var sp = (S.unionsOf[p.id] || []).map(function (u) { return u.spouseId; });
+    var rk0 = me ? mcRelKey(me, p.id) : '', relW = (MC_REL[MC.style] || MC_REL.en)[rk0] || (MC_REL[MC.style] || MC_REL.en).family;
+    if (MC_SAFE.test(q)) return { t: mcT('safe', { first: first }) };
     switch (intent) {
       case 'who': return { t: mcT('who', { name: p.name, years: mcYears(p) }) };
       case 'father': return S.byId[p.father_id] && !isPh(S.byId[p.father_id]) ? { t: mcT('father_y', { x: S.byId[p.father_id].name }) } : { t: mcT('father_n'), ask: 'father' };
@@ -4913,18 +5029,23 @@ body.ftp-on .chatfab { display: none; }
       case 'photo': return /^https:\/\//i.test(p.photo_url || '') ? { t: mcT('photo_y') } : { t: mcT('photo_n'), ask: 'photo' };
       case 'mem': var ms = mcMems(p.id); if (!ms.length) return { t: mcT('mem_n'), ask: 'story' };
         var m = ms[MC.memI++ % ms.length]; return { t: mcT('mem_y', { who: m.uploader_name || '…', x: String(m.caption).slice(0, 300) }), ask: 'story' };
-      case 'miss': return { t: mcT('miss', { first: first }), ask: 'story' };
+      case 'miss': return { t: mcT('miss', { first: first, rel: relW }), ask: 'story' };
+      case 'sorry': return { t: mcT('sorry', { first: first, rel: relW }) };
     }
     if (!me) return { t: mcT('hello_anon'), ask: 'who' };
     // conversation: ask about their life, family, then ask for help with what is missing, the animation, a story
     var meP = S.byId[me], mine = (S.unionsOf[me] || []).map(function (u) { return u.spouseId; }).concat(kidsOf(me)).filter(function (x) { return S.byId[x]; });
     var miss = mcMissing(p), steps = [];
-    steps.push({ t: mcT('f_life', { first: first }), pf: 'family' });
+    // a loving catch-up: pride, where they live, family, then help with the tree, health, the animation, a story, dreams
+    if (mcRelGroup(rk0) === 'spouse') steps.push({ t: mcT('f_life', { first: first }), pf: 'family' });
+    else steps.push({ t: mcT('f_proud', { first: first }), pf: 'city' });
     steps.push(mine.length ? { t: mcT('f_fam_y', { x: mcNames(mine.slice(0, 6)) }), pf: 'family' } : { t: mcT('f_fam_n', { first: first }), pf: 'family' });
     if (miss[0]) steps.push({ t: mcT('f_ask', { first: first, what: (MC_WHAT[MC.style] || MC_WHAT.en)[miss[0]] }), ask: miss[0] });
+    steps.push({ t: mcT('f_health', { first: first }), pf: 'health' });
     steps.push({ t: mcT('f_play'), ask: 'play' });
     steps.push({ t: mcT('f_story'), ask: 'story' });
     if (meP && !/^https:\/\//i.test(meP.photo_url || '')) steps.push({ t: mcT('f_you_photo', { first: first }), ask: 'you_photo' });
+    steps.push({ t: mcT('f_dream', { first: first }), pf: 'interests' });
     if (miss[1]) steps.push({ t: mcT('f_ask', { first: first, what: (MC_WHAT[MC.style] || MC_WHAT.en)[miss[1]] }), ask: miss[1] });
     var r = MC.turn < steps.length ? steps[MC.turn] : { t: mcT('f_more', { first: first }) };
     MC.turn++;
@@ -4933,8 +5054,9 @@ body.ftp-on .chatfab { display: none; }
   function mcGreeting() {
     var me = meId(), p = S.byId[MC.id];
     if (!me || !S.byId[me] || me === MC.id) return { t: mcT('hello_anon'), ask: 'who' };
-    var rk = mcRelKey(me, MC.id);
-    return { t: mcT('hello', { first: firstName(me), rel: (MC_REL[MC.style] || MC_REL.en)[rk] || (MC_REL[MC.style] || MC_REL.en).family, name: p.name }), pf: 'job' };
+    var rk = mcRelKey(me, MC.id), g = mcRelGroup(rk), o = { first: firstName(me), rel: (MC_REL[MC.style] || MC_REL.en)[rk] || (MC_REL[MC.style] || MC_REL.en).family, name: p.name };
+    if (g === 'spouse') return { t: mcT('hello_spouse', o), pf: 'health' };
+    return { t: mcT(g === 'child' ? 'hello_child' : 'hello', o), pf: 'job' };
   }
   function mcKey(id) { return 'ft_mc_v1_' + (meId() || 'anon') + '_' + id; }
   function mcSave() { lsSet(mcKey(MC.id), { log: MC.log.slice(-40), turn: MC.turn, style: MC.style }); }
@@ -4987,11 +5109,14 @@ body.ftp-on .chatfab { display: none; }
     var id = MC.id, ai = !!S.data.memorialAi;
     var lastThem = MC.log.filter(function (x) { return !x.me && !x.card; }).slice(-1)[0] || {};
     MC.log.push({ me: true, text: text });
+    if (MC_SAFE.test(text)) { var me1 = meId(), st = mcT('safe', { first: me1 && S.byId[me1] ? firstName(me1) : '' }); MC.log.push({ text: st }); mcSave(); mcPaint(); mcSpeak(st); return; }
     if (!ai) {
       // simple mode: the answer to "do you know my wife's name?" becomes an "Add to the tree?" card
       var n = lastThem.slot ? mcAddCards(mcParseSlot(lastThem.slot, text)) : 0;
       if (n) { var me0 = meId(), tx = mcT('thanks_add', { first: me0 && S.byId[me0] ? firstName(me0) : '' }); MC.log.push({ text: tx }); mcSave(); mcPaint(); mcSpeak(tx); return; }
-      if (lastThem.pf && member()) socialApiSoft('memorialProfile', { field: lastThem.pf, text: text, chatWith: id }).catch(function () { /* old Apps Script */ });
+      // feelings ("sorry", "I miss you") and questions are not facts about their life: they are not saved to the profile
+      var feel = MC_INT.some(function (x) { return (x[0] === 'sorry' || x[0] === 'miss') && x[1].test(text); }) || /\?\s*$/.test(text);
+      if (lastThem.pf && member() && !feel) socialApiSoft('memorialProfile', { field: lastThem.pf, text: text, chatWith: id }).catch(function () { /* old Apps Script */ });
     }
     MC.busy = true; mcPaint();
     var done = function (r, facts) {
@@ -5005,7 +5130,7 @@ body.ftp-on .chatfab { display: none; }
     if (!ai) { local(); return; }
     var me = meId(), rk = me ? mcRelKey(me, id) : '', late = false;
     var slow = setTimeout(function () { late = true; done(mcLocal(text)); }, 9000); // never keep them waiting: a simple reply after 9 s
-    var aiCall = socialApiSoft('memorialChat', { personId: id, text: text, style: MC.style, askerId: me || '', relation: rk ? MC_REL.en[rk] : '',
+    var aiCall = socialApiSoft('memorialChat', { personId: id, text: text, style: MC.style, askerId: me || '', relation: rk ? MC_REL.en[rk] : '', n: MC.log.filter(function (x) { return x.me; }).length,
       history: MC.log.slice(-9, -1).map(function (x) { return { me: !!x.me, text: x.text }; }), lang: LANG })
     aiCall.then(function (r) {
         clearTimeout(slow); if (late) return;
@@ -8167,6 +8292,9 @@ body.ftp-on .chatfab { display: none; }
    ['About relatives (from the memorial chat)', 'ബന്ധുക്കളെപ്പറ്റി (സ്മരണ ചാറ്റിൽ നിന്ന്)', 'रिश्तेदारों के बारे में (स्मृति चैट से)', 'ಸಂಬಂಧಿಕರ ಬಗ್ಗೆ (ಸ್ಮರಣೆ ಚಾಟ್‌ನಿಂದ)'],
    ['Approve all', 'എല്ലാം അംഗീകരിക്കൂ', 'सब मंज़ूर करें', 'ಎಲ್ಲವನ್ನೂ ಅನುಮೋದಿಸಿ']
   ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
+  [['More', 'കൂടുതൽ', 'और', 'ಇನ್ನಷ್ಟು'], ['Active now', 'ഇപ്പോൾ ഓൺലൈൻ', 'अभी सक्रिय', 'ಈಗ ಸಕ್ರಿಯ'], ['My submissions', 'ഞാൻ അയച്ചവ', 'मेरी भेजी चीज़ें', 'ನಾನು ಕಳುಹಿಸಿದವು'],
+   ['Language', 'ഭാഷ', 'भाषा', 'ಭಾಷೆ'], ['Refresh', 'പുതുക്കുക', 'रीफ़्रेश', 'ರಿಫ್ರೆಶ್'], ['Events', 'പരിപാടികൾ', 'कार्यक्रम', 'ಕಾರ್ಯಕ್ರಮಗಳು']
+  ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
   function trText(s) {
     if (!s || !(LANG in LANG_IDX)) return s;
     var key = s.replace(/\s+/g, ' ').trim();
@@ -9693,8 +9821,8 @@ body.ftp-on .chatfab { display: none; }
     var html = '<div class="welcome">';
     html += '<div class="quick">' +
       '<button type="button" class="qbtn" data-nav-act="home">🏠 <span>Eldest</span></button>' +
-      (me.id && S.byId[me.id] ? '<button type="button" class="qbtn" data-nav="' + esc(me.id) + '">🙋 <span>Me</span></button>' : '<button type="button" class="qbtn" data-nav-act="whoami">🙋 <span>Who am I?</span></button>') +
-      '<button type="button" class="qbtn qchat" data-nav-act="chats">💬 <span>Chat</span></button>' +
+      (meId() ? '<button type="button" class="qbtn" data-nav="' + esc(meId()) + '">🙋 <span>Me</span></button>' : '<button type="button" class="qbtn" data-nav-act="whoami">🙋 <span>Who am I?</span></button>') +
+      '<button type="button" class="qbtn qchat" data-nav-act="play">▶ <span>Play family tree</span></button>' +
       '<button type="button" class="qbtn" data-nav-act="chat">🤖 <span>Ask</span></button>' +
       '<button type="button" class="qbtn" data-ev-all>📅 <span>Events</span></button>' +
       '<button type="button" class="qbtn wa" data-nav-act="invite">📲 <span>Invite</span></button>' +
@@ -9812,6 +9940,7 @@ body.ftp-on .chatfab { display: none; }
     if (act === 'home') { S.mainId = defaultRoot(); S.navTrail = []; renderFamilyNav(); $('#FamilyNav').scrollTo({ top: 0 }); }
     if (act === 'chat') openChat();
     if (act === 'chats') openChatHub();
+    if (act === 'play') openFamilyPlayer(meId() || '');
     if (act === 'invite') waShare(inviteText());
     if (act === 'complete') openComplete(id, a.getAttribute('data-k'));
     if (act === 'memories') switchTab('memories');
@@ -9838,7 +9967,8 @@ body.ftp-on .chatfab { display: none; }
 
   function switchTab(tab) {
     S.tab = tab;
-    $$('.bottomnav button').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === tab); });
+    $$('.bottomnav button[data-tab]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === tab); });
+    $('#navMore').classList.toggle('active', ['stats', 'live', 'mine', 'admin'].indexOf(tab) !== -1);
     ['tree', 'memories', 'people', 'stats', 'live', 'mine', 'admin'].forEach(function (t) { show('#tab-' + t, t === tab); });
     if (tab === 'live') { renderLive(); pollActivity(); }
     $('#fab').textContent = tab === 'memories' ? '📷' : '＋';
@@ -9859,14 +9989,15 @@ body.ftp-on .chatfab { display: none; }
   }
 
   function wire() {
-    $$('.bottomnav button').forEach(function (b) { b.onclick = function () { switchTab(b.getAttribute('data-tab')); }; });
+    $$('.bottomnav button[data-tab]').forEach(function (b) { b.onclick = function () { switchTab(b.getAttribute('data-tab')); }; });
+    $('#navChat').onclick = function () { openChatHub(); };
+    $('#navMore').onclick = openMoreSheet;
     $$('#adminSeg button').forEach(function (b) { b.onclick = function () { setAdminSeg(b.getAttribute('data-a')); }; });
     $('#fab').onclick = function () { if (S.tab === 'memories') openMemoryForm(); else { S.addCtx = null; openAddChooser(); } };
     $('#memShareBtn').onclick = function () { openMemoryForm(); };
     if ($('#memIgBtn')) $('#memIgBtn .igsv').innerHTML = IG_SVG;
     [].forEach.call(document.querySelectorAll('[data-post]'), function (b) { b.onclick = function () { openPost(b.getAttribute('data-post')); }; });
     if ($('#postBtn')) $('#postBtn').onclick = function () { openPostChooser(); };
-    $('#chatFab').onclick = function () { openChatHub(); };
     $('#bellBtn').onclick = function () { openInbox(S.notifs.unreadMessages ? 'chats' : 'act'); };
     $('#tab-stats').addEventListener('click', dashClick);
     $('#tab-live').addEventListener('click', dashClick);
