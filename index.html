@@ -1042,6 +1042,41 @@ body.ftp-on .st-fab { display: none; }
 .ftp-face span.no-tr, .ftp-face > span:last-child { max-width: 56px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .ftp-face .jn-av { border: 2px solid rgba(255,255,255,.8); }
 .ftp-srch { background: rgba(255,255,255,.2) !important; color: #fff !important; font-size: 18px; }
+.jn-hd { gap: 6px; } .jn-spk.jn-rep { padding: 7px 11px; }
+
+/* chats hub */
+.chatfab { width: auto; min-width: 48px; padding: 0 16px 0 12px; border-radius: 24px; display: flex; align-items: center; gap: 6px; font-size: 20px; }
+.chatfab .cf-l { font-size: 15px; font-weight: 700; }
+.chatfab .badge { position: absolute; top: -4px; right: -4px; }
+body.ftp-on .chatfab { display: none; }
+@media (max-width: 340px) { .chatfab .cf-l { display: none; } .chatfab { padding: 0; width: 48px; justify-content: center; } }
+.qbtn.qchat { background: var(--brand); color: #fff; border-color: var(--brand); }
+.gh-hero { background: linear-gradient(135deg, #eef6ff, #f3fbf4); border: 1px solid var(--line); border-radius: 16px; padding: 12px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
+.gh-hero b { font-size: 16px; } .gh-hero small { color: var(--muted); font-size: 13px; }
+.gh-faces { display: flex; padding-left: 8px; }
+.gh-f { width: 40px; height: 40px; margin-left: -8px; border: 2px solid #fff; border-radius: 50%; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; background: #dbe7f5; font-weight: 700; flex: none; }
+.gh-f img { width: 100%; height: 100%; object-fit: cover; } .gh-f.off { opacity: .55; } .gh-f.more { font-size: 13px; background: #e5e7eb; }
+.gh-go { width: 100%; min-height: 48px; font-size: 16px; }
+.gh-bot { display: block; margin: 14px auto 0; }
+.gp-av { width: 36px; height: 36px; border-radius: 50%; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; background: #dbe7f5; font-weight: 700; flex: none; }
+.gp-av img, .gc-av img { width: 100%; height: 100%; object-fit: cover; }
+.gc-av { width: 22px; height: 22px; border-radius: 50%; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; background: #dbe7f5; font-size: 11px; font-weight: 700; margin-right: 4px; vertical-align: middle; }
+.chatform .ch-mic { background: #fff; color: var(--text); border: 1.5px solid var(--line); }
+.chatform .ch-mic.on { background: #d93636; color: #fff; border-color: #d93636; animation: chPulse 1s infinite; }
+@keyframes chPulse { 50% { box-shadow: 0 0 0 8px rgba(217,54,54,.25); } }
+.ct-bar { display: flex; gap: 6px; overflow-x: auto; margin: -2px 34px 8px 0; padding-bottom: 4px; scrollbar-width: thin; }
+.ct { flex: none; display: flex; align-items: center; gap: 5px; max-width: 150px; height: 38px; padding: 0 4px 0 4px; border: 1.5px solid var(--line); border-radius: 19px; background: #f8fafc; font: inherit; font-size: 14px; cursor: pointer; position: relative; }
+.ct.on { border-color: var(--brand); background: #eef6ff; font-weight: 700; }
+.ct .gp-av { width: 28px; height: 28px; font-size: 14px; } .ct .ctn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 80px; }
+.ct .ctx { border: 0; background: none; color: var(--muted); font-size: 16px; padding: 0 6px; cursor: pointer; }
+.ct .ctu { position: absolute; top: -3px; left: 22px; width: 11px; height: 11px; border-radius: 50%; background: #d93636; border: 2px solid #fff; }
+.ct.add { padding: 0 14px; font-weight: 700; color: var(--brand); }
+.mf-gchat { margin-left: 6px; }
+.ct-new { background: #f8fafc; border: 1px solid var(--line); border-radius: 14px; padding: 8px; margin: 0 0 8px; display: flex; flex-direction: column; gap: 8px; }
+.ct-res { display: flex; flex-wrap: wrap; gap: 6px; max-height: 190px; overflow-y: auto; }
+.ct-pk { display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px 0 4px; border: 1.5px solid var(--line); border-radius: 20px; background: #fff; font: inherit; font-size: 14px; cursor: pointer; }
+.ct-pk .gp-av { width: 30px; height: 30px; font-size: 14px; } .ct-pk small { color: var(--muted); }
+#gGo { position: sticky; bottom: 0; z-index: 2; box-shadow: 0 -6px 14px rgba(255,255,255,.9); }
 </style>
 </head>
 <body>
@@ -1211,7 +1246,7 @@ body.ftp-on .st-fab { display: none; }
     </main>
 
     <button id="fab" class="fab" aria-label="Add a person">＋</button>
-    <button id="chatFab" class="fab chatfab" aria-label="Ask about the family">💬</button>
+    <button id="chatFab" class="fab chatfab" aria-label="Chats">💬 <span class="cf-l">Chat</span><b id="chatFabBadge" class="badge hidden"></b></button>
 
     <nav class="bottomnav">
       <button data-tab="tree" class="active"><span>🌳</span><em class="lbl">Tree</em></button>
@@ -3346,13 +3381,13 @@ body.ftp-on .st-fab { display: none; }
    * 3. "Is this you?"   4. Family check with photos: "Is this your father?" ✓ ✗ 🤷   5. Your phone (private)
    * 6. Link this phone (claimMe)   7. Guide: fill what is missing, one tap at a time, then invite the family.
    * Made for people who cannot read well: big photos and icons, 🔊 reads every screen aloud, 🎤 to say the name. */
-  var JN_INTRO_KEY = 'ft_intro_v1', JN_VOICE_KEY = 'ft_voice_v1';
+  var JN_INTRO_KEY = 'ft_intro_v1', JN_VOICE_KEY = 'ft_voice_v2'; // voice is ON unless the visitor turned it off ('0')
   var JN = { then: null, why: '', id: '', qs: [], qi: 0, ans: [], trail: [], q: '', invite: '', speech: [], filled: {} };
   var JN_LOCALE = { en: 'en-IN', ml: 'ml-IN', hi: 'hi-IN', kn: 'kn-IN' };
   function jnHasPhoto(id) { var p = S.byId[id]; return !!p && /^https:\/\//i.test(p.photo_url || ''); }
   /* ---- voice: read the screen aloud (the phone's own text-to-speech, no cost) ---- */
   function jnCanSpeak() { return 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function'; }
-  function jnVoiceOn() { return localStorage.getItem(JN_VOICE_KEY) === '1'; }
+  function jnVoiceOn() { return jnCanSpeak() && localStorage.getItem(JN_VOICE_KEY) !== '0'; }
   function jnSay(parts) {
     if (!jnCanSpeak()) return;
     var lc = JN_LOCALE[LANG] || 'en-IN';
@@ -3364,6 +3399,12 @@ body.ftp-on .st-fab { display: none; }
     var v = vs.filter(function (x) { return String(x.lang || '').replace('_', '-').toLowerCase() === want; })[0] ||
       vs.filter(function (x) { return String(x.lang || '').toLowerCase().indexOf(pre) === 0; })[0] || null;
     if (vs.length && !v && LANG && LANG !== 'en') { if (!jnSay._warned) { jnSay._warned = 1; toast('This phone has no voice for this language. Add it in the phone settings (Text-to-speech).', true); } return; }
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) { // phones block speech until the first tap: say it then
+      jnSay._pending = parts;
+      if (!jnSay._armed) { jnSay._armed = 1; document.addEventListener('pointerdown', function go() { document.removeEventListener('pointerdown', go, true); setTimeout(function () { if (jnSay._pending && jnVoiceOn()) { var q = jnSay._pending; jnSay._pending = null; jnSay(q); } }, 120); }, true); }
+      return;
+    }
+    jnSay._pending = null;
     try {
       ss.cancel();
       var u = new SpeechSynthesisUtterance(text); u.lang = lc; if (v) u.voice = v; u.rate = 0.92;
@@ -3371,13 +3412,19 @@ body.ftp-on .st-fab { display: none; }
     } catch (e) { /* no voice */ }
   }
   function jnSpeak(parts, auto) { JN.speech = parts; if (auto && jnVoiceOn()) setTimeout(function () { jnSay(parts); }, 250); }
-  function jnSpk() { return jnCanSpeak() ? '<button type="button" class="jn-spk' + (jnVoiceOn() ? ' on' : '') + '" data-jn-say aria-label="Listen">🔊 <span>Listen</span></button>' : ''; }
-  function jnSpkClick() {
-    var ss = window.speechSynthesis;
-    if (ss && ss.speaking) { ss.cancel(); localStorage.setItem(JN_VOICE_KEY, '0'); $$('.jn-spk').forEach(function (b) { b.classList.remove('on'); }); return; }
-    localStorage.setItem(JN_VOICE_KEY, '1'); $$('.jn-spk').forEach(function (b) { b.classList.add('on'); });
-    jnSay(JN.speech);
+  /** 🔊 Voice on / 🔇 Voice off (on by default), and 🔁 to hear the screen again. */
+  function jnSpkInner() { return jnVoiceOn() ? '🔊 <span>Voice on</span>' : '🔇 <span>Voice off</span>'; }
+  function jnSpk() {
+    return jnCanSpeak() ? '<button type="button" class="jn-spk' + (jnVoiceOn() ? ' on' : '') + '" data-jn-say aria-label="Voice on or off">' + jnSpkInner() + '</button>' +
+      '<button type="button" class="jn-spk jn-rep" data-jn-rep aria-label="Listen again">🔁</button>' : '';
   }
+  function jnSpkClick() {
+    var on = !jnVoiceOn();
+    localStorage.setItem(JN_VOICE_KEY, on ? '1' : '0');
+    $$('.jn-spk[data-jn-say]').forEach(function (b) { b.classList.toggle('on', on); b.innerHTML = jnSpkInner(); });
+    if (on) jnSay(JN.speech); else if (window.speechSynthesis) try { speechSynthesis.cancel(); } catch (e) { /* none */ }
+  }
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-jn-rep]')) { e.stopPropagation(); jnSay(JN.speech); } }, true);
   /* ---- 🎤 say your name (the phone's speech recognition; names in the tree are mostly in English letters) ---- */
   function jnCanListen() { return !!(window.SpeechRecognition || window.webkitSpeechRecognition); }
   function jnListen(onText, btn) {
@@ -3853,7 +3900,7 @@ body.ftp-on .st-fab { display: none; }
     var keys = Object.keys(FTP.nodes);
     var you = me === meId();
     ov.innerHTML = '<div class="ftp-top"><b class="ftp-title">🌳 ' + (you ? '<span>Play your family tree</span>' : '<span>Family tree of</span> <span class="no-tr">' + esc(firstName(me)) + '</span>') + '</b>' +
-      '<button type="button" class="ftp-ic" data-ftp-share aria-label="Share">📲</button>' + (jnCanSpeak() ? '<button type="button" class="ftp-ic' + (jnVoiceOn() ? ' on' : '') + '" data-ftp-voice aria-label="Listen">🔊</button>' : '') + '<button type="button" class="ftp-ic" data-ftp-close aria-label="Close">✕</button></div>' +
+      '<button type="button" class="ftp-ic" data-ftp-share aria-label="Share">📲</button>' + (jnCanSpeak() ? '<button type="button" class="ftp-ic' + (jnVoiceOn() ? ' on' : '') + '" data-ftp-voice aria-label="Voice on or off">' + (jnVoiceOn() ? '🔊' : '🔇') + '</button>' : '') + '<button type="button" class="ftp-ic" data-ftp-close aria-label="Close">✕</button></div>' +
       '<div class="ftp-view"><div class="ftp-stage" id="ftpStage"><svg class="ftp-svg" id="ftpSvg" overflow="visible">' +
         FTP.links.map(function (l, i) { return '<path data-ftp-l="' + i + '" class="ftp-l ' + l.kind + '" d="' + ftpLinkD(l) + '" pathLength="1"/>'; }).join('') + '</svg>' +
         keys.map(function (k) { return ftpNodeHtml(FTP.nodes[k]); }).join('') + '</div></div>' +
@@ -3961,7 +4008,7 @@ body.ftp-on .st-fab { display: none; }
     if (t.closest('[data-ftp-join]')) { closeFamilyPlayer(); openWelcome(); return; }
     if (t.closest('[data-ftp-pick]')) { FTP.playing = false; FTP.token++; clearTimeout(FTP.timer); ftpPP(); ftpPickSheet(); return; }
     if (t.closest('[data-ftp-voice]')) {
-      var on = !jnVoiceOn(); localStorage.setItem(JN_VOICE_KEY, on ? '1' : '0'); t.closest('[data-ftp-voice]').classList.toggle('on', on);
+      var on = !jnVoiceOn(); localStorage.setItem(JN_VOICE_KEY, on ? '1' : '0'); t.closest('[data-ftp-voice]').classList.toggle('on', on); t.closest('[data-ftp-voice]').textContent = on ? '🔊' : '🔇';
       if (!on && window.speechSynthesis) speechSynthesis.cancel(); else if (on && FTP.i >= 0) { var s0 = FTP.steps[FTP.i]; jnSay(s0.say.concat(s0.names.length ? [{ raw: s0.names.join(', ') }] : [])); }
       return;
     }
@@ -4387,10 +4434,15 @@ body.ftp-on .st-fab { display: none; }
           '<div class="small muted"><span class="no-tr">' + (g.members || []).length + '</span> <span>members</span> · <span>Only members can see this group</span> ›</div></div></button>'
         : '<span class="av">' + avatarInner(p) + '</span><div><b class="no-tr">' + esc(p.name) + '</b>' +
           '<div class="small muted">' + (joined ? 'Private chat. Only you two can read it.' : 'Not on the portal yet. They will see your message when they join.') + '</div></div>';
-      openSheet('<div class="chathead"><button type="button" class="link" data-chat-back>‹</button>' + head + '</div>' +
+      ctAdd(id); lsSet('ft_chatcur_v1', id);
+      openSheet('<div id="ctBar" class="ct-bar">' + ctHtml(id) + '</div><div id="ctNew" class="ct-new hidden"></div>' +
+        '<div class="chathead"><button type="button" class="link" data-chat-back>‹</button>' + head + '</div>' +
         (joined ? '' : '<button type="button" class="btn small light wa" data-chat-invite style="margin:6px 0">📲 <span>Invite them on WhatsApp</span></button>') +
+        (isG && gNotJoined(g).length ? '<button type="button" class="btn small light wa" data-chat-ginv style="margin:6px 0">📲 <span>Invite on WhatsApp:</span> <span class="no-tr">' + esc(gNotJoined(g).map(firstName).slice(0, 4).join(', ') + (gNotJoined(g).length > 4 ? ' +' + (gNotJoined(g).length - 4) : '')) + '</span></button>' : '') +
         '<div id="chatList" class="chatlist"></div><div id="chatTyping" class="typing" aria-live="polite"></div>' +
-        '<form id="chatForm" class="chatform"><textarea id="chatIn" rows="1" placeholder="Write a message…" maxlength="1000"></textarea><button class="btn ok" type="submit" aria-label="Send">➤</button></form>');
+        '<form id="chatForm" class="chatform">' + (window.SpeechRecognition || window.webkitSpeechRecognition ? '<button type="button" class="btn light ch-mic" data-ch-mic aria-label="Speak your message">🎤</button>' : '') +
+        '<textarea id="chatIn" rows="1" placeholder="Write a message…" maxlength="1000"></textarea><button class="btn ok" type="submit" aria-label="Send">➤</button></form>');
+      var ctOn = $('#ctBar .ct.on'); if (ctOn && ctOn.scrollIntoView) ctOn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       var list = $('#chatList'), stop = false, ckey = 'ft_chat_v1_' + m.id + '_' + id;
       function nearBottom() { return list.scrollHeight - list.scrollTop - list.clientHeight < 80; }
       function draw(msgs, toBottom) {
@@ -4539,14 +4591,76 @@ body.ftp-on .st-fab { display: none; }
       $('#sheetContent').onclick = function (e) {
         var rt = e.target.closest('[data-retry]');
         if (rt) { var tm = msgs.filter(function (x) { return x.failed && x.cid === rt.getAttribute('data-retry'); })[0]; if (tm) { draw(msgs); trySend(tm, 0); draw(msgs); } return; }
-        if (e.target.closest('[data-chat-back]')) { stop = true; openInbox('chats'); return; }
+        var cx = e.target.closest('[data-ct-x]');
+        if (cx) { var xid = cx.getAttribute('data-ct-x'); ctDrop(xid); if (xid !== id) { ctPaint(); return; } stop = true; var nx = ctTabs()[0]; if (nx) openChatWith(nx); else openChatHub(); return; }
+        var ct = e.target.closest('[data-ct]'); if (ct) { if (ct.getAttribute('data-ct') !== id) { stop = true; openChatWith(ct.getAttribute('data-ct')); } return; }
+        if (e.target.closest('[data-ct-new]')) { ctNewToggle(m); return; }
+        var pk = e.target.closest('[data-ct-pick]'); if (pk) { stop = true; openChatWith(pk.getAttribute('data-ct-pick')); return; }
+        if (e.target.closest('[data-ct-grp]')) { stop = true; openGroupCreate(); return; }
+        if (e.target.closest('[data-chat-back]')) { stop = true; lsSet('ft_chatcur_v1', ''); openInbox('chats', true); return; }
         if (e.target.closest('[data-chat-info]')) { stop = true; openGroupInfo(id); return; }
+        var mic = e.target.closest('[data-ch-mic]'); if (mic) { chDictate(inp, mic); return; }
+        if (e.target.closest('[data-chat-ginv]')) { var nj = gNotJoined(g); waShare(inviteFill(GROUP_INV_TX[LANG] || GROUP_INV_TX.en, { m: S.byId[m.id] ? firstName(m.id) : '', g: g.name, b: brandName(S.data.familyName), u: nj.length === 1 ? siteUrl(nj[0]) + '&me=1' : siteUrl('') })); return; }
         if (e.target.closest('[data-chat-invite]')) waShare('🌳 ' + (S.byId[m.id] ? S.byId[m.id].name : 'A relative') + ' sent you a message on ' + BRAND + ', our family tree. Open the site, tap 🔔 and pick your name to read it (no login needed): ' + siteUrl(m.id));
       };
       setTimeout(function () { if (inp.isConnected) inp.focus(); }, 80);
     }, isG ? 'Pick your own name once to open your family groups.' : 'Pick your own name once, so ' + (S.byId[id] ? S.byId[id].name : 'they') + ' knows who the message is from.');
   }
 
+  var GROUP_INV_TX = {
+    en: '👨‍👩‍👧 {m} added you to the family group "{g}" on {b}, our family tree.\n👉 Open the link, tap your name or photo, then tap 💬 Chat to read and reply. Free, no app, no password.\n{u}',
+    ml: '👨‍👩‍👧 {m} നിങ്ങളെ {b} കുടുംബ വൃക്ഷത്തിലെ "{g}" ഫാമിലി ഗ്രൂപ്പിൽ ചേർത്തു.\n👉 ലിങ്ക് തുറന്ന് നിങ്ങളുടെ പേരോ ഫോട്ടോയോ തൊടുക, പിന്നെ 💬 ചാറ്റ് തൊട്ട് വായിക്കാം, മറുപടി നൽകാം. സൗജന്യം, ആപ്പോ പാസ്‌വേഡോ വേണ്ട.\n{u}',
+    hi: '👨‍👩‍👧 {m} ने आपको हमारे पारिवारिक वृक्ष {b} के फ़ैमिली ग्रुप "{g}" में जोड़ा है।\n👉 लिंक खोलें, अपना नाम या फ़ोटो दबाएँ, फिर 💬 चैट दबाकर पढ़ें और जवाब दें। मुफ़्त, कोई ऐप या पासवर्ड नहीं।\n{u}',
+    kn: '👨‍👩‍👧 {m} ನಿಮ್ಮನ್ನು ನಮ್ಮ ಕುಟುಂಬ ವೃಕ್ಷ {b} ನ "{g}" ಫ್ಯಾಮಿಲಿ ಗುಂಪಿಗೆ ಸೇರಿಸಿದ್ದಾರೆ.\n👉 ಲಿಂಕ್ ತೆರೆಯಿರಿ, ನಿಮ್ಮ ಹೆಸರು ಅಥವಾ ಫೋಟೋ ಒತ್ತಿ, ನಂತರ 💬 ಚಾಟ್ ಒತ್ತಿ ಓದಿ ಮತ್ತು ಉತ್ತರಿಸಿ. ಉಚಿತ, ಆಪ್ ಅಥವಾ ಪಾಸ್‌ವರ್ಡ್ ಬೇಡ.\n{u}'
+  };
+  /* ---- chat tabs: several chats open, switch with one tap ---- */
+  var CT_KEY = 'ft_chattabs_v1';
+  function ctValid(id) { return isGroupId(id) ? !!groupById(id) : !!S.byId[id]; }
+  function ctTabs() { var me = meId(); return (lsJson(CT_KEY, []) || []).filter(function (x) { return x !== me && ctValid(x); }); }
+  function ctAdd(id) { var t = lsJson(CT_KEY, []) || []; if (t.indexOf(id) !== -1) return; t.unshift(id); lsSet(CT_KEY, t.slice(0, 8)); } // order stays put while switching
+  function ctDrop(id) { lsSet(CT_KEY, (lsJson(CT_KEY, []) || []).filter(function (x) { return x !== id; })); }
+  function ctUnread(id) {
+    if (isGroupId(id)) return groupUnread(groupById(id));
+    return (S.notifs.items || []).some(function (n) { return n.type === 'message' && n.unread && n.who === id; });
+  }
+  function ctHtml(cur) {
+    return ctTabs().map(function (x) {
+      var g = isGroupId(x) ? groupById(x) : null, p = S.byId[x];
+      var av = g ? '<span class="av gp-av">' + esc(g.emoji || '👨‍👩‍👧') + '</span>' : '<span class="av gp-av">' + avatarInner(p) + '</span>';
+      return '<span class="ct' + (x === cur ? ' on' : '') + '" data-ct="' + esc(x) + '" role="button" tabindex="0">' + av + '<span class="ctn no-tr">' + esc(g ? g.name : firstName(x)) + '</span>' +
+        (x !== cur && ctUnread(x) ? '<i class="ctu"></i>' : '') + '<button type="button" class="ctx" data-ct-x="' + esc(x) + '" aria-label="Close tab">×</button></span>';
+    }).join('') + '<button type="button" class="ct add" data-ct-new aria-label="Open another chat">＋ <span>Chat</span></button>';
+  }
+  /** ＋ Chat inside the chat window: pick the next person or group without leaving; it opens as a new tab. */
+  function ctNewToggle(m) {
+    var box = $('#ctNew'); if (!box) return;
+    if (!box.classList.contains('hidden')) { show(box, false); return; }
+    var open = ctTabs(), fol = followingOf(m.id), cf = closeFamily(m.id);
+    function pool(q) {
+      var gs = groupsAll().filter(function (g) { return open.indexOf(g.id) === -1 && (!q || norm(g.name).indexOf(q) !== -1); })
+        .map(function (g) { return '<button type="button" class="ct-pk" data-ct-pick="' + esc(g.id) + '"><span class="av gp-av">' + esc(g.emoji || '👨‍👩‍👧') + '</span><span class="no-tr">' + esc(g.name) + '</span></button>'; });
+      var ps = S.data.people.filter(function (p) { return p.id !== m.id && open.indexOf(p.id) === -1 && !isDeceased(p) && !isPh(p) && (q ? norm(p.name + ' ' + (p.alt_name || '')).indexOf(q) !== -1 : cf.indexOf(p.id) !== -1 || fol.indexOf(p.id) !== -1 || hasJoined(p.id)); })
+        .sort(function (a, b) { return (hasJoined(b.id) ? 1 : 0) - (hasJoined(a.id) ? 1 : 0) || (cf.indexOf(a.id) === -1 ? 1 : 0) - (cf.indexOf(b.id) === -1 ? 1 : 0); })
+        .slice(0, 16).map(function (p) { return '<button type="button" class="ct-pk" data-ct-pick="' + esc(p.id) + '"><span class="av gp-av">' + avatarInner(p) + (hasJoined(p.id) ? '' : '') + '</span><span class="no-tr">' + esc(firstName(p.id)) + '</span>' + (hasJoined(p.id) ? '' : '<small>⏳</small>') + '</button>'; });
+      return gs.concat(ps).join('') || '<span class="small muted">No match.</span>';
+    }
+    box.innerHTML = '<input id="ctQ" placeholder="' + esc(trText('Type a name to chat…')) + '" autocomplete="off"><div id="ctRes" class="ct-res">' + pool('') + '</div>' +
+      '<button type="button" class="btn small light" data-ct-grp>👨‍👩‍👧 <span>New family group</span></button>';
+    show(box, true);
+    $('#ctQ').addEventListener('input', function () { $('#ctRes').innerHTML = pool(norm(this.value.trim())); });
+  }
+  function ctPaint() { var b = $('#ctBar'); if (b && S.chatWith) b.innerHTML = ctHtml(S.chatWith); }
+  function gNotJoined(g) { var me = meId(); return (g && g.members || []).filter(function (x) { return x !== me && S.byId[x] && !hasJoined(x); }); }
+  /** 🎤 speak instead of typing (browser speech-to-text, in the chosen language). */
+  function chDictate(inp, btn) {
+    var R = window.SpeechRecognition || window.webkitSpeechRecognition; if (!R || btn.classList.contains('on')) return;
+    var r = new R(); r.lang = JN_LOCALE[LANG] || 'en-IN'; r.interimResults = false;
+    btn.classList.add('on');
+    r.onresult = function (e) { var t = e.results && e.results[0] && e.results[0][0] ? e.results[0][0].transcript : ''; if (t) { inp.value = (inp.value ? inp.value.replace(/\s*$/, ' ') : '') + t; inp.focus(); } };
+    r.onerror = function (e) { toast(e.error === 'not-allowed' ? 'Allow the microphone to speak your message.' : 'Did not hear anything. Try again.', true); };
+    r.onend = function () { btn.classList.remove('on'); };
+    try { r.start(); } catch (e) { btn.classList.remove('on'); }
+  }
   /* ---- family groups: create, members, leave ---- */
   /** Parents, brothers & sisters, husband/wife and children of a person. */
   function closeFamily(id) {
@@ -4571,18 +4685,22 @@ body.ftp-on .st-fab { display: none; }
     function addAll(ids) { ids.filter(can).forEach(function (x) { if (sel.indexOf(x) === -1) sel.push(x); }); paint(); }
     function paint() {
       $('#gSel', host).innerHTML = sel.length ? sel.map(function (x) {
-        return '<span class="gchip"><span class="no-tr">' + esc(S.byId[x] ? S.byId[x].name : x) + '</span><button type="button" data-gx="' + esc(x) + '" aria-label="Remove">×</button></span>';
+        return '<span class="gchip">' + (S.byId[x] ? '<span class="av gc-av">' + avatarInner(S.byId[x]) + '</span>' : '') + '<span class="no-tr">' + esc(S.byId[x] ? firstName(x) : x) + '</span><button type="button" data-gx="' + esc(x) + '" aria-label="Remove">×</button></span>';
       }).join('') : '<span class="small muted">No one added yet.</span>';
       find();
     }
     function find() {
       var q = $('#gFind', host).value.trim().toLowerCase();
       var pool = S.data.people.filter(function (p) { return can(p.id) && (!q || (p.name + ' ' + (p.alt_name || '')).toLowerCase().indexOf(q) !== -1); });
-      if (!q) pool = pool.filter(function (p) { return hasJoined(p.id); });
+      if (!q) { // close family first, then relatives already on the portal
+        var cf = closeFamily(meId);
+        pool = pool.filter(function (p) { return cf.indexOf(p.id) !== -1 || hasJoined(p.id); })
+          .sort(function (a, b) { return (cf.indexOf(a.id) === -1 ? 1 : 0) - (cf.indexOf(b.id) === -1 ? 1 : 0) || (hasJoined(b.id) ? 1 : 0) - (hasJoined(a.id) ? 1 : 0); });
+      }
       $('#gRes', host).innerHTML = pool.slice(0, 12).map(function (p) {
         var on = sel.indexOf(p.id) !== -1;
-        return '<li data-gp="' + esc(p.id) + '" class="' + (on ? 'on' : '') + '"><span class="dot ' + (p.gender || 'other') + '"></span><div><div class="nm no-tr">' + esc(p.name) + '</div>' +
-          '<div class="sub no-tr">' + esc(whoDesc(p)) + '</div></div><b class="gtick">' + (on ? '✓' : '＋') + '</b></li>';
+        return '<li data-gp="' + esc(p.id) + '" class="' + (on ? 'on' : '') + '"><span class="av gp-av">' + avatarInner(p) + '</span><div><div class="nm no-tr">' + esc(p.name) + '</div>' +
+          '<div class="sub"><span class="no-tr">' + esc(whoDesc(p)) + '</span>' + (hasJoined(p.id) ? '' : ' · <span>⏳ not on the portal yet</span>') + '</div></div><b class="gtick">' + (on ? '✓' : '＋') + '</b></li>';
       }).join('') || (q ? '<li class="muted small">No match.</li>' : '');
     }
     host.onclick = function (e) {
@@ -4598,12 +4716,12 @@ body.ftp-on .st-fab { display: none; }
     paint();
   }
   function groupsNeedUpdate(e) { return /Unknown action/.test(e.message) ? 'Family groups need the new Apps Script. Ask the admin to update it (Deploy → Manage deployments → New version).' : e.message.replace(/^NOT_IN_GROUP:\s*/, ''); }
-  function openGroupCreate(pre) {
+  function openGroupCreate(pre, defName) {
     ensureMember(function (m) {
       var sel = (pre || []).filter(function (x) { return x !== m.id && S.byId[x]; }), emoji = GROUP_EMOJI[0];
       openSheet('<h2 style="margin:0 36px 4px 0">👨‍👩‍👧 <span>New family group</span></h2>' +
         '<p class="muted small">Only the people you add see this group and its messages in the portal.</p>' +
-        '<input id="gName" class="qa-big" maxlength="60" placeholder="Group name, e.g. Cousins, Kodagu family">' +
+        '<input id="gName" class="qa-big no-tr" maxlength="60" value="' + esc(defName || '') + '" placeholder="' + esc(trText('Group name, e.g. Cousins, Kodagu family')) + '">' +
         '<div class="gemo">' + GROUP_EMOJI.map(function (x, i) { return '<button type="button" data-gemo="' + x + '" class="' + (i ? '' : 'on') + '">' + x + '</button>'; }).join('') + '</div>' +
         '<div class="small muted" style="margin:10px 0 4px"><span>Members</span></div><div id="gPick"></div>' +
         '<div id="gErr" class="error small"></div><button type="button" class="btn ok qa-main" id="gGo">✓ <span>Create group</span></button>');
@@ -4611,7 +4729,7 @@ body.ftp-on .st-fab { display: none; }
       $$('[data-gemo]').forEach(function (b) { b.onclick = function () { emoji = b.getAttribute('data-gemo'); $$('[data-gemo]').forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
       $('#gGo').onclick = function () {
         var name = $('#gName').value.trim();
-        if (!name) { $('#gErr').textContent = trText('Please give the group a name.'); $('#gName').focus(); return; }
+        if (!name) name = defaultGroupName(m.id); // no typing needed
         if (!sel.length) { $('#gErr').textContent = trText('Add at least one more person to the group.'); return; }
         busy(true, 'Creating the group…');
         socialApi('groupCreate', { name: name, emoji: emoji, members: sel }).then(function (g) {
@@ -4620,7 +4738,7 @@ body.ftp-on .st-fab { display: none; }
           openChatWith(g.id);
         }).catch(function (e) { $('#gErr').textContent = trText(groupsNeedUpdate(e)); }).finally(function () { busy(false); });
       };
-      setTimeout(function () { var n = $('#gName'); if (n) n.focus(); }, 80);
+      if (!defName) setTimeout(function () { var n = $('#gName'); if (n) n.focus(); }, 80);
     }, 'Pick your own name once to make a family group.');
   }
   function openGroupInfo(gid) {
@@ -4912,7 +5030,11 @@ body.ftp-on .st-fab { display: none; }
   S.notifs = { items: [], unreadMessages: 0 };
   function notifSeen() { return localStorage.getItem(NOTIF_SEEN_KEY) || ''; }
   function unreadCount() { var s = notifSeen(); return S.notifs.items.filter(function (n) { return n.at > s && n.type !== 'message' && !n.group; }).length + (S.notifs.unreadMessages || 0) + groupUnreadCount(); }
-  function renderBell() { var b = $('#bellBadge'); if (!b) return; var n = member() ? unreadCount() : 0; b.textContent = n > 9 ? '9+' : n; show(b, n > 0); }
+  function renderBell() {
+    if (S.chatWith) ctPaint();
+    var cb = $('#chatFabBadge'); if (cb) { var c = member() ? (S.notifs.unreadMessages || 0) + groupUnreadCount() : 0; cb.textContent = c > 9 ? '9+' : c; show(cb, c > 0); }
+    var b = $('#bellBadge'); if (!b) return; var n = member() ? unreadCount() : 0; b.textContent = n > 9 ? '9+' : n; show(b, n > 0);
+  }
   function pollNotifs() {
     if (!member() || !S.data) return Promise.resolve();
     return socialApi('notifications', {}).then(function (r) { var gk = (S.notifs.items || []).filter(function (n) { return n.group; }); S.notifs = r || { items: [] }; S.notifs.items = (S.notifs.items || []).concat(gk); renderBell(); chatPopCheck(); if (S.tab === 'tree' && S.view === 'family' && S.navTrail.length <= 1 && $('.pulse')) { var x = $('[data-pulse="notifs"]'); if (!x && unreadCount()) renderFamilyNav(); } }).catch(function () { /* offline or not linked */ });
@@ -5037,10 +5159,22 @@ body.ftp-on .st-fab { display: none; }
     }
     return ['🔔', ''];
   }
-  function openInbox(tab) {
+  /** 💬 Chats hub: chat one-to-one or with many people at once (family groups), plus the Q&A helper. */
+  function openChatHub(list) { var cur = !list && member() && lsJson('ft_chatcur_v1', ''); if (cur && ctTabs().indexOf(cur) !== -1) openChatWith(cur); else openInbox('chats', true); } // 💬 goes back to the open chats
+  function defaultGroupName(meId) { return trText('Family of') + ' ' + firstName(meId); }
+  function ghHeroHtml(m) {
+    var fam = closeFamily(m.id);
+    var faces = fam.slice(0, 7).map(function (x) { var p = S.byId[x]; return '<span class="av gh-f' + (hasJoined(x) ? '' : ' off') + '" title="' + esc(p.name) + '">' + avatarInner(p) + '</span>'; }).join('');
+    return '<div class="gh-hero"><b>👨‍👩‍👧 <span>Chat with many people at once</span></b>' +
+      '<small><span>Make a family group. Everyone in it reads and replies together, like a WhatsApp group.</span></small>' +
+      (fam.length ? '<div class="gh-faces">' + faces + (fam.length > 7 ? '<span class="av gh-f more no-tr">+' + (fam.length - 7) + '</span>' : '') + '</div>' +
+        '<button type="button" class="btn ok gh-go" data-gh-fam>👪 <span>Group with my family</span> <span class="no-tr">(' + fam.length + ')</span></button>' : '') +
+      '<button type="button" class="btn light gh-go" data-new-group>＋ <span>Choose people for a group</span></button></div>';
+  }
+  function openInbox(tab, hub) {
     ensureMember(function (m) {
       var seen = notifSeen();
-      openSheet('<h2 style="margin:0 36px 8px 0">🔔 <span>Notifications</span></h2>' +
+      openSheet((hub ? '<h2 style="margin:0 36px 8px 0">💬 <span>Family chats</span></h2>' : '<h2 style="margin:0 36px 8px 0">🔔 <span>Notifications</span></h2>') +
         '<div class="seg ibseg"><button type="button" data-ib="act" class="' + (tab !== 'chats' ? 'active' : '') + '">🔔 <span>Activity</span></button><button type="button" data-ib="chats" class="' + (tab === 'chats' ? 'active' : '') + '">💬 <span>Chats</span>' + (S.notifs.unreadMessages ? ' <b class="badge">' + S.notifs.unreadMessages + '</b>' : '') + '</button></div>' +
         '<div id="ibBody"><div class="spin"></div></div>' +
         '<div class="ibfoot"><span class="small muted"><span>Linked to</span> <b class="no-tr">' + esc(S.byId[m.id] ? S.byId[m.id].name : '') + '</b></span>' +
@@ -5069,8 +5203,10 @@ body.ftp-on .st-fab { display: none; }
               '<span class="nq no-tr">' + (c.mine ? '✓ ' : '') + esc(c.last) + '</span><span class="small muted">' + esc(fmtDate(c.at)) + '</span></span>' + (c.unread ? '<b class="badge">' + c.unread + '</b>' : '') + '</button></li>';
           });
           var fol = followingOf(m.id).filter(function (x) { return !list.some(function (c) { return c.other === x; }); }).slice(0, 8);
-          host.innerHTML = '<button type="button" class="btn light newgrp" data-new-group>👨‍👩‍👧 <span>New family group</span></button>' +
+          var tabs = ctTabs();
+          host.innerHTML = (tabs.length ? '<div class="small muted" style="margin:0 0 4px">🗂️ <span>Your open chats</span></div><div class="ct-bar" style="margin-right:0">' + ctHtml('') + '</div>' : '') + ghHeroHtml(m) +
             (rows.length ? '<ul class="nlist">' + rows.join('') + '</ul>' : loading ? '<div class="spin"></div>' : '<div class="empty small">No chats yet. Open any relative\'s profile and tap 💬 Message, or make a family group.</div>') +
+            '<button type="button" class="link small gh-bot" data-ib-bot>🤖 <span>Questions about the family? Ask here</span></button>' +
             (fol.length && !loading ? '<div class="small muted" style="margin-top:10px">Start a chat with someone you follow</div><div class="qa-quick">' + fol.map(function (x) { return '<button type="button" class="qa-pchip no-tr" data-chat="' + esc(x) + '">💬 ' + esc(S.byId[x].name) + '</button>'; }).join('') + '</div>' : '');
         };
         // groups known on this phone show at once; the full list follows
@@ -5087,6 +5223,11 @@ body.ftp-on .st-fab { display: none; }
       $('#sheetContent').onclick = function (e) {
         var t = e.target.closest('[data-ib]'); if (t) { setTab(t.getAttribute('data-ib')); return; }
         if (e.target.closest('[data-new-group]')) { openGroupCreate(); return; }
+        if (e.target.closest('[data-gh-fam]')) { openGroupCreate(closeFamily(m.id), defaultGroupName(m.id)); return; }
+        if (e.target.closest('[data-ib-bot]')) { openChat(); return; }
+        var ctx2 = e.target.closest('[data-ct-x]'); if (ctx2) { ctDrop(ctx2.getAttribute('data-ct-x')); setTab('chats'); return; }
+        var ct2 = e.target.closest('[data-ct]'); if (ct2) { openChatWith(ct2.getAttribute('data-ct')); return; }
+        if (e.target.closest('[data-ct-new]')) { var f = $('.gh-hero'); if (f) f.scrollIntoView({ behavior: 'smooth' }); return; }
         var c = e.target.closest('[data-chat]'); if (c) { openChatWith(c.getAttribute('data-chat')); return; }
         var mo = e.target.closest('[data-mem-open]'); if (mo) { openMemory(mo.getAttribute('data-mem-open')); return; }
         var o = e.target.closest('[data-open]'); if (o) { openPerson(o.getAttribute('data-open')); return; }
@@ -5098,7 +5239,7 @@ body.ftp-on .st-fab { display: none; }
           }).catch(function (er) { toast(er.message, true); }).finally(function () { busy(false); });
         }
       };
-    }, 'Pick your own name once to see who follows you, your messages and news about your family.');
+    }, hub ? 'Pick your own name once to chat with your family.' : 'Pick your own name once to see who follows you, your messages and news about your family.');
   }
 
   /* ---- who is online + visits ---- */
@@ -7314,6 +7455,31 @@ body.ftp-on .st-fab { display: none; }
   ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
   [['Or tap anyone to play their tree:', 'അല്ലെങ്കിൽ ആരെയെങ്കിലും തൊട്ട് അവരുടെ വൃക്ഷം പ്ലേ ചെയ്യുക:', 'या किसी पर भी टैप करके उनका वृक्ष चलाएँ:', 'ಅಥವಾ ಯಾರನ್ನಾದರೂ ಒತ್ತಿ ಅವರ ವೃಕ್ಷ ಪ್ಲೇ ಮಾಡಿ:'], ['Search', 'തിരയുക', 'खोजें', 'ಹುಡುಕಿ']
   ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
+  [['Voice on', 'ശബ്ദം ഓൺ', 'आवाज़ चालू', 'ಧ್ವನಿ ಆನ್'], ['Voice off', 'ശബ്ദം ഓഫ്', 'आवाज़ बंद', 'ಧ್ವನಿ ಆಫ್']
+  ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
+  [['Chat', 'ചാറ്റ്', 'चैट', 'ಚಾಟ್'],
+   ['Chats', 'ചാറ്റുകൾ', 'चैट', 'ಚಾಟ್‌ಗಳು'],
+   ['Family chats', 'കുടുംബ ചാറ്റുകൾ', 'परिवार की चैट', 'ಕುಟುಂಬ ಚಾಟ್‌ಗಳು'],
+   ['Family of', 'കുടുംബം:', 'परिवार:', 'ಕುಟುಂಬ:'],
+   ['Chat with many people at once', 'ഒരേസമയം പലരോടും ചാറ്റ് ചെയ്യാം', 'एक साथ कई लोगों से चैट करें', 'ಒಂದೇ ಬಾರಿಗೆ ಹಲವರ ಜೊತೆ ಚಾಟ್ ಮಾಡಿ'],
+   ['Make a family group. Everyone in it reads and replies together, like a WhatsApp group.', 'ഒരു ഫാമിലി ഗ്രൂപ്പ് ഉണ്ടാക്കൂ. അതിലെ എല്ലാവരും ഒരുമിച്ച് വായിക്കുകയും മറുപടി നൽകുകയും ചെയ്യും, വാട്ട്‌സ്ആപ്പ് ഗ്രൂപ്പ് പോലെ.', 'एक फ़ैमिली ग्रुप बनाएँ। उसमें सब एक साथ पढ़ते और जवाब देते हैं, WhatsApp ग्रुप की तरह।', 'ಒಂದು ಫ್ಯಾಮಿಲಿ ಗುಂಪು ಮಾಡಿ. ಅದರಲ್ಲಿರುವ ಎಲ್ಲರೂ ಒಟ್ಟಿಗೆ ಓದಿ ಉತ್ತರಿಸುತ್ತಾರೆ, ವಾಟ್ಸಾಪ್ ಗುಂಪಿನಂತೆ.'],
+   ['Group with my family', 'എന്റെ കുടുംബവുമായി ഗ്രൂപ്പ്', 'मेरे परिवार के साथ ग्रुप', 'ನನ್ನ ಕುಟುಂಬದೊಂದಿಗೆ ಗುಂಪು'],
+   ['Choose people for a group', 'ഗ്രൂപ്പിലേക്ക് ആളുകളെ തിരഞ്ഞെടുക്കൂ', 'ग्रुप के लिए लोग चुनें', 'ಗುಂಪಿಗೆ ಜನರನ್ನು ಆಯ್ಕೆಮಾಡಿ'],
+   ['Questions about the family? Ask here', 'കുടുംബത്തെക്കുറിച്ച് ചോദ്യങ്ങൾ? ഇവിടെ ചോദിക്കൂ', 'परिवार के बारे में सवाल? यहाँ पूछें', 'ಕುಟುಂಬದ ಬಗ್ಗೆ ಪ್ರಶ್ನೆಗಳು? ಇಲ್ಲಿ ಕೇಳಿ'],
+   ['Group chat with my family', 'എന്റെ കുടുംബവുമായി ഗ്രൂപ്പ് ചാറ്റ്', 'मेरे परिवार के साथ ग्रुप चैट', 'ನನ್ನ ಕುಟುಂಬದೊಂದಿಗೆ ಗುಂಪು ಚಾಟ್'],
+   ['⏳ not on the portal yet', '⏳ ഇതുവരെ പോർട്ടലിൽ ഇല്ല', '⏳ अभी पोर्टल पर नहीं', '⏳ ಇನ್ನೂ ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ಇಲ್ಲ'],
+   ['Invite on WhatsApp:', 'വാട്ട്‌സ്ആപ്പിൽ ക്ഷണിക്കൂ:', 'WhatsApp पर बुलाएँ:', 'ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಆಹ್ವಾನಿಸಿ:'],
+   ['Group name, e.g. Cousins, Kodagu family', 'ഗ്രൂപ്പിന്റെ പേര്, ഉദാ. കസിൻസ്, കൊടഗ് കുടുംബം', 'ग्रुप का नाम, जैसे कज़िन, कोडगु परिवार', 'ಗುಂಪಿನ ಹೆಸರು, ಉದಾ. ಕಸಿನ್ಸ್, ಕೊಡಗು ಕುಟುಂಬ'],
+   ['Pick your own name once to chat with your family.', 'കുടുംബവുമായി ചാറ്റ് ചെയ്യാൻ ഒരിക്കൽ നിങ്ങളുടെ പേര് തിരഞ്ഞെടുക്കൂ.', 'परिवार से चैट करने के लिए एक बार अपना नाम चुनें।', 'ಕುಟುಂಬದೊಂದಿಗೆ ಚಾಟ್ ಮಾಡಲು ಒಮ್ಮೆ ನಿಮ್ಮ ಹೆಸರು ಆಯ್ಕೆಮಾಡಿ.'],
+   ['Allow the microphone to speak your message.', 'സന്ദേശം പറയാൻ മൈക്രോഫോൺ അനുവദിക്കൂ.', 'संदेश बोलने के लिए माइक्रोफ़ोन की अनुमति दें।', 'ಸಂದೇಶ ಹೇಳಲು ಮೈಕ್ರೋಫೋನ್ ಅನುಮತಿಸಿ.'],
+   ['Did not hear anything. Try again.', 'ഒന്നും കേട്ടില്ല. വീണ്ടും ശ്രമിക്കൂ.', 'कुछ सुनाई नहीं दिया। फिर से कोशिश करें।', 'ಏನೂ ಕೇಳಿಸಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.'],
+   ['Speak your message', 'സന്ദേശം പറയൂ', 'अपना संदेश बोलें', 'ನಿಮ್ಮ ಸಂದೇಶ ಹೇಳಿ']
+  ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
+  [['Your open chats', 'തുറന്നിരിക്കുന്ന ചാറ്റുകൾ', 'आपकी खुली चैट', 'ನಿಮ್ಮ ತೆರೆದ ಚಾಟ್‌ಗಳು'],
+   ['Close tab', 'ടാബ് അടയ്ക്കുക', 'टैब बंद करें', 'ಟ್ಯಾಬ್ ಮುಚ್ಚಿ'],
+   ['Type a name to chat…', 'ചാറ്റ് ചെയ്യാൻ പേര് ടൈപ്പ് ചെയ്യൂ…', 'चैट के लिए नाम लिखें…', 'ಚಾಟ್ ಮಾಡಲು ಹೆಸರು ಟೈಪ್ ಮಾಡಿ…'],
+   ['Open another chat', 'മറ്റൊരു ചാറ്റ് തുറക്കുക', 'दूसरी चैट खोलें', 'ಇನ್ನೊಂದು ಚಾಟ್ ತೆರೆಯಿರಿ']
+  ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
   function trText(s) {
     if (!s || !(LANG in LANG_IDX)) return s;
     var key = s.replace(/\s+/g, ' ').trim();
@@ -8529,6 +8695,7 @@ body.ftp-on .st-fab { display: none; }
       '<div class="mf-hd"><b>👨‍👩‍👧 <span>Your family</span></b><span class="mf-sum"><span class="no-tr">' + list.length + '</span> <span>connected</span> · <span class="no-tr">' + needs.length + '</span> <span>need info</span></span></div>' +
       '<div class="mf-prog"><span class="cbar"><i style="width:' + avg + '%"></i></span><span class="small no-tr">' + avg + '%</span></div>' +
       (needs.length ? '<button type="button" class="btn small ok mf-guide" data-mf-guide>🧭 <span>Guide me, one by one</span></button>' : '') +
+      (closeFamily(me).length ? '<button type="button" class="btn small light mf-guide mf-gchat" data-mf-gchat>💬 <span>Group chat with my family</span></button>' : '') +
       '<div class="mf-seg"><button type="button" data-mf-f="all" class="' + (filt === 'all' ? 'on' : '') + '">All</button><button type="button" data-mf-f="miss" class="' + (filt === 'miss' ? 'on' : '') + '">❗ <span>Needs info</span> <span class="no-tr">' + needs.length + '</span></button></div>' +
       '<div class="mf-grid">' + cards.join('') + adds.join('') + '</div>' +
       (hidden > 0 ? '<button type="button" class="link small mf-more" data-mf-more>' + esc(trText('Show more relatives')) + ' (<span class="no-tr">' + hidden + '</span>)</button>' : '') +
@@ -8600,6 +8767,7 @@ body.ftp-on .st-fab { display: none; }
     if (e.target.closest('[data-mf-less]')) { S.mfMore = false; renderFamilyNav(); return true; }
     if (e.target.closest('[data-mf-join]')) { openWelcome(); return true; }
     if (e.target.closest('[data-mf-guide]')) { jnGuide(); return true; }
+    if (e.target.closest('[data-mf-gchat]')) { var mid = meId(); openGroupCreate(closeFamily(mid), defaultGroupName(mid)); return true; }
     if (e.target.closest('[data-st-home]')) { openStoryRecorder(meId()); return true; }
     if (e.target.closest('[data-ftp-other]')) { ftpPickSheet(); return true; }
     var fp = e.target.closest('.ftp-card [data-ftp-pid]'); if (fp) { openFamilyPlayer(fp.getAttribute('data-ftp-pid')); return true; }
@@ -8838,7 +9006,8 @@ body.ftp-on .st-fab { display: none; }
     html += '<div class="quick">' +
       '<button type="button" class="qbtn" data-nav-act="home">🏠 <span>Eldest</span></button>' +
       (me.id && S.byId[me.id] ? '<button type="button" class="qbtn" data-nav="' + esc(me.id) + '">🙋 <span>Me</span></button>' : '<button type="button" class="qbtn" data-nav-act="whoami">🙋 <span>Who am I?</span></button>') +
-      '<button type="button" class="qbtn" data-nav-act="chat">💬 <span>Ask</span></button>' +
+      '<button type="button" class="qbtn qchat" data-nav-act="chats">💬 <span>Chat</span></button>' +
+      '<button type="button" class="qbtn" data-nav-act="chat">🤖 <span>Ask</span></button>' +
       '<button type="button" class="qbtn" data-ev-all>📅 <span>Events</span></button>' +
       '<button type="button" class="qbtn wa" data-nav-act="invite">📲 <span>Invite</span></button>' +
       '<span class="qstat no-tr">👥 ' + S.data.people.length + '</span></div>';
@@ -8954,6 +9123,7 @@ body.ftp-on .st-fab { display: none; }
     var act = a.getAttribute('data-nav-act'), id = S.mainId, p = S.byId[id];
     if (act === 'home') { S.mainId = defaultRoot(); S.navTrail = []; renderFamilyNav(); $('#FamilyNav').scrollTo({ top: 0 }); }
     if (act === 'chat') openChat();
+    if (act === 'chats') openChatHub();
     if (act === 'invite') waShare(inviteText());
     if (act === 'complete') openComplete(id, a.getAttribute('data-k'));
     if (act === 'memories') switchTab('memories');
@@ -9008,7 +9178,7 @@ body.ftp-on .st-fab { display: none; }
     if ($('#memIgBtn')) $('#memIgBtn .igsv').innerHTML = IG_SVG;
     [].forEach.call(document.querySelectorAll('[data-post]'), function (b) { b.onclick = function () { openPost(b.getAttribute('data-post')); }; });
     if ($('#postBtn')) $('#postBtn').onclick = function () { openPostChooser(); };
-    $('#chatFab').onclick = openChat;
+    $('#chatFab').onclick = function () { openChatHub(); };
     $('#bellBtn').onclick = function () { openInbox(S.notifs.unreadMessages ? 'chats' : 'act'); };
     $('#tab-stats').addEventListener('click', dashClick);
     $('#tab-live').addEventListener('click', dashClick);
