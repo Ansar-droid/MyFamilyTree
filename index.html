@@ -1020,6 +1020,28 @@ body.ftp-on .fab { display: none; }
 .st-tg input { width: 22px; height: 22px; flex: 0 0 auto; margin-top: 2px; } .st-tg span { display: flex; flex-direction: column; } .st-tg small { color: var(--muted); }
 .st-mail { display: flex; gap: 6px; } .st-mail input { flex: 1 1 auto; min-width: 0; }
 @media (prefers-reduced-motion: reduce) { .st-card-btn { animation: none; } }
+.st-fab { position: fixed; left: 14px; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px); z-index: 7; display: flex; align-items: center; gap: 6px; height: 52px; padding: 0 16px 0 12px; border: 0; border-radius: 26px; background: #d93636; color: #fff; font: inherit; font-weight: 700; font-size: 15px; box-shadow: 0 6px 16px rgba(217,54,54,.35); cursor: pointer; transition: bottom .3s; }
+.st-fab { font-size: 15px; } body.nudge-on .st-fab { bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 92px); }
+body.ftp-on .st-fab { display: none; }
+@media (max-width: 340px) { .st-fab span { display: none; } .st-fab { width: 52px; padding: 0; justify-content: center; font-size: 22px; } }
+.st-tag { margin: 6px 0; } .st-tlbl { font-weight: 700; margin-bottom: 4px; }
+.st-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+.st-chip { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 64px; border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 6px 2px; font: inherit; font-size: 12px; cursor: pointer; }
+.jn-search.sm input { font-size: 16px; padding: 10px 12px; }
+.ftp-other { margin-top: 6px; align-self: flex-start; border: 0; border-radius: 999px; background: rgba(255,255,255,.18); color: #fff; font: inherit; font-size: 13px; font-weight: 600; padding: 5px 12px; cursor: pointer; }
+.ftp-cta { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+.ftp-cbtn { border: 0; border-radius: 999px; padding: 9px 14px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; background: rgba(255,255,255,.16); color: #fff; }
+.ftp-cbtn.wa { background: #25d366; color: #073b1c; } .ftp-cbtn.ok { background: #ffd54a; color: #3b2a00; }
+.ftp-pbtn { background: #2f6d5a; }
+.ftp-card { flex-wrap: wrap; } .ftp-card .ftp-card-t { flex: 1 1 0; }
+.ftp-strip { flex-basis: 100%; min-width: 0; }
+.ftp-strip-l { font-size: 12.5px; opacity: .9; }
+.ftp-faces { display: flex; gap: 6px; overflow-x: auto; padding: 6px 2px 2px; scrollbar-width: none; }
+.ftp-faces::-webkit-scrollbar { display: none; }
+.ftp-face { flex: 0 0 auto; width: 56px; display: flex; flex-direction: column; align-items: center; gap: 2px; border: 0; background: none; color: #fff; font: inherit; font-size: 11.5px; cursor: pointer; padding: 0; }
+.ftp-face span.no-tr, .ftp-face > span:last-child { max-width: 56px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ftp-face .jn-av { border: 2px solid rgba(255,255,255,.8); }
+.ftp-srch { background: rgba(255,255,255,.2) !important; color: #fff !important; font-size: 18px; }
 </style>
 </head>
 <body>
@@ -1654,7 +1676,7 @@ body.ftp-on .fab { display: none; }
     if (!fromCache && !S.loadedOnce) {
       S.loadedOnce = true;
       if (!S.hashDone) handleHash();
-      if ((hashParams().p || location.hash.match(/^#m=/)) && !member() && hashParams().me !== '1') S.welcomeAfterShare = true; // came from a WhatsApp link: ask who they are once they close it
+      if ((hashParams().p || location.hash.match(/^#m=/)) && !member() && hashParams().me !== '1' && hashParams().play !== '1') S.welcomeAfterShare = true; // came from a WhatsApp link: ask who they are once they close it
       if (!LANG && !hashParams().p && !location.hash.match(/^#m=/)) openLangSheet(true);
       else if (!member() && !hashParams().p && !location.hash.match(/^#m=/) && d.people.length &&
         Date.now() - parseInt(localStorage.getItem(WELCOME_LATER_KEY) || '0', 10) > 864e5) openWelcome();
@@ -1973,6 +1995,7 @@ body.ftp-on .fab { display: none; }
         ? '<button class="btn small" data-act="memory">🕯️ Share a memory</button><button class="btn small light" data-act="tribute">💐 Write kind words</button>'
         : '<button class="btn small" data-act="tribute">💐 Write kind words</button><button class="btn small light" data-act="memory">📖 Share a memory</button>') +
       (stOn() ? '<button class="btn small st-pbtn" data-act="story">🎙️ <span>Tell a story (voice)</span></button>' : '') +
+      '<button class="btn small ftp-pbtn" data-act="play">▶ <span>Play family tree</span></button>' +
       '</div></div>';
     html += '<div class="rel-block"><b>📸 Memories &amp; kind words' + (pMems.length ? ' (' + pMems.length + ')' : '') + '</b>';
     if (!pMems.length) html += '<div class="muted small">Nothing shared yet. Be the first.</div>';
@@ -2012,6 +2035,7 @@ body.ftp-on .fab { display: none; }
       if (act === 'memory') openMemoryForm({ about: id, kind: 'memory' });
       if (act === 'tribute') openMemoryForm({ about: id, kind: 'tribute' });
       if (act === 'story') openStoryRecorder(id);
+      if (act === 'play') { closeSheet(); openFamilyPlayer(id); }
       if (act === 'edit') openForm('edit', { person: p });
       if (act === 'photo') changePhoto(p);
       if (act === 'addsibling') addSibling(p);
@@ -2241,6 +2265,7 @@ body.ftp-on .fab { display: none; }
       if (S.byId[id]) {
         if (S.view !== 'family' || window.innerWidth >= 760) focusTree(id); else { S.mainId = id; renderFamilyNav(); }
         if (hp.me === '1' && !member()) { S.welcomeAfterShare = false; jnFromInvite(id); }
+        else if (hp.play === '1') { S.welcomeAfterShare = false; closeSheet(); openFamilyPlayer(id); }
         else if (hp.ask && missingOf(S.byId[id]).length) openComplete(id); else openPerson(id);
       } else if (S.pendingById && S.pendingById[id]) { closeSheet(); toast('This person is waiting for the admin to approve them.'); }
       else if ($('.sprev')) { closeSheet(); toast('This person is not in the tree (any more).', true); }
@@ -3697,30 +3722,43 @@ body.ftp-on .fab { display: none; }
    * Plain DOM + one SVG, only CSS transforms are animated (fast on phones). */
   var FTP = { open: false, me: '', nodes: {}, links: [], steps: [], i: 0, playing: false, timer: 0, token: 0 };
   var FTP_W = 112, FTP_H = 158;
+  /** Faces under the Play card: tap anyone to play their tree at once; 🔍 to search everyone. */
+  function ftpFaceStrip(me) {
+    var ids = [], seen = {};
+    var add = function (id) { if (id && S.byId[id] && !isPh(S.byId[id]) && !seen[id]) { seen[id] = 1; ids.push(id); } };
+    if (me) { add(me); connectedOf(me).filter(function (x) { return x.tier <= 2; }).forEach(function (x) { add(x.id); }); }
+    jnRoots().forEach(add);
+    ids = ids.slice(0, 14);
+    return '<div class="ftp-strip"><span class="ftp-strip-l">👆 <span>Or tap anyone to play their tree:</span></span><div class="ftp-faces">' +
+      ids.map(function (id) { return '<button type="button" class="ftp-face" data-ftp-pid="' + esc(id) + '">' + jnAv(id, 'sm') + '<span class="no-tr">' + esc(id === me ? trText('Me') : firstName(id)) + '</span></button>'; }).join('') +
+      '<button type="button" class="ftp-face" data-ftp-other><span class="jn-av sm ftp-srch">🔍</span><span>Search</span></button></div></div>';
+  }
   function ftpPlayCardHtml() {
     var me = meId();
     return '<div class="ftp-card"><div class="ftp-card-t"><b>▶ <span>Play your family tree</span></b>' +
-      '<small>' + (me ? '<span>Watch how your family is connected, one by one. Missing people show with a ＋.</span>' : '<span>Find your name first, then watch your family appear, one by one.</span>') + '</small></div>' +
-      '<button type="button" class="ftp-play-btn" data-ftp-play aria-label="Play your family tree">▶</button></div>';
+      '<small>' + (me ? '<span>Watch how your family is connected, one by one. Missing people show with a ＋.</span>' : '<span>Find your name first, then watch your family appear, one by one.</span>') + '</small>' +
+      '</div><button type="button" class="ftp-play-btn" data-ftp-play aria-label="Play your family tree">▶</button>' +
+      ftpFaceStrip(me) + '</div>';
   }
   /** Build the picture: nodes {key, id|null, x, y, label, act} and links, plus the story steps. */
   function ftpBuild(me) {
     var N = {}, L = [], steps = [];
-    var p = S.byId[me];
+    var p = S.byId[me], you = me === meId();
+    var Y = function (a, b) { return you ? a : b; };
     var node = function (key, id, x, y, label, miss) { N[key] = { key: key, id: id || '', x: x, y: y, label: label, miss: miss || null }; return key; };
     var real = function (id) { return id && S.byId[id] && !isPh(S.byId[id]) ? id : ''; };
     var link = function (a, b, kind) { if (N[a] && N[b]) L.push({ a: a, b: b, kind: kind }); };
     var nameList = function (keys) { return keys.map(function (k) { return N[k] && N[k].id ? firstName(N[k].id) : ''; }).filter(String); };
     // you
-    node('me', me, 0, 0, 'You');
-    steps.push({ show: ['me'], say: ['This is you.'], names: [p.name] });
+    node('me', me, 0, 0, you ? 'You' : (p.gender === 'female' ? 'She' : 'He'));
+    steps.push({ show: ['me'], say: [Y('This is you.', 'The family of')], names: [p.name] });
     // parents
     var fa = real(p.father_id), mo = real(p.mother_id), phF = isPh(S.byId[p.father_id]);
     node('fa', fa || (phF ? p.father_id : ''), -0.6, -1, 'Father', fa ? null : { act: phF ? 'phname' : 'father', of: me });
     node('mo', mo, 0.6, -1, 'Mother', mo ? null : { act: 'mother', of: me });
     link('fa', 'mo', 'couple'); link('fa', 'me', 'child'); link('mo', 'me', 'child');
     var ps = []; if (fa) ps.push('fa'); if (mo) ps.push('mo');
-    steps.push({ show: ['fa', 'mo'], say: fa && mo ? ['Your father and mother.'] : fa ? ['Your father.', 'Your mother is missing. Do you know her? Tap the plus.'] : mo ? ['Your mother.', 'Your father is missing. Do you know him? Tap the plus.'] : ['Your father and mother are missing. Do you know them? Tap the plus.'], names: nameList(['fa', 'mo']) });
+    steps.push({ show: ['fa', 'mo'], say: fa && mo ? [Y('Your father and mother.', 'Father and mother.')] : fa ? [Y('Your father.', 'Father.'), Y('Your mother is missing. Do you know her? Tap the plus.', 'The mother is missing. Do you know her? Tap the plus.')] : mo ? [Y('Your mother.', 'Mother.'), Y('Your father is missing. Do you know him? Tap the plus.', 'The father is missing. Do you know him? Tap the plus.')] : [Y('Your father and mother are missing. Do you know them? Tap the plus.', 'Father and mother are missing. Do you know them? Tap the plus.')], names: nameList(['fa', 'mo']) });
     // grandparents (only above parents who are in the tree)
     var gp = [];
     [['fa', fa, -1], ['mo', mo, 1]].forEach(function (x) {
@@ -3732,7 +3770,7 @@ body.ftp-on .fab { display: none; }
       link(k + 'f', k + 'm', 'couple'); link(k + 'f', k, 'child'); link(k + 'm', k, 'child');
       gp.push(k + 'f', k + 'm');
     });
-    if (gp.length) steps.push({ show: gp, say: ['Your grandparents.'], names: nameList(gp) });
+    if (gp.length) steps.push({ show: gp, say: [Y('Your grandparents.', 'Grandparents.')], names: nameList(gp) });
     // uncles and aunts (parents' brothers and sisters), outside the parents
     var ua = [];
     [['fa', fa, -1], ['mo', mo, 1]].forEach(function (x) {
@@ -3745,11 +3783,11 @@ body.ftp-on .fab { display: none; }
         ua.push(key);
       });
     });
-    if (ua.length) steps.push({ show: ua, say: ['Your uncles and aunts.'], names: nameList(ua) });
+    if (ua.length) steps.push({ show: ua, say: [Y('Your uncles and aunts.', 'Uncles and aunts.')], names: nameList(ua) });
     // husband / wife, on the right
     var sps = (S.unionsOf[me] || []).map(function (u) { return u.spouseId; }).filter(real);
     var spk = sps.map(function (s, i) { var k = 'sp_' + s; node(k, s, 1.05 + i * 1.05, 0, relWord(s, 'Husband', 'Wife')); link('me', k, 'couple'); return k; });
-    if (spk.length) steps.push({ show: spk, say: [spk.length > 1 ? 'Your marriages.' : p.gender === 'female' ? 'Your husband.' : 'Your wife.'], names: nameList(spk) });
+    if (spk.length) steps.push({ show: spk, say: [spk.length > 1 ? Y('Your marriages.', 'Marriages.') : p.gender === 'female' ? Y('Your husband.', 'Husband.') : Y('Your wife.', 'Wife.')], names: nameList(spk) });
     // brothers and sisters, on the left
     var sb = siblingsOf(p), sibs = sb.full.concat(sb.half.map(function (h) { return h.id; })).filter(real).slice(0, 10);
     var sk = sibs.map(function (s, i) {
@@ -3759,7 +3797,7 @@ body.ftp-on .fab { display: none; }
       return k;
     });
     node('sb_add', '', -1.05 - sk.length * 1.02, 0, 'Brother / Sister', { act: 'sibling', of: me, add: true });
-    steps.push({ show: sk.concat('sb_add'), say: sk.length ? ['Your brothers and sisters.'] : ['No brothers or sisters yet. Tap the plus to add them.'], names: nameList(sk) });
+    steps.push({ show: sk.concat('sb_add'), say: sk.length ? [Y('Your brothers and sisters.', 'Brothers and sisters.')] : ['No brothers or sisters yet. Tap the plus to add them.'], names: nameList(sk) });
     // children (under you and their other parent), then grandchildren
     var kids = kidsOf(me).slice(0, 12), ck = [];
     var x0 = (spk.length ? 0.5 : 0) - (kids.length) * 1.02 / 2;
@@ -3771,7 +3809,7 @@ body.ftp-on .fab { display: none; }
       ck.push(k);
     });
     node('ch_add', '', x0 + kids.length * 1.02, 1, 'Child', { act: 'child', of: me, add: true });
-    steps.push({ show: ck.concat('ch_add'), say: ck.length ? ['Your children.'] : ['No children yet. Tap the plus to add them.'], names: nameList(ck) });
+    steps.push({ show: ck.concat('ch_add'), say: ck.length ? [Y('Your children.', 'Children.')] : ['No children yet. Tap the plus to add them.'], names: nameList(ck) });
     var gk = [], gi = 0, gcount = 0;
     kids.forEach(function (c) { gcount += kidsOf(c).length; });
     var gx0 = 0.25 - Math.min(gcount, 16) * 1.02 / 2;
@@ -3781,12 +3819,12 @@ body.ftp-on .fab { display: none; }
         var k = 'gc_' + g; node(k, g, gx0 + gi * 1.02, 2, relWord(g, 'Grandson', 'Granddaughter')); link('ch_' + c, k, 'child'); gk.push(k); gi++;
       });
     });
-    if (gk.length) steps.push({ show: gk, say: ['Your grandchildren.'], names: nameList(gk) });
+    if (gk.length) steps.push({ show: gk, say: [Y('Your grandchildren.', 'Grandchildren.')], names: nameList(gk) });
     // the end: everyone, and what is missing
     var all = Object.keys(N), people = all.filter(function (k) { return N[k].id; }).length - 1;
     var holes = all.filter(function (k) { return N[k].miss && !N[k].miss.add; }).length;
-    steps.push({ show: [], all: true, end: true, say: holes ? ['This is your family.', 'Some people are missing. Tap a question mark to add them.'] : ['This is your family.', 'Tap anyone to see more, or add someone with a plus.'], names: [], count: people, holes: holes });
-    return { nodes: N, links: L, steps: steps };
+    steps.push({ show: [], all: true, end: true, say: holes ? [Y('This is your family.', 'This is the family.'), 'Some people are missing. Tap a question mark to add them.'] : [Y('This is your family.', 'This is the family.'), 'Tap anyone to see more, or add someone with a plus.'], names: [], count: people, holes: holes, you: you });
+    return { nodes: N, links: L, steps: steps, you: you };
   }
   function ftpNodeHtml(n) {
     var p = n.id ? S.byId[n.id] : null, ph = p && isPh(p);
@@ -3813,7 +3851,9 @@ body.ftp-on .fab { display: none; }
     var ov = $('#ftp');
     if (!ov) { ov = document.createElement('div'); ov.id = 'ftp'; ov.className = 'ftp'; document.body.appendChild(ov); }
     var keys = Object.keys(FTP.nodes);
-    ov.innerHTML = '<div class="ftp-top"><b class="ftp-title">🌳 <span>Play your family tree</span></b>' + (jnCanSpeak() ? '<button type="button" class="ftp-ic' + (jnVoiceOn() ? ' on' : '') + '" data-ftp-voice aria-label="Listen">🔊</button>' : '') + '<button type="button" class="ftp-ic" data-ftp-close aria-label="Close">✕</button></div>' +
+    var you = me === meId();
+    ov.innerHTML = '<div class="ftp-top"><b class="ftp-title">🌳 ' + (you ? '<span>Play your family tree</span>' : '<span>Family tree of</span> <span class="no-tr">' + esc(firstName(me)) + '</span>') + '</b>' +
+      '<button type="button" class="ftp-ic" data-ftp-share aria-label="Share">📲</button>' + (jnCanSpeak() ? '<button type="button" class="ftp-ic' + (jnVoiceOn() ? ' on' : '') + '" data-ftp-voice aria-label="Listen">🔊</button>' : '') + '<button type="button" class="ftp-ic" data-ftp-close aria-label="Close">✕</button></div>' +
       '<div class="ftp-view"><div class="ftp-stage" id="ftpStage"><svg class="ftp-svg" id="ftpSvg" overflow="visible">' +
         FTP.links.map(function (l, i) { return '<path data-ftp-l="' + i + '" class="ftp-l ' + l.kind + '" d="' + ftpLinkD(l) + '" pathLength="1"/>'; }).join('') + '</svg>' +
         keys.map(function (k) { return ftpNodeHtml(FTP.nodes[k]); }).join('') + '</div></div>' +
@@ -3843,8 +3883,11 @@ body.ftp-on .fab { display: none; }
     FTP.links.forEach(function (l, j) { var el = $('[data-ftp-l="' + j + '"]'); if (el) el.classList.toggle('in', !!(shown[l.a] && shown[l.b])); });
     ftpCamera(st.all ? Object.keys(shown) : st.show.concat(i === 0 ? [] : ['me']));
     var cap = $('#ftpCap');
-    if (cap) cap.innerHTML = (st.end ? '<div class="ftp-end"><b class="no-tr">' + st.count + '</b> <span>people connected to you</span>' + (st.holes ? ' · <b class="no-tr miss">' + st.holes + '</b> <span>missing</span>' : '') + '</div>' : '') +
-      st.say.map(function (s) { return '<div>' + esc(s) + '</div>'; }).join('') + (st.names.length ? '<div class="ftp-names no-tr">' + esc(st.names.join(', ')) + '</div>' : '');
+    if (cap) cap.innerHTML = (st.end ? '<div class="ftp-end"><b class="no-tr">' + st.count + '</b> <span>' + (st.you ? 'people connected to you' : 'people in this family') + '</span>' + (st.holes ? ' · <b class="no-tr miss">' + st.holes + '</b> <span>missing</span>' : '') + '</div>' : '') +
+      st.say.map(function (s) { return '<div>' + esc(s) + '</div>'; }).join('') + (st.names.length ? '<div class="ftp-names no-tr">' + esc(st.names.join(', ')) + '</div>' : '') +
+      (st.end ? '<div class="ftp-cta"><button type="button" class="ftp-cbtn wa" data-ftp-share>📲 <span>Share this</span></button>' +
+        (!member() ? '<button type="button" class="ftp-cbtn ok" data-ftp-join>🙋 <span>Find my name</span></button>' : '') +
+        '<button type="button" class="ftp-cbtn" data-ftp-pick>👤 <span>Play someone else</span></button></div>' : '');
     ftpPaintDots();
     if (st.end) { FTP.playing = false; ftpPP(); }
     var wait = 2600 + st.names.join(' ').length * 40;
@@ -3871,6 +3914,7 @@ body.ftp-on .fab { display: none; }
     if (window.speechSynthesis) try { speechSynthesis.cancel(); } catch (e) { /* none */ }
     var ov = $('#ftp'); if (ov) { show(ov, false); ov.innerHTML = ''; }
     document.body.classList.remove('ftp-on');
+    if (/[#&]play=1/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
   }
   /** After adding someone from the player: draw it again at the end state (no replay). */
   function ftpRefresh() {
@@ -3878,9 +3922,44 @@ body.ftp-on .fab { display: none; }
     var me = FTP.me; openFamilyPlayer(me); FTP.playing = false; FTP.token++; clearTimeout(FTP.timer); ftpPP();
     setTimeout(function () { ftpStep(FTP.steps.length - 1); }, 320);
   }
+  /** Share: a link that opens straight into this animation (#p=ID&play=1), with a message that invites people to add who is missing. */
+  var PLAY_TX = {
+    en: '🌳 Watch the family tree of {p} come alive on {b}: {n} relatives, one by one, with photos.\n▶ Tap to play: {u}\nIs someone missing? Add them in 30 seconds, or just send a voice note. No app, no password.',
+    ml: '🌳 {p}-ന്റെ കുടുംബ വൃക്ഷം {b}-ൽ ജീവൻ വയ്ക്കുന്നത് കാണൂ: {n} ബന്ധുക്കൾ, ഓരോരുത്തരായി, ഫോട്ടോകളോടെ.\n▶ പ്ലേ ചെയ്യാൻ തൊടുക: {u}\nആരെങ്കിലും വിട്ടുപോയോ? 30 സെക്കൻഡിൽ ചേർക്കാം, അല്ലെങ്കിൽ ഒരു വോയ്സ് നോട്ട് അയച്ചാൽ മതി. ആപ്പ് വേണ്ട, പാസ്‌വേഡ് വേണ്ട.',
+    hi: '🌳 {b} पर {p} के पारिवारिक वृक्ष को जीवंत होते देखें: {n} रिश्तेदार, एक-एक करके, फ़ोटो के साथ।\n▶ चलाने के लिए टैप करें: {u}\nकोई छूट गया है? 30 सेकंड में जोड़ें, या बस एक वॉइस नोट भेजें। कोई ऐप नहीं, कोई पासवर्ड नहीं।',
+    kn: '🌳 {b} ನಲ್ಲಿ {p} ಅವರ ಕುಟುಂಬ ವೃಕ್ಷ ಜೀವಂತವಾಗುವುದನ್ನು ನೋಡಿ: {n} ಸಂಬಂಧಿಕರು, ಒಬ್ಬೊಬ್ಬರಾಗಿ, ಫೋಟೋಗಳೊಂದಿಗೆ.\n▶ ಪ್ಲೇ ಮಾಡಲು ಒತ್ತಿ: {u}\nಯಾರಾದರೂ ಬಿಟ್ಟುಹೋಗಿದ್ದಾರೆಯೇ? 30 ಸೆಕೆಂಡಿನಲ್ಲಿ ಸೇರಿಸಿ, ಅಥವಾ ಒಂದು ವಾಯ್ಸ್ ನೋಟ್ ಕಳುಹಿಸಿ. ಆ್ಯಪ್ ಬೇಡ, ಪಾಸ್‌ವರ್ಡ್ ಬೇಡ.'
+  };
+  function ftpShareUrl(id) { return siteUrl(id) + '&play=1'; }
+  function ftpShare(id) {
+    var n = Object.keys(FTP.nodes).filter(function (k) { return FTP.nodes[k].id; }).length - 1;
+    var url = ftpShareUrl(id), text = inviteFill(PLAY_TX[LANG] || PLAY_TX.en, { p: S.byId[id] ? S.byId[id].name : '', b: brandName(S.data.familyName), n: n, u: url });
+    if (navigator.share && /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)) { navigator.share({ text: text }).catch(function () { /* cancelled */ }); return; }
+    waShare(text);
+  }
+  /** Pick anyone to play their family tree: search, or start from the eldest. */
+  function ftpPickSheet() {
+    var me = meId();
+    openSheet('<div class="jn">' + jnHead('▶ <span>Whose family tree?</span>', '<span>Pick anyone. Their family appears one by one.</span>') +
+      '<div class="jn-search"><input id="ftpQ" type="search" autocomplete="off" placeholder="Type a name…"></div><div id="ftpRes"></div>' +
+      (me ? '<div class="jn-lbl">🙋 <span>You and your family</span></div><div class="jn-grid">' + [me].concat(connectedOf(me).filter(function (x) { return x.tier === 1; }).map(function (x) { return x.id; })).slice(0, 9).map(function (id) { return jnCard(id, 'data-ftp-pid'); }).join('') + '</div>' : '') +
+      '<div class="jn-lbl">👴 <span>The eldest</span></div><div class="jn-grid">' + jnRoots().slice(0, 9).map(function (id) { return jnCard(id, 'data-ftp-pid'); }).join('') + '</div></div>');
+    var inp = $('#ftpQ');
+    inp.oninput = debounce(function () { $('#ftpRes').innerHTML = jnFind(inp.value).slice(0, 8).map(function (id) { return jnRow(id, 'data-ftp-pid'); }).join(''); }, 150);
+    jnSpeak(['Whose family tree?', 'Pick anyone. Their family appears one by one.'], true);
+    $('#sheetContent').onclick = function (e) {
+      if (e.target.closest('[data-jn-say]')) { jnSpkClick(); return; }
+      var b = e.target.closest('[data-ftp-pid]'); if (!b) return;
+      var id = b.getAttribute('data-ftp-pid');
+      if (FTP.open) closeFamilyPlayer();
+      closeSheet(); openFamilyPlayer(id);
+    };
+  }
   function ftpClick(e) {
     var t = e.target;
     if (t.closest('[data-ftp-close]')) { closeFamilyPlayer(); return; }
+    if (t.closest('[data-ftp-share]')) { ftpShare(FTP.me); return; }
+    if (t.closest('[data-ftp-join]')) { closeFamilyPlayer(); openWelcome(); return; }
+    if (t.closest('[data-ftp-pick]')) { FTP.playing = false; FTP.token++; clearTimeout(FTP.timer); ftpPP(); ftpPickSheet(); return; }
     if (t.closest('[data-ftp-voice]')) {
       var on = !jnVoiceOn(); localStorage.setItem(JN_VOICE_KEY, on ? '1' : '0'); t.closest('[data-ftp-voice]').classList.toggle('on', on);
       if (!on && window.speechSynthesis) speechSynthesis.cancel(); else if (on && FTP.i >= 0) { var s0 = FTP.steps[FTP.i]; jnSay(s0.say.concat(s0.names.length ? [{ raw: s0.names.join(', ') }] : [])); }
@@ -3921,7 +4000,7 @@ body.ftp-on .fab { display: none; }
     JN_NUDGE.on = true; void bar.offsetWidth; bar.classList.add('in');
     if (jnVoiceOn()) jnSay(['Who are you?', 'Tap to find your name']);
   }
-  setInterval(function () { try { jnNudgeTick(); } catch (e) { /* page still starting */ } }, 1000);
+  setInterval(function () { try { jnNudgeTick(); stFabPaint(); document.body.classList.toggle('nudge-on', !!JN_NUDGE.on); } catch (e) { /* page still starting */ } }, 1000);
 
   /* ------------------------------ 🎙️ Tell a story (voice notes for the admin, Dec 18) ------------------------------
    * For people who cannot type: press the big button and speak about yourself or a relative. The voice note goes to a
@@ -3953,7 +4032,7 @@ body.ftp-on .fab { display: none; }
       a && ST.about === meId() ? '<span>Tell us about your family: your parents, grandparents, brothers and sisters, children, and anyone missing from the tree.</span>' :
       a ? '<span>Tell us about this person: who their parents, husband or wife and children are, where they live.</span>'
         : '<span>Can\'t find someone, or want to tell us about your family? Press the big button and speak, in any language.</span>') +
-      (a ? '<div class="st-about">' + jnAv(ST.about, 'md') + '<b class="no-tr">' + esc(a.name) + '</b></div>' : '') +
+      '<div id="stTag" class="st-tag"></div>' +
       '<div class="jn-lock">👂 <span>Our admin will listen to your story and help add them to the tree.</span></div>' +
       '<div class="st-rec" id="stBox"></div>' +
       (needWho ? '<details class="st-who"' + (sub.name || sub.phone ? '' : ' open') + '><summary class="small">👤 <span>Your name and phone (so the admin can call you back)</span></summary>' +
@@ -3961,10 +4040,29 @@ body.ftp-on .fab { display: none; }
         '<input id="stPhone" type="tel" inputmode="tel" placeholder="Phone number" autocomplete="tel" value="' + esc(sub.phone || '') + '">' +
         '<div class="muted small">🔒 <span>Your number will not be shown or shared with anyone without your permission.</span></div></details>' : '') +
       '</div>');
-    stPaint('idle');
+    stPaint('idle'); stTagPaint();
     jnSpeak(['Tell us a story', a ? 'Tell us about this person: who their parents, husband or wife and children are, where they live.' : 'Press the big red button and speak.', 'Our admin will listen to your story and help add them to the tree.'], true);
     $('#sheetContent').onclick = stClick;
     S.sheetHook = function () { stStopStream(); if (ST.rec && ST.rec.state === 'recording') try { ST.rec.stop(); } catch (e) { /* closed */ } };
+  }
+  /** "Who is this story about?": tap a face (you, your close family) or search; one tap to change. */
+  function stTagPaint(q) {
+    var host = $('#stTag'); if (!host) return;
+    var a = S.byId[ST.about];
+    if (a) {
+      host.innerHTML = '<div class="st-tlbl">🏷️ <span>This story is about</span></div><div class="st-about">' + jnAv(ST.about, 'md') + '<b class="no-tr">' + esc(a.name) + '</b>' +
+        '<button type="button" class="btn small light" data-st-untag>✕ <span>Change</span></button></div>';
+      return;
+    }
+    var me = meId(), sug = [];
+    if (me) sug = [me].concat(connectedOf(me).filter(function (x) { return x.tier === 1; }).map(function (x) { return x.id; })).slice(0, 8);
+    var hits = q ? jnFind(q).slice(0, 6) : [];
+    host.innerHTML = '<div class="st-tlbl">🏷️ <span>Who is this story about?</span> <span class="small muted">(optional)</span></div>' +
+      (sug.length ? '<div class="st-chips">' + sug.map(function (id) { return '<button type="button" class="st-chip" data-st-tag="' + esc(id) + '">' + jnAv(id, 'sm') + '<span class="no-tr">' + esc(id === me ? trText('Me') : firstName(id)) + '</span></button>'; }).join('') + '</div>' : '') +
+      '<div class="jn-search sm"><input id="stTagQ" type="search" autocomplete="off" placeholder="Type a name…" value="' + esc(q || '') + '"></div>' +
+      (hits.length ? hits.map(function (id) { return jnRow(id, 'data-st-tag'); }).join('') : q ? '<p class="small muted">Not in the tree? No problem: just say the name in your story.</p>' : '');
+    var inp = $('#stTagQ');
+    inp.oninput = debounce(function () { var v = inp.value; stTagPaint(v); var i2 = $('#stTagQ'); if (i2) { i2.focus(); i2.setSelectionRange(v.length, v.length); } }, 250);
   }
   function stPaint(state) {
     var box = $('#stBox'); if (!box) return;
@@ -4030,6 +4128,8 @@ body.ftp-on .fab { display: none; }
   function stClick(e) {
     var t = e.target;
     if (t.closest('[data-jn-say]')) { jnSpkClick(); return; }
+    var tg = t.closest('[data-st-tag]'); if (tg) { ST.about = tg.getAttribute('data-st-tag'); stTagPaint(); return; }
+    if (t.closest('[data-st-untag]')) { ST.about = ''; stTagPaint(); return; }
     var b = t.closest('[data-st]'); if (!b) return;
     var k = b.getAttribute('data-st');
     if (k === 'start') stStart();
@@ -4038,6 +4138,17 @@ body.ftp-on .fab { display: none; }
     else if (k === 'send') stSend();
     else if (k === 'more') openStoryRecorder(ST.about);
     else if (k === 'close') closeSheet();
+  }
+  /** Always-visible 🎙️ button (bottom left), on every tab. */
+  function stFabPaint() {
+    var b = $('#stFab');
+    if (!b) {
+      b = document.createElement('button'); b.id = 'stFab'; b.type = 'button'; b.className = 'st-fab';
+      b.innerHTML = '🎙️ <span>Tell a story</span>'; b.setAttribute('aria-label', 'Tell a story');
+      b.onclick = function () { openStoryRecorder(''); };
+      document.body.appendChild(b);
+    }
+    show(b, !!(S.data && stOn()));
   }
   /* ---- admin: voice story settings (Admin › Tools) ---- */
   function renderStorySettings() {
@@ -7184,6 +7295,25 @@ body.ftp-on .fab { display: none; }
    ['Tell a story (voice)', 'ഒരു കഥ പറയുക (ശബ്ദം)', 'कहानी सुनाएँ (आवाज़)', 'ಕಥೆ ಹೇಳಿ (ಧ್ವನಿ)'],
    ['Voice stories', 'ശബ്ദ കഥകൾ', 'आवाज़ वाली कहानियाँ', 'ಧ್ವನಿ ಕಥೆಗಳು']
   ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
+  [['Who is this story about?', 'ഈ കഥ ആരെക്കുറിച്ചാണ്?', 'यह कहानी किसके बारे में है?', 'ಈ ಕಥೆ ಯಾರ ಬಗ್ಗೆ?'], ['This story is about', 'ഈ കഥ ഇവരെക്കുറിച്ച്', 'यह कहानी इनके बारे में है', 'ಈ ಕಥೆ ಇವರ ಬಗ್ಗೆ'],
+   ['Change', 'മാറ്റുക', 'बदलें', 'ಬದಲಿಸಿ'], ['Me', 'ഞാൻ', 'मैं', 'ನಾನು'], ['Type a name…', 'ഒരു പേര് ടൈപ്പ് ചെയ്യുക…', 'नाम लिखें…', 'ಹೆಸರು ಟೈಪ್ ಮಾಡಿ…'],
+   ['Not in the tree? No problem: just say the name in your story.', 'വൃക്ഷത്തിൽ ഇല്ലേ? സാരമില്ല: കഥയിൽ പേര് പറഞ്ഞാൽ മതി.', 'वृक्ष में नहीं हैं? कोई बात नहीं: कहानी में नाम बोल दीजिए।', 'ವೃಕ್ಷದಲ್ಲಿ ಇಲ್ಲವೇ? ಪರವಾಗಿಲ್ಲ: ಕಥೆಯಲ್ಲಿ ಹೆಸರು ಹೇಳಿ.'],
+   ['Someone else', 'മറ്റൊരാൾ', 'कोई और', 'ಬೇರೆಯವರು'], ['Share this', 'ഇത് ഷെയർ ചെയ്യുക', 'इसे शेयर करें', 'ಇದನ್ನು ಹಂಚಿ'], ['Play someone else', 'മറ്റൊരാളുടേത് പ്ലേ ചെയ്യുക', 'किसी और का चलाएँ', 'ಬೇರೆಯವರದು ಪ್ಲೇ ಮಾಡಿ'],
+   ['Play family tree', 'കുടുംബ വൃക്ഷം പ്ലേ ചെയ്യുക', 'पारिवारिक वृक्ष चलाएँ', 'ಕುಟುಂಬ ವೃಕ್ಷ ಪ್ಲೇ ಮಾಡಿ'], ['Family tree of', 'കുടുംബ വൃക്ഷം:', 'पारिवारिक वृक्ष:', 'ಕುಟುಂಬ ವೃಕ್ಷ:'],
+   ['Whose family tree?', 'ആരുടെ കുടുംബ വൃക്ഷം?', 'किसका पारिवारिक वृक्ष?', 'ಯಾರ ಕುಟುಂಬ ವೃಕ್ಷ?'], ['Pick anyone. Their family appears one by one.', 'ആരെയും തിരഞ്ഞെടുക്കുക. അവരുടെ കുടുംബം ഓരോന്നായി വരും.', 'किसी को भी चुनें। उनका परिवार एक-एक करके दिखेगा।', 'ಯಾರನ್ನಾದರೂ ಆರಿಸಿ. ಅವರ ಕುಟುಂಬ ಒಂದೊಂದಾಗಿ ಬರುತ್ತದೆ.'],
+   ['You and your family', 'നിങ്ങളും കുടുംബവും', 'आप और आपका परिवार', 'ನೀವು ಮತ್ತು ನಿಮ್ಮ ಕುಟುಂಬ'], ['The eldest', 'മുതിർന്നവർ', 'सबसे बुज़ुर्ग', 'ಹಿರಿಯರು'],
+   ['The family of', 'ഇവരുടെ കുടുംബം:', 'इनका परिवार:', 'ಇವರ ಕುಟುಂಬ:'], ['He', 'അദ്ദേഹം', 'वे', 'ಅವರು'], ['She', 'അവർ', 'वे', 'ಅವರು'],
+   ['Father and mother.', 'പിതാവും മാതാവും.', 'पिता और माँ।', 'ತಂದೆ ಮತ್ತು ತಾಯಿ.'], ['Father.', 'പിതാവ്.', 'पिता।', 'ತಂದೆ.'], ['Mother.', 'മാതാവ്.', 'माँ।', 'ತಾಯಿ.'],
+   ['The mother is missing. Do you know her? Tap the plus.', 'മാതാവിനെ ചേർത്തിട്ടില്ല. അറിയാമോ? പ്ലസിൽ തൊടുക.', 'माँ नहीं जुड़ी हैं। क्या आप उन्हें जानते हैं? प्लस दबाएँ।', 'ತಾಯಿಯನ್ನು ಸೇರಿಸಿಲ್ಲ. ಗೊತ್ತಿದೆಯೇ? ಪ್ಲಸ್ ಒತ್ತಿ.'],
+   ['The father is missing. Do you know him? Tap the plus.', 'പിതാവിനെ ചേർത്തിട്ടില്ല. അറിയാമോ? പ്ലസിൽ തൊടുക.', 'पिता नहीं जुड़े हैं। क्या आप उन्हें जानते हैं? प्लस दबाएँ।', 'ತಂದೆಯನ್ನು ಸೇರಿಸಿಲ್ಲ. ಗೊತ್ತಿದೆಯೇ? ಪ್ಲಸ್ ಒತ್ತಿ.'],
+   ['Father and mother are missing. Do you know them? Tap the plus.', 'മാതാപിതാക്കളെ ചേർത്തിട്ടില്ല. അറിയാമോ? പ്ലസിൽ തൊടുക.', 'माता-पिता नहीं जुड़े हैं। क्या आप उन्हें जानते हैं? प्लस दबाएँ।', 'ತಂದೆ-ತಾಯಿಯನ್ನು ಸೇರಿಸಿಲ್ಲ. ಗೊತ್ತಿದೆಯೇ? ಪ್ಲಸ್ ಒತ್ತಿ.'],
+   ['Grandparents.', 'മുത്തച്ഛനും മുത്തശ്ശിയും.', 'दादा-दादी और नाना-नानी।', 'ಅಜ್ಜ-ಅಜ್ಜಿ.'], ['Uncles and aunts.', 'അമ്മാവന്മാരും അമ്മായിമാരും.', 'चाचा, मामा, बुआ और मौसी।', 'ಚಿಕ್ಕಪ್ಪ, ಮಾವ ಮತ್ತು ಅತ್ತೆಯರು.'],
+   ['Marriages.', 'വിവാഹങ്ങൾ.', 'शादियाँ।', 'ವಿವಾಹಗಳು.'], ['Husband.', 'ഭർത്താവ്.', 'पति।', 'ಗಂಡ.'], ['Wife.', 'ഭാര്യ.', 'पत्नी।', 'ಹೆಂಡತಿ.'],
+   ['Brothers and sisters.', 'സഹോദരങ്ങൾ.', 'भाई-बहन।', 'ಸಹೋದರ-ಸಹೋದರಿಯರು.'], ['Children.', 'മക്കൾ.', 'बच्चे।', 'ಮಕ್ಕಳು.'], ['Grandchildren.', 'പേരക്കുട്ടികൾ.', 'पोते-पोतियाँ।', 'ಮೊಮ್ಮಕ್ಕಳು.'],
+   ['This is the family.', 'ഇതാണ് ഈ കുടുംബം.', 'यह है यह परिवार।', 'ಇದು ಈ ಕುಟುಂಬ.'], ['people in this family', 'പേർ ഈ കുടുംബത്തിൽ', 'लोग इस परिवार में', 'ಜನರು ಈ ಕುಟುಂಬದಲ್ಲಿ']
+  ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
+  [['Or tap anyone to play their tree:', 'അല്ലെങ്കിൽ ആരെയെങ്കിലും തൊട്ട് അവരുടെ വൃക്ഷം പ്ലേ ചെയ്യുക:', 'या किसी पर भी टैप करके उनका वृक्ष चलाएँ:', 'ಅಥವಾ ಯಾರನ್ನಾದರೂ ಒತ್ತಿ ಅವರ ವೃಕ್ಷ ಪ್ಲೇ ಮಾಡಿ:'], ['Search', 'തിരയുക', 'खोजें', 'ಹುಡುಕಿ']
+  ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
   function trText(s) {
     if (!s || !(LANG in LANG_IDX)) return s;
     var key = s.replace(/\s+/g, ' ').trim();
@@ -8422,7 +8552,7 @@ body.ftp-on .fab { display: none; }
       '<div class="qa-q small"><span>Add a relative of</span> <b class="no-tr">' + esc(firstName(id)) + '</b></div>' +
       '<div class="qa-grid">' + btn('sibling', '🧑', 'Brother / Sister') + btn('child', '👶', 'Child') + btn('spouse', '💍', p.gender === 'female' ? 'Husband' : 'Wife') +
         (dead ? '' : btn('photo', '📷', /^https:\/\//i.test(p.photo_url || '') ? 'Change photo' : 'Add photo')) +
-        (!dead && id !== meId() && !hasJoined(id) ? btn('invite', '📲', 'Invite on WhatsApp') : '') + (stOn() ? btn('story', '🎙️', 'Tell a story') : '') + '</div>' +
+        (!dead && id !== meId() && !hasJoined(id) ? btn('invite', '📲', 'Invite on WhatsApp') : '') + (stOn() ? btn('story', '🎙️', 'Tell a story') : '') + btn('play', '▶', 'Play family tree') + '</div>' +
       '<div class="actions" style="margin-top:12px"><button type="button" class="btn light" data-mfa="open">👤 <span>Full profile</span></button><button type="button" class="btn light" data-mfa="nav">🌳 <span>Their family</span></button></div>');
     $('#sheetContent').onclick = function (e) {
       var a = e.target.closest('[data-mfa]'); if (!a) return;
@@ -8441,6 +8571,7 @@ body.ftp-on .fab { display: none; }
     else if (act === 'photo') changePhoto(p);
     else if (act === 'invite') waShare(personInviteText(p.id));
     else if (act === 'story') openStoryRecorder(p.id);
+    else if (act === 'play') { closeSheet(); openFamilyPlayer(p.id); }
     else if (act === 'open') openPerson(p.id);
     else if (act === 'nav') { if (FTP.open) closeFamilyPlayer(); closeSheet(); if (S.tab !== 'tree') switchTab('tree'); if (S.view !== 'family') setView('family'); S.mainId = p.id; renderFamilyNav(); $('#FamilyNav').scrollTo({ top: 0, behavior: 'smooth' }); }
   }
@@ -8470,6 +8601,8 @@ body.ftp-on .fab { display: none; }
     if (e.target.closest('[data-mf-join]')) { openWelcome(); return true; }
     if (e.target.closest('[data-mf-guide]')) { jnGuide(); return true; }
     if (e.target.closest('[data-st-home]')) { openStoryRecorder(meId()); return true; }
+    if (e.target.closest('[data-ftp-other]')) { ftpPickSheet(); return true; }
+    var fp = e.target.closest('.ftp-card [data-ftp-pid]'); if (fp) { openFamilyPlayer(fp.getAttribute('data-ftp-pid')); return true; }
     if (e.target.closest('[data-ftp-play]')) { if (meId()) openFamilyPlayer(); else openWelcome(); return true; }
     return false;
   }
