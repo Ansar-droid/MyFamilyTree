@@ -640,6 +640,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
 .wa-hd .bot-av { width: 40px; height: 40px; flex-basis: 40px; background: #dfe5e7; color: #54656f; }
 .wa-ht { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
 .wa-ht b { font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .wa-ht small { font-size: 13px; opacity: .9; }
+.wa-snd { border: 0; background: none; color: #fff; font-size: 20px; width: 40px; height: 44px; cursor: pointer; }
 .wa-share { border: 0; border-radius: 999px; background: rgba(255,255,255,.2); color: #fff; font: inherit; font-weight: 700; padding: 0 12px; min-height: 40px; cursor: pointer; white-space: nowrap; }
 .bot-av { width: 34px; height: 34px; flex: 0 0 34px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; font-weight: 800; }
 .bot-av img { width: 100%; height: 100%; object-fit: cover; }
@@ -671,6 +672,10 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
 .wa-inp input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 17px; padding: 10px 0; }
 .wa-send { width: 48px; height: 48px; flex: 0 0 48px; border-radius: 50%; border: 0; background: #00a884; color: #fff; font-size: 20px; cursor: pointer; }
 .wa-send.on { background: #e53935; animation: popin .6s infinite alternate; }
+.ct.ct-bot { background: #dcfce7; color: #166534; border-color: #86efac; }
+.btn.ql-on { background: #f0fdf4; color: #166534; border-color: #bbf7d0; }
+.bot-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 10px 12px; margin: 0 0 10px; border: 1.5px solid #25d366; border-radius: 14px; background: #f0fdf4; font: inherit; color: inherit; cursor: pointer; min-height: 60px; }
+.bot-row .bot-av { width: 44px; height: 44px; flex-basis: 44px; background: #dfe5e7; color: #54656f; } .bot-row .nb { flex: 1; min-width: 0; display: flex; flex-direction: column; } .bot-row small { color: #54656f; } .bot-row-go { font-size: 22px; }
 .chatpop.wa-pop { border-color: #25d366; } .chatpop.wa-pop .cpb .btn.ok { background: #00a884; border-color: #00a884; }
 .fc { background: #fff; border: 1.5px solid #ffd54a; border-radius: 16px; padding: 12px 14px; margin: 12px 0; box-shadow: 0 2px 10px rgba(0,0,0,.05); }
 .fc-hd { display: flex; align-items: center; gap: 10px; }
@@ -2162,6 +2167,7 @@ body.ftp-on .chatfab { display: none; }
     $('.sheet-body').scrollTop = 0;
   }
   function closeSheet() {
+    if (typeof aiStop === 'function' && $('.wa-chat, #mcLog')) aiStop();
     runSheetHook(); show('#sheet', false); $('#sheet').classList.remove('wa-mode'); $('#sheetContent').innerHTML = ''; mfReplayIfMissed(); if (FTP.open) setTimeout(ftpRefresh, 80); // added someone from ▶ Play: draw them in if (/^#[pm]=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
     if (S.welcomeAfterShare && LANG && !member() && S.data && Date.now() - parseInt(localStorage.getItem(WELCOME_LATER_KEY) || '0', 10) > 864e5) {
       S.welcomeAfterShare = false;
@@ -2227,7 +2233,7 @@ body.ftp-on .chatfab { display: none; }
     if (sib.full.length) html += '<div class="small">' + sib.full.map(function (s) { return personLink(s, lifeText(S.byId[s])); }).join(', ') + '</div>';
     if (sib.half.length) html += '<div class="small" style="margin-top:4px"><span class="muted">Half: </span>' + sib.half.map(function (h) { return personLink(h.id, 'via ' + S.byId[h.via].name); }).join(', ') + '</div>';
     if (!sib.full.length && !sib.half.length) html += '<div class="muted small">No brothers or sisters recorded.</div>';
-    html += '<div style="margin-top:6px"><button class="btn small light" data-act="addsibling">＋ Add brother / sister</button></div></div>';
+    html += '<div style="margin-top:6px"><button class="btn small light' + (qaLocked('sibling', p.id) ? ' ql-on' : '') + '" data-act="addsibling">' + (qaLocked('sibling', p.id) ? '<span>' + qlLabel('sibling') + '</span> 🔒' : '＋ Add brother / sister') + '</button></div></div>';
 
     var pMems = (S.memOf[id] || []).map(function (mid) { return S.memById[mid]; }).filter(Boolean);
     var pWords = pMems.filter(function (m) { return !(m.thumb_url || m.photo_url); });
@@ -2259,8 +2265,8 @@ body.ftp-on .chatfab { display: none; }
     html += '<div class="actions pacts">' +
       '<button class="btn" data-act="center">Show in tree</button>' +
       '<button class="btn light" data-act="edit">✎ Suggest a correction</button>' +
-      '<button class="btn light" data-act="addspouse">＋ Add marriage</button>' +
-      '<button class="btn light" data-act="addchild">＋ Add child</button>' +
+      '<button class="btn light' + (qaLocked('spouse', p.id) ? ' ql-on' : '') + '" data-act="addspouse">' + (qaLocked('spouse', p.id) ? '<span>' + qlLabel('spouse') + '</span> 🔒' : '＋ Add marriage') + '</button>' +
+      '<button class="btn light' + (qaLocked('child', p.id) ? ' ql-on' : '') + '" data-act="addchild">' + (qaLocked('child', p.id) ? '<span>' + qlLabel('child') + '</span> 🔒' : '＋ Add child') + '</button>' +
       '<button class="btn light" data-act="share">Share</button>' +
       '<button class="btn ghost" data-act="remove">Ask to remove</button>' +
       '</div>';
@@ -2306,7 +2312,9 @@ body.ftp-on .chatfab { display: none; }
   }
 
   /** "+ Add marriage": link someone already in the tree, or add a new person as the spouse. */
-  function openMarriageForm(p) {
+  function openMarriageForm(p, unlocked) {
+    if (!unlocked && qaLocked('spouse', p.id)) { qaLockedSheet('spouse', p.id, function () { openMarriageForm(p, true); }); return; }
+    if (!unlocked) { var mqx = qaExisting('spouse', { prefill: { spouse_id: p.id } }, { spouse_id: p.id }); if (mqx && mqx.list.length) { qaPreCheck('spouse', mqx, { onYes: function () { openMarriageForm(p, true); } }); return; } }
     var spouseGender = p.gender === 'male' ? 'female' : p.gender === 'female' ? 'male' : '';
     var sub = savedSubmitter();
     openSheet('<h2 style="margin:0 36px 4px 0">Add a marriage for ' + esc(p.name) + '</h2>' +
@@ -2896,6 +2904,51 @@ body.ftp-on .chatfab { display: none; }
       .concat(waiting.map(function (x) { return { id: x.id, p: x, wait: true }; }));
     return { base: base, list: list };
   }
+  /* ---- 🔒 "Only one marriage" / "all children added" / "all brothers & sisters added" (Ansar, Dec 19) ----
+   * When the family says a list is complete, adding to it is switched off (the button shows ✓ … 🔒).
+   * Anyone can still unlock it with "Someone is missing" (it goes to the admin like any change).
+   * Brothers & sisters count as complete when a parent's children list is complete too. */
+  var QL_FIELD = { spouse: 'spouses_done', child: 'kids_done', sibling: 'siblings_done' };
+  var QL_LOCAL = 'ft_qlock_v1';
+  function qlFlag(id, kind) {
+    var p = S.byId[id]; if (!p) return false;
+    var loc = lsJson(QL_LOCAL, {})[id + '|' + kind];
+    if (loc && Date.now() - loc.at < 30 * 864e5) return loc.on; // this phone's answer, until the admin approves it
+    return p[QL_FIELD[kind]] === 'YES';
+  }
+  function qaLocked(kind, id) {
+    var p = S.byId[id]; if (!p || !QL_FIELD[kind]) return false;
+    if (qlFlag(id, kind)) return true;
+    if (kind === 'sibling') {
+      if ([p.father_id, p.mother_id].some(function (x) { return S.byId[x] && qlFlag(x, 'child'); })) return true;
+      return siblingsOf(p).full.some(function (x) { return S.byId[x] && qlFlag(x, 'sibling'); });
+    }
+    return false;
+  }
+  function qaSetDone(kind, id, on, who) {
+    var p = S.byId[id]; if (!p || !QL_FIELD[kind]) return;
+    var o = lsJson(QL_LOCAL, {}); o[id + '|' + kind] = { on: !!on, at: Date.now() }; lsSet(QL_LOCAL, o);
+    if (kind === 'sibling' && !on) [p.father_id, p.mother_id].forEach(function (x) { if (S.byId[x] && qlFlag(x, 'child')) qaSetDone('child', x, false, who); });
+    var w = who || qaWho(), ch = {}; ch[QL_FIELD[kind]] = on ? 'YES' : '';
+    if (deAdmin() || (w && w.phone)) deEdit(id, ch, w);
+    if (deAdmin()) p[QL_FIELD[kind]] = on ? 'YES' : '';
+  }
+  function qlLabel(kind) { return kind === 'spouse' ? '✓ Only one marriage' : kind === 'child' ? '✓ All children added' : '✓ All brothers & sisters added'; }
+  /** Adding is switched off: show who is there, and "Someone is missing" to unlock. */
+  function qaLockedSheet(kind, id, go) {
+    var p = S.byId[id], qx = qaExisting(kind, kind === 'sibling' ? { sibOf: id } : kind === 'spouse' ? { prefill: { spouse_id: id } } : { prefill: { father_id: p && p.gender !== 'female' ? id : '', mother_id: p && p.gender === 'female' ? id : '' } }, {}) || { list: [] };
+    var head = kind === 'spouse' ? 'Only one marriage' : kind === 'child' ? 'All children are added' : 'All brothers and sisters are added';
+    openSheet('<div id="qlBox"><h2 style="margin:0 36px 4px 0">🔒 <span>' + head + '</span></h2>' +
+      '<p class="muted small"><b class="no-tr">' + esc(p ? p.name : '') + '</b> · <span>The family said this list is complete, so adding is turned off.</span></p>' +
+      (qx.list.length ? '<div class="qx-list">' + qx.list.map(function (r) { return '<button type="button" class="qx-item" data-qx-p="' + esc(r.id) + '"><span class="qx-av">' + avatarInner(r.p) + '</span><span class="qx-nm"><b class="no-tr">' + esc(r.p.name) + '</b></span></button>'; }).join('') + '</div>' : '') +
+      '<button type="button" class="btn ok qa-main" data-ql-ok>✓ <span>OK</span></button>' +
+      '<button type="button" class="btn light qa-main" data-ql-open>✎ <span>Someone is missing: unlock and add</span></button></div>');
+    $('#qlBox').addEventListener('click', function (e) {
+      if (e.target.closest('[data-ql-ok]')) { closeSheet(); return; }
+      if (e.target.closest('[data-ql-open]')) { qaSetDone(kind, id, false); toast(trText('Unlocked. You can add now.')); go(); return; }
+      var it = e.target.closest('[data-qx-p]'); if (it && S.byId[it.getAttribute('data-qx-p')]) openPerson(it.getAttribute('data-qx-p'));
+    });
+  }
   function qaPreCheck(kind, qx, opts) {
     var bp = S.byId[qx.base], n = qx.list.length;
     var head = kind === 'spouse' ? 'Husband / wife already in the family tree' : kind === 'child' ? 'Children already in the family tree' : 'Brothers and sisters already in the family tree';
@@ -2907,14 +2960,14 @@ body.ftp-on .chatfab { display: none; }
     openSheet('<div id="qxBox"><h2 style="margin:0 36px 4px 0">👀 <span>' + head + '</span></h2>' +
       '<p class="muted small"><b class="no-tr">' + esc(bp ? bp.name : '') + '</b> · <span class="no-tr">' + n + '</span> <span>' + (n === 1 ? 'person' : 'people') + '</span></p>' +
       '<div class="qx-list">' + qx.list.map(row).join('') + '</div>' +
-      '<div class="qx-q">🤔 <b>Is someone still missing?</b></div>' +
-      '<button type="button" class="btn ok qa-main" data-qx-yes>✓ <span>Yes, someone is missing. Add</span></button>' +
-      '<button type="button" class="btn light qa-main" data-qx-no>✗ <span>No, everyone is here</span></button>' +
+      '<div class="qx-q">🤔 <b>' + (kind === 'spouse' ? 'Is there another marriage?' : 'Is someone still missing?') + '</b></div>' +
+      '<button type="button" class="btn ok qa-main" data-qx-yes>✓ <span>' + (kind === 'spouse' ? 'Yes, add another marriage' : 'Yes, someone is missing. Add') + '</span></button>' +
+      '<button type="button" class="btn light qa-main" data-qx-no>🔒 <span>' + (kind === 'spouse' ? 'No, only one marriage' : 'No, everyone is here') + '</span></button>' +
       '<p class="small muted qx-tip">👆 <span>Tap a name to see or fix their details.</span></p></div>');
     if (typeof jnVoiceOn === 'function' && jnVoiceOn()) jnSay([head, { raw: qx.list.map(function (r) { return r.p.name; }).join(', ') }, 'Is someone still missing?']);
     $('#qxBox').addEventListener('click', function (e) {
       if (e.target.closest('[data-qx-yes]')) { if (opts.onYes) { opts.onYes(); return; } var o = {}; Object.keys(opts).forEach(function (k) { o[k] = opts[k]; }); o.checked = true; openQuickAdd(o); return; }
-      if (e.target.closest('[data-qx-no]')) { closeSheet(); toast(trText('Thank you! Nothing was added.')); return; }
+      if (e.target.closest('[data-qx-no]')) { qaSetDone(kind, qx.base, true); closeSheet(); toast(trText('Thank you! Saved as complete. Adding is now turned off.')); return; }
       var it = e.target.closest('[data-qx-p]'); if (!it) return;
       var id = it.getAttribute('data-qx-p');
       if (S.byId[id]) openPerson(id); else toast(trText('This person is waiting for the admin to approve them.'));
@@ -2933,7 +2986,7 @@ body.ftp-on .chatfab { display: none; }
     var childIds = ((pre.child_ids && pre.child_ids.length) ? pre.child_ids : (pre.child_id ? [pre.child_id] : [])).filter(function (c) { return S.byId[c]; });
     var kind = opts.rel || (childIds.length ? 'parent' : pre.spouse_id ? 'spouse' : (pre.father_id || pre.mother_id) ? 'child' : 'none');
     // Ansar (Dec 18): before adding a husband/wife, child or brother/sister, show who is already there and ask "still missing?"
-    if (!opts.checked && !opts.self) { var qx = qaExisting(kind, opts, pre); if (qx && qx.list.length) { qaPreCheck(kind, qx, opts); return; } }
+    if (!opts.checked && !opts.self) { var qx = qaExisting(kind, opts, pre); if (qx && qx.base && qaLocked(kind, qx.base)) { qaLockedSheet(kind, qx.base, function () { var o2 = {}; Object.keys(opts).forEach(function (k) { o2[k] = opts[k]; }); o2.checked = true; openQuickAdd(o2); }); return; } if (qx && qx.list.length) { qaPreCheck(kind, qx, opts); return; } }
     var st = { gender: pre.gender || '', father: pre.father_id || '', mother: pre.mother_id || '', otherPicked: false };
     // child of someone with marriages: ask which marriage (the other parent), one tap
     var anchorId = kind === 'child' ? (opts.of || (S.byId[pre.father_id] ? pre.father_id : pre.mother_id)) : '';
@@ -4436,6 +4489,37 @@ body.ftp-on .chatfab { display: none; }
     if (n.miss) { var of = S.byId[n.miss.of]; if (of) { if (n.miss.add) FTP.resumeAt = null; mfAct(n.miss.act, of); } }
   }
 
+  /* ================= 🔊 Natural voice through Gemini (Ansar, Dec 19: "sound and tone is not realistic in Malayalam") =================
+   * Phones often have no Malayalam / Kannada voice, or a robotic one. Apps Script asks Gemini TTS for a short clip
+   * (warm human voice, Kerala accent for Malayalam). No clip in 9 s, or no key -> the phone's own voice, if it has that language. */
+  var AIV = { audio: null, n: 0, fail: 0 };
+  function aiVoiceOn() { return !!(S.data && S.data.aiVoice) && AIV.fail < 3; }
+  function aiB64(b64) { var bin = atob(b64), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
+  function aiPcmWav(pcm, rate) { // raw 16-bit mono PCM -> WAV
+    var h = new DataView(new ArrayBuffer(44)), w = function (o, t) { for (var i = 0; i < t.length; i++) h.setUint8(o + i, t.charCodeAt(i)); };
+    w(0, 'RIFF'); h.setUint32(4, 36 + pcm.length, true); w(8, 'WAVE'); w(12, 'fmt '); h.setUint32(16, 16, true); h.setUint16(20, 1, true); h.setUint16(22, 1, true);
+    h.setUint32(24, rate, true); h.setUint32(28, rate * 2, true); h.setUint16(32, 2, true); h.setUint16(34, 16, true); w(36, 'data'); h.setUint32(40, pcm.length, true);
+    return new Blob([h.buffer, pcm], { type: 'audio/wav' });
+  }
+  function aiStop() { AIV.n++; if (AIV.audio) { try { AIV.audio.pause(); } catch (e) { /* gone */ } AIV.audio = null; } try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* no voice */ } }
+  /** Speak with the Gemini voice. Resolves when it starts playing; rejects if it cannot (the caller then uses the phone voice). */
+  function aiSpeak(text, o) {
+    o = o || {}; aiStop(); var n = AIV.n;
+    return Promise.race([api('ttsSay', { text: text, style: o.style || LANG || 'en', gender: o.gender || '', elder: !!o.elder }), new Promise(function (r, j) { setTimeout(function () { j(new Error('slow')); }, 9000); })])
+      .then(function (r) {
+        if (!r || !r.ok || !r.audio) { AIV.fail++; throw new Error('no voice'); }
+        AIV.fail = 0;
+        if (n !== AIV.n) return true; // something newer is being said
+        var m = String(r.mime || ''), rate = +((m.match(/rate=(\d+)/) || [])[1] || 24000);
+        var src = /wav/i.test(m) ? 'data:audio/wav;base64,' + r.audio : URL.createObjectURL(aiPcmWav(aiB64(r.audio), rate));
+        var a = new Audio(src); AIV.audio = a; if (o.rate) a.playbackRate = o.rate;
+        return a.play().then(function () { return true; });
+      }, function (e) { if (e.message === 'slow') AIV.fail++; throw e; });
+  }
+  /** Does this phone have its own voice for the language? (Without one, the phone reads Malayalam wrongly, so stay silent.) */
+  function phoneHasVoice(lc) {
+    try { var vs = speechSynthesis.getVoices() || [], pre = String(lc || 'en').slice(0, 2).toLowerCase(); return vs.some(function (v) { return String(v.lang || '').toLowerCase().indexOf(pre) === 0; }); } catch (e) { return false; }
+  }
   /* ================= 👋 Helper chat (Ansar, Dec 19): "Ansar wants to chat with you" =================
    * Opens as a chat with the family admin's photo. Greets, asks how they are and where they are now, finds their name
    * (first name only or a spelling mistake is fine: phonetic search), confirms with photos of the father / mother / sister,
@@ -4455,8 +4539,11 @@ body.ftp-on .chatfab { display: none; }
   var BOT_STYLE_KEY = 'ft_bot_style_v1';
   var BOT_STYLES = [['en', 'English'], ['ml', 'മലയാളം'], ['manglish', 'Manglish'], ['hi', 'हिंदी'], ['hinglish', 'Hinglish'], ['kn', 'ಕನ್ನಡ']];
   var BOT_MIX = {"Already in the family tree.": ["Ithu already family tree-il undu.", "Yeh pehle se family tree mein hai."], "Already in the family tree: {k}.": ["Family tree-il already undu: {k}.", "Family tree mein pehle se hain: {k}."], "Are you a man or a woman?": ["Aanano pennano?", "Aap male ho ya female?"], "Are you married?": ["Kalyanam kazhinjo?", "Aapki shaadi ho gayi hai?"], "Do you have brothers or sisters?": ["Brothers or sisters undo?", "Aapke bhai ya behen hain?"], "Do you have children?": ["Makkal undo?", "Aapke bachche hain?"], "Happy to hear that! 😊": ["Kettittu santhosham! 😊", "Sunke achha laga! 😊"], "Hi {n}! 👋 Can you help me complete your family? It takes 1 minute.": ["Hi {n}! 👋 Ningalude family complete aakkan onnu help cheyyamo? 1 minute mathi.", "Hi {n}! 👋 Apni family complete karne mein help karoge? Bas 1 minute lagega."], "Hi {n}! 👋 So good to see you here.": ["Hi {n}! 👋 Ivide kandathil orupaad santhosham.", "Hi {n}! 👋 Aapko yahan dekh ke bahut achha laga."], "Hi! 👋 I am {h}.": ["Hi! 👋 Njan {h} aanu.", "Hi! 👋 Main {h} hoon."], "Hmm 🤔 Then maybe this is another person with the same name.": ["Hmm 🤔 Appo ithu same peru ulla vere aal aayirikkum.", "Hmm 🤔 Toh shayad yeh same naam ka koi aur hai."], "How are you?": ["Sukhamano?", "Kaise ho aap?"], "I am sorry to hear that. I hope your day gets better. 💛": ["Kettittu vishamam aayi. Innathe divasam nannavatte. 💛", "Sunke bura laga. Umeed hai aapka din achha ho jaaye. 💛"], "I could not find you in the family tree yet. No problem, let us add you! 🙂": ["Ningale ithuvare family tree-il kandilla. Saramilla, namukku add cheyyam! 🙂", "Aap abhi family tree mein nahi mile. Koi baat nahi, add kar dete hain! 🙂"], "I found these people. Which one is you?": ["Ivare kandu. Ithil aaranu ningal?", "Yeh log mile. Inmein aap kaun ho?"], "I found this person. Is this you?": ["Ee aale kandu. Ithu ningal aano?", "Yeh mile. Kya yeh aap ho?"], "I see your children: {k}. Is any child missing?": ["Ningalude makkal: {k}. Aarenkilum vittu poyo?", "Aapke bachche: {k}. Koi chhoot gaya hai?"], "Invite your brothers and sisters too, so the whole family is here.": ["Brothers-ineyum sisters-ineyum invite cheyyu, full family ivide varatte.", "Apne bhai-behen ko bhi invite karo, poori family yahan ho."], "Is your father one of them?": ["Ningalude uppa ivaril aarenkilum aano?", "Kya aapke papa inmein se hain?"], "Is your mother one of them?": ["Ningalude umma ivaril aarenkilum aano?", "Kya aapki mummy inmein se hain?"], "Is {n} your {r}?": ["{n} ningalude {r} aano?", "Kya {n} aapke {r} hain?"], "Last thing: your phone number, please. 🔒 We will not share your number with anyone. Only the family admin can see it.": ["Last aayi: ningalude phone number tharamo? 🔒 Number aarumaayum share cheyyilla. Family admin-nu maathrame kaanan pattu.", "Last cheez: aapka phone number? 🔒 Aapka number kisi se share nahi karenge. Sirf family admin dekh sakte hain."], "Let me check it is really you. 🙂": ["Ithu sherikkum ningal thanne aano ennu nokkatte. 🙂", "Ek baar check kar loon ki yeh sach mein aap ho. 🙂"], "Meanwhile, watch your family come alive ▶": ["Athuvare, ningalude family jeevan vekkunnathu kaanu ▶", "Tab tak, apni family ko zinda hote dekho ▶"], "No problem. 👍": ["Saramilla. 👍", "Koi baat nahi. 👍"], "Not married": ["Kalyanam kazhinjilla", "Shaadi nahi hui"], "Now watch your family come alive ▶": ["Ini ningalude family jeevan vekkunnathu kaanu ▶", "Ab apni family ko zinda hote dekho ▶"], "Sorry, it was not sent: {e}": ["Sorry, ayachilla: {e}", "Sorry, bheja nahi gaya: {e}"], "Thank you for inviting the family! 💛": ["Family-ye invite cheythathinu thanks! 💛", "Family ko invite karne ke liye thanks! 💛"], "Thank you! ✓": ["Thanks! ✓", "Thanks! ✓"], "Thank you, {n}! 🙏 I have sent your details to the admin. You will appear in the family tree after approval.": ["Thanks, {n}! 🙏 Details admin-nu ayachu. Approve aayal family tree-il kaanam.", "Thanks, {n}! 🙏 Aapki details admin ko bhej di. Approve hone ke baad aap family tree mein dikhoge."], "That is wonderful, {n}! 🙏 Thank you for helping our family tree.": ["Adipoli, {n}! 🙏 Nammude family tree-ye help cheythathinu thanks.", "Bahut badhiya, {n}! 🙏 Hamare family tree mein help ke liye thanks."], "That's all": ["Ithre ullu", "Bas itna hi"], "This name is already linked to another phone. If it is you, we will link this phone too.": ["Ee peru vere oru phone-umaayi link aanu. Ithu ningal aanenkil ee phone-um link cheyyam.", "Yeh naam pehle se ek aur phone se linked hai. Agar yeh aap ho, toh yeh phone bhi link kar denge."], "Welcome to the family, {n}! 🎉 This phone is now linked to your name.": ["Family-ilekku swagatham, {n}! 🎉 Ee phone ippo ningalude perumaayi link aayi.", "Family mein swagat hai, {n}! 🎉 Yeh phone ab aapke naam se link ho gaya."], "Welcome to {b}: our family tree with photos. You can see the whole family, find how you are related, and add who is missing. Free, no app, no password. 🌳": ["{b}-ilekku swagatham: photos ulla nammude family tree. Full family kaanam, bandham ariyam, vittu poyavare add cheyyam. Free aanu, app venda, password venda. 🌳", "{b} mein swagat hai: photos ke saath hamara family tree. Poori family dekho, rishta jaano, jo chhoot gaye unhe add karo. Free, koi app nahi, koi password nahi. 🌳"], "What is your father's name?": ["Uppayude peru enthaanu?", "Aapke papa ka naam kya hai?"], "What is your full name?": ["Ningalude full name enthaanu?", "Aapka poora naam kya hai?"], "What is your mother's name?": ["Ummayude peru enthaanu?", "Aapki mummy ka naam kya hai?"], "What is your name? Just your first name is fine.": ["Ningalude peru enthaanu? First name mathi.", "Aapka naam kya hai? Sirf pehla naam bhi chalega."], "Where are you now? Which town or city?": ["Ippo evideya? Ethu sthalathu?", "Abhi kahan ho? Kaun sa shehar?"], "Which year were you born? A guess like \"about 1980\" is fine.": ["Ethu varsham aanu janichathu? \"Around 1980\" ennu paranjaalum mathi.", "Aap kis saal paida hue? \"Around 1980\" jaisa andaaza bhi chalega."], "Who is your mother?": ["Ningalude umma aaranu?", "Aapki mummy kaun hain?"], "Would you like to add your photo, so the family can see you? 📷": ["Family-kku kaanan oru photo add cheyyano? 📷", "Family aapko dekh sake, isliye ek photo add karoge? 📷"], "Write here…": ["Ivide ezhuthu…", "Yahan likho…"], "Your phone number is never shared with anyone.": ["Ningalude phone number aarumaayum share cheyyilla.", "Aapka phone number kabhi kisi se share nahi hota."], "Your phone number, please, so the admin knows who sent it. 🔒 We will not share your number with anyone.": ["Aaranu ayachathu ennu admin-nu ariyaan phone number tharamo? 🔒 Number aarumaayum share cheyyilla.", "Apna phone number do, taaki admin ko pata ho kisne bheja. 🔒 Aapka number kisi se share nahi karenge."], "Your phone number, please. 🔒 We will not share your number with anyone. Only the family admin can see it.": ["Phone number tharamo? 🔒 Number aarumaayum share cheyyilla. Family admin-nu maathrame kaanan pattu.", "Apna phone number do. 🔒 Aapka number kisi se share nahi karenge. Sirf family admin dekh sakte hain."], "Please write a full phone number (10 digits, with country code if outside India).": ["Full phone number ezhuthu (10 digit, India-kku purathaanenkil country code koode).", "Poora phone number likho (10 digit, India ke bahar ho toh country code ke saath)."], "Please write the town or city name.": ["Sthalathinte peru ezhuthu.", "Shehar ka naam likho."], "This is your own name. Please write your father's name.": ["Ithu ningalude swantham peru aanu. Uppayude peru ezhuthu.", "Yeh aapka apna naam hai. Papa ka naam likho."], "online": ["online", "online"], "typing…": ["typing…", "typing…"], "▶ Play my family": ["▶ Ente family play cheyyu", "▶ Meri family chalao"], "✎ Type my name again": ["✎ Peru veendum type cheyyam", "✎ Naam phir se likhta hoon"], "✓ Done": ["✓ Kazhinju", "✓ Ho gaya"], "✓ It is me. The relative is wrong.": ["✓ Ithu njan thanne. Relative aanu thettu.", "✓ Yeh main hi hoon. Rishtedaar galat hai."], "✓ Lovely! Sent to the admin. 💍": ["✓ Adipoli! Admin-nu ayachu. 💍", "✓ Waah! Admin ko bhej diya. 💍"], "✓ Thank you! Sent to the admin.": ["✓ Thanks! Admin-nu ayachu.", "✓ Thanks! Admin ko bhej diya."], "✓ Yes": ["✓ Athe", "✓ Haan"], "✓ {n} added. Anyone else?": ["✓ {n} add aayi. Vere aarenkilum?", "✓ {n} add ho gaya. Aur koi?"], "✗ No": ["✗ Alla", "✗ Nahi"], "✗ No, he is not in the tree": ["✗ Illa, pulli tree-il illa", "✗ Nahi, woh tree mein nahi hain"], "✗ No, she is not in the tree": ["✗ Illa, avar tree-il illa", "✗ Nahi, woh tree mein nahi hain"], "✗ None of these": ["✗ Ivar aarumalla", "✗ Inmein se koi nahi"], "👦 Brother": ["👦 Brother", "👦 Bhai"], "👦 Son": ["👦 Mon", "👦 Beta"], "👧 Daughter": ["👧 Mol", "👧 Beti"], "👧 Sister": ["👧 Sister", "👧 Behen"], "👨 Man": ["👨 Aan", "👨 Male"], "👩 Woman": ["👩 Penn", "👩 Female"], "💍 Yes": ["💍 Athe", "💍 Haan"], "📲 Invite my family": ["📲 Family-ye invite cheyyu", "📲 Family ko invite karo"], "📷 Add my photo": ["📷 Ente photo add cheyyu", "📷 Meri photo add karo"], "🔄 Choose again": ["🔄 Veendum choose cheyyam", "🔄 Phir se chuno"], "🔄 Try again": ["🔄 Veendum try cheyyu", "🔄 Phir try karo"], "😊 Good": ["😊 Sukham", "😊 Badhiya"], "😔 Not so good": ["😔 Athra sukham alla", "😔 Utna achha nahi"], "🙂 OK": ["🙂 Kuzhappamilla", "🙂 Theek hoon"], "🤷 I don't know": ["🤷 Ariyilla", "🤷 Pata nahi"], "🤷 Not sure": ["🤷 Urappilla", "🤷 Pakka nahi"], "Brother or sister?": ["Brother aano sister aano?", "Bhai ya behen?"], "Son or daughter?": ["Mon aano mol aano?", "Beta ya beti?"], "What is your brother's or sister's name? 🙂": ["Brother-nteyo sister-nteyo peru entha? 🙂", "Bhai ya behen ka naam kya hai? 🙂"], "What is your child's name? 🙂": ["Kuttiyude peru entha? 🙂", "Bachche ka naam kya hai? 🙂"], "What is your husband's name?": ["Bharthavinte peru entha?", "Aapke pati ka naam kya hai?"], "What is your wife's name?": ["Bharyayude peru entha?", "Aapki wife ka naam kya hai?"], "Your father's name is not in the family tree yet. What is his name?": ["Uppayude peru ithuvare family tree-il illa. Peru enthaanu?", "Aapke papa ka naam abhi family tree mein nahi hai. Unka naam kya hai?"], "Your mother's name is not in the family tree yet. What is her name?": ["Ummayude peru ithuvare family tree-il illa. Peru enthaanu?", "Aapki mummy ka naam abhi family tree mein nahi hai. Unka naam kya hai?"], "Someone else": ["Vere aal", "Koi aur"], "Later": ["Pinne", "Baad mein"], "Skip all": ["Ellam skip", "Sab skip"], "Sending…": ["Ayakkunnu…", "Bhej rahe hain…"], "Town / city": ["Sthalam", "Shehar"], "Phone number": ["Phone number", "Phone number"], "Your name": ["Ningalude peru", "Aapka naam"], "Full name": ["Full name", "Poora naam"], "Father's name": ["Uppayude peru", "Papa ka naam"], "Mother's name": ["Ummayude peru", "Mummy ka naam"], "Name": ["Peru", "Naam"], "e.g. 1985": ["eg. 1985", "jaise 1985"], "Today": ["Innu", "Aaj"], "Invite": ["Invite", "Invite"]};
-  var BOT_REL = {"manglish": {"father": "uppa", "mother": "umma", "husband": "bharthavu", "wife": "bharya", "brother": "brother", "sister": "sister", "son": "mon", "daughter": "mol", "child": "kutti", "husband or wife": "bharthavu/bharya", "brother or sister": "brother/sister"}, "hinglish": {"father": "papa", "mother": "mummy", "husband": "pati", "wife": "wife", "brother": "bhai", "sister": "behen", "son": "beta", "daughter": "beti", "child": "bachcha", "husband or wife": "pati/patni", "brother or sister": "bhai/behen"}};
+  var BOT_REL = {"ml": {"father": "ഉപ്പ", "mother": "ഉമ്മ", "husband": "ഭർത്താവ്", "wife": "ഭാര്യ", "brother": "സഹോദരൻ", "sister": "സഹോദരി", "son": "മോൻ", "daughter": "മോള്", "child": "കുട്ടി", "husband or wife": "ഭർത്താവ്/ഭാര്യ", "brother or sister": "സഹോദരൻ/സഹോദരി"}, "manglish": {"father": "uppa", "mother": "umma", "husband": "bharthavu", "wife": "bharya", "brother": "brother", "sister": "sister", "son": "mon", "daughter": "mol", "child": "kutti", "husband or wife": "bharthavu/bharya", "brother or sister": "brother/sister"}, "hinglish": {"father": "papa", "mother": "mummy", "husband": "pati", "wife": "wife", "brother": "bhai", "sister": "behen", "son": "beta", "daughter": "beti", "child": "bachcha", "husband or wife": "pati/patni", "brother or sister": "bhai/behen"}};
   var BOT_ACK = {"en": ["Got it 👍", "Okay 👍", "Nice 😊", "Thank you 🙏"], "manglish": ["Seri 👍", "Okay 👍", "Nannayi 😊", "Thanks 🙏"], "ml": ["ശരി 👍", "മനസ്സിലായി 👍", "നന്നായി 😊", "നന്ദി 🙏"], "hi": ["ठीक है 👍", "समझ गया 👍", "बढ़िया 😊", "शुक्रिया 🙏"], "hinglish": ["Theek hai 👍", "Samajh gaya 👍", "Badhiya 😊", "Shukriya 🙏"], "kn": ["ಸರಿ 👍", "ಅರ್ಥವಾಯಿತು 👍", "ಚೆನ್ನಾಗಿದೆ 😊", "ಧನ್ಯವಾದ 🙏"]};
+  (function (m) { for (var k in m) BOT_MIX[k] = m[k]; })({"Family helper": ["Family helper", "Family helper"], "By the way, what do you do these days? Work, studies, business, home?": ["Pinne, ippo enthu cheyyunnu? Job, padippu, business, veettil?", "Waise, aajkal kya karte ho? Job, padhai, business, ghar?"], "🎓 Studying": ["🎓 Padikkunnu", "🎓 Padhai"], "💼 Working": ["💼 Job", "💼 Job"], "🏪 Business": ["🏪 Business", "🏪 Business"], "🏠 Homemaker": ["🏠 Veettil", "🏠 Ghar par"], "🌴 Retired": ["🌴 Retired", "🌴 Retired"], "Nice! What are you studying, and where?": ["Nannayi! Enthaanu padikkunnathu, evide?", "Badhiya! Kya padh rahe ho, aur kahan?"], "What work do you do, and where?": ["Enthu jolia, evide?", "Kya kaam karte ho, aur kahan?"], "Tap one of the buttons below 🙂": ["Thazhe ulla oru button tap cheyyu 🙂", "Neeche ek button dabao 🙂"], "Chat with Bot": ["Bot-umaayi chat", "Bot se chat"], "{h}'s family helper": ["{h}-nte family helper", "{h} ka family helper"]});
+  (function (m) { for (var k in m) BOT_MIX[k] = m[k]; })({"⚠️ {n} is already in the family tree. Is it the same person?": ["⚠️ {n} already family tree-il undu. Ithu same aal aano?", "⚠️ {n} pehle se family tree mein hain. Kya yeh wahi hain?"], "⚠️ I found people with this name already in the family tree. Is it one of them?": ["⚠️ Ee perulla aalukal already family tree-il undu. Ivaril oraal aano?", "⚠️ Is naam ke log pehle se family tree mein hain. Inmein se koi hai?"], "⚠️ Wait, someone with this name is already in the family tree. Is this you?": ["⚠️ Oru nimisham, ee perulla oraal already family tree-il undu. Ithu ningal aano?", "⚠️ Ruko, is naam ka koi pehle se family tree mein hai. Kya yeh aap ho?"], "✗ No, a different person": ["✗ Alla, vere aal aanu", "✗ Nahi, koi aur hai"], "✓ Linked to the person already in the tree. Sent to the admin.": ["✓ Tree-il ulla aalumaayi link cheythu. Admin-nu ayachu.", "✓ Pehle se maujood insaan se jod diya. Admin ko bhej diya."], "{n} is recorded with other parents, so I did not change anything. The admin will check it.": ["{n} vere parents-nte koode aanu record cheythirikkunnathu, athukondu onnum maattiyilla. Admin check cheyyum.", "{n} doosre parents ke saath record hain, isliye kuch nahi badla. Admin check karenge."], "{n} is already linked ✓": ["{n} already link aanu ✓", "{n} pehle se jude hue hain ✓"]});
+  (function (m) { for (var k in m) BOT_MIX[k] = m[k]; })({"✓ Only one marriage": ["✓ Oru kalyanam maathram", "✓ Sirf ek shaadi"], "✓ All children added": ["✓ Ella makkaleyum cherthu", "✓ Sab bachche jud gaye"], "✓ All brothers & sisters added": ["✓ Ella brothers-um sisters-um cherthu", "✓ Sab bhai-behen jud gaye"], "Is {k} your only marriage? 💍": ["{k} maathram aano kalyanam? Vere illallo? 💍", "Kya {k} hi aapki ek shaadi hai? 💍"], "Your children in the tree: {k}. Is that everyone?": ["Tree-il ulla makkal: {k}. Ithre ullo?", "Tree mein aapke bachche: {k}. Bas itne hi?"], "Your brothers and sisters in the tree: {k}. Is that everyone?": ["Tree-il ulla brothers/sisters: {k}. Ithre ullo?", "Tree mein aapke bhai-behen: {k}. Bas itne hi?"], "✓ Yes, only one": ["✓ Athe, onnu maathram", "✓ Haan, bas ek"], "➕ There is another marriage": ["➕ Vere kalyanam und", "➕ Ek aur shaadi hai"], "✓ Yes, that's everyone": ["✓ Athe, ithre ullu", "✓ Haan, bas itne hi"], "➕ Someone is missing": ["➕ Oraal vittupoyi", "➕ Koi chhoot gaya hai"]});
   function botStyle() { return BOT.style || localStorage.getItem(BOT_STYLE_KEY) || ''; }
   function btRaw(t) {
     var st = botStyle() || (LANG in LANG_IDX ? LANG : 'en'), key = String(t || '').replace(/\s+/g, ' ').trim();
@@ -4477,8 +4564,13 @@ body.ftp-on .chatfab { display: none; }
     if (!S.byId[p.father_id] && !dkHas(me, 'father')) m.push('father');
     if (!S.byId[p.mother_id] && !dkHas(me, 'mother')) m.push('mother');
     if (!p.birth_date && !dkHas(me, 'birth')) m.push('birth');
-    if (!(S.unionsOf[me] || []).length && !dkHas(me, 'spouse')) m.push('spouse');
-    var sb = siblingsOf(p); if (!sb.full.length && !sb.half.length && !dkHas(me, 'sibling')) m.push('sibling');
+    var nSp = (S.unionsOf[me] || []).length;
+    if (!nSp && !dkHas(me, 'spouse') && !qaLocked('spouse', me)) m.push('spouse');
+    if (nSp && !qaLocked('spouse', me) && !dkHas(me, 'single')) m.push('single');
+    if (kidsOf(me).length && !qaLocked('child', me) && !dkHas(me, 'kidsall')) m.push('kidsall');
+    var sb = siblingsOf(p), nSb = sb.full.length + sb.half.length;
+    if (!nSb && !dkHas(me, 'sibling') && !qaLocked('sibling', me)) m.push('sibling');
+    if (nSb && !qaLocked('sibling', me) && !dkHas(me, 'sibsall')) m.push('sibsall');
     if (!/^https:\/\//i.test(p.photo_url || '') && !dkHas(me, 'photo')) m.push('photo');
     return m;
   }
@@ -4512,6 +4604,7 @@ body.ftp-on .chatfab { display: none; }
     };
     return true;
   }
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-bot-open]')) { e.preventDefault(); openBot(); } });
   function botAvHtml() { var hp = S.byId[botHost()]; return '<span class="bot-av">' + (hp ? avatarInner(hp) : '🌳') + '</span>'; }
   function botNow() { var d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
   /** WhatsApp-style chat window (Ansar, Dec 19): green header, beige wallpaper, white / green bubbles with time and ✓✓, round send / mic button. */
@@ -4519,7 +4612,8 @@ body.ftp-on .chatfab { display: none; }
     if (restart) { BOT.log = []; BOT.ask = null; BOT.d = {}; }
     var hp = S.byId[botHost()], mic = jnCanListen();
     openSheet('<div class="wa-chat"><header class="wa-hd"><button type="button" class="wa-back" data-close aria-label="Back">←</button>' + botAvHtml() +
-      '<div class="wa-ht"><b class="no-tr">' + esc(hp ? hp.name : botHostName()) + '</b><small id="botSt" class="no-tr">' + esc(bt('online')) + '</small></div>' +
+      '<div class="wa-ht"><b class="no-tr">' + esc(hp ? hp.name : botHostName()) + '</b><small id="botSt" class="no-tr">' + esc(bt('Family helper')) + '</small></div>' +
+      '<button type="button" class="wa-snd" data-bot-snd aria-label="Voice">' + (jnVoiceOn() ? '🔊' : '🔇') + '</button>' +
       '<button type="button" class="wa-share" data-bot-share aria-label="Invite">📲 <span>Invite</span></button></header>' +
       '<div class="wa-body" id="botBody"><div class="wa-day no-tr"><span>' + esc(bt('Today')) + '</span></div><div class="wa-enc no-tr">🔒 ' + esc(bt('Your phone number is never shared with anyone.')) + '</div>' +
       '<div id="botLog" class="bot-log no-tr"></div><div id="botAct" class="bot-act no-tr"></div></div>' +
@@ -4554,21 +4648,79 @@ body.ftp-on .chatfab { display: none; }
   }
   function botPush(m) { m.tm = m.tm || botNow(); BOT.log.push(m); if (BOT.log.length > 120) BOT.log = BOT.log.slice(-120); if ($('#botLog')) botPaintMsg(m); }
   /** Bot turn: say the lines one by one (with "typing…"), then show the answer buttons / box. */
+  /* ---- Gemini (Ansar, Dec 19: "looks like a bot chat, connect to Gemini, more conversational, collect information in between") ----
+   * The chat still decides WHAT to ask (so names, links and phone stay correct); Gemini decides HOW to say it,
+   * understands full sentences ("my father is hamza", "I'm in Dubai, working in a bank"), answers side questions,
+   * and picks up facts about the person (job, city…) for the admin to approve. No reply in 6 s -> the built-in words. */
+  function botAi() { return !!(S.data && S.data.helperAi) && (BOT.aiFail || 0) < 3; }
+  function botHist() {
+    return BOT.log.filter(function (m) { return m.text; }).slice(-8).map(function (m) { return { me: !!m.me, text: String(m.text).replace(/\+?\d[\d\s-]{6,}\d/g, '[number]') }; });
+  }
+  function botKnown() {
+    var me = meId(), p = S.byId[me], k = [];
+    if (p) {
+      k.push('Name: ' + p.name + (p.gender ? ' (' + p.gender + ')' : '') + (yearOf(p.birth_date) ? ', born ' + yearOf(p.birth_date) : ''));
+      if (S.byId[p.father_id]) k.push('Father: ' + S.byId[p.father_id].name); if (S.byId[p.mother_id]) k.push('Mother: ' + S.byId[p.mother_id].name);
+      var sp = (S.unionsOf[me] || []).map(function (u) { return S.byId[u.spouseId] ? S.byId[u.spouseId].name : ''; }).filter(String); if (sp.length) k.push('Married to: ' + sp.join(', '));
+      var kd = kidsOf(me).map(function (x) { return S.byId[x] ? S.byId[x].name : ''; }).filter(String); if (kd.length) k.push('Children: ' + kd.join(', '));
+    } else if (BOT.d.name) k.push('They said their name is ' + BOT.d.name + ' (not linked yet)');
+    if (BOT.d.city) k.push('Lives in: ' + BOT.d.city);
+    if (BOT.d.mood) k.push('Mood today: ' + BOT.d.mood);
+    return k.join('. ');
+  }
+  function botAiCall(args) {
+    var m = member(), lang = botStyle() || (LANG in LANG_IDX ? LANG : 'en');
+    var body = Object.assign({ style: lang, host: botHostName(), history: botHist(), known: botKnown(), me: m && m.id, secret: m && m.secret }, args);
+    return Promise.race([api('helperChat', body), new Promise(function (res, rej) { setTimeout(function () { rej(new Error('slow')); }, args.mode === 'say' ? 4500 : 6500); })])
+      .then(function (r) { if (!r || !r.ai) { BOT.aiFail = (BOT.aiFail || 0) + 1; throw new Error('no ai'); } BOT.aiFail = 0; return r; })
+      .catch(function (e) { if (e.message === 'slow') BOT.aiFail = (BOT.aiFail || 0) + 1; throw e; });
+  }
+  function botVoice(t) {
+    if (!t || !jnVoiceOn()) return;
+    var st = botStyle() || (LANG in LANG_IDX ? LANG : 'en'), host = S.byId[botHost()];
+    var phone = function () { var lc = { manglish: 'en', hinglish: 'en' }[st] || st; if (botSpeakOk() && jnCanSpeak() && phoneHasVoice(lc)) jnSay([{ raw: t }]); };
+    if (aiVoiceOn()) aiSpeak(t, { style: st, gender: host ? host.gender : 'male' }).catch(phone); else phone();
+  }
+  function botTyping(on) {
+    var st = $('#botSt'); if (st) st.textContent = bt(on ? 'typing…' : 'Family helper');
+    var ty = $('#botTyping'); if (ty) ty.remove();
+    if (on && $('#botLog')) { $('#botLog').insertAdjacentHTML('beforeend', '<div class="wa-in typing" id="botTyping"><i></i><i></i><i></i></div>'); botScroll(); }
+  }
   function botAsk(a) {
+    if (botAi() && !a.noAi && (a.say || []).some(function (x) { return typeof x === 'string' && x; })) {
+      BOT.ask = null; BOT.busy = true;
+      var act0 = $('#botAct'); if (act0) act0.innerHTML = ''; var f0 = $('#botForm'); if (f0) f0.classList.add('hidden');
+      botTyping(true);
+      var said = a.say.filter(function (x) { return typeof x === 'string' && x; }), cardIds = a.say.filter(function (x) { return x && x.card; }).map(function (x) { return x.card; }).concat(a.cards || []);
+      var user = BOT.d.lastUser || ''; BOT.d.lastUser = '';
+      botAiCall({ mode: 'say', lines: said, user: user, choices: (a.chips || []).map(function (c) { return { v: c.v, t: bt(c.t) }; }),
+        cards: cardIds.map(function (id) { var q = S.byId[id]; return q ? q.name + ' (' + whoDesc(q) + ')' : ''; }).filter(String) })
+        .then(function (r) {
+          var bub = String(r.reply || '').split(/\n+/).map(function (x) { return x.trim(); }).filter(String).slice(0, 3);
+          if (!bub.length) throw new Error('empty');
+          var cs = a.say.filter(function (x) { return x && x.card; }), out = bub.length > 1 && cs.length ? bub.slice(0, -1).concat(cs, bub.slice(-1)) : cs.length ? cs.concat(bub) : bub;
+          botAskRun(Object.assign({}, a, { say: out, orig: said, speak: r.speak || '' }), true);
+        })
+        .catch(function () { botAskRun(a, true); });
+      return;
+    }
+    botAskRun(a);
+  }
+  function botAskRun(a, quick) {
     BOT.ask = null; BOT.busy = true;
     var act = $('#botAct'); if (act) act.innerHTML = ''; var f = $('#botForm'); if (f) f.classList.add('hidden');
     var lines = (a.say || []).filter(Boolean), i = 0, spoken = [];
     var next = function () {
       if (!$('#botLog')) { BOT.busy = false; BOT.ask = a; return; }
       var ty = $('#botTyping'); if (ty) ty.remove();
-      if (i >= lines.length) { var st0 = $('#botSt'); if (st0) st0.textContent = bt('online'); BOT.busy = false; BOT.ask = a; botPaintAsk(); if (spoken.length && jnVoiceOn() && jnCanSpeak() && botSpeakOk()) jnSay(spoken.map(function (t) { return { raw: t }; })); return; }
+      if (i >= lines.length) { var st0 = $('#botSt'); if (st0) st0.textContent = bt('Family helper'); BOT.busy = false; BOT.ask = a; botPaintAsk(); if (spoken.length) botVoice(a.speak || spoken.join(' ')); return; }
       var ln = lines[i++];
       if (typeof ln === 'object') botPush({ card: ln.card }); else { botPush({ text: ln }); spoken.push(ln); }
       if (i < lines.length) { $('#botLog').insertAdjacentHTML('beforeend', '<div class="wa-in typing" id="botTyping"><i></i><i></i><i></i></div>'); botScroll(); }
       setTimeout(next, Math.min(850, 260 + String(lines[i] || '').length * 6));
     };
-    var st = $('#botSt'); if (st) st.textContent = bt('typing…');
-    $('#botLog') && $('#botLog').insertAdjacentHTML('beforeend', '<div class="wa-in typing" id="botTyping"><i></i><i></i><i></i></div>'); botScroll();
+    if (quick) { next(); return; } // the AI wait already showed "typing…"
+    botTyping(true);
     setTimeout(next, 280);
   }
   function botPaintAsk() {
@@ -4590,16 +4742,59 @@ body.ftp-on .chatfab { display: none; }
   function botErr(t) { var e = $('#botErr'); if (e) e.textContent = bt(t); }
   function botAnswer(ans) {
     var a = BOT.ask; if (!a || BOT.busy) return;
+    var tx = ans.text || '';
+    var sentence = tx && !ans.v && botAi() && !(a.input && a.input.type === 'tel') &&
+      (/\?/.test(tx) || tx.trim().split(/\s+/).length > (a.input && a.input.type === 'name' ? 3 : 2) || !a.input || (a.check && a.check(ans)));
+    if (sentence) { botUnderstand(a, ans); return; }
+    if (tx) BOT.d.lastUser = tx; else if (ans.label) BOT.d.lastUser = ans.label;
     if (a.check) { var e = a.check(ans); if (e) { botErr(e); return; } }
     BOT.ask = null; var act = $('#botAct'); if (act) act.innerHTML = ''; var f = $('#botForm'); if (f) f.classList.add('hidden');
     if (ans.label) botPush({ me: true, text: ans.label });
     a.on(ans);
   }
+  /** What did they mean? Gemini says: an answer (with the clean value), "I don't know", "later", or a side question (answered, then back to ours). */
+  function botUnderstand(a, ans) {
+    BOT.ask = null; BOT.busy = true;
+    var act = $('#botAct'); if (act) act.innerHTML = ''; var f = $('#botForm'); if (f) f.classList.add('hidden');
+    botPush({ me: true, text: ans.text }); botTyping(true);
+    var said = a.orig || (a.say || []).filter(function (x) { return typeof x === 'string' && x; });
+    var back = function () { BOT.busy = false; BOT.ask = a; botTyping(false); botPaintAsk(); };
+    var pick = function (re) { return (a.chips || []).filter(function (c) { return re.test(c.v); })[0]; };
+    botAiCall({ mode: 'understand', goal: a.input ? a.input.type || 'text' : 'choice', lines: said, user: ans.text,
+      choices: (a.chips || []).map(function (c) { return { v: c.v, t: bt(c.t) }; }), cards: (a.cards || []).map(function (id) { return S.byId[id] ? S.byId[id].name : ''; }) })
+      .then(function (r) {
+        botTyping(false); BOT.busy = false;
+        if (r.saved && r.about) Object.keys(r.about).forEach(function (k) { BOT.d['about_' + k] = r.about[k]; });
+        if (r.about && r.about.city && !BOT.d.city) BOT.d.city = r.about.city;
+        var go = function (x) { BOT.ask = a; var e = a.check && a.check(x); if (e) { botPush({ text: r.reply && r.intent === 'question' ? r.reply : bt(e) }); BOT.ask = a; botPaintAsk(); return; } BOT.ask = null; BOT.d.lastUser = ans.text; a.on(x); };
+        if (r.intent === 'answer') {
+          var cid = r.card && (a.cards || []).filter(function (id) { return S.byId[id] && mcSameName(S.byId[id].name, r.card); })[0];
+          if (cid) return go({ id: cid, label: ans.text });
+          var ch = r.choice && (a.chips || []).filter(function (c) { return String(c.v) === r.choice; })[0];
+          if (ch) return go({ v: ch.v, label: ans.text });
+          if (a.input && r.value) return go({ text: r.value, label: ans.text });
+          if (!a.input && a.chips && a.chips.length) { botPush({ text: r.reply || bt('Tap one of the buttons below 🙂') }); BOT.ask = a; botPaintAsk(); return; }
+          return go({ text: ans.text, label: ans.text });
+        }
+        if (r.intent === 'dont_know' || r.intent === 'later') {
+          var c2 = r.intent === 'dont_know' ? pick(/^(dk|n|none|skip|later)$/) : pick(/^(later|skip|done|dk)$/);
+          if (c2) { if (r.reply) BOT.d.lastUser = ans.text; return go({ v: c2.v, label: ans.text }); }
+        }
+        if (r.reply) { botPush({ text: r.reply }); botVoice(r.reply); }
+        BOT.ask = a; botPaintAsk();
+      })
+      .catch(function () { // no AI: the old way (the text as the answer)
+        botTyping(false); BOT.busy = false; BOT.ask = a;
+        var e = a.check && a.check(ans); if (e) { botPaintAsk(); botErr(e); return; }
+        BOT.ask = null; BOT.d.lastUser = ans.text; a.on(ans);
+      });
+  }
   function botClick(e) {
     var t = e.target;
     if (t.closest('[data-bot-share]')) { botShare(); return; }
+    var snd = t.closest('[data-bot-snd]'); if (snd) { var on = !jnVoiceOn(); localStorage.setItem('ft_voice_v2', on ? '1' : '0'); snd.textContent = on ? '🔊' : '🔇'; if (!on) aiStop(); else { var lastB = BOT.log.filter(function (m) { return m.text && !m.me; }).slice(-1)[0]; if (lastB) botVoice(lastB.text); } return; }
         var a = BOT.ask; if (!a) return;
-    var c = t.closest('[data-bot-chip]'); if (c) { var ch = a.chips[+c.getAttribute('data-bot-chip')]; botAnswer({ v: ch.v, label: bt(ch.t) }); return; }
+    var c = t.closest('[data-bot-chip]'); if (c) { var ch = a.chips[+c.getAttribute('data-bot-chip')]; if (BOT.busy) return; BOT.d.lastUser = bt(ch.t); botAnswer({ v: ch.v, label: bt(ch.t) }); return; }
     var pc = t.closest('[data-bot-id]'); if (pc) { var id = pc.getAttribute('data-bot-id'); botAnswer({ id: id, label: S.byId[id].name }); }
   }
   var BOT_MOOD = [{ t: '😊 Good', v: 'good' }, { t: '🙂 OK', v: 'ok' }, { t: '😔 Not so good', v: 'bad' }];
@@ -4607,7 +4802,7 @@ body.ftp-on .chatfab { display: none; }
     BOT.d = { tries: 0 };
     if (!botStyle()) {
       botAsk({ say: ['Hi! 👋 Which language is easy for you?', 'ഏത് ഭാഷ? · कौन सी भाषा? · ಯಾವ ಭಾಷೆ?'], chips: BOT_STYLES.map(function (x) { return { t: x[1], v: x[0] }; }),
-        on: function (a) { BOT.style = a.v; localStorage.setItem(BOT_STYLE_KEY, a.v); var w = $('.wa-day span'), e = $('.wa-enc'), st = $('#botSt'); if (w) w.textContent = bt('Today'); if (e) e.textContent = '🔒 ' + bt('Your phone number is never shared with anyone.'); if (st) st.textContent = bt('online'); botStart(); } });
+        on: function (a) { BOT.style = a.v; localStorage.setItem(BOT_STYLE_KEY, a.v); var w = $('.wa-day span'), e = $('.wa-enc'), st = $('#botSt'); if (w) w.textContent = bt('Today'); if (e) e.textContent = '🔒 ' + bt('Your phone number is never shared with anyone.'); if (st) st.textContent = bt('Family helper'); botStart(); } });
       return;
     }
     var me = meId(), mem = member() && S.byId[me];
@@ -4669,7 +4864,7 @@ body.ftp-on .chatfab { display: none; }
     return ids.filter(function (id) { return S.byId[id] && !isPh(S.byId[id]) && id !== botHost(); }).slice(0, 6);
   }
   function botSearch(name) {
-    var ids = botFind(name);
+    var ids = botFind(name); BOT.d.shown = ids.slice();
     if (!ids.length) { botNotFound(); return; }
     botAsk({ say: [ids.length === 1 ? bt('I found this person. Is this you?') : bt('I found these people. Which one is you?')], cards: ids,
       chips: [{ t: '✗ None of these', v: 'none' }, { t: '✎ Type my name again', v: 'again' }],
@@ -4740,6 +4935,13 @@ body.ftp-on .chatfab { display: none; }
       check: function (a) { return dvName(a.text); },
       on: function (a) {
         BOT.d.nf.name = a.text;
+        var more = botFind(a.text).filter(function (id) { return (BOT.d.shown || []).indexOf(id) === -1; }).slice(0, 4);
+        if (more.length) {
+          BOT.d.shown = (BOT.d.shown || []).concat(more);
+          botAsk({ say: [bt('⚠️ Wait, someone with this name is already in the family tree. Is this you?')], cards: more, chips: [{ t: '✗ No, a different person', v: 'new' }],
+            on: function (b) { if (b.id) { botConfirm(b.id); return; } botAsk({ say: [bt('Are you a man or a woman?')], chips: [{ t: '👨 Man', v: 'male' }, { t: '👩 Woman', v: 'female' }], on: function (c) { BOT.d.nf.gender = c.v; botNfFather(); } }); } });
+          return;
+        }
         botAsk({ say: [bt('Are you a man or a woman?')], chips: [{ t: '👨 Man', v: 'male' }, { t: '👩 Woman', v: 'female' }], on: function (b) { BOT.d.nf.gender = b.v; botNfFather(); } });
       } });
   }
@@ -4806,6 +5008,23 @@ body.ftp-on .chatfab { display: none; }
     var todo = botMissing(me).filter(function (k) { return !BOT.d.done[k]; });
     var who = botWho();
     if (!who.phone && !deAdmin() && todo.some(function (k) { return k !== 'photo'; })) { botNeedPhone(prefix); return; }
+    if (!BOT.d.askedJob && !BOT.d.about_job && member() && !deAdmin()) { // one friendly question about their life, between the family questions
+      BOT.d.askedJob = 1;
+      botAsk({ say: [prefix, bt('By the way, what do you do these days? Work, studies, business, home?')],
+        chips: [{ t: '🎓 Studying', v: 'Student' }, { t: '💼 Working', v: 'Working' }, { t: '🏪 Business', v: 'Business' }, { t: '🏠 Homemaker', v: 'Homemaker' }, { t: '🌴 Retired', v: 'Retired' }, { t: 'Later', v: 'later' }],
+        input: { ph: 'Write here…' },
+        on: function (a) {
+          if (a.v === 'later') { botFill(''); return; }
+          var v = a.v || a.text, save = function (t) { BOT.d.about_job = t; socialApiSoft('memorialProfile', { field: 'job', text: t, chatWith: botHost() }).catch(function () { /* old Apps Script */ }); };
+          if (a.v === 'Working' || a.v === 'Business' || a.v === 'Student') { // one natural follow-up
+            botAsk({ say: [bt(a.v === 'Student' ? 'Nice! What are you studying, and where?' : 'What work do you do, and where?')], chips: [{ t: 'Later', v: 'later' }], input: { ph: 'Write here…' },
+              on: function (b) { save(b.v === 'later' ? v : v + ': ' + b.text); botFill(b.v === 'later' ? '' : botAck()); } });
+            return;
+          }
+          save(v); botFill('');
+        } });
+      return;
+    }
     var k = todo[0]; if (!k) { botEnd(prefix); return; }
     BOT.d.done[k] = 1;
     var dk = function () { dkSet(me, k); botFill(bt('No problem. 👍')); };
@@ -4816,9 +5035,12 @@ body.ftp-on .chatfab { display: none; }
         check: function (a) { return a.text ? dvName(a.text, { not: [p.name].concat(other ? [other.name] : []) }) : ''; },
         on: function (a) {
           if (a.v === 'dk') { dk(); return; } if (a.v === 'later') { botFill(''); return; }
-          if (a.id) { var lk = {}; lk[k + '_id'] = a.id; lk[k + '_type'] = 'biological'; deEdit(me, lk, botWho()); }
-          else deAddParent(me, k, a.text, botWho());
-          botFill(botAck() + ' ' + bt('✓ Thank you! Sent to the admin.').replace(/^✓\s*/, ''));
+          var link = function (id) { var lk = {}; lk[k + '_id'] = id; lk[k + '_type'] = 'biological'; deEdit(me, lk, botWho()); botFill(bt('✓ Linked to the person already in the tree. Sent to the admin.')); };
+          if (a.id) { link(a.id); return; }
+          botSame(a.text, { gender: k === 'father' ? 'male' : 'female', exclude: [me].concat(kidsOf(me)) }, link, function () {
+            deAddParent(me, k, a.text, botWho());
+            botFill(botAck() + ' ' + bt('✓ Thank you! Sent to the admin.').replace(/^✓\s*/, ''));
+          });
         } });
     } else if (k === 'birth') {
       botAsk({ say: [prefix, bt('Which year were you born? A guess like "about 1980" is fine.')], chips: [{ t: 'Later', v: 'later' }], input: { ph: 'e.g. 1985', type: 'year' },
@@ -4831,23 +5053,48 @@ body.ftp-on .chatfab { display: none; }
       botAsk({ say: [prefix, bt('Are you married?')], chips: [{ t: '💍 Yes', v: 'y', main: true }, { t: 'Not married', v: 'n' }, { t: 'Later', v: 'later' }],
         on: function (a) {
           if (a.v === 'n') { dkSet(me, 'spouse'); botFill(''); return; } if (a.v === 'later') { botFill(''); return; }
-          botAsk({ say: [bt(p.gender === 'female' ? 'What is your husband\'s name?' : 'What is your wife\'s name?')], input: { ph: 'Full name', type: 'name' },
-            check: function (b) { return dvName(b.text, { not: [p.name] }); },
-            on: function (b) {
-              var person = { name: b.text, gender: p.gender === 'female' ? 'male' : 'female', is_living: 'UNKNOWN' }, op = obNewId();
-              queueSave('submitRequest', { request: { type: 'add_person', person: person, spouse: { id: me, status: 'married', start_date: '' }, submitter: botWho(), photo_data: '' } },
-                { op: op, label: 'Add ' + b.text, opt: { t: 'add', admin: deAdmin(), person: Object.assign({}, person, { id: tempId(op) }), spouse_id: me } });
-              BOT.d.spouseNew = tempId(op); if (!deAdmin()) mfNoteSent(me);
-              botKids(bt('✓ Lovely! Sent to the admin. 💍'));
-            } });
+          botSpouseName('');
         } });
     } else if (k === 'sibling') {
       botAsk({ say: [prefix, bt('Do you have brothers or sisters?')], chips: [{ t: '✓ Yes', v: 'y', main: true }, { t: 'No', v: 'n' }, { t: 'Later', v: 'later' }],
-        on: function (a) { if (a.v === 'n') { dkSet(me, 'sibling'); botFill(''); return; } if (a.v === 'later') { botFill(''); return; } botAddLoop('sibling', ''); } });
+        on: function (a) { if (a.v === 'n') { dkSet(me, 'sibling'); qaSetDone('sibling', me, true, botWho()); botFill(''); return; } if (a.v === 'later') { botFill(''); return; } botAddLoop('sibling', ''); } });
+    } else if (k === 'single' || k === 'kidsall' || k === 'sibsall') {
+      var kind = k === 'single' ? 'spouse' : k === 'kidsall' ? 'child' : 'sibling';
+      var names = (kind === 'spouse' ? (S.unionsOf[me] || []).map(function (u) { return u.spouseId; }) : kind === 'child' ? kidsOf(me) : siblingsOf(p).full.concat(siblingsOf(p).half.map(function (h) { return h.id; })))
+        .filter(function (x) { return S.byId[x]; }).map(function (x) { return S.byId[x].name; }).join(', ');
+      botAsk({ say: [prefix, kind === 'spouse' ? bt('Is {k} your only marriage? 💍', { k: names }) : bt(kind === 'child' ? 'Your children in the tree: {k}. Is that everyone?' : 'Your brothers and sisters in the tree: {k}. Is that everyone?', { k: names })],
+        chips: kind === 'spouse' ? [{ t: '✓ Yes, only one', v: 'y', main: true }, { t: '➕ There is another marriage', v: 'n' }, { t: 'Later', v: 'later' }]
+          : [{ t: "✓ Yes, that's everyone", v: 'y', main: true }, { t: '➕ Someone is missing', v: 'n' }, { t: 'Later', v: 'later' }],
+        on: function (a) {
+          if (a.v === 'later') { dkSet(me, k); botFill(''); return; }
+          if (a.v === 'y') { qaSetDone(kind, me, true, botWho()); botFill(botAck()); return; }
+          if (kind === 'spouse') { BOT.d.done.spouse = 0; botSpouseName(''); return; }
+          botAddLoop(kind, '');
+        } });
     } else if (k === 'photo') {
       botAsk({ say: [prefix, bt('Would you like to add your photo, so the family can see you? 📷')], chips: [{ t: '📷 Add my photo', v: 'y', main: true }, { t: 'Later', v: 'later' }],
         on: function (a) { if (a.v === 'y') { closeSheet(); changePhoto(p); return; } botFill(''); } });
     } else botFill(prefix);
+  }
+  function botSpouseName(prefix) {
+    var me = meId(), p = S.byId[me]; if (!p) { botFill(''); return; }
+      botAsk({ say: [bt(p.gender === 'female' ? 'What is your husband\'s name?' : 'What is your wife\'s name?')], input: { ph: 'Full name', type: 'name' },
+        check: function (b) { return dvName(b.text, { not: [p.name] }); },
+        on: function (b) {
+          var sg = p.gender === 'female' ? 'male' : 'female';
+          botSame(b.text, { gender: sg, exclude: [me, p.father_id, p.mother_id].concat(kidsOf(me)) }, function (id) {
+            queueSave('submitRequest', { request: { type: 'edit_person', target_id: me, person: {}, spouse: { id: id, status: 'married' }, submitter: botWho() } },
+              { label: 'Marriage of ' + p.name, opt: { t: 'edit', admin: deAdmin(), id: me, person: {}, spouse: { id: id, status: 'married' } } });
+            BOT.d.spouseNew = id; if (!deAdmin()) mfNoteSent(me);
+            botKids(bt('✓ Linked to the person already in the tree. Sent to the admin.'));
+          }, function () {
+          var person = { name: b.text, gender: sg, is_living: 'UNKNOWN' }, op = obNewId();
+          queueSave('submitRequest', { request: { type: 'add_person', person: person, spouse: { id: me, status: 'married', start_date: '' }, submitter: botWho(), photo_data: '' } },
+            { op: op, label: 'Add ' + b.text, opt: { t: 'add', admin: deAdmin(), person: Object.assign({}, person, { id: tempId(op) }), spouse_id: me } });
+          BOT.d.spouseNew = tempId(op); if (!deAdmin()) mfNoteSent(me);
+          botKids(bt('✓ Lovely! Sent to the admin. 💍'));
+          });
+        } });
   }
   function botNeedPhone(prefix) {
     botAsk({ say: [prefix, bt('Your phone number, please, so the admin knows who sent it. 🔒 We will not share your number with anyone.')], input: { ph: 'Phone number', type: 'tel' }, chips: [{ t: 'Later', v: 'skip' }],
@@ -4879,10 +5126,24 @@ body.ftp-on .chatfab { display: none; }
         return '';
       },
       on: function (a) {
-        if (a.v === 'done') { if (sib) botFill(''); else botFill(''); return; }
+        if (a.v === 'done') { qaSetDone(sib ? 'sibling' : 'child', me, true, botWho()); botFill(''); return; }
         botAsk({ say: [bt(sib ? 'Brother or sister?' : 'Son or daughter?')], chips: sib ? [{ t: '👦 Brother', v: 'male' }, { t: '👧 Sister', v: 'female' }] : [{ t: '👦 Son', v: 'male' }, { t: '👧 Daughter', v: 'female' }],
           on: function (g) {
-            var who = botWho(), adm = deAdmin(), person = { name: a.text, gender: g.v, is_living: 'UNKNOWN' };
+            var who = botWho(), adm = deAdmin();
+            var myKids = kidsOf(me), spIds = (S.unionsOf[me] || []).map(function (u) { return u.spouseId; });
+            botSame(a.text, { gender: g.v, exclude: [me, p.father_id, p.mother_id].concat(sib ? myKids : spIds) }, function (id) {
+              // the same person: fill in only the missing parent links, never overwrite
+              var q = S.byId[id], ch = {}, mine;
+              if (sib) mine = { father_id: S.byId[p.father_id] ? p.father_id : '', mother_id: S.byId[p.mother_id] ? p.mother_id : '' };
+              else { var oth = spIds.filter(function (x) { return S.byId[x]; }); oth = oth.length === 1 ? oth[0] : ''; mine = p.gender === 'female' ? { mother_id: me, father_id: oth } : { father_id: me, mother_id: oth }; }
+              var clash = false;
+              ['father_id', 'mother_id'].forEach(function (f) { if (!mine[f]) return; if (!q[f] || !S.byId[q[f]]) { ch[f] = mine[f]; ch[f.replace('_id', '_type')] = 'biological'; } else if (q[f] !== mine[f]) clash = true; });
+              BOT.d.added.push(a.text);
+              if (Object.keys(ch).length && !clash) { deEdit(id, ch, who); if (!adm) mfNoteSent(me); botAddLoop(kind, bt('✓ Linked to the person already in the tree. Sent to the admin.')); return; }
+              if (clash) { botAddLoop(kind, bt('{n} is recorded with other parents, so I did not change anything. The admin will check it.', { n: q.name })); return; }
+              botAddLoop(kind, bt('{n} is already linked ✓', { n: q.name }));
+            }, function () {
+            var person = { name: a.text, gender: g.v, is_living: 'UNKNOWN' };
             if (sib) {
               var fa = S.byId[p.father_id] ? p.father_id : '', mo = S.byId[p.mother_id] ? p.mother_id : '';
               if (!fa && !mo) { fa = BOT.d.sibPar || sibParentQueue(p, '', who, adm); BOT.d.sibPar = fa; }
@@ -4898,8 +5159,22 @@ body.ftp-on .chatfab { display: none; }
               { op: op, label: 'Add ' + a.text, opt: { t: 'add', admin: adm, person: Object.assign({}, person, { id: tempId(op) }) } });
             BOT.d.added.push(a.text); if (!adm) mfNoteSent(me);
             botAddLoop(kind, bt('✓ {n} added. Anyone else?', { n: a.text.split(/\s+/)[0] }));
+            });
           } });
       } });
+  }
+  /** Ansar (Dec 19): "if the name is already in the list, the bot should alert them". Before adding anyone new,
+   * look the name up in the whole tree (typos too). Found -> "⚠️ X is already in the family tree. Is it the same person?" with photo cards.
+   * Same person -> link to them (no duplicate); different person -> add as new. */
+  function botSame(name, o, onPick, onNew) {
+    var ids = botFind(name).filter(function (id) {
+      var q = S.byId[id]; if (!q || (o.exclude || []).indexOf(id) !== -1) return false;
+      return !o.gender || !q.gender || q.gender === o.gender;
+    }).slice(0, 4);
+    if (!ids.length) { onNew(); return; }
+    botAsk({ say: [ids.length === 1 ? bt('⚠️ {n} is already in the family tree. Is it the same person?', { n: S.byId[ids[0]].name }) : bt('⚠️ I found people with this name already in the family tree. Is it one of them?')],
+      cards: ids, chips: [{ t: '✗ No, a different person', v: 'new' }],
+      on: function (a) { if (a.id) onPick(a.id); else onNew(); } });
   }
   function botEnd(prefix) {
     var me = meId();
@@ -5875,6 +6150,10 @@ body.ftp-on .chatfab { display: none; }
   }
   function mcSpeak(text) {
     if (!jnVoiceOn() || !text) return;
+    if (aiVoiceOn()) { var pp = S.byId[MC.id] || {}; aiSpeak(text, { style: MC.style, gender: pp.gender, elder: true }).catch(function () { mcSpeakPhone(text); }); return; }
+    mcSpeakPhone(text);
+  }
+  function mcSpeakPhone(text) {
     try {
       var p = S.byId[MC.id] || {};
       var locale = { manglish: 'en-IN', en: 'en-IN', ml: 'ml-IN', hi: 'hi-IN', kn: 'kn-IN' }[MC.style] || 'en-IN';
@@ -6178,7 +6457,8 @@ body.ftp-on .chatfab { display: none; }
       var av = g ? '<span class="av gp-av">' + esc(g.emoji || '👨‍👩‍👧') + '</span>' : '<span class="av gp-av">' + avatarInner(p) + '</span>';
       return '<span class="ct' + (x === cur ? ' on' : '') + '" data-ct="' + esc(x) + '" role="button" tabindex="0">' + av + '<span class="ctn no-tr">' + esc(g ? g.name : firstName(x)) + '</span>' +
         (x !== cur && ctUnread(x) ? '<i class="ctu"></i>' : '') + '<button type="button" class="ctx" data-ct-x="' + esc(x) + '" aria-label="Close tab">×</button></span>';
-    }).join('') + '<button type="button" class="ct add" data-ct-new aria-label="Open another chat">＋ <span>Chat</span></button>';
+    }).join('') + '<button type="button" class="ct add" data-ct-new aria-label="Open another chat">＋ <span>Chat</span></button>' +
+      (botOn() && meId() !== botHost() ? '<button type="button" class="ct add ct-bot" data-bot-open>🤖 <span>Chat with Bot</span></button>' : '');
   }
   /** ＋ Chat inside the chat window: pick the next person or group without leaving; it opens as a new tab. */
   function ctNewToggle(m) {
@@ -6710,7 +6990,7 @@ body.ftp-on .chatfab { display: none; }
     return ['🔔', ''];
   }
   /** 💬 Chats hub: chat one-to-one or with many people at once (family groups), plus the Q&A helper. */
-  function openChatHub(list) { var cur = !list && member() && lsJson('ft_chatcur_v1', ''); if (cur && ctTabs().indexOf(cur) !== -1) openChatWith(cur); else openInbox('chats', true); } // 💬 goes back to the open chats
+  function openChatHub(list) { if (!member() && botOn()) { openBot(); return; } var cur = !list && member() && lsJson('ft_chatcur_v1', ''); if (cur && ctTabs().indexOf(cur) !== -1) openChatWith(cur); else openInbox('chats', true); } // 💬 goes back to the open chats
   function defaultGroupName(meId) { return trText('Family of') + ' ' + firstName(meId); }
   function ghHeroHtml(m) {
     var fam = closeFamily(m.id);
@@ -6724,7 +7004,7 @@ body.ftp-on .chatfab { display: none; }
   function openInbox(tab, hub) {
     ensureMember(function (m) {
       var seen = notifSeen();
-      openSheet((hub ? '<h2 style="margin:0 36px 8px 0">💬 <span>Family chats</span></h2>' : '<h2 style="margin:0 36px 8px 0">🔔 <span>Notifications</span></h2>') +
+      openSheet((hub ? '<h2 style="margin:0 36px 8px 0">💬 <span>Family chats</span></h2>' + (botOn() && meId() !== botHost() ? '<button type="button" class="bot-row" data-bot-open>' + botAvHtml() + '<span class="nb"><b>🤖 <span>Chat with Bot</span></b><small><span class="no-tr">' + esc(bt('{h}\'s family helper', { h: botHostName() })) + '</span> · <span>fill your details, find relatives</span></small></span><span class="bot-row-go">💬</span></button>' : '') : '<h2 style="margin:0 36px 8px 0">🔔 <span>Notifications</span></h2>') +
         '<div class="seg ibseg"><button type="button" data-ib="act" class="' + (tab !== 'chats' ? 'active' : '') + '">🔔 <span>Activity</span></button><button type="button" data-ib="chats" class="' + (tab === 'chats' ? 'active' : '') + '">💬 <span>Chats</span>' + (S.notifs.unreadMessages ? ' <b class="badge">' + S.notifs.unreadMessages + '</b>' : '') + '</button></div>' +
         '<div id="ibBody"><div class="spin"></div></div>' +
         '<div class="ibfoot"><span class="small muted"><span>Linked to</span> <b class="no-tr">' + esc(S.byId[m.id] ? S.byId[m.id].name : '') + '</b></span>' +
@@ -9188,6 +9468,46 @@ body.ftp-on .chatfab { display: none; }
    ["Year of passing", "മരണ വർഷം", "निधन वर्ष", "ನಿಧನದ ವರ್ಷ"],
    ["The year of passing is before the year of birth.", "മരണ വർഷം ജനന വർഷത്തിന് മുമ്പാണ്.", "निधन का साल जन्म से पहले है।", "ನಿಧನದ ವರ್ಷ ಹುಟ್ಟಿದ ವರ್ಷಕ್ಕಿಂತ ಮೊದಲು ಇದೆ."]].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
   /* helper chat (Dec 19) */
+  [["✓ Only one marriage", "✓ ഒരു വിവാഹം മാത്രം", "✓ केवल एक विवाह", "✓ ಒಂದೇ ಮದುವೆ"],
+   ["✓ All children added", "✓ എല്ലാ മക്കളെയും ചേർത്തു", "✓ सभी बच्चे जोड़े गए", "✓ ಎಲ್ಲಾ ಮಕ್ಕಳನ್ನು ಸೇರಿಸಲಾಗಿದೆ"],
+   ["✓ All brothers & sisters added", "✓ എല്ലാ സഹോദരങ്ങളെയും ചേർത്തു", "✓ सभी भाई-बहन जोड़े गए", "✓ ಎಲ್ಲಾ ಒಡಹುಟ್ಟಿದವರನ್ನು ಸೇರಿಸಲಾಗಿದೆ"],
+   ["Only one marriage", "ഒരു വിവാഹം മാത്രം", "केवल एक विवाह", "ಒಂದೇ ಮದುವೆ"],
+   ["All children are added", "എല്ലാ മക്കളെയും ചേർത്തിട്ടുണ്ട്", "सभी बच्चे जोड़े जा चुके हैं", "ಎಲ್ಲಾ ಮಕ್ಕಳನ್ನು ಸೇರಿಸಲಾಗಿದೆ"],
+   ["All brothers and sisters are added", "എല്ലാ സഹോദരങ്ങളെയും ചേർത്തിട്ടുണ്ട്", "सभी भाई-बहन जोड़े जा चुके हैं", "ಎಲ್ಲಾ ಒಡಹುಟ್ಟಿದವರನ್ನು ಸೇರಿಸಲಾಗಿದೆ"],
+   ["The family said this list is complete, so adding is turned off.", "ഈ ലിസ്റ്റ് പൂർണ്ണമാണെന്ന് കുടുംബം പറഞ്ഞു, അതുകൊണ്ട് ചേർക്കൽ ഓഫ് ആണ്.", "परिवार ने बताया कि यह सूची पूरी है, इसलिए जोड़ना बंद है।", "ಈ ಪಟ್ಟಿ ಪೂರ್ಣವಾಗಿದೆ ಎಂದು ಕುಟುಂಬ ಹೇಳಿದೆ, ಆದ್ದರಿಂದ ಸೇರಿಸುವುದು ಆಫ್ ಆಗಿದೆ."],
+   ["Someone is missing: unlock and add", "ആരോ വിട്ടുപോയി: അൺലോക്ക് ചെയ്ത് ചേർക്കുക", "कोई छूट गया है: अनलॉक करके जोड़ें", "ಯಾರೋ ಬಿಟ್ಟುಹೋಗಿದ್ದಾರೆ: ಅನ್‌ಲಾಕ್ ಮಾಡಿ ಸೇರಿಸಿ"],
+   ["Unlocked. You can add now.", "അൺലോക്ക് ചെയ്തു. ഇനി ചേർക്കാം.", "अनलॉक हो गया। अब जोड़ सकते हैं।", "ಅನ್‌ಲಾಕ್ ಆಗಿದೆ. ಈಗ ಸೇರಿಸಬಹುದು."],
+   ["Is there another marriage?", "വേറെ വിവാഹം ഉണ്ടോ?", "क्या कोई और विवाह है?", "ಇನ್ನೊಂದು ಮದುವೆ ಇದೆಯೇ?"],
+   ["Yes, add another marriage", "ഉണ്ട്, വേറെ വിവാഹം ചേർക്കുക", "हाँ, एक और विवाह जोड़ें", "ಹೌದು, ಇನ್ನೊಂದು ಮದುವೆ ಸೇರಿಸಿ"],
+   ["No, only one marriage", "ഇല്ല, ഒരു വിവാഹം മാത്രം", "नहीं, केवल एक विवाह", "ಇಲ್ಲ, ಒಂದೇ ಮದುವೆ"],
+   ["Thank you! Saved as complete. Adding is now turned off.", "നന്ദി! പൂർണ്ണമെന്ന് സേവ് ചെയ്തു. ഇനി ചേർക്കൽ ഓഫ് ആണ്.", "धन्यवाद! पूरा मानकर सेव किया। अब जोड़ना बंद है।", "ಧನ್ಯವಾದ! ಪೂರ್ಣ ಎಂದು ಉಳಿಸಲಾಗಿದೆ. ಈಗ ಸೇರಿಸುವುದು ಆಫ್."],
+   ["Is {k} your only marriage? 💍", "{k} മാത്രമാണോ കല്യാണം? വേറെ ഇല്ലല്ലോ? 💍", "क्या {k} से ही आपकी एकमात्र शादी है? 💍", "{k} ಜೊತೆಗಿನದ್ದೇ ನಿಮ್ಮ ಒಂದೇ ಮದುವೆಯೇ? 💍"],
+   ["Your children in the tree: {k}. Is that everyone?", "ട്രീയിലുള്ള മക്കൾ: {k}. ഇത്രേ ഉള്ളോ?", "ट्री में आपके बच्चे: {k}। क्या बस इतने ही हैं?", "ಟ್ರೀಯಲ್ಲಿ ನಿಮ್ಮ ಮಕ್ಕಳು: {k}. ಇಷ್ಟೇ ಏನು?"],
+   ["Your brothers and sisters in the tree: {k}. Is that everyone?", "ട്രീയിലുള്ള സഹോദരങ്ങൾ: {k}. ഇത്രേ ഉള്ളോ?", "ट्री में आपके भाई-बहन: {k}। क्या बस इतने ही हैं?", "ಟ್ರೀಯಲ್ಲಿ ನಿಮ್ಮ ಒಡಹುಟ್ಟಿದವರು: {k}. ಇಷ್ಟೇ ಏನು?"],
+   ["✓ Yes, only one", "✓ അതെ, ഒന്ന് മാത്രം", "✓ हाँ, बस एक", "✓ ಹೌದು, ಒಂದೇ"],
+   ["➕ There is another marriage", "➕ വേറെ കല്യാണം ഉണ്ട്", "➕ एक और शादी है", "➕ ಇನ್ನೊಂದು ಮದುವೆ ಇದೆ"],
+   ["✓ Yes, that's everyone", "✓ അതെ, ഇത്രേ ഉള്ളൂ", "✓ हाँ, बस इतने ही", "✓ ಹೌದು, ಇಷ್ಟೇ"],
+   ["➕ Someone is missing", "➕ ഒരാൾ വിട്ടുപോയി", "➕ कोई छूट गया है", "➕ ಯಾರೋ ಬಿಟ್ಟುಹೋಗಿದ್ದಾರೆ"]].forEach(function (r) { I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
+  [["⚠️ {n} is already in the family tree. Is it the same person?", "⚠️ {n} ഇതിനകം കുടുംബ വൃക്ഷത്തിലുണ്ട്. ഇത് അതേ ആളാണോ?", "⚠️ {n} पहले से पारिवारिक वृक्ष में हैं। क्या यह वही व्यक्ति हैं?", "⚠️ {n} ಈಗಾಗಲೇ ಕುಟುಂಬ ವೃಕ್ಷದಲ್ಲಿದ್ದಾರೆ. ಇವರೇ ಅದೇ ವ್ಯಕ್ತಿಯೇ?"],
+   ["⚠️ I found people with this name already in the family tree. Is it one of them?", "⚠️ ഈ പേരിൽ ഇതിനകം കുടുംബ വൃക്ഷത്തിൽ ആളുകളുണ്ട്. ഇവരിൽ ഒരാളാണോ?", "⚠️ इस नाम के लोग पहले से पारिवारिक वृक्ष में हैं। क्या इनमें से कोई है?", "⚠️ ಈ ಹೆಸರಿನವರು ಈಗಾಗಲೇ ಕುಟುಂಬ ವೃಕ್ಷದಲ್ಲಿದ್ದಾರೆ. ಇವರಲ್ಲಿ ಒಬ್ಬರೇ?"],
+   ["⚠️ Wait, someone with this name is already in the family tree. Is this you?", "⚠️ ഒരു നിമിഷം, ഈ പേരിൽ ഒരാൾ ഇതിനകം കുടുംബ വൃക്ഷത്തിലുണ്ട്. ഇത് നിങ്ങളാണോ?", "⚠️ रुकिए, इस नाम का कोई पहले से पारिवारिक वृक्ष में है। क्या यह आप हैं?", "⚠️ ಒಂದು ನಿಮಿಷ, ಈ ಹೆಸರಿನವರು ಈಗಾಗಲೇ ಕುಟುಂಬ ವೃಕ್ಷದಲ್ಲಿದ್ದಾರೆ. ಇದು ನೀವೇ?"],
+   ["✗ No, a different person", "✗ അല്ല, വേറെ ആളാണ്", "✗ नहीं, कोई और है", "✗ ಇಲ್ಲ, ಬೇರೆ ವ್ಯಕ್ತಿ"],
+   ["✓ Linked to the person already in the tree. Sent to the admin.", "✓ വൃക്ഷത്തിലുള്ള ആളുമായി ബന്ധിപ്പിച്ചു. അഡ്മിന് അയച്ചു.", "✓ पहले से मौजूद व्यक्ति से जोड़ दिया। एडमिन को भेज दिया।", "✓ ಈಗಾಗಲೇ ಇರುವ ವ್ಯಕ್ತಿಗೆ ಜೋಡಿಸಲಾಗಿದೆ. ಅಡ್ಮಿನ್‌ಗೆ ಕಳುಹಿಸಲಾಗಿದೆ."],
+   ["{n} is recorded with other parents, so I did not change anything. The admin will check it.", "{n} വേറെ മാതാപിതാക്കളോടൊപ്പമാണ് രേഖപ്പെടുത്തിയിരിക്കുന്നത്, അതുകൊണ്ട് ഒന്നും മാറ്റിയില്ല. അഡ്മിൻ പരിശോധിക്കും.", "{n} दूसरे माता-पिता के साथ दर्ज हैं, इसलिए मैंने कुछ नहीं बदला। एडमिन जाँच करेंगे।", "{n} ಬೇರೆ ತಂದೆ-ತಾಯಿಯೊಂದಿಗೆ ದಾಖಲಾಗಿದ್ದಾರೆ, ಹಾಗಾಗಿ ಏನೂ ಬದಲಿಸಲಿಲ್ಲ. ಅಡ್ಮಿನ್ ಪರಿಶೀಲಿಸುತ್ತಾರೆ."],
+   ["{n} is already linked ✓", "{n} ഇതിനകം ബന്ധിപ്പിച്ചിട്ടുണ്ട് ✓", "{n} पहले से जुड़े हुए हैं ✓", "{n} ಈಗಾಗಲೇ ಜೋಡಿಸಲಾಗಿದೆ ✓"]].forEach(function (r) { I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
+  [["Family helper", "കുടുംബ സഹായി", "परिवार सहायक", "ಕುಟುಂಬ ಸಹಾಯಕ"],
+   ["By the way, what do you do these days? Work, studies, business, home?", "പിന്നെ, ഇപ്പോൾ എന്ത് ചെയ്യുന്നു? ജോലി, പഠനം, ബിസിനസ്, വീട്ടിൽ?", "वैसे, आजकल आप क्या करते हैं? नौकरी, पढ़ाई, बिज़नेस, घर?", "ಅಂದಹಾಗೆ, ಈಗ ಏನು ಮಾಡುತ್ತಿದ್ದೀರಿ? ಕೆಲಸ, ಓದು, ವ್ಯಾಪಾರ, ಮನೆ?"],
+   ["🎓 Studying", "🎓 പഠിക്കുന്നു", "🎓 पढ़ाई", "🎓 ಓದುತ್ತಿದ್ದೇನೆ"],
+   ["💼 Working", "💼 ജോലി", "💼 नौकरी", "💼 ಕೆಲಸ"],
+   ["🏪 Business", "🏪 ബിസിനസ്", "🏪 बिज़नेस", "🏪 ವ್ಯಾಪಾರ"],
+   ["🏠 Homemaker", "🏠 വീട്ടമ്മ / വീട്ടിൽ", "🏠 गृहिणी / घर पर", "🏠 ಗೃಹಿಣಿ / ಮನೆಯಲ್ಲಿ"],
+   ["🌴 Retired", "🌴 വിരമിച്ചു", "🌴 रिटायर्ड", "🌴 ನಿವೃತ್ತ"],
+   ["Nice! What are you studying, and where?", "നല്ലത്! എന്താണ് പഠിക്കുന്നത്, എവിടെ?", "बढ़िया! क्या पढ़ रहे हो, और कहाँ?", "ಚೆನ್ನಾಗಿದೆ! ಏನು ಓದುತ್ತಿದ್ದೀರಿ, ಎಲ್ಲಿ?"],
+   ["What work do you do, and where?", "എന്ത് ജോലിയാണ്, എവിടെ?", "क्या काम करते हो, और कहाँ?", "ಏನು ಕೆಲಸ, ಎಲ್ಲಿ?"],
+   ["Tap one of the buttons below 🙂", "താഴെയുള്ള ഒരു ബട്ടൺ തൊടൂ 🙂", "नीचे एक बटन दबाइए 🙂", "ಕೆಳಗಿನ ಒಂದು ಬಟನ್ ಒತ್ತಿ 🙂"],
+   ["Chat with Bot", "ബോട്ടുമായി ചാറ്റ്", "बॉट से चैट", "ಬಾಟ್ ಜೊತೆ ಚಾಟ್"],
+   ["{h}'s family helper", "{h}-ന്റെ കുടുംബ സഹായി", "{h} के परिवार सहायक", "{h} ಅವರ ಕುಟುಂಬ ಸಹಾಯಕ"],
+   ["fill your details, find relatives", "വിവരങ്ങൾ പൂരിപ്പിക്കാം, ബന്ധുക്കളെ കണ്ടെത്താം", "अपनी जानकारी भरें, रिश्तेदार खोजें", "ವಿವರ ತುಂಬಿ, ಸಂಬಂಧಿಕರನ್ನು ಹುಡುಕಿ"]].forEach(function (r) { I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
   [["Already in the family tree.", "ഇതിനകം കുടുംബ വൃക്ഷത്തിലുണ്ട്.", "पहले से पारिवारिक वृक्ष में है।", "ಈಗಾಗಲೇ ಕುಟುಂಬ ವೃಕ್ಷದಲ್ಲಿದ್ದಾರೆ."],
    ["Already in the family tree: {k}.", "ഇതിനകം കുടുംബ വൃക്ഷത്തിൽ: {k}.", "पहले से पारिवारिक वृक्ष में: {k}।", "ಈಗಾಗಲೇ ಕುಟುಂಬ ವೃಕ್ಷದಲ್ಲಿ: {k}."],
    ["Are you a man or a woman?", "നിങ്ങൾ പുരുഷനാണോ സ്ത്രീയാണോ?", "आप पुरुष हैं या महिला?", "ನೀವು ಪುರುಷರೇ ಅಥವಾ ಮಹಿಳೆಯೇ?"],
@@ -9301,6 +9621,8 @@ body.ftp-on .chatfab { display: none; }
    ["Your name", "നിങ്ങളുടെ പേര്", "आपका नाम", "ನಿಮ್ಮ ಹೆಸರು"],
    ["Search your name…", "നിങ്ങളുടെ പേര് തിരയുക…", "अपना नाम खोजें…", "ನಿಮ್ಮ ಹೆಸರು ಹುಡುಕಿ…"],
    ["Deploy the latest Apps Script (New version) first.", "ആദ്യം പുതിയ Apps Script (New version) ഡിപ്ലോയ് ചെയ്യുക.", "पहले नया Apps Script (New version) डिप्लॉय करें।", "ಮೊದಲು ಹೊಸ Apps Script (New version) ಡಿಪ್ಲಾಯ್ ಮಾಡಿ."]].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
+  /* spoken Malayalam for the helper chat (Ansar: tone not realistic) */
+  (function (m) { for (var k in m) { if (I18N_WORDS[k]) I18N_WORDS[k][0] = m[k]; else I18N_WORDS[k] = [m[k], '', '']; } })({"How are you?": "സുഖാണോ?", "Happy to hear that! 😊": "കേട്ടപ്പോ സന്തോഷായി! 😊", "I am sorry to hear that. I hope your day gets better. 💛": "അയ്യോ, കേട്ടപ്പോ വിഷമായി. ഇന്നത്തെ ദിവസം നന്നാവട്ടെ കേട്ടോ. 💛", "Where are you now? Which town or city?": "ഇപ്പോ എവിടെയാ ഉള്ളത്? ഏത് സ്ഥലത്താ?", "What is your name? Just your first name is fine.": "പേര് എന്താ? ആദ്യത്തെ പേര് മാത്രം പറഞ്ഞാ മതി.", "Hi! 👋 I am {h}.": "ഹായ്! 👋 ഞാൻ {h} ആണ്.", "Hi {n}! 👋 So good to see you here.": "ഹായ് {n}! 👋 ഇവിടെ കണ്ടതിൽ ഒരുപാട് സന്തോഷം.", "Hi {n}! 👋 Can you help me complete your family? It takes 1 minute.": "ഹായ് {n}! 👋 നമ്മുടെ ഫാമിലി ഒന്ന് complete ആക്കാൻ സഹായിക്കാമോ? ഒരു മിനിറ്റ് മതി.", "Hi! 👋 Welcome to our family tree. Can I help you find your name?": "ഹായ്! 👋 നമ്മുടെ ഫാമിലി ട്രീയിലേക്ക് സ്വാഗതം. പേര് കണ്ടുപിടിക്കാൻ ഞാൻ സഹായിക്കട്ടെ?", "Welcome to {b}: our family tree with photos. You can see the whole family, find how you are related, and add who is missing. Free, no app, no password. 🌳": "{b}-ലേക്ക് സ്വാഗതം! ഫോട്ടോ ഒക്കെ ഉള്ള നമ്മുടെ ഫാമിലി ട്രീ ആണ്. ഫാമിലി മുഴുവൻ കാണാം, ആരാ എന്താ ബന്ധം എന്ന് അറിയാം, വിട്ടുപോയവരെ ചേർക്കാം. ഫ്രീ ആണ്, ആപ്പോ പാസ്‌വേഡോ വേണ്ട. 🌳", "I found this person. Is this you?": "ഇങ്ങനെ ഒരാളെ കണ്ടു. ഇത് നിങ്ങളാണോ?", "I found these people. Which one is you?": "ഇവരെ കണ്ടു. ഇതിൽ ആരാ നിങ്ങൾ?", "Let me check it is really you. 🙂": "ശരിക്കും നിങ്ങൾ തന്നെ ആണോന്ന് ഒന്ന് നോക്കട്ടെ. 🙂", "Is {n} your {r}?": "{n} നിങ്ങളുടെ {r} ആണോ?", "Hmm 🤔 Then maybe this is another person with the same name.": "ഹ്മ് 🤔 അപ്പോ ഇത് ഇതേ പേരുള്ള വേറെ ആരെങ്കിലും ആവും.", "Thank you! ✓": "താങ്ക്സ്! ✓", "Last thing: your phone number, please. 🔒 We will not share your number with anyone. Only the family admin can see it.": "ലാസ്റ്റ് ആയിട്ട് ഫോൺ നമ്പർ ഒന്ന് തരാമോ? 🔒 നമ്പർ ആർക്കും കൊടുക്കില്ല. ഫാമിലി അഡ്മിന് മാത്രേ കാണാൻ പറ്റൂ.", "Your phone number, please. 🔒 We will not share your number with anyone. Only the family admin can see it.": "ഫോൺ നമ്പർ ഒന്ന് തരാമോ? 🔒 നമ്പർ ആർക്കും കൊടുക്കില്ല. ഫാമിലി അഡ്മിന് മാത്രേ കാണാൻ പറ്റൂ.", "Your phone number, please, so the admin knows who sent it. 🔒 We will not share your number with anyone.": "ആരാ അയച്ചതെന്ന് അഡ്മിന് അറിയാൻ ഫോൺ നമ്പർ ഒന്ന് തരാമോ? 🔒 നമ്പർ ആർക്കും കൊടുക്കില്ല.", "Welcome to the family, {n}! 🎉 This phone is now linked to your name.": "ഫാമിലിയിലേക്ക് സ്വാഗതം {n}! 🎉 ഈ ഫോൺ ഇപ്പോ നിങ്ങളുടെ പേരുമായി ലിങ്ക് ആയി.", "I could not find you in the family tree yet. No problem, let us add you! 🙂": "ഫാമിലി ട്രീയിൽ ഇതുവരെ നിങ്ങളെ കണ്ടില്ല. സാരമില്ല, നമുക്ക് ചേർക്കാം! 🙂", "What is your full name?": "മുഴുവൻ പേര് എന്താ?", "Are you a man or a woman?": "ആണാണോ പെണ്ണാണോ?", "What is your father's name?": "ഉപ്പാന്റെ പേര് എന്താ?", "What is your mother's name?": "ഉമ്മാന്റെ പേര് എന്താ?", "Who is your mother?": "ഉമ്മ ആരാ?", "Is your father one of them?": "ഉപ്പ ഇവരിൽ ആരെങ്കിലും ആണോ?", "Is your mother one of them?": "ഉമ്മ ഇവരിൽ ആരെങ്കിലും ആണോ?", "Thank you, {n}! 🙏 I have sent your details to the admin. You will appear in the family tree after approval.": "താങ്ക്സ് {n}! 🙏 ഡീറ്റെയിൽസ് അഡ്മിന് അയച്ചിട്ടുണ്ട്. അപ്രൂവ് ആയാൽ ഫാമിലി ട്രീയിൽ കാണാം.", "Meanwhile, watch your family come alive ▶": "അതുവരെ ഫാമിലി ഒന്ന് കണ്ടുനോക്ക് ▶", "Now watch your family come alive ▶": "ഇനി നിങ്ങളുടെ ഫാമിലി ഒന്ന് കണ്ടുനോക്ക് ▶", "Your father's name is not in the family tree yet. What is his name?": "ഉപ്പാന്റെ പേര് ഇതുവരെ ട്രീയിൽ ഇല്ല. പേര് എന്താ?", "Your mother's name is not in the family tree yet. What is her name?": "ഉമ്മാന്റെ പേര് ഇതുവരെ ട്രീയിൽ ഇല്ല. പേര് എന്താ?", "Which year were you born? A guess like \"about 1980\" is fine.": "ഏത് കൊല്ലാ ജനിച്ചത്? \"ഏകദേശം 1980\" എന്ന് പറഞ്ഞാലും മതി.", "Are you married?": "കല്യാണം കഴിഞ്ഞോ?", "Not married": "കഴിഞ്ഞിട്ടില്ല", "What is your wife's name?": "ഭാര്യയുടെ പേര് എന്താ?", "What is your husband's name?": "ഭർത്താവിന്റെ പേര് എന്താ?", "Do you have children?": "മക്കൾ ഉണ്ടോ?", "I see your children: {k}. Is any child missing?": "മക്കൾ: {k}. ആരെങ്കിലും വിട്ടുപോയിട്ടുണ്ടോ?", "Do you have brothers or sisters?": "കൂടപ്പിറപ്പുകൾ (സഹോദരങ്ങൾ) ഉണ്ടോ?", "What is your brother's or sister's name? 🙂": "സഹോദരന്റെയോ സഹോദരിയുടെയോ പേര് എന്താ? 🙂", "What is your child's name? 🙂": "മോന്റെയോ മോളുടെയോ പേര് എന്താ? 🙂", "Brother or sister?": "സഹോദരനാണോ സഹോദരിയാണോ?", "Son or daughter?": "മോനാണോ മോളാണോ?", "✓ {n} added. Anyone else?": "✓ {n} ചേർത്തു. വേറെ ആരെങ്കിലും ഉണ്ടോ?", "That's all": "ഇത്രേ ഉള്ളൂ", "Would you like to add your photo, so the family can see you? 📷": "ഫാമിലിക്ക് കാണാൻ ഒരു ഫോട്ടോ ഇടുന്നോ? 📷", "That is wonderful, {n}! 🙏 Thank you for helping our family tree.": "അടിപൊളി {n}! 🙏 ഫാമിലി ട്രീക്ക് സഹായിച്ചതിന് ഒരുപാട് താങ്ക്സ്.", "No problem. 👍": "സാരമില്ല. 👍", "✓ Thank you! Sent to the admin.": "✓ താങ്ക്സ്! അഡ്മിന് അയച്ചിട്ടുണ്ട്.", "✓ Lovely! Sent to the admin. 💍": "✓ നന്നായി! അഡ്മിന് അയച്ചിട്ടുണ്ട്. 💍", "By the way, what do you do these days? Work, studies, business, home?": "പിന്നെ, ഇപ്പോ എന്താ പരിപാടി? ജോലി, പഠിത്തം, ബിസിനസ്, അതോ വീട്ടിലാണോ?", "What work do you do, and where?": "എന്ത് ജോലിയാ, എവിടെയാ?", "Nice! What are you studying, and where?": "കൊള്ളാം! എന്താ പഠിക്കുന്നത്, എവിടെയാ?", "⚠️ {n} is already in the family tree. Is it the same person?": "⚠️ {n} ഇപ്പോ തന്നെ ഫാമിലി ട്രീയിൽ ഉണ്ട്. ഇത് അതേ ആള് തന്നെയാണോ?", "✗ No, a different person": "✗ അല്ല, വേറെ ആളാ", "😊 Good": "😊 സുഖാണ്", "😔 Not so good": "😔 അത്ര സുഖമില്ല", "🙂 OK": "🙂 കുഴപ്പമില്ല", "✓ Yes": "✓ അതെ", "✗ No": "✗ അല്ല", "🤷 I don't know": "🤷 അറിയില്ല", "🤷 Not sure": "🤷 ഉറപ്പില്ല", "Later": "പിന്നെ", "typing…": "ടൈപ്പ് ചെയ്യുന്നു…", "Family helper": "ഫാമിലി ഹെൽപ്പർ", "Write here…": "ഇവിടെ എഴുത്…"});
   function trText(s) {
     if (!s || !(LANG in LANG_IDX)) return s;
     var key = s.replace(/\s+/g, ' ').trim();
@@ -11012,6 +11334,7 @@ body.ftp-on .chatfab { display: none; }
   function addSibling(p, g, o) {
     // Ansar (Dec 19): several brothers / sisters on one screen. Who is already there is shown first ("still missing?").
     var go = function () { openSiblingBatch(p, { g: g || '', title: o && o.title }); };
+    if (qaLocked('sibling', p.id)) { qaLockedSheet('sibling', p.id, go); return; }
     var qx = qaExisting('sibling', { sibOf: p.id }, {});
     if (qx && qx.list.length) qaPreCheck('sibling', qx, { onYes: go }); else go();
   }
