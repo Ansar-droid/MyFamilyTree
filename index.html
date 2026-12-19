@@ -1896,8 +1896,9 @@ body.ftp-on .chatfab { display: none; }
       if (!S.hashDone) handleHash();
       if ((hashParams().p || location.hash.match(/^#m=/)) && !member() && hashParams().me !== '1' && hashParams().play !== '1') S.welcomeAfterShare = true; // came from a WhatsApp link: ask who they are once they close it
       if (!LANG && !hashParams().p && !location.hash.match(/^#m=/)) openLangSheet(true);
+      else if (!member() && !hashParams().p && !location.hash.match(/^#m=/) && d.people.length && botOn()) setTimeout(botPop, 1500);
       else if (!member() && !hashParams().p && !location.hash.match(/^#m=/) && d.people.length &&
-        Date.now() - parseInt(localStorage.getItem(WELCOME_LATER_KEY) || '0', 10) > 864e5) { if (botOn()) setTimeout(botPop, 1500); else openWelcome(); }
+        Date.now() - parseInt(localStorage.getItem(WELCOME_LATER_KEY) || '0', 10) > 864e5) openWelcome();
       else if (member() && botOn() && !hashParams().p) setTimeout(botPop, 4000);
     }
   }
@@ -3584,7 +3585,12 @@ body.ftp-on .chatfab { display: none; }
   // Another phone joins with a 6-digit code. Chats are private to the two people.
   var MEMBER_KEY = 'ft_member_v1', NOTIF_SEEN_KEY = 'ft_notif_seen_v1', LOGIN_AT_KEY = 'ft_visit_at_v2', WELCOME_LATER_KEY = 'ft_welcome_later_v1';
   function member() { try { var m = JSON.parse(localStorage.getItem(MEMBER_KEY) || '{}'); return m && m.id && m.secret ? m : null; } catch (e) { return null; } }
-  function setMember(m) { if (m) localStorage.setItem(MEMBER_KEY, JSON.stringify(m)); else localStorage.removeItem(MEMBER_KEY); }
+  function setMember(m) {
+    var old = member(); if (m) localStorage.setItem(MEMBER_KEY, JSON.stringify(m)); else localStorage.removeItem(MEMBER_KEY);
+    if (m && m.id && (!old || old.id !== m.id) && typeof BOT !== 'undefined' && !$('.wa-chat')) { // a new person on this phone: their own chat, now
+      BOT.popped = false; BOT.log = []; BOT.ask = null; BOT.d = {}; BOT.force = true; setTimeout(botPop, 2500);
+    }
+  }
   function socialApi(action, args) {
     var m = member();
     return api(action, Object.assign({ me: m && m.id, secret: m && m.secret }, args || {})).catch(function (e) {
@@ -4437,7 +4443,7 @@ body.ftp-on .chatfab { display: none; }
    * Not in the tree? It asks the full name, man/woman, father, mother and phone, and sends it to the admin.
    * Every answer is checked (dv*) before it is sent; everything goes to the admin like any other change. */
   var BOT = { log: [], ask: null, d: {}, popped: false, busy: false };
-  var BOT_POP_KEY = 'ft_botpop_v1';
+  var BOT_POP_KEY = 'ft_botpop_v1', BOT_LATER_KEY = 'ft_botlater_v1';
   function botOn() { return !!(S.data && S.data.helperBot !== false); }
   function botHost() {
     var id = S.data && S.data.hostId; if (id && S.byId[id]) return id;
@@ -4478,15 +4484,17 @@ body.ftp-on .chatfab { display: none; }
   }
   /** The pop-up, like a real chat message. Guests: on every visit until they find their name. Members: once a day, only if something is missing. */
   function botPop() {
-    if (!botOn() || BOT.popped || FTP.open || (S.me && S.me.isAdmin)) return false;
-    if (!$('#sheet').classList.contains('hidden')) { setTimeout(botPop, 2500); return false; }
+    if (!botOn() || BOT.popped) return false;
+    if (FTP.open || !$('#sheet').classList.contains('hidden')) { setTimeout(botPop, 2500); return false; } // wait until the screen is free
     var host = botHost(), me = meId(), mem = member() && S.byId[me];
     if (me && me === host) return false;
+    if (S.me && S.me.isAdmin && !mem) return false; // the admin sees it only when using the site as another family member
     if (mem) {
-      var today = new Date().toISOString().slice(0, 10);
-      if (localStorage.getItem(BOT_POP_KEY) === today || !botMissing(me).length) return false;
-      localStorage.setItem(BOT_POP_KEY, today);
-    }
+      var today = new Date().toISOString().slice(0, 10), pk = BOT_POP_KEY + '_' + me;
+      if (!BOT.force && (localStorage.getItem(pk) === today || !botMissing(me).length)) return false;
+      localStorage.setItem(pk, today);
+    } else if (Date.now() - parseInt(localStorage.getItem(BOT_LATER_KEY) || '0', 10) < 4 * 36e5) return false;
+    BOT.force = false;
     BOT.popped = true;
     var hp = S.byId[host], box = $('#chatPop'); box.classList.add('wa-pop');
     box.innerHTML = '<button type="button" class="cpx" data-bp="later" aria-label="Close">×</button>' +
@@ -4500,7 +4508,7 @@ body.ftp-on .chatfab { display: none; }
       var b = e.target.closest('[data-bp]'); if (!b) return;
       show(box, false); box.classList.remove('wa-pop'); if (typeof JN_NUDGE !== 'undefined') JN_NUDGE.at = Date.now();
       if (b.getAttribute('data-bp') === 'go') openBot();
-      else localStorage.setItem(WELCOME_LATER_KEY, String(Date.now()));
+      else { localStorage.setItem(BOT_LATER_KEY, String(Date.now())); if (!member()) localStorage.setItem(WELCOME_LATER_KEY, String(Date.now())); }
     };
     return true;
   }
