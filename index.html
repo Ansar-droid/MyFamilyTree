@@ -630,6 +630,37 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
 .qx-q { font-size: 17px; margin: 4px 0 10px; }
 #qxBox .qa-main { width: 100%; margin-top: 8px; }
 .qx-tip { margin-top: 10px; }
+.fc { background: #fff; border: 1.5px solid #ffd54a; border-radius: 16px; padding: 12px 14px; margin: 12px 0; box-shadow: 0 2px 10px rgba(0,0,0,.05); }
+.fc-hd { display: flex; align-items: center; gap: 10px; }
+.fc-av { width: 46px; height: 46px; flex: 0 0 46px; border-radius: 50%; overflow: hidden; background: #e8eef8; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #1d3a63; font-size: 20px; }
+.fc-av img { width: 100%; height: 100%; object-fit: cover; }
+.fc-who { flex: 1; min-width: 0; display: flex; flex-direction: column; } .fc-who small { color: #667; }
+.fc-x { width: 40px; height: 40px; border: 0; background: none; color: #999; font-size: 18px; cursor: pointer; }
+.fc-q { font-size: 16.5px; font-weight: 700; margin: 10px 0 8px; }
+.fc-row { display: flex; gap: 6px; } .fc-row input { flex: 1; min-width: 0; min-height: 46px; font-size: 17px; border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; }
+.fc-go { width: 54px; min-height: 46px; border: 0; border-radius: 12px; background: #1f8a4c; color: #fff; font-size: 20px; font-weight: 800; cursor: pointer; }
+.fc-opts { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.fc-opts button { flex: 1 1 auto; min-height: 44px; border: 1px solid var(--line); border-radius: 12px; background: #f6f8fb; font: inherit; font-weight: 700; cursor: pointer; padding: 0 12px; }
+.fc-b { display: flex; gap: 6px; margin-top: 8px; } .fc-b button { flex: 1; min-height: 40px; border: 0; border-radius: 10px; background: #f1f3f6; font: inherit; font-size: 14px; cursor: pointer; }
+.fc-err { color: #c22; font-size: 14px; margin-top: 4px; }
+.fc.done { border-color: #bfe6cc; background: #f3fbf6; } .fc-thanks { font-weight: 700; color: #1f6b3d; }
+.sb-par { background: #eef5ff; border-radius: 10px; padding: 8px 10px; margin: 6px 0; }
+.sb-have { background: #f6f7f9; border-radius: 10px; padding: 8px 10px; margin: 6px 0; }
+.sb-tip { margin: 6px 0 8px; }
+input.sb-in { width: 100%; font-size: 17px; min-height: 46px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; box-sizing: border-box; }
+#sbPar { margin-bottom: 6px; }
+.sb-row { display: flex; gap: 8px; align-items: flex-start; padding: 10px 0; border-bottom: 1px dashed var(--line); }
+.sb-row.bad input.sb-in { border-color: #d33; background: #fff6f6; }
+.sb-n { width: 26px; height: 26px; flex: 0 0 26px; border-radius: 50%; background: #1d3a63; color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; margin-top: 10px; }
+.sb-main { flex: 1; min-width: 0; }
+.sb-g { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+.sb-g button { min-height: 42px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.sb-g button.on { background: #1f8a4c; color: #fff; border-color: #1f8a4c; }
+.sb-err { color: #c22; margin-top: 4px; }
+.sb-del { width: 40px; height: 40px; flex: 0 0 40px; border: 0; background: none; color: #999; font-size: 18px; cursor: pointer; margin-top: 3px; }
+.sb-add { width: 100%; margin: 10px 0; min-height: 44px; }
+.sb-foot { position: sticky; bottom: 0; background: linear-gradient(transparent, #fff 30%); padding-top: 10px; }
+.de-who { margin: 8px 0; } .de-who input { width: 100%; min-height: 44px; box-sizing: border-box; }
 .topbar .bell, .topbar .postchip { min-height: 38px; min-width: 40px; }
 .bell .badge { position: absolute; top: -2px; right: -4px; }
 .nlist .badge { position: static; align-self: center; }
@@ -985,8 +1016,31 @@ body.ftp-on .fab { display: none; }
 .ftp-av img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
 .ftp-n.me .ftp-av { width: 84px; height: 84px; box-shadow: 0 0 0 4px #2fbf71, 0 6px 18px rgba(0,0,0,.35); }
 .ftp-n.dec .ftp-av img { filter: grayscale(.6); }
-.ftp-n b { font-size: 13px; max-width: 96px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-shadow: 0 1px 3px rgba(0,0,0,.5); }
-.ftp-n small { font-size: 11px; opacity: .8; }
+.ftp-n b { font-size: 15px; max-width: 96px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-shadow: 0 1px 3px rgba(0,0,0,.5); }
+.ftp-n small { font-size: 12.5px; opacity: .85; }
+.ftp-stage.focusing .ftp-n.in:not(.focus):not(.me) { opacity: .5; }
+.ftp-n.asking .ftp-av { box-shadow: 0 0 0 6px rgba(255,213,74,.45), 0 0 26px #ffd54a !important; transform: scale(1.12); }
+.ftp-n.added .ftp-av { background: #fff7d6; color: #6b4e00; border: 2.5px solid #ffd54a; }
+.ftp-n.added small { color: #ffd54a; opacity: 1; }
+.ftp-ask { margin: 8px auto 0; max-width: 460px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22); border-radius: 16px; padding: 10px 12px; font-size: 16px; text-align: left; }
+.ftp-askq { font-weight: 700; margin-bottom: 8px; }
+.ftp-inrow { display: flex; gap: 6px; }
+.ftp-inrow input { flex: 1; min-width: 0; min-height: 46px; border-radius: 12px; border: 0; padding: 0 12px; font-size: 17px; color: #10243c; }
+.ftp-go { min-height: 46px; border: 0; border-radius: 12px; background: #2fbf71; color: #062b17; font: inherit; font-weight: 800; padding: 0 14px; cursor: pointer; }
+.ftp-askb { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.ftp-askb button { flex: 1 1 auto; min-height: 42px; border: 0; border-radius: 12px; background: rgba(255,255,255,.18); color: #fff; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; padding: 0 10px; }
+.ftp-askb button.yes { background: #2fbf71; color: #062b17; }
+.ftp-askerr { color: #ffb4b4; font-size: 14px; margin-top: 4px; min-height: 0; }
+.ftp-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.ftp-chip { border: 0; border-radius: 999px; background: #ffd54a; color: #3b2a00; font: inherit; font-weight: 700; padding: 8px 12px; min-height: 40px; cursor: pointer; }
+.ftp-noask { display: block; margin: 8px auto 0; border: 0; background: none; color: rgba(255,255,255,.75); font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
+.ftp-hold { font-size: 17px; }
+.ftp-holdbar { height: 5px; border-radius: 3px; background: rgba(255,255,255,.2); margin: 8px 0 2px; overflow: hidden; }
+.ftp-holdbar i { display: block; height: 100%; width: 100%; background: #ffd54a; transform-origin: 0 50%; animation: ftpHold 6s linear forwards; }
+@keyframes ftpHold { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.ftp .de-who input { min-height: 42px; border-radius: 10px; border: 0; padding: 0 10px; margin-top: 6px; font-size: 15px; }
+.ftp .de-who { color: #fff; }
+.ftp .de-who .muted { color: rgba(255,255,255,.75); }
 .ftp-n.ghost .ftp-av { background: rgba(255,255,255,.08); color: #ffd54a; border: 2.5px dashed #ffd54a; box-shadow: none; font-size: 30px; }
 .ftp-n.ghost.in .ftp-av { animation: ftpGhost 1.6s ease-in-out infinite; }
 .ftp-n.ghost.add .ftp-av { color: #9fe3bd; border-color: #9fe3bd; }
@@ -2629,7 +2683,15 @@ body.ftp-on .chatfab { display: none; }
       if (form.phone_public) person.phone_public = form.phone_public.checked ? 'YES' : '';
       if (isEdit && !(S.me && S.me.isAdmin)) ['phone', 'email'].forEach(function (k) { if (!person[k]) delete person[k]; }); // hidden from visitors: an empty box must not erase it
       if (!person.name) { err.textContent = 'Please enter the full name.'; return; }
+      var dvn = dvName(person.name); if (dvn && !(isEdit && person.name === orig.name)) { err.textContent = trText(dvn); form.name.focus(); return; }
       if (!g) { err.textContent = 'Please choose male or female.'; return; }
+      var dvr = dvRole(person.father_id, person.mother_id);
+      if (dvr) { err.innerHTML = esc(trText(dvr)) + (person.father_id && !person.mother_id || person.mother_id && !person.father_id ? ' <button type="button" class="btn small light" data-dv-swap>⇄ <span>Swap father and mother</span></button>' : ''); var sw = $('[data-dv-swap]', err); if (sw) sw.onclick = function () { var a = fatherPick.get(), b = motherPick.get(); fatherPick.set(b); motherPick.set(a); err.textContent = ''; }; return; }
+      var dvb = dvYear(person.birth_date, 'Birth year'), dvd = dvYear(person.death_date, 'Year of passing');
+      if (dvb.err || dvd.err) { err.textContent = trText(dvb.err || dvd.err); return; }
+      var dvf = dvFamily({ birth: person.birth_date || (isEdit ? orig.birth_date : ''), death: person.death_date || (isEdit ? orig.death_date : ''), living: person.is_living, father: person.father_id, mother: person.mother_id, kids: isEdit ? kidsOf(orig.id) : (pre.child_ids || []).concat(pre.child_id ? [pre.child_id] : []) });
+      if (dvf.err) { err.textContent = trText(dvf.err); return; }
+      if (dvf.warn && form.dataset.dvAck !== dvf.warn) { form.dataset.dvAck = dvf.warn; err.textContent = trText(dvf.warn) + ' ' + trText('Tap the button again if it is correct.'); return; }
       if (dupState.list.length && !dupState.answered) { err.textContent = 'This name may already be in the tree. Please answer the question above first.'; $('#dupBox').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
       if (person.father_id && person.father_id === person.mother_id) { err.textContent = 'Father and mother cannot be the same person.'; return; }
       if (person.birth_date && !/^\d{4}([-/.]\d{1,2}([-/.]\d{1,2})?)?$|^(abt|about|c\.?|circa|before|after)?\s*\d{4}$/i.test(person.birth_date)) { err.textContent = 'Date of birth: write the year (1965) or full date (1965-04-23).'; return; }
@@ -2805,7 +2867,7 @@ body.ftp-on .chatfab { display: none; }
       '<p class="small muted qx-tip">👆 <span>Tap a name to see or fix their details.</span></p></div>');
     if (typeof jnVoiceOn === 'function' && jnVoiceOn()) jnSay([head, { raw: qx.list.map(function (r) { return r.p.name; }).join(', ') }, 'Is someone still missing?']);
     $('#qxBox').addEventListener('click', function (e) {
-      if (e.target.closest('[data-qx-yes]')) { var o = {}; Object.keys(opts).forEach(function (k) { o[k] = opts[k]; }); o.checked = true; openQuickAdd(o); return; }
+      if (e.target.closest('[data-qx-yes]')) { if (opts.onYes) { opts.onYes(); return; } var o = {}; Object.keys(opts).forEach(function (k) { o[k] = opts[k]; }); o.checked = true; openQuickAdd(o); return; }
       if (e.target.closest('[data-qx-no]')) { closeSheet(); toast(trText('Thank you! Nothing was added.')); return; }
       var it = e.target.closest('[data-qx-p]'); if (!it) return;
       var id = it.getAttribute('data-qx-p');
@@ -2955,6 +3017,8 @@ body.ftp-on .chatfab { display: none; }
       var err = $('#formErr'); err.textContent = '';
       var name = form.name.value.trim();
       if (!name) { err.textContent = 'Please enter the full name.'; form.name.focus(); return; }
+      var dvq = dvName(name, { not: childIds.map(function (c) { return S.byId[c].name; }).concat(opts.sibOf && S.byId[opts.sibOf] ? [S.byId[opts.sibOf].name] : []).concat(pre.spouse_id && S.byId[pre.spouse_id] ? [S.byId[pre.spouse_id].name] : []) });
+      if (dvq) { err.textContent = trText(dvq); form.name.focus(); return; }
       if (!st.gender) { err.textContent = kind === 'child' ? 'Tap son or daughter.' : kind === 'sibling' ? 'Tap brother or sister.' : 'Please choose male or female.'; return; }
       if (anchor && !st.otherPicked) { err.textContent = otherKey === 'mother' ? 'Tap the mother above (or "Not known").' : 'Tap the father above (or "Not known").'; return; }
       if (dupState.list.length && !dupState.answered) { err.textContent = 'This name may already be in the tree. Please answer the question above first.'; $('#dupBox').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
@@ -3191,6 +3255,14 @@ body.ftp-on .chatfab { display: none; }
       var inp = $('#qaIn'), v = inp ? inp.value.trim() : '';
       var key = QA_KEYS[step];
       if (key && (key === 'birth_date' || key === 'death_date') && v && !QA_DATE_RE.test(v)) { $('#qaErr').textContent = 'Write the year (1965) or full date (1965-04-23).'; return; }
+      if (key && (key === 'birth_date' || key === 'death_date') && v) {
+        var yv = dvYear(v, key === 'birth_date' ? 'Birth year' : 'Year of passing'); if (yv.err) { $('#qaErr').textContent = trText(yv.err); return; }
+        var rp = S.byId[E.ref] || {}, ap = E.again.prefill || {}, op0 = E.opts.prefill || {};
+        var fam = dvFamily({ birth: key === 'birth_date' ? v : (E.ans.birth_date || rp.birth_date), death: key === 'death_date' ? v : (E.ans.death_date || rp.death_date), living: E.ans.is_living || rp.is_living,
+          father: rp.father_id || ap.father_id, mother: rp.mother_id || ap.mother_id, kids: S.byId[E.ref] ? kidsOf(E.ref) : (op0.child_ids || []).concat(op0.child_id ? [op0.child_id] : []) });
+        if (fam.err) { $('#qaErr').textContent = trText(fam.err); return; }
+        if (fam.warn && E.dvAck !== fam.warn) { E.dvAck = fam.warn; $('#qaErr').textContent = trText(fam.warn) + ' ' + trText('Tap Next again if it is correct.'); return; }
+      }
       if (key === 'instagram' && v) v = igHandle(v) || v;
       if (key) { if (v) E.ans[key] = v; else delete E.ans[key]; }
       if (step === 'phone') { var pp = $('#qaPhPub'); if (pp && v) E.ans.phone_public = pp.checked ? 'YES' : ''; else delete E.ans.phone_public; }
@@ -4034,15 +4106,19 @@ body.ftp-on .chatfab { display: none; }
     if (gk.length) steps.push({ show: gk, say: [Y('Your grandchildren.', 'Grandchildren.')], names: nameList(gk) });
     // the end: everyone, and what is missing
     var all = Object.keys(N), people = all.filter(function (k) { return N[k].id; }).length - 1;
-    var holes = all.filter(function (k) { return N[k].miss && !N[k].miss.add; }).length;
+    var holes = all.filter(function (k) { return N[k].miss && !N[k].miss.add && !N[k].added; }).length;
     steps.push({ show: [], all: true, end: true, say: holes ? [Y('This is your family.', 'This is the family.'), 'Some people are missing. Tap a question mark to add them.'] : [Y('This is your family.', 'This is the family.'), 'Tap anyone to see more, or add someone with a plus.'], names: [], count: people, holes: holes, you: you });
     return { nodes: N, links: L, steps: steps, you: you };
   }
   function ftpNodeHtml(n) {
     var p = n.id ? S.byId[n.id] : null, ph = p && isPh(p);
+    if (!p && n.added) {
+      return '<button type="button" class="ftp-n added ' + (n.miss && n.miss.act === 'mother' ? 'g-f' : 'g-m') + '" data-ftp-k="' + esc(n.key) + '" style="left:' + (n.x * FTP_W) + 'px;top:' + (n.y * FTP_H) + 'px">' +
+        '<span class="ftp-av">' + esc(n.added.trim().charAt(0).toUpperCase()) + '</span><b class="no-tr">' + esc(n.added.split(/\s+/)[0]) + '</b><small>⏳ ' + esc(trText(n.label)) + '</small></button>';
+    }
     if (!p || ph) {
       return '<button type="button" class="ftp-n ghost' + (n.miss && n.miss.add ? ' add' : '') + '" data-ftp-k="' + esc(n.key) + '" style="left:' + (n.x * FTP_W) + 'px;top:' + (n.y * FTP_H) + 'px">' +
-        '<span class="ftp-av">' + (n.miss && n.miss.add ? '＋' : '?') + '</span><b>' + esc(trText(n.label)) + '</b><small>' + (n.miss && n.miss.add ? '＋ ' + esc(trText('Add')) : esc(trText(ph ? 'Name?' : 'Missing'))) + '</small></button>';
+        '<span class="ftp-av">' + (n.miss && n.miss.add ? '＋' : '?') + '</span><b>' + esc(trText(n.label)) + '</b><small>' + (n.miss && n.miss.add ? '＋ ' + esc(trText('Add')) : esc(trText(ph ? 'Name?' : 'Tap to add'))) + '</small></button>';
     }
     var miss = mfMissing(n.id);
     return '<button type="button" class="ftp-n' + (n.key === 'me' ? ' me' : '') + (p.gender === 'female' ? ' g-f' : ' g-m') + (isDeceased(p) ? ' dec' : '') + '" data-ftp-k="' + esc(n.key) + '" style="left:' + (n.x * FTP_W) + 'px;top:' + (n.y * FTP_H) + 'px">' +
@@ -4082,6 +4158,7 @@ body.ftp-on .chatfab { display: none; }
   /** Show step i: reveal its people and lines, move the camera to them, say it. */
   function ftpStep(i) {
     clearTimeout(FTP.timer);
+    if (FTP.hold) ftpCommit();
     if (!FTP.open || i >= FTP.steps.length) return;
     FTP.i = i; var st = FTP.steps[i], tok = ++FTP.token;
     var shown = {};
@@ -4094,15 +4171,17 @@ body.ftp-on .chatfab { display: none; }
     });
     FTP.links.forEach(function (l, j) { var el = $('[data-ftp-l="' + j + '"]'); if (el) el.classList.toggle('in', !!(shown[l.a] && shown[l.b])); });
     ftpCamera(st.all ? Object.keys(shown) : st.show.concat(i === 0 ? [] : ['me']));
+    var stg = $('#ftpStage'); if (stg) stg.classList.toggle('focusing', !st.all && i > 0);
     var cap = $('#ftpCap');
-    if (cap) cap.innerHTML = (st.end ? '<div class="ftp-end"><b class="no-tr">' + st.count + '</b> <span>' + (st.you ? 'people connected to you' : 'people in this family') + '</span>' + (st.holes ? ' · <b class="no-tr miss">' + st.holes + '</b> <span>missing</span>' : '') + '</div>' : '') +
+    if (cap) cap.innerHTML = (st.end ? '<div class="ftp-end"><b class="no-tr">' + st.count + '</b> <span>' + (st.you ? 'people connected to you' : 'people in this family') + '</span>' + (ftpHoles() ? ' · <b class="no-tr miss">' + ftpHoles() + '</b> <span>missing</span>' : '') + '</div>' : '') +
       st.say.map(function (s) { return '<div>' + esc(s) + '</div>'; }).join('') + (st.names.length ? '<div class="ftp-names no-tr">' + esc(st.names.join(', ')) + '</div>' : '') +
       (st.end ? '<div class="ftp-cta"><button type="button" class="ftp-cbtn wa" data-ftp-share>📲 <span>Share this</span></button>' +
         (!member() ? '<button type="button" class="ftp-cbtn ok" data-ftp-join>🙋 <span>Find my name</span></button>' : '') +
         '<button type="button" class="ftp-cbtn" data-ftp-pick>👤 <span>Play someone else</span></button></div>' : '');
     ftpPaintDots();
     if (st.end) { FTP.playing = false; ftpPP(); }
-    var wait = 2600 + st.names.join(' ').length * 40;
+    if (!st.end && ftpMaybeAsk(st)) return; // a missing person in this step: stop and ask (name only)
+    var wait = 3400 + st.names.join(' ').length * 40;
     if (jnVoiceOn() && jnCanSpeak()) {
       jnSay(st.say.concat(st.names.length ? [{ raw: st.names.join(', ') }] : []));
       wait = Math.max(wait, 1500 + (st.say.join(' ').length + st.names.join(' ').length) * 75);
@@ -4122,6 +4201,7 @@ body.ftp-on .chatfab { display: none; }
     stage.style.transform = 'translate(' + Math.round(vw / 2 - cx * sc) + 'px,' + Math.round(vh / 2 - cy * sc) + 'px) scale(' + sc.toFixed(3) + ')';
   }
   function closeFamilyPlayer() {
+    if (FTP.hold) ftpCommit();
     FTP.open = false; FTP.playing = false; FTP.token++; clearTimeout(FTP.timer);
     if (window.speechSynthesis) try { speechSynthesis.cancel(); } catch (e) { /* none */ }
     var ov = $('#ftp'); if (ov) { show(ov, false); ov.innerHTML = ''; }
@@ -4131,7 +4211,9 @@ body.ftp-on .chatfab { display: none; }
   /** After adding someone from the player: draw it again at the end state (no replay). */
   function ftpRefresh() {
     if (!FTP.open || !S.byId[FTP.me]) return;
-    var me = FTP.me; openFamilyPlayer(me); FTP.playing = false; FTP.token++; clearTimeout(FTP.timer); ftpPP();
+    var me = FTP.me, at = FTP.resumeAt; FTP.resumeAt = null; openFamilyPlayer(me); FTP.token++; clearTimeout(FTP.timer);
+    if (at != null && at < FTP.steps.length) { FTP.playing = true; ftpPP(); setTimeout(function () { ftpStep(at); }, 320); return; }
+    FTP.playing = false; ftpPP();
     setTimeout(function () { ftpStep(FTP.steps.length - 1); }, 320);
   }
   /** Share: a link that opens straight into this animation (#p=ID&play=1), with a message that invites people to add who is missing. */
@@ -4166,8 +4248,116 @@ body.ftp-on .chatfab { display: none; }
       closeSheet(); openFamilyPlayer(id);
     };
   }
+  /* ---- Ansar (Dec 19): while the family plays, ask for each missing person by name, right there (no new screen).
+   * The name shows at once; it is sent after 6 seconds, so there is time to fix a spelling or undo. "I don't know" is remembered. */
+  var FTP_ASKED_KEY = 'ft_ftp_asked_v1';
+  function ftpAsks(st) {
+    return (st.show || []).filter(function (k) {
+      var n = FTP.nodes[k];
+      return n && n.miss && !n.miss.add && n.miss.act !== 'phname' && !n.added && !n.later && !dkHas(n.miss.of, n.miss.act) && S.byId[n.miss.of];
+    });
+  }
+  function ftpMaybeAsk(st) {
+    if (FTP.noAsk) return false;
+    var a = ftpAsks(st);
+    if (a.length) { ftpHalt(); ftpAsk(a[0]); return true; }
+    var addK = (st.show || []).filter(function (k) { var n = FTP.nodes[k]; return n && n.miss && n.miss.add; })[0];
+    if (addK && FTP.me === meId()) {
+      var asked = lsJson(FTP_ASKED_KEY, {}), day = new Date().toISOString().slice(0, 10);
+      if (asked[addK] === day) return false;
+      asked[addK] = day; lsSet(FTP_ASKED_KEY, asked);
+      ftpHalt(); ftpAskAdd(addK); return true;
+    }
+    return false;
+  }
+  function ftpHoles() { return Object.keys(FTP.nodes).filter(function (k) { var n = FTP.nodes[k]; return n.miss && !n.miss.add && !n.added; }).length; }
+  function ftpHalt() { FTP.playing = false; FTP.token++; clearTimeout(FTP.timer); ftpPP(); }
+  function ftpResume(delay) {
+    $$('.ftp-n.asking').forEach(function (x) { x.classList.remove('asking'); });
+    var cur = FTP.steps[FTP.i]; if (cur && !FTP.noAsk) { var more = ftpAsks(cur); if (more.length) { ftpAsk(more[0]); return; } }
+    var box = $('#ftpAsk'); if (box) box.remove();
+    FTP.playing = true; ftpPP(); var tok = ++FTP.token;
+    FTP.timer = setTimeout(function () { if (tok === FTP.token && FTP.playing) ftpStep(Math.min(FTP.i + 1, FTP.steps.length - 1)); }, delay || 1200);
+  }
+  function ftpAskShell(html) {
+    var cap = $('#ftpCap'); if (!cap) return null;
+    var old = $('#ftpAsk'); if (old) old.remove();
+    var nm = $('.ftp-names', cap); if (nm) nm.remove();
+    cap.insertAdjacentHTML('beforeend', '<div class="ftp-ask" id="ftpAsk">' + html + '</div>');
+    setTimeout(function () { var st = FTP.steps[FTP.i]; if (st) ftpCamera(st.all ? Object.keys(FTP.nodes) : st.show.concat(FTP.i ? ['me'] : [])); }, 60);
+    return $('#ftpAsk');
+  }
+  function ftpAsk(key, val) {
+    var n = FTP.nodes[key], of = S.byId[n.miss.of], role = n.miss.act, you = of.id === meId();
+    $$('.ftp-n.asking').forEach(function (x) { x.classList.remove('asking'); });
+    var el = $('[data-ftp-k="' + key + '"]'); if (el) el.classList.add('asking');
+    var other = S.byId[role === 'father' ? of.mother_id : of.father_id], sps = other ? (S.unionsOf[other.id] || []).map(function (u) { return u.spouseId; }).filter(function (x) { return S.byId[x] && S.byId[x].gender === (role === 'father' ? 'male' : 'female'); }) : [];
+    var q = you ? (role === 'father' ? 'Do you know your father\'s name?' : 'Do you know your mother\'s name?')
+      : (role === 'father' ? 'Father of' : 'Mother of');
+    FTP.askKey = key;
+    ftpAskShell('<div class="ftp-askq">❓ ' + (you ? '<span>' + q + '</span>' : '<span>' + q + '</span> <b class="no-tr">' + esc(of.name) + '</b>: <span>do you know the name?</span>') + '</div>' +
+      (sps.length ? '<div class="ftp-chips">' + sps.map(function (x) { return '<button type="button" class="ftp-chip" data-ftp-pickp="' + esc(x) + '">💍 <span class="no-tr">' + esc(S.byId[x].name) + '</span>?</button>'; }).join('') + '</div>' : '') +
+      '<div class="ftp-inrow"><input id="ftpIn" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="' + esc(trText(role === 'father' ? "Father's name" : "Mother's name")) + '" value="' + esc(val || '') + '"><button type="button" class="ftp-go" data-ftp-add>✓ <span>Add</span></button></div>' +
+      deWhoHtml('ftpW') + '<div class="ftp-askerr" id="ftpErr"></div>' +
+      '<div class="ftp-askb"><button type="button" data-ftp-dk>🤷 <span>I don\'t know</span></button><button type="button" data-ftp-later><span>Later</span> ›</button></div>' +
+      '<button type="button" class="ftp-noask" data-ftp-noask>▶ <span>Just play, don\'t ask</span></button>');
+    var inp = $('#ftpIn'); if (inp) inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); ftpAskAdd2(); } };
+    if (jnVoiceOn() && jnCanSpeak()) jnSay(you ? [q] : [q, { raw: of.name }, 'do you know the name?']);
+  }
+  function ftpAskAdd(addK) {
+    var n = FTP.nodes[addK], sib = n.miss.act === 'sibling';
+    FTP.askKey = addK;
+    var el = $('[data-ftp-k="' + addK + '"]'); if (el) el.classList.add('asking');
+    var q = sib ? 'Is any brother or sister missing?' : 'Is any child missing?';
+    ftpAskShell('<div class="ftp-askq">❓ <span>' + q + '</span></div><div class="ftp-askb"><button type="button" class="yes" data-ftp-addrel="' + n.miss.act + '">＋ <span>' + (sib ? 'Yes, add brothers / sisters' : 'Yes, add a child') + '</span></button><button type="button" data-ftp-later><span>No</span> ›</button></div>');
+    if (jnVoiceOn() && jnCanSpeak()) jnSay([q]);
+  }
+  function ftpPaintNode(k) {
+    var el = $('[data-ftp-k="' + k + '"]'); if (!el) return;
+    var tmp = document.createElement('div'); tmp.innerHTML = ftpNodeHtml(FTP.nodes[k]);
+    var nn = tmp.firstChild; nn.classList.add('in'); if (el.classList.contains('focus')) nn.classList.add('focus');
+    el.parentNode.replaceChild(nn, el);
+  }
+  /** Name typed (or a husband/wife picked): show it, wait 6 s for a fix, then send. */
+  function ftpAskAdd2(pickId) {
+    var key = FTP.askKey, n = FTP.nodes[key]; if (!n || !n.miss) return;
+    var of = S.byId[n.miss.of], role = n.miss.act, err = $('#ftpErr'), name = pickId ? S.byId[pickId].name : ($('#ftpIn') ? $('#ftpIn').value.trim() : '');
+    var other = S.byId[role === 'father' ? of.mother_id : of.father_id];
+    if (!pickId) {
+      var e = dvName(name, { not: [of.name].concat(other ? [other.name] : []) });
+      if (e) { if (err) err.textContent = trText(e); return; }
+    }
+    var w = deWhoRead('ftpW'); if (w.err) { if (err) err.textContent = trText(w.err); return; }
+    n.added = name; ftpPaintNode(key);
+    FTP.hold = { key: key, name: name, pick: pickId || '', who: w.who };
+    ftpAskShell('<div class="ftp-hold">✓ <b class="no-tr">' + esc(name) + '</b> <span>' + (role === 'father' ? 'as father' : 'as mother') + '</span><div class="ftp-holdbar"><i></i></div>' +
+      '<div class="ftp-askb"><button type="button" data-ftp-fix>✎ <span>Fix spelling</span></button><button type="button" data-ftp-undo>↶ <span>Undo</span></button><button type="button" class="yes" data-ftp-ok>✓ <span>Correct</span></button></div></div>');
+    FTP.hold.t = setTimeout(function () { ftpCommit(); ftpResume(900); }, 6000);
+  }
+  function ftpCommit() {
+    var h = FTP.hold; if (!h) return; clearTimeout(h.t); FTP.hold = null;
+    var n = FTP.nodes[h.key]; if (!n || !n.miss) return;
+    var of = S.byId[n.miss.of]; if (!of) return;
+    if (h.pick) { var lk = {}; lk[n.miss.act + '_id'] = h.pick; lk[n.miss.act + '_type'] = 'biological'; deEdit(of.id, lk, h.who); }
+    else deAddParent(of.id, n.miss.act, h.name, h.who);
+    toast(deAdmin() ? trText('Saved ✓') : trText('Sent to the admin ✓'));
+  }
+  function ftpAskClick(t) {
+    if (t.closest('[data-ftp-add]')) { ftpAskAdd2(); return true; }
+    var pk = t.closest('[data-ftp-pickp]'); if (pk) { ftpAskAdd2(pk.getAttribute('data-ftp-pickp')); return true; }
+    if (t.closest('[data-ftp-ok]')) { ftpCommit(); ftpResume(700); return true; }
+    var fx = t.closest('[data-ftp-fix]'), ud = t.closest('[data-ftp-undo]');
+    if (fx || ud) { var h = FTP.hold; if (!h) return true; clearTimeout(h.t); FTP.hold = null; FTP.nodes[h.key].added = null; ftpPaintNode(h.key); ftpAsk(h.key, fx ? h.name : ''); return true; }
+    if (t.closest('[data-ftp-dk]')) { var n = FTP.nodes[FTP.askKey]; if (n && n.miss) { dkSet(n.miss.of, n.miss.act); n.later = true; } ftpResume(500); return true; }
+    if (t.closest('[data-ftp-later]')) { var n2 = FTP.nodes[FTP.askKey]; if (n2) n2.later = true; ftpResume(500); return true; }
+    if (t.closest('[data-ftp-noask]')) { FTP.noAsk = true; ftpResume(400); return true; }
+    var ar = t.closest('[data-ftp-addrel]');
+    if (ar) { var n3 = FTP.nodes[FTP.askKey], ofp = n3 && S.byId[n3.miss.of]; if (ofp) { FTP.resumeAt = FTP.i + 1; mfAct(ar.getAttribute('data-ftp-addrel'), ofp); } return true; }
+    return false;
+  }
   function ftpClick(e) {
     var t = e.target;
+    if (t.closest('#ftpAsk')) { if (ftpAskClick(t)) return; if (t.closest('input')) return; }
     if (t.closest('[data-ftp-close]')) { closeFamilyPlayer(); return; }
     if (t.closest('[data-ftp-share]')) { ftpShare(FTP.me); return; }
     if (t.closest('[data-ftp-join]')) { closeFamilyPlayer(); openWelcome(); return; }
@@ -4189,7 +4379,8 @@ body.ftp-on .chatfab { display: none; }
     FTP.playing = false; FTP.token++; clearTimeout(FTP.timer); ftpPP();
     if (n.id && S.byId[n.id] && isPh(S.byId[n.id])) { namePlaceholder(S.byId[n.id]); return; }
     if (n.id && S.byId[n.id]) { var rel = n.key === 'me' ? 'You' : n.label; openMfSheet(n.id, rel); return; }
-    if (n.miss) { var of = S.byId[n.miss.of]; if (of) mfAct(n.miss.act, of); }
+    if (n.miss && !n.miss.add && n.miss.act !== 'phname' && S.byId[n.miss.of]) { n.later = false; ftpAsk(n.key); return; }
+    if (n.miss) { var of = S.byId[n.miss.of]; if (of) { if (n.miss.add) FTP.resumeAt = null; mfAct(n.miss.act, of); } }
   }
 
   /** Ansar (Dec 18): ask the name again every 15 seconds. A visitor who has not picked their name sees a small bar
@@ -8365,6 +8556,93 @@ body.ftp-on .chatfab { display: none; }
    ['Tap a name to see or fix their details.', 'വിവരങ്ങൾ കാണാനോ തിരുത്താനോ പേരിൽ തൊടൂ.', 'जानकारी देखने या सुधारने के लिए नाम दबाएँ।', 'ವಿವರ ನೋಡಲು ಅಥವಾ ಸರಿಪಡಿಸಲು ಹೆಸರನ್ನು ಒತ್ತಿ.'],
    ['Thank you! Nothing was added.', 'നന്ദി! ഒന്നും ചേർത്തില്ല.', 'धन्यवाद! कुछ नहीं जोड़ा गया।', 'ಧನ್ಯವಾದ! ಏನೂ ಸೇರಿಸಲಿಲ್ಲ.']
   ].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
+  [["Brothers and sisters of", "സഹോദരങ്ങൾ:", "के भाई-बहन:", "ಅವರ ಸಹೋದರ ಸಹೋದರಿಯರು:"],
+   ["All of them get the same parents:", "എല്ലാവർക്കും ഒരേ മാതാപിതാക്കൾ:", "सबके माता-पिता एक ही होंगे:", "ಎಲ್ಲರಿಗೂ ಒಂದೇ ತಂದೆ-ತಾಯಿ:"],
+   ["Already in the family tree:", "ഇപ്പോൾ ഫാമിലി ട്രീയിൽ ഉള്ളവർ:", "पहले से परिवार वृक्ष में:", "ಈಗಾಗಲೇ ಕುಟುಂಬ ವೃಕ್ಷದಲ್ಲಿ:"],
+   ["Just the names now. Birth year, photo and the rest can be added later.", "ഇപ്പോൾ പേരുകൾ മാത്രം മതി. ജനന വർഷം, ഫോട്ടോ എല്ലാം പിന്നീട് ചേർക്കാം.", "अभी सिर्फ़ नाम। जन्म वर्ष, फ़ोटो बाकी सब बाद में जोड़ सकते हैं।", "ಈಗ ಹೆಸರುಗಳು ಮಾತ್ರ. ಹುಟ್ಟಿದ ವರ್ಷ, ಫೋಟೋ ಉಳಿದದ್ದು ನಂತರ ಸೇರಿಸಬಹುದು."],
+   ["One more brother / sister", "ഒരു സഹോദരൻ / സഹോദരി കൂടി", "एक और भाई / बहन", "ಇನ್ನೊಬ್ಬ ಸಹೋದರ / ಸಹೋದರಿ"],
+   ["Save", "സേവ് ചെയ്യൂ", "सेव करें", "ಸೇವ್ ಮಾಡಿ"],
+   ["Save all", "എല്ലാം സേവ് ചെയ്യൂ", "सब सेव करें", "ಎಲ್ಲವನ್ನೂ ಸೇವ್ ಮಾಡಿ"],
+   ["Name", "പേര്", "नाम", "ಹೆಸರು"],
+   ["Father's name (only if you know it)", "പിതാവിന്റെ പേര് (അറിയാമെങ്കിൽ മാത്രം)", "पिता का नाम (अगर पता हो)", "ತಂದೆಯ ಹೆಸರು (ಗೊತ್ತಿದ್ದರೆ ಮಾತ್ರ)"],
+   ["Write at least one name.", "ഒരു പേരെങ്കിലും എഴുതൂ.", "कम से कम एक नाम लिखें।", "ಕನಿಷ್ಠ ಒಂದು ಹೆಸರು ಬರೆಯಿರಿ."],
+   ["Please fix the rows in red.", "ചുവപ്പിലുള്ളവ ശരിയാക്കൂ.", "लाल वाली पंक्तियाँ ठीक करें।", "ಕೆಂಪು ಸಾಲುಗಳನ್ನು ಸರಿಪಡಿಸಿ."],
+   ["added to the family tree", "ഫാമിലി ട്രീയിൽ ചേർത്തു", "परिवार वृक्ष में जोड़े गए", "ಕುಟುಂಬ ವೃಕ್ಷಕ್ಕೆ ಸೇರಿಸಲಾಗಿದೆ"],
+   ["sent to the admin", "അഡ്മിന് അയച്ചു", "एडमिन को भेजे गए", "ಅಡ್ಮಿನ್‌ಗೆ ಕಳುಹಿಸಲಾಗಿದೆ"],
+   ["You can add birth years and photos from their cards.", "ജനന വർഷവും ഫോട്ടോയും അവരുടെ കാർഡിൽ നിന്ന് ചേർക്കാം.", "जन्म वर्ष और फ़ोटो उनके कार्ड से जोड़ सकते हैं।", "ಹುಟ್ಟಿದ ವರ್ಷ ಮತ್ತು ಫೋಟೋವನ್ನು ಅವರ ಕಾರ್ಡ್‌ನಿಂದ ಸೇರಿಸಬಹುದು."],
+   ["They appear in the tree once the admin approves. You can add birth years and photos later.", "അഡ്മിൻ അംഗീകരിച്ചാൽ ട്രീയിൽ കാണും. ജനന വർഷവും ഫോട്ടോയും പിന്നീട് ചേർക്കാം.", "एडमिन की मंज़ूरी के बाद वृक्ष में दिखेंगे। जन्म वर्ष और फ़ोटो बाद में जोड़ सकते हैं।", "ಅಡ್ಮಿನ್ ಅನುಮೋದಿಸಿದ ಮೇಲೆ ವೃಕ್ಷದಲ್ಲಿ ಕಾಣುತ್ತಾರೆ. ಹುಟ್ಟಿದ ವರ್ಷ, ಫೋಟೋ ನಂತರ ಸೇರಿಸಬಹುದು."],
+   ["Add more", "കൂടുതൽ ചേർക്കൂ", "और जोड़ें", "ಇನ್ನಷ್ಟು ಸೇರಿಸಿ"],
+   ["Please write the name.", "പേര് എഴുതൂ.", "नाम लिखें।", "ಹೆಸರು ಬರೆಯಿರಿ."],
+   ["The name is too short.", "പേര് വളരെ ചെറുതാണ്.", "नाम बहुत छोटा है।", "ಹೆಸರು ತುಂಬಾ ಚಿಕ್ಕದು."],
+   ["A name cannot have numbers. Is this a phone number or a year?", "പേരിൽ അക്കങ്ങൾ പാടില്ല. ഇത് ഫോൺ നമ്പറോ വർഷമോ ആണോ?", "नाम में अंक नहीं हो सकते। क्या यह फ़ोन नंबर या साल है?", "ಹೆಸರಿನಲ್ಲಿ ಅಂಕೆಗಳು ಇರಬಾರದು. ಇದು ಫೋನ್ ನಂಬರ್ ಅಥವಾ ವರ್ಷವೇ?"],
+   ["Write the real name. If you do not know it, tap \"I don't know\".", "ശരിയായ പേര് എഴുതൂ. അറിയില്ലെങ്കിൽ \"അറിയില്ല\" തൊടൂ.", "असली नाम लिखें। पता नहीं तो \"पता नहीं\" दबाएँ।", "ನಿಜವಾದ ಹೆಸರು ಬರೆಯಿರಿ. ಗೊತ್ತಿಲ್ಲದಿದ್ದರೆ \"ಗೊತ್ತಿಲ್ಲ\" ಒತ್ತಿ."],
+   ["Please check the spelling.", "സ്പെല്ലിംഗ് ഒന്ന് നോക്കൂ.", "वर्तनी जाँच लें।", "ಕಾಗುಣಿತ ಪರಿಶೀಲಿಸಿ."],
+   ["Please use only letters in the name.", "പേരിൽ അക്ഷരങ്ങൾ മാത്രം ഉപയോഗിക്കൂ.", "नाम में सिर्फ़ अक्षर लिखें।", "ಹೆಸರಿನಲ್ಲಿ ಅಕ್ಷರಗಳನ್ನು ಮಾತ್ರ ಬಳಸಿ."],
+   ["This is the same name as the person you are adding to. Please check.", "ഇത് നിങ്ങൾ ചേർക്കുന്ന ആളുടെ അതേ പേരാണ്. ഒന്ന് നോക്കൂ.", "यह उसी व्यक्ति का नाम है जिसमें आप जोड़ रहे हैं। जाँच लें।", "ಇದು ನೀವು ಸೇರಿಸುತ್ತಿರುವ ವ್ಯಕ್ತಿಯದೇ ಹೆಸರು. ಪರಿಶೀಲಿಸಿ."],
+   ["Already in the family tree.", "ഇപ്പോൾ തന്നെ ഫാമിലി ട്രീയിൽ ഉണ്ട്.", "पहले से परिवार वृक्ष में है।", "ಈಗಾಗಲೇ ಕುಟುಂಬ ವೃಕ್ಷದಲ್ಲಿದೆ."],
+   ["This is the father's name.", "ഇത് പിതാവിന്റെ പേരാണ്.", "यह पिता का नाम है।", "ಇದು ತಂದೆಯ ಹೆಸರು."],
+   ["This is the mother's name.", "ഇത് മാതാവിന്റെ പേരാണ്.", "यह माँ का नाम है।", "ಇದು ತಾಯಿಯ ಹೆಸರು."],
+   ["Written twice.", "രണ്ടു തവണ എഴുതി.", "दो बार लिखा है।", "ಎರಡು ಬಾರಿ ಬರೆದಿದೆ."],
+   ["Tap brother or sister.", "സഹോദരനോ സഹോദരിയോ എന്ന് തൊടൂ.", "भाई या बहन दबाएँ।", "ಸಹೋದರ ಅಥವಾ ಸಹೋದರಿ ಒತ್ತಿ."],
+   ["Tap the button again if it is correct.", "ശരിയാണെങ്കിൽ ബട്ടൺ വീണ്ടും തൊടൂ.", "सही है तो बटन फिर दबाएँ।", "ಸರಿಯಾಗಿದ್ದರೆ ಬಟನ್ ಮತ್ತೆ ಒತ್ತಿ."],
+   ["Tap Next again if it is correct.", "ശരിയാണെങ്കിൽ Next വീണ്ടും തൊടൂ.", "सही है तो Next फिर दबाएँ।", "ಸರಿಯಾಗಿದ್ದರೆ Next ಮತ್ತೆ ಒತ್ತಿ."],
+   ["Tap ✓ again if it is correct.", "ശരിയാണെങ്കിൽ ✓ വീണ്ടും തൊടൂ.", "सही है तो ✓ फिर दबाएँ।", "ಸರಿಯಾಗಿದ್ದರೆ ✓ ಮತ್ತೆ ಒತ್ತಿ."],
+   ["Swap father and mother", "പിതാവിനെയും മാതാവിനെയും മാറ്റൂ", "पिता और माँ बदलें", "ತಂದೆ ತಾಯಿಯನ್ನು ಅದಲುಬದಲು ಮಾಡಿ"],
+   ["Uncle / Aunt", "അമ്മാവൻ / അമ്മായി", "चाचा / बुआ", "ಚಿಕ್ಕಪ್ಪ / ಅತ್ತೆ"],
+   ["Uncles and aunts", "അമ്മാവന്മാരും അമ്മായിമാരും", "चाचा, मामा, बुआ, मौसी", "ಚಿಕ್ಕಪ್ಪ, ಮಾವ, ಅತ್ತೆ"],
+   ["Which side?", "ഏത് ഭാഗം?", "किस तरफ़?", "ಯಾವ ಕಡೆ?"],
+   ["Father's side", "പിതാവിന്റെ ഭാഗം", "पिता की तरफ़", "ತಂದೆಯ ಕಡೆ"],
+   ["Mother's side", "മാതാവിന്റെ ഭാഗം", "माँ की तरफ़", "ತಾಯಿಯ ಕಡೆ"],
+   ["Add your father's name first", "ആദ്യം പിതാവിന്റെ പേര് ചേർക്കൂ", "पहले पिता का नाम जोड़ें", "ಮೊದಲು ತಂದೆಯ ಹೆಸರು ಸೇರಿಸಿ"],
+   ["Add your mother's name first", "ആദ്യം മാതാവിന്റെ പേര് ചേർക്കൂ", "पहले माँ का नाम जोड़ें", "ಮೊದಲು ತಾಯಿಯ ಹೆಸರು ಸೇರಿಸಿ"],
+   ["Your father's brothers and sisters:", "പിതാവിന്റെ സഹോദരങ്ങൾ:", "पिता के भाई-बहन:", "ತಂದೆಯ ಸಹೋದರ ಸಹೋದರಿಯರು:"],
+   ["Your mother's brothers and sisters:", "മാതാവിന്റെ സഹോദരങ്ങൾ:", "माँ के भाई-बहन:", "ತಾಯಿಯ ಸಹೋದರ ಸಹೋದರಿಯರು:"],
+   ["Do you know your father's name?", "പിതാവിന്റെ പേര് അറിയാമോ?", "क्या आपको पिता का नाम पता है?", "ತಂದೆಯ ಹೆಸರು ಗೊತ್ತೇ?"],
+   ["Do you know your mother's name?", "മാതാവിന്റെ പേര് അറിയാമോ?", "क्या आपको माँ का नाम पता है?", "ತಾಯಿಯ ಹೆಸರು ಗೊತ್ತೇ?"],
+   ["Father of", "പിതാവ്:", "पिता:", "ತಂದೆ:"],
+   ["Mother of", "മാതാവ്:", "माँ:", "ತಾಯಿ:"],
+   ["do you know the name?", "പേര് അറിയാമോ?", "नाम पता है?", "ಹೆಸರು ಗೊತ್ತೇ?"],
+   ["Father's name", "പിതാവിന്റെ പേര്", "पिता का नाम", "ತಂದೆಯ ಹೆಸರು"],
+   ["Mother's name", "മാതാവിന്റെ പേര്", "माँ का नाम", "ತಾಯಿಯ ಹೆಸರು"],
+   ["I don't know", "അറിയില്ല", "पता नहीं", "ಗೊತ್ತಿಲ್ಲ"],
+   ["Later", "പിന്നീട്", "बाद में", "ನಂತರ"],
+   ["Just play, don't ask", "ചോദിക്കാതെ പ്ലേ ചെയ്യൂ", "बिना पूछे चलाएँ", "ಕೇಳದೆ ಪ್ಲೇ ಮಾಡಿ"],
+   ["Is any brother or sister missing?", "ഏതെങ്കിലും സഹോദരനോ സഹോദരിയോ വിട്ടുപോയോ?", "कोई भाई या बहन छूट गया है?", "ಯಾರಾದರೂ ಸಹೋದರ ಸಹೋದರಿ ಬಿಟ್ಟುಹೋಗಿದ್ದಾರೆಯೇ?"],
+   ["Is any child missing?", "ഏതെങ്കിലും കുട്ടി വിട്ടുപോയോ?", "कोई बच्चा छूट गया है?", "ಯಾವುದಾದರೂ ಮಗು ಬಿಟ್ಟುಹೋಗಿದೆಯೇ?"],
+   ["Yes, add brothers / sisters", "അതെ, സഹോദരങ്ങളെ ചേർക്കാം", "हाँ, भाई-बहन जोड़ें", "ಹೌದು, ಸಹೋದರರನ್ನು ಸೇರಿಸಿ"],
+   ["Yes, add a child", "അതെ, കുട്ടിയെ ചേർക്കാം", "हाँ, बच्चा जोड़ें", "ಹೌದು, ಮಗುವನ್ನು ಸೇರಿಸಿ"],
+   ["No", "ഇല്ല", "नहीं", "ಇಲ್ಲ"],
+   ["as father", "പിതാവായി", "पिता के रूप में", "ತಂದೆಯಾಗಿ"],
+   ["as mother", "മാതാവായി", "माँ के रूप में", "ತಾಯಿಯಾಗಿ"],
+   ["Fix spelling", "സ്പെല്ലിംഗ് ശരിയാക്കൂ", "वर्तनी ठीक करें", "ಕಾಗುಣಿತ ಸರಿಪಡಿಸಿ"],
+   ["Undo", "വേണ്ട", "वापस लें", "ರದ್ದುಮಾಡಿ"],
+   ["Correct", "ശരിയാണ്", "सही है", "ಸರಿ"],
+   ["Sent to the admin ✓", "അഡ്മിന് അയച്ചു ✓", "एडमिन को भेजा ✓", "ಅಡ್ಮಿನ್‌ಗೆ ಕಳುಹಿಸಲಾಗಿದೆ ✓"],
+   ["Tap to add", "ചേർക്കാൻ തൊടൂ", "जोड़ने के लिए दबाएँ", "ಸೇರಿಸಲು ಒತ್ತಿ"],
+   ["Father's name is missing.", "പിതാവിന്റെ പേര് ഇല്ല.", "पिता का नाम नहीं है।", "ತಂದೆಯ ಹೆಸರು ಇಲ್ಲ."],
+   ["Mother's name is missing.", "മാതാവിന്റെ പേര് ഇല്ല.", "माँ का नाम नहीं है।", "ತಾಯಿಯ ಹೆಸರು ಇಲ್ಲ."],
+   ["Your father's name is missing.", "നിങ്ങളുടെ പിതാവിന്റെ പേര് ഇല്ല.", "आपके पिता का नाम नहीं है।", "ನಿಮ್ಮ ತಂದೆಯ ಹೆಸರು ಇಲ್ಲ."],
+   ["Your mother's name is missing.", "നിങ്ങളുടെ മാതാവിന്റെ പേര് ഇല്ല.", "आपकी माँ का नाम नहीं है।", "ನಿಮ್ಮ ತಾಯಿಯ ಹೆಸರು ಇಲ್ಲ."],
+   ["Birth year is missing.", "ജനന വർഷം ഇല്ല.", "जन्म का साल नहीं है।", "ಹುಟ್ಟಿದ ವರ್ಷ ಇಲ್ಲ."],
+   ["When were you born?", "നിങ്ങൾ എന്ന് ജനിച്ചു?", "आप कब पैदा हुए?", "ನೀವು ಯಾವಾಗ ಹುಟ್ಟಿದಿರಿ?"],
+   ["Where do you live?", "എവിടെയാണ് താമസം?", "आप कहाँ रहते हैं?", "ನೀವು ಎಲ್ಲಿ ವಾಸವಾಗಿದ್ದೀರಿ?"],
+   ["Do you know it?", "അറിയാമോ?", "क्या आपको पता है?", "ನಿಮಗೆ ಗೊತ್ತೇ?"],
+   ["Help complete the family tree", "ഫാമിലി ട്രീ പൂർത്തിയാക്കാൻ സഹായിക്കൂ", "परिवार वृक्ष पूरा करने में मदद करें", "ಕುಟುಂಬ ವೃಕ್ಷ ಪೂರ್ಣಗೊಳಿಸಲು ಸಹಾಯ ಮಾಡಿ"],
+   ["Ask the family", "കുടുംബത്തോട് ചോദിക്കൂ", "परिवार से पूछें", "ಕುಟುಂಬವನ್ನು ಕೇಳಿ"],
+   ["Thank you!", "നന്ദി!", "धन्यवाद!", "ಧನ್ಯವಾದ!"],
+   ["Sent to the admin.", "അഡ്മിന് അയച്ചു.", "एडमिन को भेजा।", "ಅಡ್ಮಿನ್‌ಗೆ ಕಳುಹಿಸಲಾಗಿದೆ."],
+   ["Saved to the tree.", "ട്രീയിൽ സേവ് ചെയ്തു.", "वृक्ष में सेव हो गया।", "ವೃಕ್ಷದಲ್ಲಿ ಸೇವ್ ಆಗಿದೆ."],
+   ["No problem. We will not ask this again.", "സാരമില്ല. ഇത് ഇനി ചോദിക്കില്ല.", "कोई बात नहीं। यह दोबारा नहीं पूछेंगे।", "ಪರವಾಗಿಲ್ಲ. ಇದನ್ನು ಮತ್ತೆ ಕೇಳುವುದಿಲ್ಲ."],
+   ["OK, no questions for today.", "ശരി, ഇന്ന് ചോദ്യങ്ങളില്ല.", "ठीक है, आज कोई सवाल नहीं।", "ಸರಿ, ಇಂದು ಪ್ರಶ್ನೆಗಳಿಲ್ಲ."],
+   ["Please write it first, or tap \"I don't know\".", "ആദ്യം എഴുതൂ, അല്ലെങ്കിൽ \"അറിയില്ല\" തൊടൂ.", "पहले लिखें, या \"पता नहीं\" दबाएँ।", "ಮೊದಲು ಬರೆಯಿರಿ, ಅಥವಾ \"ಗೊತ್ತಿಲ್ಲ\" ಒತ್ತಿ."],
+   ["Please write the town or city name.", "പട്ടണത്തിന്റെയോ നഗരത്തിന്റെയോ പേര് എഴുതൂ.", "कस्बे या शहर का नाम लिखें।", "ಊರು ಅಥವಾ ನಗರದ ಹೆಸರು ಬರೆಯಿರಿ."],
+   ["Please write your own name (asked only once).", "നിങ്ങളുടെ പേര് എഴുതൂ (ഒരിക്കൽ മാത്രം).", "अपना नाम लिखें (सिर्फ़ एक बार)।", "ನಿಮ್ಮ ಹೆಸರು ಬರೆಯಿರಿ (ಒಮ್ಮೆ ಮಾತ್ರ)."],
+   ["Please write your phone number (asked only once). It stays private.", "ഫോൺ നമ്പർ എഴുതൂ (ഒരിക്കൽ മാത്രം). ഇത് സ്വകാര്യമായിരിക്കും.", "अपना फ़ोन नंबर लिखें (सिर्फ़ एक बार)। यह निजी रहेगा।", "ನಿಮ್ಮ ಫೋನ್ ನಂಬರ್ ಬರೆಯಿರಿ (ಒಮ್ಮೆ ಮಾತ್ರ). ಇದು ಖಾಸಗಿಯಾಗಿರುತ್ತದೆ."],
+   ["Your name", "നിങ്ങളുടെ പേര്", "आपका नाम", "ನಿಮ್ಮ ಹೆಸರು"],
+   ["Your phone", "നിങ്ങളുടെ ഫോൺ", "आपका फ़ोन", "ನಿಮ್ಮ ಫೋನ್"],
+   ["Birth year", "ജനന വർഷം", "जन्म वर्ष", "ಹುಟ್ಟಿದ ವರ್ಷ"],
+   ["Year of passing", "മരണ വർഷം", "निधन वर्ष", "ನಿಧನದ ವರ್ಷ"],
+   ["The year of passing is before the year of birth.", "മരണ വർഷം ജനന വർഷത്തിന് മുമ്പാണ്.", "निधन का साल जन्म से पहले है।", "ನಿಧನದ ವರ್ಷ ಹುಟ್ಟಿದ ವರ್ಷಕ್ಕಿಂತ ಮೊದಲು ಇದೆ."]].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
   function trText(s) {
     if (!s || !(LANG in LANG_IDX)) return s;
     var key = s.replace(/\s+/g, ' ').trim();
@@ -8729,12 +9007,107 @@ body.ftp-on .chatfab { display: none; }
       show('#memMore', false); return;
     }
     var hid = hiddenMems();
-    host.innerHTML = list.filter(function (m) { return !hid[m.id]; }).slice(0, S.memLimit).map(function (m) { return memCardHtml(m); }).join('');
+    host.innerHTML = fcMix(list.filter(function (m) { return !hid[m.id]; }).slice(0, S.memLimit));
     show('#memMore', list.length > S.memLimit);
   }
 
   /** Clicks on like / share / open inside the feed, profile, Mine list or the memory sheet. Returns true when handled. */
+  /* ---- Ansar (Dec 19): while scrolling memories, now and then a relative's card asks ONE missing thing, answered right there.
+   * Gentle: first card after 3 posts, then every 6; at most 3 per screen; ✕ = no cards for a day; "I don't know" is never asked again;
+   * a question shown 3 times without an answer rests for a week. Everything is checked before sending and goes to the admin. */
+  var FC_SNOOZE = 'ft_fc_snooze_v1', FC_SEEN = 'ft_fc_seen_v1';
+  var FC = { list: [] };
+  function fcCandidates(mems) {
+    var me = meId(), out = [], seen = {}, relOf = {};
+    var push = function (id, rel) { if (!id || seen[id] || !S.byId[id] || isPh(S.byId[id])) return; seen[id] = 1; out.push(id); if (rel) relOf[id] = rel; };
+    if (me && S.byId[me]) { push(me, 'You'); connectedOf(me).forEach(function (x) { if (x.tier <= 2) push(x.id, x.rel); }); }
+    mems.forEach(function (m) { push(m.about_id); String(m.tagged_ids || '').split(',').forEach(function (t) { push(t.trim()); }); });
+    var sent = mfSent(), seenQ = lsJson(FC_SEEN, {}), now = Date.now(), qs = [];
+    out.forEach(function (id) {
+      if (sent[id]) return;
+      var p = S.byId[id], fields = [];
+      if (!S.byId[p.father_id]) fields.push('father');
+      if (!S.byId[p.mother_id]) fields.push('mother');
+      if (id !== me && p.is_living !== 'YES' && p.is_living !== 'NO' && !p.death_date) fields.push('living');
+      if (!p.birth_date) fields.push('birth');
+      if (!p.place) fields.push('place');
+      var f = fields.filter(function (k) { var sq = seenQ[id + '|' + k]; return !dkHas(id, k) && !(sq && sq.n >= 3 && now - sq.t < 7 * 864e5); })[0];
+      if (f) qs.push({ id: id, field: f, rel: relOf[id] || '' });
+    });
+    return qs;
+  }
+  function fcCardHtml(q, i) {
+    var p = S.byId[q.id], she = p.gender === 'female', role = q.field === 'father' || q.field === 'mother';
+    var other = role ? S.byId[q.field === 'father' ? p.mother_id : p.father_id] : null;
+    var sps = other ? (S.unionsOf[other.id] || []).map(function (u) { return u.spouseId; }).filter(function (x) { return S.byId[x] && S.byId[x].gender === (q.field === 'father' ? 'male' : 'female'); }) : [];
+    var Q = { father: ['👨', "Father's name is missing.", "Father's name"], mother: ['👩', "Mother's name is missing.", "Mother's name"], birth: ['🎂', 'Birth year is missing.', 'e.g. 1965'],
+      place: ['📍', she ? 'Where does she live (or where did she live)?' : 'Where does he live (or where did he live)?', 'Town / city'], living: ['🙂', she ? 'Is she alive?' : 'Is he alive?', ''] }[q.field];
+    var you = q.id === meId();
+    if (you) Q = { father: ['👨', 'Your father\'s name is missing.', "Father's name"], mother: ['👩', 'Your mother\'s name is missing.', "Mother's name"], birth: ['🎂', 'When were you born?', 'e.g. 1965'], place: ['📍', 'Where do you live?', 'Town / city'], living: Q }[q.field];
+    var body = q.field === 'living'
+      ? '<div class="fc-opts"><button type="button" data-fc-v="YES">🙂 <span>Yes, living</span></button><button type="button" data-fc-v="NO">🕯️ <span>Passed away</span></button></div>'
+      : (sps.length ? '<div class="fc-opts">' + sps.map(function (x) { return '<button type="button" data-fc-pick="' + esc(x) + '">💍 <span class="no-tr">' + esc(S.byId[x].name) + '</span>?</button>'; }).join('') + '</div>' : '') +
+        '<div class="fc-row"><input data-fc-in ' + (q.field === 'birth' ? 'inputmode="numeric" ' : 'autocapitalize="words" ') + 'enterkeyhint="send" placeholder="' + esc(trText(Q[2])) + '"><button type="button" class="fc-go" data-fc-save aria-label="Save">✓</button></div>';
+    return '<div class="fc" data-fc="' + esc(q.id + '|' + q.field) + '" data-fc-i="' + i + '">' +
+      '<div class="fc-hd"><span class="fc-av">' + avatarInner(p) + '</span><div class="fc-who"><b class="no-tr">' + esc(p.name) + '</b><small>' + (q.rel ? '<span>' + esc(trText(you ? 'You' : q.rel)) + '</span> · ' : '') + '🧩 <span>Help complete the family tree</span></small></div>' +
+      '<button type="button" class="fc-x" data-fc-x aria-label="Not now">✕</button></div>' +
+      '<div class="fc-q">' + Q[0] + ' <span>' + Q[1] + '</span>' + (q.field === 'living' || q.field === 'place' || you ? '' : ' <span>Do you know it?</span>') + '</div>' + body +
+      deWhoHtml('fcW' + i) + '<div class="fc-err"></div>' +
+      '<div class="fc-b"><button type="button" data-fc-dk>🤷 <span>I don\'t know</span></button><button type="button" data-fc-wa>📲 <span>Ask the family</span></button></div></div>';
+  }
+  /** Feed html with the help cards mixed in. */
+  function fcMix(list) {
+    var html = list.map(function (m) { return memCardHtml(m); });
+    if (!S.data || !(S.data.people || []).length) return html.join('');
+    var snooze = Number(localStorage.getItem(FC_SNOOZE) || 0); if (Date.now() < snooze) return html.join('');
+    FC.done = FC.done || {};
+    var cand = fcCandidates(list), seenQ = lsJson(FC_SEEN, {}), now = Date.now(), slots = member() ? 3 : 2;
+    for (var i = 0; i < slots; i++) {
+      var at = 3 + i * 6; if (at > html.length) break;
+      if (FC.done[i]) { html.splice(at + i, 0, '<div class="fc done">' + FC.done[i] + '</div>'); continue; } // answered: keep the thank-you, no new question in its place
+      var q = cand.shift(); if (!q) break;
+      var k = q.id + '|' + q.field, sq = seenQ[k] || { n: 0, t: 0 }; if (now - sq.t > 3600e3) { sq.n++; sq.t = now; } seenQ[k] = sq;
+      html.splice(at + i, 0, fcCardHtml(q, i));
+    }
+    lsSet(FC_SEEN, seenQ);
+    return html.join('');
+  }
+  function fcDone(card, msg) { var h = '<div class="fc-thanks">' + msg + '</div>'; FC.done = FC.done || {}; FC.done[card.getAttribute('data-fc-i')] = h; card.classList.add('done'); card.innerHTML = h; }
+  function fcClick(e) {
+    var card = e.target.closest('.fc'); if (!card || card.classList.contains('done')) return false;
+    var parts = card.getAttribute('data-fc').split('|'), id = parts[0], field = parts[1], i = card.getAttribute('data-fc-i'), p = S.byId[id]; if (!p) return true;
+    var err = $('.fc-err', card), t = e.target;
+    var thanks = function () { fcDone(card, '✓ <span>Thank you!</span> <span>' + (deAdmin() ? 'Saved to the tree.' : 'Sent to the admin.') + '</span>'); toast(trText('Thank you!') + ' ' + trText(deAdmin() ? 'Saved to the tree.' : 'Sent to the admin.')); };
+    if (t.closest('[data-fc-x]')) { localStorage.setItem(FC_SNOOZE, String(Date.now() + 864e5)); $$('.fc').forEach(function (c) { c.remove(); }); toast(trText('OK, no questions for today.')); return true; }
+    if (t.closest('[data-fc-dk]')) { dkSet(id, field); fcDone(card, '👍 <span>No problem. We will not ask this again.</span>'); return true; }
+    if (t.closest('[data-fc-wa]')) { waShare(askText(id)); return true; }
+    var save = function (fn) { var w = deWhoRead('fcW' + i); if (w.err) { err.textContent = trText(w.err); return; } fn(w.who); thanks(); };
+    var v = t.closest('[data-fc-v]');
+    if (v) { save(function (who) { deEdit(id, { is_living: v.getAttribute('data-fc-v') }, who); }); return true; }
+    var pk = t.closest('[data-fc-pick]');
+    if (pk) { save(function (who) { var lk = {}; lk[field + '_id'] = pk.getAttribute('data-fc-pick'); lk[field + '_type'] = 'biological'; deEdit(id, lk, who); }); return true; }
+    if (!t.closest('[data-fc-save]')) return true;
+    var val = ($('[data-fc-in]', card) || {}).value || ''; val = val.trim(); err.textContent = '';
+    if (!val) { err.textContent = trText('Please write it first, or tap "I don\'t know".'); return true; }
+    if (field === 'father' || field === 'mother') {
+      var other = S.byId[field === 'father' ? p.mother_id : p.father_id];
+      var en = dvName(val, { not: [p.name].concat(other ? [other.name] : []) }); if (en) { err.textContent = trText(en); return true; }
+      save(function (who) { deAddParent(id, field, val, who); });
+    } else if (field === 'birth') {
+      var yv = dvYear(val, 'Birth year'); if (yv.err) { err.textContent = trText(yv.err); return true; }
+      var fam = dvFamily({ birth: val, death: p.death_date, living: p.is_living, father: p.father_id, mother: p.mother_id, kids: kidsOf(id) });
+      if (fam.err) { err.textContent = trText(fam.err); return true; }
+      if (fam.warn && card.dataset.ack !== fam.warn) { card.dataset.ack = fam.warn; err.textContent = trText(fam.warn) + ' ' + trText('Tap ✓ again if it is correct.'); return true; }
+      save(function (who) { deEdit(id, { birth_date: val }, who); });
+    } else if (field === 'place') {
+      if (val.length < 2 || val.length > 60 || /^\d+$/.test(val)) { err.textContent = trText('Please write the town or city name.'); return true; }
+      save(function (who) { deEdit(id, { place: val }, who); });
+    }
+    return true;
+  }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches && e.target.matches('[data-fc-in]')) { e.preventDefault(); var b = $('[data-fc-save]', e.target.closest('.fc')); if (b) b.click(); } });
   function memClick(e) {
+    if (e.target.closest('.fc')) return fcClick(e);
     var b = e.target.closest('[data-tr]');
     if (b) { toggleTranslation(b); return true; }
     b = e.target.closest('[data-like]');
@@ -9571,6 +9944,7 @@ body.ftp-on .chatfab { display: none; }
     if (!fa) adds.push(mfAdd('Father', 'father', i++, '👨')); // a stand-in father already shows as the "Name?" card
     if (!mo) adds.push(mfAdd('Mother', 'mother', i++, '👩'));
     adds.push(mfAdd('Brother / Sister', 'sibling', i++, '🧑'));
+    adds.push(mfAdd('Uncle / Aunt', 'uncle', i++, '🧓'));
     if (!(S.unionsOf[me] || []).length) adds.push(mfAdd(p.gender === 'female' ? 'Husband' : 'Wife', 'spouse', i++, '💍'));
     adds.push(mfAdd('Child', 'child', i++, '👶'));
     var now = Date.now(), anim = S.mfAnimUntil == null || now < S.mfAnimUntil, joined = S.mfJoinedAt && now - S.mfJoinedAt < 120000;
@@ -9618,6 +9992,7 @@ body.ftp-on .chatfab { display: none; }
     if (act === 'father' || act === 'mother') addParent(p, act === 'father' ? 'male' : 'female');
     else if (act === 'phname') namePlaceholder(S.byId[p.father_id]);
     else if (act === 'sibling') addSibling(p);
+    else if (act === 'uncle') openUncleChooser(p);
     else if (act === 'child') addChildOf(p, '');
     else if (act === 'spouse') openQuickAdd({ prefill: { spouse_id: p.id, gender: p.gender === 'female' ? 'male' : 'female' }, title: 'Add a spouse of ' + p.name });
     else if (act === 'photo') changePhoto(p);
@@ -9771,10 +10146,216 @@ body.ftp-on .chatfab { display: none; }
   }
   /** Brother / sister = a new person with the same parents. No parent recorded? Not needed: they get linked through one
    *  shared stand-in father ("Father of X") behind the scenes, which can be named later. */
-  function addSibling(p, g) {
+  /* ================= Easy, error-free data entry (Ansar, Dec 19) =================
+   * dv*: checks run on the phone BEFORE anything is sent (names, years, father/mother mix-ups, impossible ages).
+   * de*: small helpers to add a parent / brothers and sisters in the background (outbox), name first, details later. */
+  var DV_BAD_NAME = /^(unknown|not known|dont know|don'?t know|no name|name|nil|none|na|n\/a|test|abc|asdf|xyz|father|mother|son|daughter|brother|sister|uncle|aunt|wife|husband|uppa|umma|vappa)$/i;
+  /** '' when the name looks like a real name, else a short message saying what to fix. */
+  function dvName(name, ctx) {
+    name = String(name || '').trim(); ctx = ctx || {};
+    if (!name) return 'Please write the name.';
+    if (name.replace(/[^\p{L}]/gu, '').length < 2) return 'The name is too short.';
+    if (/\d/.test(name)) return 'A name cannot have numbers. Is this a phone number or a year?';
+    if (DV_BAD_NAME.test(name)) return 'Write the real name. If you do not know it, tap "I don\'t know".';
+    if (/(.)\1{3,}/i.test(name)) return 'Please check the spelling.';
+    if (/[@#$%^*=<>{}\[\]\\|_~`+]/.test(name)) return 'Please use only letters in the name.';
+    if (ctx.not && ctx.not.some(function (x) { return x && mcSameName(x, name); })) return ctx.notMsg || 'This is the same name as the person you are adding to. Please check.';
+    return '';
+  }
+  /** A year the person can type: "1965", "about 1950", "1965-04-23". Returns { y, err }. */
+  function dvYear(v, what) {
+    v = String(v || '').trim(); if (!v) return { y: 0, err: '' };
+    if (!QA_DATE_RE.test(v)) return { y: 0, err: (what || 'Year') + ': write the year (1965) or full date (1965-04-23).' };
+    var y = yearOf(v), now = new Date().getFullYear();
+    if (y < 1700 || y > now) return { y: y, err: (what || 'Year') + ' ' + y + ' is not possible.' };
+    return { y: y, err: '' };
+  }
+  /** A woman picked as father, or a man as mother: the most common mix-up. */
+  function dvRole(fatherId, motherId) {
+    var f = S.byId[fatherId] || (S.pendingById || {})[fatherId], m = S.byId[motherId] || (S.pendingById || {})[motherId];
+    if (f && f.gender === 'female') return f.name + ' is a woman, so she cannot be the father. Put her as mother.';
+    if (m && m.gender === 'male') return m.name + ' is a man, so he cannot be the mother. Put him as father.';
+    return '';
+  }
+  /** Ages that cannot be right (a father 8 years older than his son…). err blocks, warn asks "is that right?" once. */
+  function dvFamily(c) {
+    var out = { err: '', warn: '' }, now = new Date().getFullYear();
+    var by = yearOf(c.birth), dy = yearOf(c.death);
+    if (by && dy && dy < by) { out.err = 'The year of passing is before the year of birth.'; return out; }
+    if (by && dy && dy - by > 112) out.warn = 'That is ' + (dy - by) + ' years of life. Is that right?';
+    if (by && !dy && c.living === 'YES' && now - by > 105) out.warn = 'That makes the person ' + (now - by) + ' years old today. Is that right?';
+    [['father', 14, 80], ['mother', 13, 55]].forEach(function (r) {
+      var par = S.byId[c[r[0]]]; if (!par || isPh(par) || out.err) return;
+      var pb = yearOf(par.birth_date), pd = yearOf(par.death_date), nm = firstName(par.id);
+      if (by && pb) {
+        var gap = by - pb;
+        if (gap < r[1]) out.err = nm + ' (' + r[0] + ') was born in ' + pb + '. The ' + r[0] + ' must be at least ' + r[1] + ' years older.';
+        else if (gap > r[2] && !out.warn) out.warn = nm + ' (' + r[0] + ') was born in ' + pb + ', ' + gap + ' years before. Is that right?';
+      }
+      if (!out.err && by && pd && by > pd + (r[0] === 'father' ? 1 : 0)) out.err = nm + ' (' + r[0] + ') passed away in ' + pd + ', before ' + by + '. Please check the year.';
+    });
+    (c.kids || []).forEach(function (k) {
+      var kp = S.byId[k]; if (!kp || out.err) return;
+      var kb = yearOf(kp.birth_date);
+      if (by && kb && kb - by < 13) out.err = firstName(k) + ' (child) was born in ' + kb + '. A parent must be at least 13 years older.';
+      if (!out.err && dy && kb && kb > dy + 1) out.warn = out.warn || firstName(k) + ' (child) was born in ' + kb + ', after ' + dy + '. Is that right?';
+    });
+    return out;
+  }
+  function deAdmin() { return !!(S.me && S.me.isAdmin); }
+  function deWhoOk() { var w = qaWho(); return deAdmin() || !!(w.name && w.phone); }
+  function deWhoHtml(id) {
+    if (deWhoOk()) return '';
+    var w = qaWho();
+    return '<div class="de-who"><div class="small"><b>About you</b> <span class="muted">(asked only once)</span></div><div class="grid2">' +
+      '<div><input id="' + id + 'N" autocomplete="name" placeholder="Your name" value="' + esc(w.name) + '"></div>' +
+      '<div><input id="' + id + 'P" type="tel" inputmode="tel" autocomplete="tel" placeholder="Your phone" value="' + esc(w.phone) + '"></div></div></div>';
+  }
+  /** Reads the "About you" boxes (if shown). Returns the submitter or a message. */
+  function deWhoRead(id) {
+    if (deAdmin()) return { who: qaWho() };
+    var n = $('#' + id + 'N'), ph = $('#' + id + 'P'), w = qaWho();
+    if (n) w = { name: n.value.trim(), phone: ph.value.trim() };
+    if (!w.name || w.name.length < 2) return { err: 'Please write your own name (asked only once).' };
+    if (String(w.phone).replace(/\D/g, '').length < 8) return { err: 'Please write your phone number (asked only once). It stays private.' };
+    localStorage.setItem(SUBMITTER_KEY, JSON.stringify({ name: w.name, phone: w.phone }));
+    return { who: { name: w.name, phone: w.phone, relation: '' } };
+  }
+  /** Name only, in the background: the father or mother of childId. The other parent (if any) becomes the husband/wife. */
+  function deAddParent(childId, role, name, who) {
+    var c = S.byId[childId], adm = deAdmin(); if (!c) return '';
+    var other = S.byId[role === 'father' ? c.mother_id : c.father_id], person = { name: name, gender: role === 'father' ? 'male' : 'female', is_living: 'UNKNOWN' };
+    var spouse = other && !isPh(other) ? { id: other.id, status: 'married', start_date: '' } : null;
+    var op = obNewId(), tid = tempId(op);
+    queueSave('submitRequest', { request: { type: 'add_person', person: person, spouse: spouse, submitter: who, photo_data: '' } },
+      { op: op, label: 'Add ' + name, opt: { t: 'add', admin: adm, person: Object.assign({}, person, { id: tid }), spouse_id: spouse ? spouse.id : '' } });
+    var lk = {}; lk[role + '_id'] = tid; lk[role + '_type'] = 'biological';
+    queueSave('submitRequest', { request: { type: 'edit_person', target_id: childId, person: lk, submitter: who } },
+      { label: role + ' of ' + c.name, opt: { t: 'edit', admin: adm, id: childId, person: lk } });
+    if (!adm) mfNoteSent(childId);
+    return tid;
+  }
+  function deEdit(id, person, who) {
+    var p = S.byId[id], adm = deAdmin(); if (!p) return;
+    queueSave('submitRequest', { request: { type: 'edit_person', target_id: id, person: person, submitter: who } },
+      { label: 'Details of ' + p.name, opt: { t: 'edit', admin: adm, id: id, person: person } });
+    if (!adm) mfNoteSent(id);
+  }
+  /* "I don't know" answers are remembered on this phone, so the same question is not asked again for 60 days. */
+  var DK_KEY = 'ft_dk_v1';
+  function dkSet(id, field) { var o = lsJson(DK_KEY, {}); o[id + '|' + field] = Date.now(); lsSet(DK_KEY, o); }
+  function dkHas(id, field) { var t = lsJson(DK_KEY, {})[id + '|' + field]; return !!t && Date.now() - t < 60 * 864e5; }
+
+  /** Brothers and sisters: several on ONE screen (name + brother/sister per row), same parents for all. */
+  function openSiblingBatch(p, opts) {
+    opts = opts || {};
     var f = S.byId[p.father_id] ? p.father_id : '', m = S.byId[p.mother_id] ? p.mother_id : '';
-    if (f || m) { openQuickAdd({ prefill: { father_id: f, mother_id: m, gender: g || '' }, rel: 'sibling', of: p.id, sibOf: p.id, title: 'Add a brother or sister of ' + p.name }); return; }
-    openQuickAdd({ prefill: { gender: g || '' }, rel: 'sibling', of: p.id, sibOf: p.id, sibNoParents: true, title: 'Add a brother or sister of ' + p.name });
+    var sb = siblingsOf(p), have = sb.full.concat(sb.half.map(function (h) { return h.id; })).filter(function (x) { return S.byId[x] && !isPh(S.byId[x]); });
+    var pend = Object.keys(S.pendingById || {}).map(function (k) { return S.pendingById[k]; }).filter(function (x) { return (f && x.father_id === f) || (m && x.mother_id === m); });
+    var known = have.map(function (x) { return S.byId[x].name; }).concat(pend.map(function (x) { return x.name; }));
+    var row = function (i) {
+      return '<div class="sb-row" data-sib-row><span class="sb-n">' + i + '</span><div class="sb-main">' +
+        '<input class="sb-in" data-sib-name placeholder="Name" autocapitalize="words" autocomplete="off" enterkeyhint="next">' +
+        '<div class="sb-g"><button type="button" data-sib-g="male">👦 <span>Brother</span></button><button type="button" data-sib-g="female">👧 <span>Sister</span></button></div>' +
+        '<div class="sb-err small"></div></div><button type="button" class="sb-del" data-sib-del aria-label="Remove">✕</button></div>';
+    };
+    var parLine = f || m
+      ? '<div class="sb-par small">👨‍👩‍👧 <span>All of them get the same parents:</span> <b class="no-tr">' + esc([f ? (isPh(S.byId[f]) ? '' : S.byId[f].name) : '', m ? S.byId[m].name : ''].filter(String).join(' & ') || p.name) + '</b></div>'
+      : '<div class="sb-par small">👍 <span>No need to know the parents. They will be linked as brothers and sisters.</span></div>' +
+        '<input id="sbPar" class="sb-in" placeholder="Father\'s name (only if you know it)" autocapitalize="words">';
+    openSheet('<div id="sbBox"><h2 style="margin:0 36px 2px 0">🧑‍🤝‍🧑 <span>' + esc(trText(opts.title || 'Brothers and sisters of')) + '</span> <span class="no-tr">' + esc(p.name) + '</span></h2>' +
+      parLine +
+      (known.length ? '<div class="sb-have small"><span>Already in the family tree:</span> <b class="no-tr">' + esc(known.join(', ')) + '</b></div>' : '') +
+      '<p class="small muted sb-tip">✍️ <span>Just the names now. Birth year, photo and the rest can be added later.</span></p>' +
+      '<div id="sbRows">' + row(1) + row(2) + '</div>' +
+      '<button type="button" class="btn light sb-add" data-sib-addrow>＋ <span>One more brother / sister</span></button>' +
+      deWhoHtml('sbW') + '<div id="sbErr" class="error small"></div>' +
+      '<div class="sb-foot"><button type="button" class="btn ok qa-main" data-sib-save>✓ <span>Save</span></button></div></div>');
+    var box = $('#sbBox'), rows = function () { return $$('[data-sib-row]', box); };
+    var renum = function () { rows().forEach(function (r, i) { $('.sb-n', r).textContent = i + 1; }); };
+    var filled = function () { return rows().filter(function (r) { return $('[data-sib-name]', r).value.trim(); }); };
+    var paintSave = function () { var n = filled().length, b = $('[data-sib-save] span', box); if (b) b.textContent = trText(n > 1 ? 'Save all' : 'Save') + (n > 1 ? ' (' + n + ')' : ''); };
+    var addRow = function (focus) { $('#sbRows').insertAdjacentHTML('beforeend', row(rows().length + 1)); renum(); if (focus) $('[data-sib-name]', rows().slice(-1)[0]).focus(); };
+    if (opts.g) { var b0 = $('[data-sib-g="' + opts.g + '"]', rows()[0]); if (b0) b0.classList.add('on'); }
+    setTimeout(function () { var i0 = $('[data-sib-name]', box); if (i0 && i0.isConnected) i0.focus(); }, 80);
+    var checkRow = function (r, all) {
+      var nm = $('[data-sib-name]', r).value.trim(), g = $('[data-sib-g].on', r), e = '';
+      if (nm) {
+        e = dvName(nm, { not: [p.name], notMsg: 'This is the same name as ' + p.name + '. Please check.' });
+        if (!e && known.some(function (k) { return mcSameName(k, nm); })) e = 'Already in the family tree.';
+        if (!e && f && S.byId[f] && !isPh(S.byId[f]) && mcSameName(S.byId[f].name, nm)) e = 'This is the father\'s name.';
+        if (!e && m && mcSameName(S.byId[m].name, nm)) e = 'This is the mother\'s name.';
+        if (!e && all && filled().filter(function (o) { return o !== r && mcSameName($('[data-sib-name]', o).value, nm); }).length) e = 'Written twice.';
+        if (!e && all && !g) e = 'Tap brother or sister.';
+      }
+      $('.sb-err', r).textContent = e ? trText(e) : ''; r.classList.toggle('bad', !!e);
+      return !e;
+    };
+    box.addEventListener('input', function (e) { if (e.target.matches('[data-sib-name]')) { var r = e.target.closest('[data-sib-row]'); r.classList.remove('bad'); $('.sb-err', r).textContent = ''; if (r === rows().slice(-1)[0] && e.target.value.trim() && rows().length < 12) addRow(false); paintSave(); } });
+    box.addEventListener('focusout', function (e) { if (e.target.matches('[data-sib-name]')) checkRow(e.target.closest('[data-sib-row]'), false); });
+    box.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' || !e.target.matches('[data-sib-name]')) return;
+      e.preventDefault(); var r = e.target.closest('[data-sib-row]'), all = rows(), i = all.indexOf(r);
+      if (i < all.length - 1) $('[data-sib-name]', all[i + 1]).focus(); else if (e.target.value.trim()) addRow(true);
+    });
+    box.addEventListener('click', function (e) {
+      var g = e.target.closest('[data-sib-g]');
+      if (g) { var r = g.closest('[data-sib-row]'); $$('[data-sib-g]', r).forEach(function (b) { b.classList.toggle('on', b === g); }); if ($('[data-sib-name]', r).value.trim()) checkRow(r, false); return; }
+      if (e.target.closest('[data-sib-addrow]')) { addRow(true); return; }
+      var d = e.target.closest('[data-sib-del]');
+      if (d) { if (rows().length > 1) { d.closest('[data-sib-row]').remove(); renum(); paintSave(); } else { $('[data-sib-name]', box).value = ''; } return; }
+      if (!e.target.closest('[data-sib-save]')) return;
+      var err = $('#sbErr'); err.textContent = '';
+      var list = filled();
+      if (!list.length) { err.textContent = trText('Write at least one name.'); $('[data-sib-name]', box).focus(); return; }
+      var ok = list.map(function (r) { return checkRow(r, true); }).every(Boolean);
+      if (!ok) { err.textContent = trText('Please fix the rows in red.'); var bad = $('.sb-row.bad', box); if (bad) bad.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+      var parName = $('#sbPar') ? $('#sbPar').value.trim() : '';
+      if (parName) { var pe = dvName(parName); if (pe) { err.textContent = trText("Father's name") + ': ' + trText(pe); return; } }
+      var w = deWhoRead('sbW'); if (w.err) { err.textContent = trText(w.err); return; }
+      var adm = deAdmin(), sub = w.who, fa = f, mo = m;
+      if (!fa && !mo) fa = sibParentQueue(p, parName, sub, adm);
+      var names = [];
+      list.forEach(function (r) {
+        var nm = $('[data-sib-name]', r).value.trim(), gg = $('[data-sib-g].on', r).getAttribute('data-sib-g');
+        var person = { name: nm, gender: gg, is_living: 'UNKNOWN', father_id: fa, mother_id: mo, father_type: fa ? 'biological' : '', mother_type: mo ? 'biological' : '' };
+        var op = obNewId();
+        queueSave('submitRequest', { request: { type: 'add_person', person: person, spouse: null, submitter: sub, photo_data: '' } },
+          { op: op, label: 'Add ' + nm, opt: { t: 'add', admin: adm, person: Object.assign({}, person, { id: tempId(op) }) } });
+        names.push(nm);
+      });
+      if (!adm) mfNoteSent(p.id);
+      $('#sheetContent').innerHTML = '<div class="qa-final"><div class="qa-big-ico">🎉</div><div class="qa-q big"><span class="no-tr">' + names.length + '</span> <span>' + (adm ? 'added to the family tree' : 'sent to the admin') + '</span></div>' +
+        '<p class="no-tr"><b>' + esc(names.join(', ')) + '</b></p><p class="muted small">' + (adm ? 'You can add birth years and photos from their cards.' : 'They appear in the tree once the admin approves. You can add birth years and photos later.') + '</p>' +
+        '<div class="qa-grid one"><button type="button" class="qa-choice" data-sib-more><span class="qa-ico">＋</span><span>Add more</span></button>' +
+        '<button type="button" class="qa-choice" data-close-sheet><span class="qa-ico">✓</span><span>Done</span></button></div></div>';
+      $('#sheetContent').onclick = function (ev) {
+        if (ev.target.closest('[data-sib-more]')) openSiblingBatch(p, opts);
+        else if (ev.target.closest('[data-close-sheet]')) closeSheet();
+      };
+    });
+  }
+  /** Uncles and aunts = brothers and sisters of the father or the mother. */
+  function openUncleChooser(p) {
+    var fa = S.byId[p.father_id] && !isPh(S.byId[p.father_id]) ? S.byId[p.father_id] : null, mo = S.byId[p.mother_id] || null;
+    var opt = function (k, ico, t, par) {
+      return '<button type="button" class="qa-choice" data-unc="' + k + '"><span class="qa-ico">' + ico + '</span><span><span>' + t + '</span>' +
+        (par ? '<br><small class="muted"><span>Brothers and sisters of</span> <b class="no-tr">' + esc(par.name) + '</b></small>' : '<br><small class="muted">' + (k === 'fa' ? 'Add your father\'s name first' : 'Add your mother\'s name first') + '</small>') + '</span></button>';
+    };
+    openSheet('<h2 style="margin:0 36px 4px 0">🧓 <span>Uncles and aunts</span></h2><p class="muted small">Which side?</p><div class="qa-grid one">' +
+      opt('fa', '👨', "Father's side", fa) + opt('mo', '👩', "Mother's side", mo) + '</div>');
+    $('#sheetContent').onclick = function (e) {
+      var b = e.target.closest('[data-unc]'); if (!b) return;
+      var side = b.getAttribute('data-unc'), par = side === 'fa' ? fa : mo;
+      if (par) addSibling(par, '', { title: side === 'fa' ? "Your father's brothers and sisters:" : "Your mother's brothers and sisters:" });
+      else addParent(p, side === 'fa' ? 'male' : 'female');
+    };
+  }
+  function addSibling(p, g, o) {
+    // Ansar (Dec 19): several brothers / sisters on one screen. Who is already there is shown first ("still missing?").
+    var go = function () { openSiblingBatch(p, { g: g || '', title: o && o.title }); };
+    var qx = qaExisting('sibling', { sibOf: p.id }, {});
+    if (qx && qx.list.length) qaPreCheck('sibling', qx, { onYes: go }); else go();
   }
   /** Tap a profile photo: open the edit form and go straight to choosing a new photo (then crop). */
   function changePhoto(p) {
