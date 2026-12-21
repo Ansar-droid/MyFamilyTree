@@ -1552,6 +1552,7 @@ body.ftp-on .chatfab { display: none; }
         if (j.code === 'RETRY' || /too many times|timed out|Lock|Service (invoked|unavailable|error)|try again|Exceeded maximum execution|Server error|temporarily/i.test(msg)) err.retry = true;
         throw err;
       }
+      if (action === 'submitRequest' && window.RMSpin) { try { window.RMSpin.onApi(body, j.data); } catch (eS) { /* never break saving */ } } // RM_SPIN_API
       return j.data;
     });
   }
@@ -1946,7 +1947,7 @@ body.ftp-on .chatfab { display: none; }
       tile('data-mt="stats"', '📊', 'Dashboard') + tile('data-mt="live"', '🟢', 'Active now', b('#liveBadge')) + tile('data-mt="mine"', '📝', 'My submissions', b('#mineBadge')) +
       (admin ? tile('data-mt="admin"', '✅', 'Admin', b('#adminBadge')) : '') +
       tile('data-mo="play"', '▶', 'Play family tree') + (stOn() ? tile('data-mo="story"', '🎙️', 'Tell a story') : '') +
-      tile('data-mo="events"', '📅', 'Events') + tile('data-shop-open', '🛍️', 'Family Business') /* RM_SHOP_MORE */ + (botOn() ? tile('data-mo="bot"', '👋', 'Help me fill my details') : '') + tile('data-mo="ask"', '🤖', 'Ask about the family') +
+      tile('data-mo="events"', '📅', 'Events') + tile('data-shop-open', '🛍️', 'Family Business') /* RM_SHOP_MORE */ + tile('data-spin-open', '🍀', 'Try your luck') /* RM_SPIN_MORE */ + (botOn() ? tile('data-mo="bot"', '👋', 'Help me fill my details') : '') + tile('data-mo="ask"', '🤖', 'Ask about the family') +
       tile('data-mo="lang"', '🌐', 'Language') + tile('data-mo="refresh"', '⟳', 'Refresh') + '</div>');
     $('#sheetContent').onclick = function (e) {
       var t = e.target.closest('[data-mt]'); if (t) { closeSheet(); switchTab(t.getAttribute('data-mt')); return; }
@@ -8220,6 +8221,7 @@ body.ftp-on .chatfab { display: none; }
       api('adminResetMember', { personId: id }).then(function (r) { toast(r.reset ? 'Unlinked.' : 'That person has not linked a phone yet.'); }).catch(function (e) { toast(e.message, true); });
     };
     renderPwAdmin();
+    if (window.RMSpin) window.RMSpin.adminTools(); // RM_SPIN_ADMIN
     mergeKeep = personPicker($('#mergeKeepHost'), { placeholder: 'Person to keep…' });
     mergeDup = personPicker($('#mergeDupHost'), { placeholder: 'Duplicate to remove…' });
     unionPerson = personPicker($('#unionPersonHost'), { placeholder: 'Pick a person…', onChange: renderUnionEditor });
@@ -11838,7 +11840,7 @@ body.ftp-on .chatfab { display: none; }
       '<button type="button" class="qbtn wa" data-nav-act="invite">📲 <span>Invite</span></button>' +
       '<span class="qstat no-tr">👥 ' + S.data.people.length + '</span></div>';
     if (S.navTrail.length <= 1) { // only on the first screen, so moving around stays compact
-      html += broadcastHtml() + myFamilyHtml() + ftpPlayCardHtml() + stCardHtml() + pulseHtml() + eventsHomeHtml() + (window.RMShop ? window.RMShop.homeHtml() : '') /* RM_SHOP_HOME */ + helpCardHtml() + newsCardHtml();
+      html += broadcastHtml() + myFamilyHtml() + ftpPlayCardHtml() + stCardHtml() + pulseHtml() + eventsHomeHtml() + (window.RMSpin ? window.RMSpin.homeHtml() : '') /* RM_SPIN_HOME */ + (window.RMShop ? window.RMShop.homeHtml() : '') /* RM_SHOP_HOME */ + helpCardHtml() + newsCardHtml();
       var ev = upcomingEvents();
       if (ev.length) {
         html += '<div class="events">' + ev.map(function (x) {
@@ -12093,6 +12095,8 @@ body.ftp-on .chatfab { display: none; }
     linkify: linkify, savedSubmitter: savedSubmitter, lang: function () { return LANG; }, brand: function () { return (S.data && brandName(S.data.familyName)) || BRAND; }, apiUrl: function () { return CFG.API_URL; },
     ready: function () { return !!(S.data && S.data.people); }, translate: function (el) { trNode(el); }, rerenderHome: function () { if (S.view === 'family') renderFamilyNav(); },
     addWords: function (w) { Object.keys(w).forEach(function (k) { if (!I18N_WORDS[k]) I18N_WORDS[k] = w[k]; }); } }; // RM_SHOP_BRIDGE
+  Object.assign(window.RM_BRIDGE, { rememberId: rememberId, qaWho: qaWho, reload: function () { return load(); }, isAdmin: function () { return !!(S.me && S.me.isAdmin); },
+    saveWho: function (w) { if (!(S.me && S.me.isAdmin)) localStorage.setItem(SUBMITTER_KEY, JSON.stringify({ name: w.name, phone: w.phone })); } }); // RM_SPIN_BRIDGE
   // exposed for automated tests only
   window.__ft = { toGedcom: toGedcom, siblingsOf: function (id) { return siblingsOf(S.byId[id]); }, state: S, openMemoryForm: openMemoryForm, openMemory: openMemory, ask: function (q) { return answerQuestion(q).html; } };
 
@@ -12101,5 +12105,6 @@ body.ftp-on .chatfab { display: none; }
 
   </script>
   <script src="shop.js?v=20261221" defer></script><!-- RM_SHOP_JS -->
+  <script src="rewards.js?v=20261221" defer></script><!-- RM_SPIN_JS -->
 </body>
 </html>
