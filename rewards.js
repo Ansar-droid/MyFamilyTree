@@ -41,7 +41,7 @@
   function stepsHtml(on, compact) {
     var amt = rupee((SP.cfg && SP.cfg.amount) || 5);
     var st = [['➕', 'Add a missing family member', 'Someone who is not in RootMap yet'], ['🍀', 'Spin the wheel', 'One spin for each new member'],
-      ['💳', 'Won ' + amt + '? Type your UPI ID', 'GPay, PhonePe, Paytm…'], ['✅', 'Admin checks and sends ' + amt + ' to your UPI', 'After the new member is approved']];
+      ['💳', 'Won? Type your UPI ID', 'GPay, PhonePe, Paytm…'], ['✅', 'Admin checks and sends your reward to UPI', 'After the new member is approved']];
     return '<ol class="sp-steps' + (compact ? ' sp-compact' : '') + '">' + st.map(function (x, i) {
       return '<li class="' + (i + 1 === on ? 'on' : i + 1 < on ? 'done' : '') + '"><span class="sp-n">' + (i + 1 < on ? '✓' : i + 1) + '</span><span class="sp-ic">' + x[0] + '</span><span class="sp-tx"><b>' + esc(tr(x[1])) + '</b>' + (compact ? '' : '<small>' + esc(tr(x[2])) + '</small>') + '</span></li>';
     }).join('') + '</ol>';
@@ -291,7 +291,7 @@
          : '<p class="small muted">' + esc(tr('Add a missing family member to unlock your spin.')) + '</p>') +
       '<div class="sp-stage"><div class="sp-pointer"></div><div class="sp-rot" id="spRot" style="transform:rotate(' + SP.rot + 'deg)">' + wheelSvg() + '</div></div>' +
       (SP.cfg.funNote ? '<div class="small muted sp-rules">' + esc(funNote()) + '</div>' : '') +
-      '<div class="small muted sp-rules">' + esc(tr('Win up to')) + ' ' + rupee(SP.cfg.amount) + ' · ' + esc(tr('one reward per mobile')) + (left > 0 ? ' · ' + rupee(left) + ' ' + esc(tr('left')) : '') + '</div>' +
+      '<div class="small muted sp-rules">' + esc(tr('one reward per mobile')) + (left > 0 ? ' · ' + rupee(left) + ' ' + esc(tr('left')) : '') + '</div>' +
       '<div id="spOut"></div>' +
       (c ? '<button type="button" class="btn ok sp-go" id="spGo" data-sp-go="' + esc(c.rid) + '">🍀 <span>SPIN</span></button>'
          : '<button type="button" class="btn ok sp-go" data-sp-add>＋ <span>Add & spin</span></button>') + '</div>';
@@ -343,9 +343,9 @@
   function shareText(kind) {
     var b = B().brand(), amt = rupee((SP.cfg && SP.cfg.amount) || 5), link = siteUrl() + '#spin';
     link = spinLink(); // spin.html: WhatsApp shows the RootMap wheel picture, then it opens the wheel
-    var how = '\n\nWant to know how?\n1️⃣ Add a missing family member\n2️⃣ Spin the ' + b + ' wheel\n3️⃣ Win ' + amt + ' straight to your UPI\n\n👉 ' + link;
-    if (kind === 2) return '🎉 I received ' + amt + ' through ' + b + '! 🌳 Build our family tree and try your luck 🍀' + how;
-    if (kind === 1) return '🎉 I just won ' + amt + ' on ' + b + ' for adding our family members! 🍀' + how;
+    var how = '\n\nWant to know how?\n1️⃣ Add a missing family member\n2️⃣ Spin the ' + b + ' wheel\n3️⃣ Win a cash reward straight to your UPI\n\n👉 ' + link;
+    if (kind === 2) return '🎉 I received a cash reward through ' + b + '! 🌳 Build our family tree and try your luck 🍀' + how;
+    if (kind === 1) return '🎉 I just won a cash reward on ' + b + ' for adding our family members! 🍀' + how;
     return headline() + ' 🍀' + how;
   }
   function result(d, c) {
@@ -572,6 +572,8 @@
     'Add another member': ['മറ്റൊരു അംഗത്തെ ചേർക്കൂ', 'एक और सदस्य जोड़ें', 'ಇನ್ನೊಬ್ಬ ಸದಸ್ಯರನ್ನು ಸೇರಿಸಿ'],
     'Add missing members': ['വിട്ടുപോയവരെ ചേർക്കൂ', 'छूटे सदस्य जोड़ें', 'ಬಿಟ್ಟುಹೋದವರನ್ನು ಸೇರಿಸಿ'],
     'Spin again': ['വീണ്ടും കറക്കൂ', 'फिर घुमाएँ', 'ಮತ್ತೆ ತಿರುಗಿಸಿ'],
+    'Won? Type your UPI ID': ['നേടിയോ? UPI ID നൽകൂ', 'जीते? अपना UPI ID लिखें', 'ಗೆದ್ದಿರಾ? UPI ID ಬರೆಯಿರಿ'],
+    'Admin checks and sends your reward to UPI': ['അഡ്മിൻ പരിശോധിച്ച് സമ്മാനം UPI-ലേക്ക് അയയ്ക്കും', 'एडमिन जाँच कर इनाम UPI पर भेजेंगे', 'ಅಡ್ಮಿನ್ ಪರಿಶೀಲಿಸಿ ಬಹುಮಾನವನ್ನು UPI ಗೆ ಕಳುಹಿಸುತ್ತಾರೆ'],
     'Want to know how?': ['എങ്ങനെയെന്ന് അറിയണോ?', 'जानना चाहते हैं कैसे?', 'ಹೇಗೆಂದು ತಿಳಿಯಬೇಕೆ?'],
     '🎁 Waiting reward of ₹1000 for you!': ['🎁 ₹1000 സമ്മാനം നിങ്ങളെ കാത്തിരിക്കുന്നു!', '🎁 ₹1000 का इनाम आपका इंतज़ार कर रहा है!', '🎁 ₹1000 ಬಹುಮಾನ ನಿಮಗಾಗಿ ಕಾಯುತ್ತಿದೆ!'],
     'Add a missing family member': ['വിട്ടുപോയ ഒരു കുടുംബാംഗത്തെ ചേർക്കൂ', 'छूटे हुए परिवार के सदस्य को जोड़ें', 'ಬಿಟ್ಟುಹೋದ ಕುಟುಂಬ ಸದಸ್ಯರನ್ನು ಸೇರಿಸಿ'],
