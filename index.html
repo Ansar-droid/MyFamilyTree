@@ -1037,6 +1037,7 @@ a.btn { text-decoration: none; }
 .lg-or::before, .lg-or::after { content: ''; flex: 1; border-top: 1px solid var(--line); }
 .jn-pwwhy { margin: 4px 0 0; }
 .jn-lgtop { text-align: right; margin: -4px 2px 6px; }
+.lg-keep { margin: 10px 0 0; text-align: center; }
 .pw-code { font-size: 46px; font-weight: 800; letter-spacing: 10px; text-align: center; margin: 12px 0; color: var(--brand); }
 .jn-share { display: flex; align-items: center; gap: 8px; margin: 10px 0 4px; font-weight: 500; }
 .jn-share input { width: 22px; height: 22px; flex: 0 0 auto; }
@@ -1923,6 +1924,7 @@ body.ftp-on .chatfab { display: none; }
       if ((hashParams().p || location.hash.match(/^#m=/)) && !member() && hashParams().me !== '1' && hashParams().play !== '1') S.welcomeAfterShare = true; // came from a WhatsApp link: ask who they are once they close it
       if (S.loginFromHash) { /* #login link: the log-in screen is already open */ }
       else if (!LANG && !hashParams().p && !location.hash.match(/^#m=/)) openLangSheet(true);
+      else if (!member() && !(d.me && d.me.isAdmin) && !hashParams().p && !location.hash.match(/^#m=/) && d.people.length) loginFirst(); // log-in screen first (Dec 21)
       else if (!member() && !hashParams().p && !location.hash.match(/^#m=/) && d.people.length && botOn()) setTimeout(botPop, 1500);
       else if (!member() && !hashParams().p && !location.hash.match(/^#m=/) && d.people.length &&
         Date.now() - parseInt(localStorage.getItem(WELCOME_LATER_KEY) || '0', 10) > 864e5) openWelcome();
@@ -2193,7 +2195,7 @@ body.ftp-on .chatfab { display: none; }
     runSheetHook(); show('#sheet', false); $('#sheet').classList.remove('wa-mode'); $('#sheetContent').innerHTML = ''; mfReplayIfMissed(); if (FTP.open) setTimeout(ftpRefresh, 80); // added someone from ▶ Play: draw them in if (/^#[pm]=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
     if (S.welcomeAfterShare && LANG && !member() && S.data && Date.now() - parseInt(localStorage.getItem(WELCOME_LATER_KEY) || '0', 10) > 864e5) {
       S.welcomeAfterShare = false;
-      setTimeout(function () { if ($('#sheet').classList.contains('hidden') && !member()) openWelcome(); }, 350);
+      setTimeout(function () { if ($('#sheet').classList.contains('hidden') && !member()) openLogin({ first: true }); }, 350);
     }
   }
 
@@ -3675,7 +3677,7 @@ body.ftp-on .chatfab { display: none; }
   function socialApi(action, args) {
     var m = member();
     return api(action, Object.assign({ me: m && m.id, secret: m && m.secret }, args || {})).catch(function (e) {
-      if (/This phone is no longer linked|Choose who you are first/.test(e.message)) { setMember(null); renderBell(); }
+      if (/This phone is no longer linked|Choose who you are first/.test(e.message)) { setMember(null); renderBell(); renderMeChip(); relogin(); } // log back in, never silently logged out
       throw e;
     });
   }
@@ -3702,11 +3704,11 @@ body.ftp-on .chatfab { display: none; }
     if (!S.byId[id]) { toast('Your name is waiting for the admin to approve it. You can follow and message after that.', true); return; }
     busy(true, 'Linking…');
     if (check != null) claimAs._check = check; // kept for the 6-digit code screen
-    var args = { personId: id, code: code || '', check: check != null ? check : (claimAs._check || '') };
+    var args = { personId: id, code: code || '', check: check != null ? check : (claimAs._check || ''), device: deviceId() };
     if (cred && cred.phone && cred.password) { args.phone = cred.phone; args.password = cred.password; }
     api('claimMe', args).then(function (r) {
       claimAs._check = '';
-      if (args.phone) localStorage.setItem(PW_HINT_KEY, args.phone);
+      if (args.phone) { localStorage.setItem(PW_HINT_KEY, args.phone); credStore(args.phone, args.password, S.byId[id] && S.byId[id].name); }
       linkedAs(id, r, then, 'linked');
     }).catch(function (e) {
       if (/^CLAIMED_PW/.test(e.message)) openLogin({ then: then, phone: args.phone || '', msg: pwErrText(e) });
@@ -3776,29 +3778,83 @@ body.ftp-on .chatfab { display: none; }
     };
     if (S.byId[id]) go(); else load().then(go);
   }
-  /** 🔓 Log in: mobile number + password. opts: { then, phone, msg } */
+  /* ---- the phone remembers the password (Dec 21, Ansar: "let the mobile remember the password") ----
+   * Chrome/Android: the Credential Management API saves the number + password in the phone's password manager
+   * (Google Password Manager) and gives it back with one tap, or with no tap at all ("silent") after a key stops working.
+   * iPhone/Safari: the log-in boxes are a real form with username/current-password, so iCloud Keychain offers to save and fill.
+   * The password itself is never kept in this site's own storage. */
+  function credOk() { return !!(window.PasswordCredential && navigator.credentials && window.isSecureContext); }
+  function credStore(phone, password, name) {
+    try {
+      if (!credOk() || !phone || !password) return;
+      var d = phoneDigits(phone); if (d.length === 10) d = '91' + d;
+      navigator.credentials.store(new PasswordCredential({ id: '+' + d, password: password, name: name || ('+' + d) })).catch(function () { /* the user said no */ });
+    } catch (e) { /* not supported */ }
+  }
+  /** mediation: 'silent' (no screen at all) or 'optional' (Chrome shows "Sign in as…" if a password is saved). */
+  function credGet(mediation) {
+    if (!credOk()) return Promise.resolve(null);
+    try {
+      return navigator.credentials.get({ password: true, mediation: mediation || 'optional' })
+        .then(function (c) { return c && c.type === 'password' && c.password ? c : null; }).catch(function () { return null; });
+    } catch (e) { return Promise.resolve(null); }
+  }
+  function credForget() { try { if (navigator.credentials && navigator.credentials.preventSilentAccess) navigator.credentials.preventSilentAccess(); } catch (e) { /* ignore */ } }
+  /** Log in with a saved password, without asking. Resolves true when it worked. */
+  function credLogin(mediation, then) {
+    return credGet(mediation).then(function (c) {
+      if (!c) return false;
+      return api('pwLogin', { phone: c.id, password: c.password, device: deviceId() }).then(function (r) {
+        localStorage.setItem(PW_HINT_KEY, c.id);
+        linkedAs(r.person_id, r, then, 'login'); return true;
+      }).catch(function () { return false; });
+    });
+  }
+  /** Lost key (old phone limit, admin unlink, cleared key...): log back in quietly with the saved password, or ask once. */
+  var RELOGIN = { busy: false };
+  function relogin(why) {
+    if (RELOGIN.busy || member()) return;
+    RELOGIN.busy = true;
+    credLogin('silent').then(function (ok) {
+      if (ok) { toast(trText('Logged in again ✓')); return; }
+      if ($('#sheet').classList.contains('hidden') || !$('#lgPh')) openLogin({ phone: pwHint(), msg: trText(why || 'Please log in again. Your phone may remember the password: tap the password box.') });
+    }).finally(function () { RELOGIN.busy = false; });
+  }
+  var LOGIN_LATER_KEY = 'ft_loginlater_v1';
+  /** Opening the site without being logged in: the log-in screen comes first (Ansar, Dec 21). */
+  function loginFirst() {
+    if (member() || (S.me && S.me.isAdmin)) return;
+    if (Date.now() - parseInt(localStorage.getItem(LOGIN_LATER_KEY) || '0', 10) < 4 * 36e5) { if (botOn()) setTimeout(botPop, 1500); return; }
+    if (typeof BOT !== 'undefined') BOT.popped = true; // the helper chat waits: "New here?" opens it
+    credLogin('silent').then(function (ok) { if (!ok && !member()) openLogin({ first: true }); });
+  }
+  /** 🔓 Log in: mobile number + password. opts: { then, phone, msg, first } */
   function openLogin(opts) {
     opts = opts || {};
     if (typeof opts === 'function') opts = { then: opts };
-    openSheet('<div class="jn lg">' + jnHead('📱 <span>Log in</span>', '<span>Use your mobile number and password. It works on any phone or computer.</span>') +
+    openSheet('<div class="jn lg">' + jnHead(opts.first ? '👋 <span>Welcome to RootMap</span>' : '📱 <span>Log in</span>', '<span>Use your mobile number and password. It works on any phone or computer.</span>') +
       (opts.msg ? '<div class="warnbox small">' + esc(opts.msg) + '</div>' : '') +
+      '<form id="lgForm" autocomplete="on" action="#" onsubmit="return false">' +
       '<label class="lg-l" for="lgPh">📞 <span>Mobile number</span></label>' +
-      '<input id="lgPh" class="qa-big" type="tel" inputmode="tel" autocomplete="tel" placeholder="' + esc(trText('Mobile number')) + '" value="' + esc(opts.phone || pwHint()) + '">' +
-      '<label class="lg-l" for="lgPw">🔑 <span>Password</span></label>' + pwField('lgPw', 'Password', 'current-password') +
+      '<input id="lgPh" name="username" class="qa-big" type="tel" inputmode="tel" autocomplete="username" placeholder="' + esc(trText('Mobile number')) + '" value="' + esc(opts.phone || pwHint()) + '">' +
+      '<label class="lg-l" for="lgPw">🔑 <span>Password</span></label>' + pwField('lgPw', 'Password', 'current-password').replace('<input id="lgPw"', '<input id="lgPw" name="password"') +
       '<div id="lgErr" class="error small"></div>' +
-      '<button type="button" class="btn ok jn-big" data-lg-go>🔓 <span>Log in</span></button>' +
+      '<button type="submit" class="btn ok jn-big" data-lg-go>🔓 <span>Log in</span></button></form>' +
       '<div class="jn-alt"><button type="button" class="link small" data-lg-forgot>Forgot password?</button> · <button type="button" class="link small" data-lg-code>I have a reset code</button></div>' +
+      '<p class="small muted lg-keep">✅ <span>You stay logged in on this phone. Your phone can also remember the password for next time.</span></p>' +
       '<div class="lg-or"><span>New here?</span></div>' +
-      '<button type="button" class="btn light jn-mid" data-lg-new>🙋 <span>Find my name and make a password</span></button></div>');
+      '<button type="button" class="btn light jn-mid" data-lg-new>🙋 <span>Find my name and make a password</span></button>' +
+      (opts.first ? '<div class="jn-alt"><button type="button" class="link small" data-lg-later>👀 <span>Just look around</span></button></div>' : '') + '</div>');
     var ph = $('#lgPh'), pw = $('#lgPw'), err = $('#lgErr');
-    setTimeout(function () { (ph.value ? pw : ph).focus(); }, 80);
+    setTimeout(function () { if (!/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || !ph.value) (ph.value ? pw : ph).focus(); }, 80);
     var go = function () {
       var v = ph.value.trim(), p = pw.value;
       if (!phoneOkC(v)) { err.textContent = trText('Please type your full mobile number (10 digits, with country code if outside India).'); ph.focus(); return; }
       if (!p) { err.textContent = trText('Type your password.'); pw.focus(); return; }
       err.textContent = ''; busy(true, 'Logging in…');
-      api('pwLogin', { phone: v, password: p }).then(function (r) {
-        localStorage.setItem(PW_HINT_KEY, v);
+      api('pwLogin', { phone: v, password: p, device: deviceId() }).then(function (r) {
+        localStorage.setItem(PW_HINT_KEY, v); localStorage.removeItem(LOGIN_LATER_KEY);
+        credStore(v, p, r.name);
         linkedAs(r.person_id, r, opts.then, 'login');
       }).catch(function (e) {
         err.textContent = pwErrText(e);
@@ -3806,17 +3862,27 @@ body.ftp-on .chatfab { display: none; }
         if (/^PW_LOCKED|^PW_WRONG/.test(e.message)) pw.select();
       }).finally(function () { busy(false); });
     };
+    $('#lgForm').onsubmit = function (e) { e.preventDefault(); go(); return false; };
     ph.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); pw.focus(); } };
-    pw.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } };
     $('#sheetContent').onclick = function (e) {
       var t = e.target;
       if (t.closest('[data-jn-say]')) { jnSpkClick(); return; }
-      if (t.closest('[data-lg-go]')) { go(); return; }
       if (t.closest('[data-lg-forgot]')) { openPwHelp({ phone: ph.value, then: opts.then }); return; }
       if (t.closest('[data-lg-code]')) { openPwHelp({ phone: ph.value, tab: 'code', then: opts.then }); return; }
-      if (t.closest('[data-lg-new]')) { if (opts.then) openWelcome(opts.then, ''); else openWelcome(); }
+      if (t.closest('[data-lg-later]')) { localStorage.setItem(LOGIN_LATER_KEY, String(Date.now())); closeSheet(); return; }
+      if (t.closest('[data-lg-new]')) {
+        if (opts.then) { openWelcome(opts.then, ''); return; }
+        if (botOn()) { closeSheet(); BOT.popped = true; openBot(); } else openWelcome();
+      }
     };
-    jnSpeak(['Log in', 'Type your mobile number and your password.'], false);
+    jnSpeak(['Log in', 'Type your mobile number and your password.'], !!opts.first);
+    if (!opts.noCred && !RELOGIN.offered) { // one tap: Chrome shows "Sign in as …" when this phone saved a password
+      RELOGIN.offered = true;
+      credGet('optional').then(function (c) {
+        if (!c || !$('#lgPh')) return;
+        ph.value = c.id; pw.value = c.password; go();
+      });
+    }
   }
   /** Forgot password / cannot log in. tab 'ask' = tell the admin; tab 'code' = use the admin's 6-digit code. */
   function openPwHelp(o) {
@@ -3825,7 +3891,7 @@ body.ftp-on .chatfab { display: none; }
     var head = jnHead(tab === 'code' ? '🔢 <span>Use your reset code</span>' : '🤝 <span>Forgot your password?</span>',
       tab === 'code' ? '<span>Type your mobile number, the 6-digit code from the admin, and a new password.</span>' : '<span>No problem. The admin will send you a 6-digit reset code on WhatsApp.</span>');
     var body = tab === 'code'
-      ? '<label class="lg-l" for="rcPh">📞 <span>Mobile number</span></label><input id="rcPh" class="qa-big" type="tel" inputmode="tel" autocomplete="tel" placeholder="' + esc(trText('Mobile number')) + '" value="' + esc(o.phone || pwHint()) + '">' +
+      ? '<label class="lg-l" for="rcPh">📞 <span>Mobile number</span></label><input id="rcPh" name="username" class="qa-big" type="tel" inputmode="tel" autocomplete="username" placeholder="' + esc(trText('Mobile number')) + '" value="' + esc(o.phone || pwHint()) + '">' +
         '<label class="lg-l" for="rcCode">🔢 <span>Reset code</span></label><input id="rcCode" class="qa-big" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="' + esc(trText('6-digit code')) + '" value="' + esc(o.code || '') + '">' +
         '<label class="lg-l" for="rcPw">🔑 <span>New password</span> <small class="muted">(<span>at least 6 letters or numbers</span>)</small></label>' + pwField('rcPw', 'New password', 'new-password') +
         '<div id="rcErr" class="error small"></div><button type="button" class="btn ok jn-big" data-rc-go>✓ <span>Save and log in</span></button>' +
@@ -3862,8 +3928,8 @@ body.ftp-on .chatfab { display: none; }
         if (c.length !== 6) { err.textContent = trText('Type the 6-digit code.'); return; }
         var bad = pwProblemC(np, p); if (bad) { err.textContent = trText(bad); return; }
         busy(true, 'Saving…');
-        api('pwReset', { phone: p, code: c, password: np }).then(function (r) {
-          localStorage.setItem(PW_HINT_KEY, p);
+        api('pwReset', { phone: p, code: c, password: np, device: deviceId() }).then(function (r) {
+          localStorage.setItem(PW_HINT_KEY, p); credStore(p, np, r.name);
           if (hashParams().rc) history.replaceState(null, '', location.pathname + location.search);
           linkedAs(r.person_id, r, o.then, 'login');
           setTimeout(function () { toast(trText('New password saved ✓')); }, 1800);
@@ -3899,7 +3965,7 @@ body.ftp-on .chatfab { display: none; }
         var bad = pwProblemC(np, v); if (bad) { err.textContent = trText(bad); return; }
         busy(true, 'Saving…');
         socialApi('pwSet', { phone: v, password: np, oldPassword: op }).then(function (r) {
-          localStorage.setItem(PW_HINT_KEY, v); localStorage.setItem(PW_NUDGE_KEY + m.id, 'done');
+          localStorage.setItem(PW_HINT_KEY, v); localStorage.setItem(PW_NUDGE_KEY + m.id, 'done'); credStore(v, np, S.byId[m.id] && S.byId[m.id].name);
           closeSheet(); toast(trText('Saved ✓ Now you can log in on any phone with') + ' ' + r.phone);
         }).catch(function (e2) { err.textContent = pwErrText(e2); }).finally(function () { busy(false); });
       };
@@ -3911,12 +3977,12 @@ body.ftp-on .chatfab { display: none; }
     var m = member(), bar = $('#pwNudge');
     var sheetOpen = !$('#sheet').classList.contains('hidden');
     var ok = !!(m && S.data && S.byId && S.byId[m.id] && !sheetOpen && !FTP.open && !JN_NUDGE.on && $('#chatPop').classList.contains('hidden'));
-    var st = m ? localStorage.getItem(PW_NUDGE_KEY + m.id) || '' : 'done';
-    if (st === 'done' || (st && Date.now() - parseInt(st, 10) < 3 * 864e5)) ok = false;
-    if (ok && PW_NUDGE.checked !== m.id) { // ask the server once per visit
-      PW_NUDGE.checked = m.id; PW_NUDGE.need = false;
+    if (m && S.data && S.byId && S.byId[m.id] && PW_NUDGE.checked !== m.id) { // once per visit: is this phone's key still good? (if not, socialApi logs back in)
+      PW_NUDGE.checked = m.id;
       socialApi('pwInfo', {}).then(function (r) { if (r.hasPassword) localStorage.setItem(PW_NUDGE_KEY + m.id, 'done'); else PW_NUDGE.need = true; }).catch(function () { /* older Apps Script */ });
     }
+    var st = m ? localStorage.getItem(PW_NUDGE_KEY + m.id) || '' : 'done';
+    if (st === 'done' || (st && Date.now() - parseInt(st, 10) < 3 * 864e5)) ok = false;
     if (!ok || !PW_NUDGE.need || Date.now() - PW_NUDGE.at < 20000) { if (PW_NUDGE.on && bar && (!ok || !PW_NUDGE.need)) { bar.classList.remove('in'); PW_NUDGE.on = false; } return; }
     if (PW_NUDGE.on) return;
     if (!bar) {
@@ -4199,7 +4265,7 @@ body.ftp-on .chatfab { display: none; }
     if (S.me && S.me.isAdmin) { jnLink(); return; }
     openSheet('<div class="jn">' + jnHead('📱 <span>Your mobile number & password</span>') +
       '<div class="jn-lock">🔒 <span>Your number will not be shown or shared with anyone without your permission. Only the family admin can see it, to call you if something needs checking.</span></div>' +
-      '<input id="jnPh" class="qa-big jn-phin" type="tel" inputmode="tel" autocomplete="tel" placeholder="Phone number" value="' + esc(sub.phone || '') + '">' +
+      '<input id="jnPh" name="username" class="qa-big jn-phin" type="tel" inputmode="tel" autocomplete="username" placeholder="Phone number" value="' + esc(sub.phone || '') + '">' +
       '<label class="jn-share"><input type="checkbox" id="jnPhPub"> <span>Show my number to family members</span></label>' +
       '<label class="lg-l" for="jnPw">🔑 <span>Make a password</span> <small class="muted">(<span>at least 6 letters or numbers</span>)</small></label>' + pwField('jnPw', 'Make a password', 'new-password') +
       '<p class="small muted jn-pwwhy">📱 <span>With your mobile number and this password you can open RootMap on any phone.</span></p>' +
@@ -5462,15 +5528,15 @@ body.ftp-on .chatfab { display: none; }
     if (JN_NUDGE.on || Date.now() - JN_NUDGE.at < 15000) return;
     if (!bar) {
       bar = document.createElement('div'); bar.id = 'jnNudge'; bar.className = 'jn-nudge';
-      bar.innerHTML = '<button type="button" class="jn-nudge-go" data-nudge-go><span class="jn-nudge-ico">👋</span><span class="jn-nudge-t"><b>Who are you?</b><small>Tap to find your name</small></span><span class="jn-nudge-btn">🙋</span></button><button type="button" class="jn-nudge-x" data-nudge-x aria-label="Later">✕</button>';
+      bar.innerHTML = '<button type="button" class="jn-nudge-go" data-nudge-go><span class="jn-nudge-ico">👋</span><span class="jn-nudge-t"><b>Who are you?</b><small>Tap to log in or find your name</small></span><span class="jn-nudge-btn">🔓</span></button><button type="button" class="jn-nudge-x" data-nudge-x aria-label="Later">✕</button>';
       document.body.appendChild(bar);
       bar.onclick = function (e) {
         if (e.target.closest('[data-nudge-x]')) { bar.classList.remove('in'); JN_NUDGE.on = false; JN_NUDGE.at = Date.now(); return; }
-        if (e.target.closest('[data-nudge-go]')) { bar.classList.remove('in'); JN_NUDGE.on = false; JN_NUDGE.at = Date.now(); if (botOn()) openBot(); else openWelcome(); }
+        if (e.target.closest('[data-nudge-go]')) { bar.classList.remove('in'); JN_NUDGE.on = false; JN_NUDGE.at = Date.now(); openLogin({ first: true }); }
       };
     }
     JN_NUDGE.on = true; void bar.offsetWidth; bar.classList.add('in');
-    if (jnVoiceOn()) jnSay(['Who are you?', 'Tap to find your name']);
+    if (jnVoiceOn()) jnSay(['Who are you?', 'Tap to log in or find your name']);
   }
   setInterval(function () { try { jnNudgeTick(); stFabPaint(); document.body.classList.toggle('nudge-on', !!JN_NUDGE.on); } catch (e) { /* page still starting */ } }, 1000);
 
@@ -7410,7 +7476,7 @@ body.ftp-on .chatfab { display: none; }
         '<button type="button" class="btn light" data-acc="events">📅 <span>Events</span></button>' +
         (admin ? '<button type="button" class="btn light" data-acc="broadcast">📢 <span>Broadcast to everyone</span></button>' : '') +
         '<button type="button" class="btn light" data-acc="pair">📱 <span>Link another phone</span></button>' + adminBtn +
-        '<button type="button" class="btn light" data-acc="switch">🔄 <span>Not you? Switch</span></button></div>');
+        '<button type="button" class="btn light" data-acc="switch">🚪 <span>Log out / switch person</span></button></div>');
     } else {
       openSheet('<h2 style="margin:0 36px 8px 0">👋 Who are you?</h2><p class="muted small">Log in, or pick your name once. Then relatives can see you are here, follow you and message you, and you get news about your family.</p>' +
         '<button type="button" class="btn ok qa-main" data-acc="login">📱 <span>Log in with mobile number</span></button>' +
@@ -7431,10 +7497,10 @@ body.ftp-on .chatfab { display: none; }
       if (k === 'pair') { openInbox(); setTimeout(function () { var x = $('[data-ib-pair]'); if (x) x.click(); }, 50); }
       if (k === 'admin') adminSheet();
       if (k === 'switch') {
-        if (!confirmInline(b, trText('Tap again to unlink this phone'))) return;
-        setMember(null); localStorage.removeItem(ME_KEY); localStorage.removeItem(LOGIN_AT_KEY);
+        if (!confirmInline(b, trText('Tap again to log out'))) return;
+        setMember(null); localStorage.removeItem(ME_KEY); localStorage.removeItem(LOGIN_AT_KEY); credForget();
         S.act.online = S.act.online.filter(function (x) { return x !== p.id; });
-        renderMeChip(); renderBell(); openWelcome();
+        renderMeChip(); renderBell(); RELOGIN.offered = true; openLogin({ noCred: true });
       }
     };
   }
@@ -9933,6 +9999,7 @@ body.ftp-on .chatfab { display: none; }
 
   /* mobile number + password login (Dec 21) */
   [["Log in", "ലോഗിൻ ചെയ്യുക", "लॉग इन करें", "ಲಾಗಿನ್ ಮಾಡಿ"], ["Use your mobile number and password. It works on any phone or computer.", "നിങ്ങളുടെ മൊബൈൽ നമ്പറും പാസ്‌വേഡും ഉപയോഗിക്കുക. ഏത് ഫോണിലും കമ്പ്യൂട്ടറിലും പ്രവർത്തിക്കും.", "अपना मोबाइल नंबर और पासवर्ड इस्तेमाल करें। यह किसी भी फ़ोन या कंप्यूटर पर चलता है।", "ನಿಮ್ಮ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್ ಬಳಸಿ. ಯಾವುದೇ ಫೋನ್ ಅಥವಾ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿ ಕೆಲಸ ಮಾಡುತ್ತದೆ."], ["Mobile number", "മൊബൈൽ നമ്പർ", "मोबाइल नंबर", "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ"], ["Your mobile number", "നിങ്ങളുടെ മൊബൈൽ നമ്പർ", "आपका मोबाइल नंबर", "ನಿಮ್ಮ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ"], ["Password", "പാസ്‌വേഡ്", "पासवर्ड", "ಪಾಸ್‌ವರ್ಡ್"], ["Show password", "പാസ്‌വേഡ് കാണിക്കുക", "पासवर्ड दिखाएँ", "ಪಾಸ್‌ವರ್ಡ್ ತೋರಿಸಿ"], ["Forgot password?", "പാസ്‌വേഡ് മറന്നോ?", "पासवर्ड भूल गए?", "ಪಾಸ್‌ವರ್ಡ್ ಮರೆತಿರಾ?"], ["I have a reset code", "എന്റെ കയ്യിൽ റീസെറ്റ് കോഡ് ഉണ്ട്", "मेरे पास रीसेट कोड है", "ನನ್ನ ಬಳಿ ರೀಸೆಟ್ ಕೋಡ್ ಇದೆ"], ["New here?", "ആദ്യമായാണോ?", "नए हैं?", "ಹೊಸಬರೇ?"], ["Find my name and make a password", "എന്റെ പേര് കണ്ടെത്തി പാസ്‌വേഡ് ഉണ്ടാക്കുക", "मेरा नाम खोजें और पासवर्ड बनाएँ", "ನನ್ನ ಹೆಸರು ಹುಡುಕಿ ಪಾಸ್‌ವರ್ಡ್ ಮಾಡಿ"], ["Find my name", "എന്റെ പേര് കണ്ടെത്തുക", "मेरा नाम खोजें", "ನನ್ನ ಹೆಸರು ಹುಡುಕಿ"], ["Please type your full mobile number (10 digits, with country code if outside India).", "മുഴുവൻ മൊബൈൽ നമ്പർ ടൈപ്പ് ചെയ്യുക (10 അക്കം, ഇന്ത്യക്ക് പുറത്താണെങ്കിൽ കൺട്രി കോഡ് കൂടി).", "पूरा मोबाइल नंबर लिखें (10 अंक, भारत के बाहर हों तो कंट्री कोड के साथ)।", "ಪೂರ್ಣ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಟೈಪ್ ಮಾಡಿ (10 ಅಂಕಿ, ಭಾರತದ ಹೊರಗಿದ್ದರೆ ಕಂಟ್ರಿ ಕೋಡ್ ಜೊತೆ)."], ["Type your password.", "പാസ്‌വേഡ് ടൈപ്പ് ചെയ്യുക.", "अपना पासवर्ड लिखें।", "ನಿಮ್ಮ ಪಾಸ್‌ವರ್ಡ್ ಟೈಪ್ ಮಾಡಿ."], ["Type your mobile number and your password.", "നിങ്ങളുടെ മൊബൈൽ നമ്പറും പാസ്‌വേഡും ടൈപ്പ് ചെയ്യുക.", "अपना मोबाइल नंबर और पासवर्ड लिखें।", "ನಿಮ್ಮ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್ ಟೈಪ್ ಮಾಡಿ."], ["Use your reset code", "റീസെറ്റ് കോഡ് ഉപയോഗിക്കുക", "अपना रीसेट कोड इस्तेमाल करें", "ರೀಸೆಟ್ ಕೋಡ್ ಬಳಸಿ"], ["Type your mobile number, the 6-digit code from the admin, and a new password.", "മൊബൈൽ നമ്പർ, അഡ്മിൻ തന്ന 6 അക്ക കോഡ്, പുതിയ പാസ്‌വേഡ് എന്നിവ ടൈപ്പ് ചെയ്യുക.", "अपना मोबाइल नंबर, एडमिन से मिला 6 अंकों का कोड और नया पासवर्ड लिखें।", "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ, ಅಡ್ಮಿನ್ ಕೊಟ್ಟ 6 ಅಂಕಿಯ ಕೋಡ್ ಮತ್ತು ಹೊಸ ಪಾಸ್‌ವರ್ಡ್ ಟೈಪ್ ಮಾಡಿ."], ["Forgot your password?", "പാസ്‌വേഡ് മറന്നോ?", "पासवर्ड भूल गए?", "ಪಾಸ್‌ವರ್ಡ್ ಮರೆತಿರಾ?"], ["No problem. The admin will send you a 6-digit reset code on WhatsApp.", "കുഴപ്പമില്ല. അഡ്മിൻ വാട്ട്‌സ്ആപ്പിൽ 6 അക്ക റീസെറ്റ് കോഡ് അയച്ചുതരും.", "कोई बात नहीं। एडमिन आपको WhatsApp पर 6 अंकों का रीसेट कोड भेजेंगे।", "ಪರವಾಗಿಲ್ಲ. ಅಡ್ಮಿನ್ ವಾಟ್ಸ್‌ಆ್ಯಪ್‌ನಲ್ಲಿ 6 ಅಂಕಿಯ ರೀಸೆಟ್ ಕೋಡ್ ಕಳುಹಿಸುತ್ತಾರೆ."], ["Reset code", "റീസെറ്റ് കോഡ്", "रीसेट कोड", "ರೀಸೆಟ್ ಕೋಡ್"], ["6-digit code", "6 അക്ക കോഡ്", "6 अंकों का कोड", "6 ಅಂಕಿಯ ಕೋಡ್"], ["New password", "പുതിയ പാസ്‌വേഡ്", "नया पासवर्ड", "ಹೊಸ ಪಾಸ್‌ವರ್ಡ್"], ["Current password", "ഇപ്പോഴത്തെ പാസ്‌വേഡ്", "मौजूदा पासवर्ड", "ಈಗಿನ ಪಾಸ್‌ವರ್ಡ್"], ["Make a password", "ഒരു പാസ്‌വേഡ് ഉണ്ടാക്കുക", "पासवर्ड बनाएँ", "ಪಾಸ್‌ವರ್ಡ್ ಮಾಡಿ"], ["at least 6 letters or numbers", "കുറഞ്ഞത് 6 അക്ഷരങ്ങളോ അക്കങ്ങളോ", "कम से कम 6 अक्षर या अंक", "ಕನಿಷ್ಠ 6 ಅಕ್ಷರ ಅಥವಾ ಅಂಕಿ"], ["Save and log in", "സേവ് ചെയ്ത് ലോഗിൻ ചെയ്യുക", "सेव करें और लॉग इन करें", "ಉಳಿಸಿ ಮತ್ತು ಲಾಗಿನ್ ಮಾಡಿ"], ["I do not have a code", "എന്റെ കയ്യിൽ കോഡ് ഇല്ല", "मेरे पास कोड नहीं है", "ನನ್ನ ಬಳಿ ಕೋಡ್ ಇಲ್ಲ"], ["Ask the admin for a code", "അഡ്മിനോട് കോഡ് ചോദിക്കുക", "एडमिन से कोड माँगें", "ಅಡ್ಮಿನ್‌ರಿಂದ ಕೋಡ್ ಕೇಳಿ"], ["I already have a code", "എന്റെ കയ്യിൽ കോഡ് ഉണ്ട്", "मेरे पास कोड है", "ನನ್ನ ಬಳಿ ಕೋಡ್ ಇದೆ"], ["Back to log in", "ലോഗിനിലേക്ക് മടങ്ങുക", "लॉग इन पर वापस", "ಲಾಗಿನ್‌ಗೆ ಹಿಂತಿರುಗಿ"], ["Please write your name.", "നിങ്ങളുടെ പേര് എഴുതുക.", "अपना नाम लिखें।", "ನಿಮ್ಮ ಹೆಸರು ಬರೆಯಿರಿ."], ["Sent to the admin", "അഡ്മിന് അയച്ചു", "एडमिन को भेज दिया", "ಅಡ್ಮಿನ್‌ಗೆ ಕಳುಹಿಸಲಾಗಿದೆ"], ["{a} will send you a 6-digit code on WhatsApp. Then open this page again and tap \"I have a reset code\".", "{a} വാട്ട്‌സ്ആപ്പിൽ 6 അക്ക കോഡ് അയച്ചുതരും. എന്നിട്ട് ഈ പേജ് വീണ്ടും തുറന്ന് \"എന്റെ കയ്യിൽ റീസെറ്റ് കോഡ് ഉണ്ട്\" ടാപ്പ് ചെയ്യുക.", "{a} आपको WhatsApp पर 6 अंकों का कोड भेजेंगे। फिर यह पेज दोबारा खोलें और \"मेरे पास रीसेट कोड है\" दबाएँ।", "{a} ವಾಟ್ಸ್‌ಆ್ಯಪ್‌ನಲ್ಲಿ 6 ಅಂಕಿಯ ಕೋಡ್ ಕಳುಹಿಸುತ್ತಾರೆ. ನಂತರ ಈ ಪುಟ ಮತ್ತೆ ತೆರೆದು \"ನನ್ನ ಬಳಿ ರೀಸೆಟ್ ಕೋಡ್ ಇದೆ\" ಒತ್ತಿ."], ["Look around for now", "ഇപ്പോൾ ചുറ്റും നോക്കാം", "अभी के लिए देखें", "ಸದ್ಯಕ್ಕೆ ನೋಡುತ್ತಿರಿ"], ["New password saved ✓", "പുതിയ പാസ്‌വേഡ് സേവ് ചെയ്തു ✓", "नया पासवर्ड सेव हो गया ✓", "ಹೊಸ ಪಾಸ್‌ವರ್ಡ್ ಉಳಿಸಲಾಗಿದೆ ✓"], ["Mobile login", "മൊബൈൽ ലോഗിൻ", "मोबाइल लॉग इन", "ಮೊಬೈಲ್ ಲಾಗಿನ್"], ["Mobile login & password", "മൊബൈൽ ലോഗിൻ & പാസ്‌വേഡ്", "मोबाइल लॉग इन और पासवर्ड", "ಮೊಬೈಲ್ ಲಾಗಿನ್ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್"], ["Your login number", "നിങ്ങളുടെ ലോഗിൻ നമ്പർ", "आपका लॉग इन नंबर", "ನಿಮ್ಮ ಲಾಗಿನ್ ಸಂಖ್ಯೆ"], ["Make a password, then you can open RootMap on any phone with your mobile number and this password.", "ഒരു പാസ്‌വേഡ് ഉണ്ടാക്കൂ. പിന്നെ മൊബൈൽ നമ്പറും ഈ പാസ്‌വേഡും കൊണ്ട് ഏത് ഫോണിലും RootMap തുറക്കാം.", "पासवर्ड बनाएँ, फिर मोबाइल नंबर और इस पासवर्ड से किसी भी फ़ोन पर RootMap खोल सकते हैं।", "ಪಾಸ್‌ವರ್ಡ್ ಮಾಡಿ, ನಂತರ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಈ ಪಾಸ್‌ವರ್ಡ್‌ನಿಂದ ಯಾವುದೇ ಫೋನ್‌ನಲ್ಲಿ RootMap ತೆರೆಯಬಹುದು."], ["Forgot your current password?", "ഇപ്പോഴത്തെ പാസ്‌വേഡ് മറന്നോ?", "मौजूदा पासवर्ड भूल गए?", "ಈಗಿನ ಪಾಸ್‌ವರ್ಡ್ ಮರೆತಿರಾ?"], ["Your number is private. Only the family admin can see it.", "നിങ്ങളുടെ നമ്പർ സ്വകാര്യമാണ്. കുടുംബ അഡ്മിന് മാത്രമേ കാണാൻ കഴിയൂ.", "आपका नंबर निजी है। सिर्फ़ परिवार के एडमिन देख सकते हैं।", "ನಿಮ್ಮ ಸಂಖ್ಯೆ ಖಾಸಗಿ. ಕುಟುಂಬದ ಅಡ್ಮಿನ್ ಮಾತ್ರ ನೋಡಬಹುದು."], ["Type your current password.", "ഇപ്പോഴത്തെ പാസ്‌വേഡ് ടൈപ്പ് ചെയ്യുക.", "मौजूदा पासवर्ड लिखें।", "ಈಗಿನ ಪಾಸ್‌ವರ್ಡ್ ಟೈಪ್ ಮಾಡಿ."], ["Saved ✓ Now you can log in on any phone with", "സേവ് ചെയ്തു ✓ ഇനി ഏത് ഫോണിലും ലോഗിൻ ചെയ്യാം:", "सेव हो गया ✓ अब किसी भी फ़ोन पर लॉग इन करें:", "ಉಳಿಸಲಾಗಿದೆ ✓ ಈಗ ಯಾವುದೇ ಫೋನ್‌ನಲ್ಲಿ ಲಾಗಿನ್ ಮಾಡಿ:"], ["Open RootMap on any phone", "ഏത് ഫോണിലും RootMap തുറക്കാം", "किसी भी फ़ोन पर RootMap खोलें", "ಯಾವುದೇ ಫೋನ್‌ನಲ್ಲಿ RootMap ತೆರೆಯಿರಿ"], ["Welcome back", "തിരികെ സ്വാഗതം", "फिर से स्वागत है", "ಮತ್ತೆ ಸ್ವಾಗತ"], ["This phone is now linked to", "ഈ ഫോൺ ഇപ്പോൾ ബന്ധിപ്പിച്ചിരിക്കുന്നത്:", "यह फ़ोन अब इनसे जुड़ा है:", "ಈ ಫೋನ್ ಈಗ ಇವರಿಗೆ ಜೋಡಿಸಲಾಗಿದೆ:"], ["Log in with mobile number & password", "മൊബൈൽ നമ്പറും പാസ്‌വേഡും കൊണ്ട് ലോഗിൻ", "मोबाइल नंबर और पासवर्ड से लॉग इन", "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್‌ನಿಂದ ಲಾಗಿನ್"], ["Log in with mobile number", "മൊബൈൽ നമ്പർ കൊണ്ട് ലോഗിൻ", "मोबाइल नंबर से लॉग इन", "ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯಿಂದ ಲಾಗಿನ್"], ["or", "അല്ലെങ്കിൽ", "या", "ಅಥವಾ"], ["Your mobile number & password", "നിങ്ങളുടെ മൊബൈൽ നമ്പറും പാസ്‌വേഡും", "आपका मोबाइल नंबर और पासवर्ड", "ನಿಮ್ಮ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್"], ["Your mobile number and password", "നിങ്ങളുടെ മൊബൈൽ നമ്പറും പാസ്‌വേഡും", "आपका मोबाइल नंबर और पासवर्ड", "ನಿಮ್ಮ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್"], ["With your mobile number and this password you can open RootMap on any phone.", "മൊബൈൽ നമ്പറും ഈ പാസ്‌വേഡും കൊണ്ട് ഏത് ഫോണിലും RootMap തുറക്കാം.", "मोबाइल नंबर और इस पासवर्ड से आप किसी भी फ़ोन पर RootMap खोल सकते हैं।", "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಈ ಪಾಸ್‌ವರ್ಡ್‌ನಿಂದ ಯಾವುದೇ ಫೋನ್‌ನಲ್ಲಿ RootMap ತೆರೆಯಬಹುದು."], ["Make a password. With your mobile number and this password you can open RootMap on any phone.", "ഒരു പാസ്‌വേഡ് ഉണ്ടാക്കൂ. മൊബൈൽ നമ്പറും ഈ പാസ്‌വേഡും കൊണ്ട് ഏത് ഫോണിലും RootMap തുറക്കാം.", "पासवर्ड बनाएँ। मोबाइल नंबर और इस पासवर्ड से आप किसी भी फ़ोन पर RootMap खोल सकते हैं।", "ಪಾಸ್‌ವರ್ಡ್ ಮಾಡಿ. ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಈ ಪಾಸ್‌ವರ್ಡ್‌ನಿಂದ ಯಾವುದೇ ಫೋನ್‌ನಲ್ಲಿ RootMap ತೆರೆಯಬಹುದು."], ["Skip (this phone only)", "ഒഴിവാക്കുക (ഈ ഫോണിൽ മാത്രം)", "छोड़ें (सिर्फ़ इस फ़ोन पर)", "ಬಿಡಿ (ಈ ಫೋನ್‌ನಲ್ಲಿ ಮಾತ್ರ)"], ["Already joined? Log in", "നേരത്തെ ചേർന്നതാണോ? ലോഗിൻ ചെയ്യുക", "पहले से जुड़े हैं? लॉग इन करें", "ಈಗಾಗಲೇ ಸೇರಿದ್ದೀರಾ? ಲಾಗಿನ್ ಮಾಡಿ"], ["New here? Find my name", "ആദ്യമായാണോ? എന്റെ പേര് കണ്ടെത്തുക", "नए हैं? मेरा नाम खोजें", "ಹೊಸಬರೇ? ನನ್ನ ಹೆಸರು ಹುಡುಕಿ"], ["Log in, or pick your name once. Then relatives can see you are here, follow you and message you, and you get news about your family.", "ലോഗിൻ ചെയ്യുക, അല്ലെങ്കിൽ ഒരിക്കൽ നിങ്ങളുടെ പേര് തിരഞ്ഞെടുക്കുക. പിന്നെ ബന്ധുക്കൾക്ക് നിങ്ങൾ ഇവിടെയുണ്ടെന്ന് കാണാം, ഫോളോ ചെയ്യാം, മെസേജ് അയക്കാം; കുടുംബ വാർത്തകൾ നിങ്ങൾക്ക് ലഭിക്കും.", "लॉग इन करें, या एक बार अपना नाम चुनें। फिर रिश्तेदार देख सकते हैं कि आप यहाँ हैं, आपको फ़ॉलो और मैसेज कर सकते हैं, और आपको परिवार की खबरें मिलेंगी।", "ಲಾಗಿನ್ ಮಾಡಿ, ಅಥವಾ ಒಮ್ಮೆ ನಿಮ್ಮ ಹೆಸರು ಆಯ್ಕೆಮಾಡಿ. ನಂತರ ಸಂಬಂಧಿಕರು ನೀವು ಇಲ್ಲಿದ್ದೀರೆಂದು ನೋಡಬಹುದು, ಫಾಲೋ ಮತ್ತು ಮೆಸೇಜ್ ಮಾಡಬಹುದು, ನಿಮಗೆ ಕುಟುಂಬದ ಸುದ್ದಿ ಸಿಗುತ್ತದೆ."], ["Logging in…", "ലോഗിൻ ചെയ്യുന്നു…", "लॉग इन हो रहा है…", "ಲಾಗಿನ್ ಆಗುತ್ತಿದೆ…"], ["The password needs at least 6 letters or numbers.", "പാസ്‌വേഡിന് കുറഞ്ഞത് 6 അക്ഷരങ്ങളോ അക്കങ്ങളോ വേണം.", "पासवर्ड में कम से कम 6 अक्षर या अंक चाहिए।", "ಪಾಸ್‌ವರ್ಡ್‌ಗೆ ಕನಿಷ್ಠ 6 ಅಕ್ಷರ ಅಥವಾ ಅಂಕಿ ಬೇಕು."], ["That password is too easy to guess. Add a few more letters or numbers.", "ആ പാസ്‌വേഡ് ഊഹിക്കാൻ വളരെ എളുപ്പമാണ്. കുറച്ച് അക്ഷരങ്ങളോ അക്കങ്ങളോ കൂടി ചേർക്കുക.", "यह पासवर्ड बहुत आसान है। कुछ और अक्षर या अंक जोड़ें।", "ಆ ಪಾಸ್‌ವರ್ಡ್ ಊಹಿಸಲು ತುಂಬಾ ಸುಲಭ. ಇನ್ನಷ್ಟು ಅಕ್ಷರ ಅಥವಾ ಅಂಕಿ ಸೇರಿಸಿ."], ["Do not use your phone number as the password.", "ഫോൺ നമ്പർ പാസ്‌വേഡ് ആയി ഉപയോഗിക്കരുത്.", "फ़ोन नंबर को पासवर्ड न बनाएँ।", "ಫೋನ್ ಸಂಖ್ಯೆಯನ್ನು ಪಾಸ್‌ವರ್ಡ್ ಆಗಿ ಬಳಸಬೇಡಿ."], ["Please choose a different password.", "ദയവായി മറ്റൊരു പാസ്‌വേഡ് തിരഞ്ഞെടുക്കുക.", "कृपया कोई दूसरा पासवर्ड चुनें।", "ದಯವಿಟ್ಟು ಬೇರೆ ಪಾಸ್‌ವರ್ಡ್ ಆಯ್ಕೆಮಾಡಿ."], ["This number has no password yet. Tap \"New here? Find my name\" to make one.", "ഈ നമ്പറിന് ഇതുവരെ പാസ്‌വേഡ് ഇല്ല. ഒന്ന് ഉണ്ടാക്കാൻ \"ആദ്യമായാണോ? എന്റെ പേര് കണ്ടെത്തുക\" ടാപ്പ് ചെയ്യുക.", "इस नंबर का अभी पासवर्ड नहीं है। बनाने के लिए \"नए हैं? मेरा नाम खोजें\" दबाएँ।", "ಈ ಸಂಖ್ಯೆಗೆ ಇನ್ನೂ ಪಾಸ್‌ವರ್ಡ್ ಇಲ್ಲ. ಮಾಡಲು \"ಹೊಸಬರೇ? ನನ್ನ ಹೆಸರು ಹುಡುಕಿ\" ಒತ್ತಿ."], ["Too many wrong passwords for this number. Wait 15 minutes, or ask the admin for a reset code.", "ഈ നമ്പറിന് വളരെയധികം തെറ്റായ പാസ്‌വേഡുകൾ. 15 മിനിറ്റ് കാത്തിരിക്കുക, അല്ലെങ്കിൽ അഡ്മിനോട് റീസെറ്റ് കോഡ് ചോദിക്കുക.", "इस नंबर पर बहुत बार गलत पासवर्ड। 15 मिनट रुकें, या एडमिन से रीसेट कोड माँगें।", "ಈ ಸಂಖ್ಯೆಗೆ ತುಂಬಾ ತಪ್ಪು ಪಾಸ್‌ವರ್ಡ್‌ಗಳು. 15 ನಿಮಿಷ ಕಾಯಿರಿ, ಅಥವಾ ಅಡ್ಮಿನ್‌ರಿಂದ ರೀಸೆಟ್ ಕೋಡ್ ಕೇಳಿ."], ["That reset code is wrong or has expired. Ask the admin for a new one.", "ആ റീസെറ്റ് കോഡ് തെറ്റാണ് അല്ലെങ്കിൽ കാലാവധി കഴിഞ്ഞു. അഡ്മിനോട് പുതിയത് ചോദിക്കുക.", "यह रीसेट कोड गलत है या उसकी मियाद खत्म हो गई। एडमिन से नया माँगें।", "ಆ ರೀಸೆಟ್ ಕೋಡ್ ತಪ್ಪು ಅಥವಾ ಅವಧಿ ಮುಗಿದಿದೆ. ಅಡ್ಮಿನ್‌ರಿಂದ ಹೊಸದು ಕೇಳಿ."], ["Wrong password.", "തെറ്റായ പാസ്‌വേഡ്.", "गलत पासवर्ड।", "ತಪ್ಪು ಪಾಸ್‌ವರ್ಡ್."], ["Now make a password 🔑 With your mobile number and this password you can open {b} on any phone.", "ഇനി ഒരു പാസ്‌വേഡ് ഉണ്ടാക്കൂ 🔑 മൊബൈൽ നമ്പറും ഈ പാസ്‌വേഡും കൊണ്ട് ഏത് ഫോണിലും {b} തുറക്കാം.", "अब एक पासवर्ड बनाइए 🔑 मोबाइल नंबर और इस पासवर्ड से आप किसी भी फ़ोन पर {b} खोल सकते हैं।", "ಈಗ ಒಂದು ಪಾಸ್‌ವರ್ಡ್ ಮಾಡಿ 🔑 ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಈ ಪಾಸ್‌ವರ್ಡ್‌ನಿಂದ ಯಾವುದೇ ಫೋನ್‌ನಲ್ಲಿ {b} ತೆರೆಯಬಹುದು."], ["At least 6 letters or numbers. Do not share it with anyone.", "കുറഞ്ഞത് 6 അക്ഷരങ്ങളോ അക്കങ്ങളോ. ആരുമായും പങ്കിടരുത്.", "कम से कम 6 अक्षर या अंक। किसी को न बताएँ।", "ಕನಿಷ್ಠ 6 ಅಕ್ಷರ ಅಥವಾ ಅಂಕಿ. ಯಾರಿಗೂ ಹೇಳಬೇಡಿ."], ["🔑 I already joined: log in", "🔑 ഞാൻ നേരത്തെ ചേർന്നു: ലോഗിൻ", "🔑 मैं पहले से जुड़ा हूँ: लॉग इन", "🔑 ನಾನು ಈಗಾಗಲೇ ಸೇರಿದ್ದೇನೆ: ಲಾಗಿನ್"], ["🔑 Your login: your mobile number and the password you just made.", "🔑 നിങ്ങളുടെ ലോഗിൻ: മൊബൈൽ നമ്പറും ഇപ്പോൾ ഉണ്ടാക്കിയ പാസ്‌വേഡും.", "🔑 आपका लॉग इन: आपका मोबाइल नंबर और अभी बनाया पासवर्ड।", "🔑 ನಿಮ್ಮ ಲಾಗಿನ್: ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಈಗ ಮಾಡಿದ ಪಾಸ್‌ವರ್ಡ್."], ["Members with a password", "പാസ്‌വേഡ് ഉള്ള അംഗങ്ങൾ", "पासवर्ड वाले सदस्य", "ಪಾಸ್‌ವರ್ಡ್ ಇರುವ ಸದಸ್ಯರು"], ["Ask the admin for a reset code", "അഡ്മിനോട് റീസെറ്റ് കോഡ് ചോദിക്കുക", "एडमिन से रीसेट कोड माँगें", "ಅಡ್ಮಿನ್‌ರಿಂದ ರೀಸೆಟ್ ಕೋಡ್ ಕೇಳಿ"], ["I have a password", "എനിക്ക് പാസ്‌വേഡ് ഉണ്ട്", "मेरे पास पासवर्ड है", "ನನ್ನ ಬಳಿ ಪಾಸ್‌ವರ್ಡ್ ಇದೆ"], ["This name joined on another phone before passwords were added. To use it on this phone too:", "പാസ്‌വേഡ് വരുന്നതിന് മുമ്പ് ഈ പേര് മറ്റൊരു ഫോണിൽ ചേർന്നതാണ്. ഈ ഫോണിലും ഉപയോഗിക്കാൻ:", "यह नाम पासवर्ड आने से पहले किसी दूसरे फ़ोन पर जुड़ा था। इस फ़ोन पर भी इस्तेमाल करने के लिए:", "ಪಾಸ್‌ವರ್ಡ್ ಬರುವ ಮೊದಲು ಈ ಹೆಸರು ಬೇರೆ ಫೋನ್‌ನಲ್ಲಿ ಸೇರಿತ್ತು. ಈ ಫೋನ್‌ನಲ್ಲೂ ಬಳಸಲು:"]].forEach(function (r) { I18N_WORDS[r[0]] = r.slice(1); });
+  [["Welcome to RootMap", "RootMap-ലേക്ക് സ്വാഗതം", "RootMap में आपका स्वागत है", "RootMap ಗೆ ಸ್ವಾಗತ"], ["You stay logged in on this phone. Your phone can also remember the password for next time.", "ഈ ഫോണിൽ നിങ്ങൾ ലോഗിൻ ആയി തുടരും. അടുത്ത തവണയ്ക്കായി ഫോണിന് പാസ്‌വേഡ് ഓർത്തുവെക്കാനും കഴിയും.", "आप इस फ़ोन पर लॉग इन रहेंगे। आपका फ़ोन अगली बार के लिए पासवर्ड भी याद रख सकता है।", "ಈ ಫೋನ್‌ನಲ್ಲಿ ನೀವು ಲಾಗಿನ್ ಆಗಿಯೇ ಇರುತ್ತೀರಿ. ಮುಂದಿನ ಬಾರಿಗೆ ಫೋನ್ ಪಾಸ್‌ವರ್ಡ್ ನೆನಪಿಟ್ಟುಕೊಳ್ಳಬಹುದು."], ["Logged in again ✓", "വീണ്ടും ലോഗിൻ ആയി ✓", "फिर से लॉग इन हो गया ✓", "ಮತ್ತೆ ಲಾಗಿನ್ ಆಯಿತು ✓"], ["Please log in again. Your phone may remember the password: tap the password box.", "ദയവായി വീണ്ടും ലോഗിൻ ചെയ്യുക. ഫോൺ പാസ്‌വേഡ് ഓർത്തുവെച്ചിട്ടുണ്ടാകാം: പാസ്‌വേഡ് ബോക്സിൽ തൊടുക.", "कृपया फिर से लॉग इन करें। आपके फ़ोन को पासवर्ड याद हो सकता है: पासवर्ड बॉक्स पर टैप करें।", "ದಯವಿಟ್ಟು ಮತ್ತೆ ಲಾಗಿನ್ ಮಾಡಿ. ಫೋನ್ ಪಾಸ್‌ವರ್ಡ್ ನೆನಪಿಟ್ಟಿರಬಹುದು: ಪಾಸ್‌ವರ್ಡ್ ಬಾಕ್ಸ್ ಒತ್ತಿ."], ["Log out / switch person", "ലോഗ് ഔട്ട് / ആളെ മാറ്റുക", "लॉग आउट / व्यक्ति बदलें", "ಲಾಗ್ ಔಟ್ / ವ್ಯಕ್ತಿ ಬದಲಿಸಿ"], ["Tap again to log out", "ലോഗ് ഔട്ട് ചെയ്യാൻ വീണ്ടും തൊടുക", "लॉग आउट के लिए फिर टैप करें", "ಲಾಗ್ ಔಟ್ ಮಾಡಲು ಮತ್ತೆ ಒತ್ತಿ"], ["Tap to log in or find your name", "ലോഗിൻ ചെയ്യാനോ പേര് കണ്ടെത്താനോ തൊടുക", "लॉग इन करने या अपना नाम खोजने के लिए टैप करें", "ಲಾಗಿನ್ ಮಾಡಲು ಅಥವಾ ಹೆಸರು ಹುಡುಕಲು ಒತ್ತಿ"], ["This phone is no longer linked to your name. Please log in again.", "ഈ ഫോൺ ഇപ്പോൾ നിങ്ങളുടെ പേരുമായി ബന്ധിപ്പിച്ചിട്ടില്ല. ദയവായി വീണ്ടും ലോഗിൻ ചെയ്യുക.", "यह फ़ोन अब आपके नाम से जुड़ा नहीं है। कृपया फिर से लॉग इन करें।", "ಈ ಫೋನ್ ಈಗ ನಿಮ್ಮ ಹೆಸರಿಗೆ ಜೋಡಿಸಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಲಾಗಿನ್ ಮಾಡಿ."]].forEach(function (r) { I18N_WORDS[r[0]] = r.slice(1); }); // Dec 21 pm: login first
   function trText(s) {
     if (!s || !(LANG in LANG_IDX)) return s;
     var key = s.replace(/\s+/g, ' ').trim();
