@@ -1026,6 +1026,18 @@ a.btn { text-decoration: none; }
 .jn-inv { background: #eef7ff; border-radius: 12px; padding: 10px 12px; margin: 12px 0 6px; line-height: 1.4; }
 .jn-lock { background: #f1faf5; color: #0f5e35; border-radius: 12px; padding: 10px 12px; margin: 6px 0 10px; line-height: 1.4; }
 .jn-phin { font-size: 22px !important; letter-spacing: 1px; text-align: center; }
+/* mobile number + password login (Dec 21) */
+.pw-wrap { position: relative; }
+.pw-wrap input { padding-right: 54px; }
+.pw-eye { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); border: 0; background: none; font-size: 22px; line-height: 1; padding: 10px; cursor: pointer; }
+.lg-l { display: block; font-weight: 600; margin: 12px 0 4px; font-size: 15px; }
+.lg-l small { font-weight: 400; }
+.lg #lgPh, .lg #rcPh, .lg #psPh, .lg #rcCode { font-size: 20px; letter-spacing: .5px; }
+.lg-or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; margin: 16px 0 6px; }
+.lg-or::before, .lg-or::after { content: ''; flex: 1; border-top: 1px solid var(--line); }
+.jn-pwwhy { margin: 4px 0 0; }
+.jn-lgtop { text-align: right; margin: -4px 2px 6px; }
+.pw-code { font-size: 46px; font-weight: 800; letter-spacing: 10px; text-align: center; margin: 12px 0; color: var(--brand); }
 .jn-share { display: flex; align-items: center; gap: 8px; margin: 10px 0 4px; font-weight: 500; }
 .jn-share input { width: 22px; height: 22px; flex: 0 0 auto; }
 .jn-share.small { font-size: 13px; margin: 4px 0 0; }
@@ -1385,9 +1397,17 @@ body.ftp-on .chatfab { display: none; }
             <p class="muted small">When someone picks their name, they are shown photos of their recorded relatives. A ✗ means they said that relative is wrong: check that person, or unlink the phone if they picked the wrong name.</p>
             <div id="idCheckHost"></div>
           </div>
+          <div class="panel" id="pwPanel">
+            <h3>🔐 Password help <span class="cnt no-tr" id="pwHelpCnt"></span></h3>
+            <p class="muted small">Relatives log in with their mobile number and a password. There is no SMS, so when someone forgets it, make a reset code here and send it on WhatsApp. The code works once, for 48 hours.</p>
+            <div id="pwHelpHost"></div>
+            <div class="picker-host" id="pwResetHost"></div>
+            <div class="actions"><button class="btn small" id="pwResetBtn" type="button">🔢 Make reset code</button></div>
+            <p class="muted small" id="pwStat"></p>
+          </div>
           <div class="panel">
             <h3>Unlink a lost phone</h3>
-            <p class="muted small">Each person's name is linked to their phone(s) for follows and private chats. If someone lost their phone or picked the wrong name, unlink it. The next phone that picks the name gets it.</p>
+            <p class="muted small">Each person's name is linked to their phone(s) for follows and private chats. If someone lost their phone or picked the wrong name, unlink it: every phone is logged out and their password is removed. The next phone that picks the name gets it.</p>
             <div class="picker-host" id="unlinkHost"></div>
             <div class="actions"><button class="btn danger small" id="unlinkBtn" type="button">Unlink phone</button></div>
           </div>
@@ -1429,6 +1449,7 @@ body.ftp-on .chatfab { display: none; }
       <button data-tab="live" class="nav-x"><span>🟢</span><em class="lbl">Active</em><b id="liveBadge" class="badge ok hidden"></b></button>
       <button data-tab="mine" class="nav-x"><span>📝</span><em class="lbl">Mine</em><b id="mineBadge" class="badge hidden"></b></button>
       <button data-tab="admin" id="adminNav" class="nav-x hidden"><span>✅</span><em class="lbl">Admin</em><b id="adminBadge" class="badge hidden"></b></button>
+      <button data-shop-open class="nav-x" type="button"><span>🛍️</span><em class="lbl">Shops</em></button><!-- RM_SHOP_NAV -->
       <button data-nav-more id="navMore" aria-label="More"><span>☰</span><em class="lbl">More</em><b id="moreBadge" class="badge hidden"></b></button>
     </nav>
   </section>
@@ -1900,7 +1921,8 @@ body.ftp-on .chatfab { display: none; }
       S.loadedOnce = true;
       if (!S.hashDone) handleHash();
       if ((hashParams().p || location.hash.match(/^#m=/)) && !member() && hashParams().me !== '1' && hashParams().play !== '1') S.welcomeAfterShare = true; // came from a WhatsApp link: ask who they are once they close it
-      if (!LANG && !hashParams().p && !location.hash.match(/^#m=/)) openLangSheet(true);
+      if (S.loginFromHash) { /* #login link: the log-in screen is already open */ }
+      else if (!LANG && !hashParams().p && !location.hash.match(/^#m=/)) openLangSheet(true);
       else if (!member() && !hashParams().p && !location.hash.match(/^#m=/) && d.people.length && botOn()) setTimeout(botPop, 1500);
       else if (!member() && !hashParams().p && !location.hash.match(/^#m=/) && d.people.length &&
         Date.now() - parseInt(localStorage.getItem(WELCOME_LATER_KEY) || '0', 10) > 864e5) openWelcome();
@@ -1922,7 +1944,7 @@ body.ftp-on .chatfab { display: none; }
       tile('data-mt="stats"', '📊', 'Dashboard') + tile('data-mt="live"', '🟢', 'Active now', b('#liveBadge')) + tile('data-mt="mine"', '📝', 'My submissions', b('#mineBadge')) +
       (admin ? tile('data-mt="admin"', '✅', 'Admin', b('#adminBadge')) : '') +
       tile('data-mo="play"', '▶', 'Play family tree') + (stOn() ? tile('data-mo="story"', '🎙️', 'Tell a story') : '') +
-      tile('data-mo="events"', '📅', 'Events') + (botOn() ? tile('data-mo="bot"', '👋', 'Help me fill my details') : '') + tile('data-mo="ask"', '🤖', 'Ask about the family') +
+      tile('data-mo="events"', '📅', 'Events') + tile('data-shop-open', '🛍️', 'Family Business') /* RM_SHOP_MORE */ + (botOn() ? tile('data-mo="bot"', '👋', 'Help me fill my details') : '') + tile('data-mo="ask"', '🤖', 'Ask about the family') +
       tile('data-mo="lang"', '🌐', 'Language') + tile('data-mo="refresh"', '⟳', 'Refresh') + '</div>');
     $('#sheetContent').onclick = function (e) {
       var t = e.target.closest('[data-mt]'); if (t) { closeSheet(); switchTab(t.getAttribute('data-mt')); return; }
@@ -2528,6 +2550,12 @@ body.ftp-on .chatfab { display: none; }
         else if (hp.ask && missingOf(S.byId[id]).length) openComplete(id); else openPerson(id);
       } else if (S.pendingById && S.pendingById[id]) { closeSheet(); toast('This person is waiting for the admin to approve them.'); }
       else if ($('.sprev')) { closeSheet(); toast('This person is not in the tree (any more).', true); }
+    }
+    var lgh = hashParams();
+    if (S.data && (/^#login\b/.test(location.hash) || lgh.rc)) { // #login (log in on a new phone) · #login&rc=123456 (the admin's reset code link)
+      history.replaceState(null, '', location.pathname + location.search);
+      S.loginFromHash = true;
+      if (lgh.rc) openPwHelp({ tab: 'code', code: String(lgh.rc).replace(/\D/g, '').slice(0, 6) }); else if (!member()) openLogin();
     }
     if (hashParams().bot === '1' && S.data && botOn()) { history.replaceState(null, '', location.pathname + location.search); BOT.popped = true; closeSheet(); openBot(); }
     var evh = location.hash.match(/[#&]ev=(E[0-9a-f]{8})/);
@@ -3469,14 +3497,14 @@ body.ftp-on .chatfab { display: none; }
   }
   /** WhatsApp invites say what the portal is (relatives kept asking "what is this?"), in the sender's language. */
   var INVITE_TX = {
-    en: ['🌳 {b} — our family tree\nWhat is it? Our whole family in one place: grandparents, uncles, aunts and cousins, with photos. {n} family members are already in it.\n👉 Open the link, find your name (or tap your photo), then add your children, parents and old photos.\n🔒 Only for our family · free · no app, no password · your phone number stays private.\n🔊 It can read aloud in English, Malayalam, Hindi and Kannada.\n{u}',
-      '🌳 {p}, you are in our family tree, {b}!\nOpen the link: you will see your own photo. Tap ✓ if it is you. Then see your parents, brothers, sisters and cousins with photos, and add your children and photos.\n🔒 Free · no app · no password · your phone number stays private · 🔊 it can read aloud for you.\n{u}'],
-    ml: ['🌳 {b} — നമ്മുടെ കുടുംബ വൃക്ഷം\nഇതെന്താണ്? നമ്മുടെ കുടുംബം മുഴുവൻ ഒരിടത്ത്: മുത്തച്ഛൻ, മുത്തശ്ശി, അമ്മാവന്മാർ, അമ്മായിമാർ, കസിൻസ്, ഫോട്ടോകളോടെ. ഇതിനകം {n} കുടുംബാംഗങ്ങൾ ഇതിലുണ്ട്.\n👉 ലിങ്ക് തുറക്കുക, നിങ്ങളുടെ പേര് കണ്ടെത്തുക (അല്ലെങ്കിൽ ഫോട്ടോയിൽ തൊടുക), എന്നിട്ട് മക്കളെയും മാതാപിതാക്കളെയും പഴയ ഫോട്ടോകളും ചേർക്കുക.\n🔒 നമ്മുടെ കുടുംബത്തിന് മാത്രം · സൗജന്യം · ആപ്പ് വേണ്ട, പാസ്‌വേഡ് വേണ്ട · നിങ്ങളുടെ ഫോൺ നമ്പർ സ്വകാര്യമായിരിക്കും.\n🔊 ഇത് മലയാളത്തിൽ ഉറക്കെ വായിച്ചു തരും.\n{u}',
-      '🌳 {p}, നിങ്ങൾ നമ്മുടെ കുടുംബ വൃക്ഷമായ {b}-ൽ ഉണ്ട്!\nലിങ്ക് തുറക്കുക: നിങ്ങളുടെ ഫോട്ടോ കാണാം. അത് നിങ്ങളാണെങ്കിൽ ✓ തൊടുക. പിന്നെ മാതാപിതാക്കൾ, സഹോദരങ്ങൾ, കസിൻസ് എന്നിവരെ ഫോട്ടോകളോടെ കാണാം, നിങ്ങളുടെ മക്കളെയും ഫോട്ടോകളും ചേർക്കാം.\n🔒 സൗജന്യം · ആപ്പ് വേണ്ട · പാസ്‌വേഡ് വേണ്ട · ഫോൺ നമ്പർ സ്വകാര്യം · 🔊 ഇത് ഉറക്കെ വായിച്ചു തരും.\n{u}'],
-    hi: ['🌳 {b} — हमारा पारिवारिक वृक्ष\nयह क्या है? हमारा पूरा परिवार एक जगह: दादा-दादी, चाचा-मामा, चाची-मौसी और भाई-बहन, फ़ोटो के साथ। इसमें पहले से {n} परिवार के सदस्य हैं।\n👉 लिंक खोलें, अपना नाम खोजें (या अपनी फ़ोटो पर टैप करें), फिर अपने बच्चे, माता-पिता और पुरानी फ़ोटो जोड़ें।\n🔒 सिर्फ़ हमारे परिवार के लिए · मुफ़्त · कोई ऐप नहीं, कोई पासवर्ड नहीं · आपका फ़ोन नंबर निजी रहेगा।\n🔊 यह हिंदी में पढ़कर सुना भी सकता है।\n{u}',
-      '🌳 {p}, आप हमारे पारिवारिक वृक्ष {b} में हैं!\nलिंक खोलें: आपको अपनी फ़ोटो दिखेगी। अगर यह आप हैं तो ✓ दबाएँ। फिर अपने माता-पिता, भाई-बहन और रिश्तेदारों को फ़ोटो के साथ देखें, और अपने बच्चे और फ़ोटो जोड़ें।\n🔒 मुफ़्त · कोई ऐप नहीं · कोई पासवर्ड नहीं · फ़ोन नंबर निजी · 🔊 यह पढ़कर सुना भी सकता है।\n{u}'],
-    kn: ['🌳 {b} — ನಮ್ಮ ಕುಟುಂಬ ವೃಕ್ಷ\nಇದೇನು? ನಮ್ಮ ಇಡೀ ಕುಟುಂಬ ಒಂದೇ ಕಡೆ: ಅಜ್ಜ-ಅಜ್ಜಿ, ಚಿಕ್ಕಪ್ಪ, ಅತ್ತೆ ಮತ್ತು ಸೋದರ ಸಂಬಂಧಿಗಳು, ಫೋಟೋಗಳೊಂದಿಗೆ. ಈಗಾಗಲೇ {n} ಕುಟುಂಬ ಸದಸ್ಯರು ಇದರಲ್ಲಿದ್ದಾರೆ.\n👉 ಲಿಂಕ್ ತೆರೆಯಿರಿ, ನಿಮ್ಮ ಹೆಸರನ್ನು ಹುಡುಕಿ (ಅಥವಾ ನಿಮ್ಮ ಫೋಟೋ ಒತ್ತಿ), ನಂತರ ಮಕ್ಕಳು, ತಂದೆ-ತಾಯಿ ಮತ್ತು ಹಳೆಯ ಫೋಟೋಗಳನ್ನು ಸೇರಿಸಿ.\n🔒 ನಮ್ಮ ಕುಟುಂಬಕ್ಕೆ ಮಾತ್ರ · ಉಚಿತ · ಆ್ಯಪ್ ಬೇಡ, ಪಾಸ್‌ವರ್ಡ್ ಬೇಡ · ನಿಮ್ಮ ಫೋನ್ ನಂಬರ್ ಖಾಸಗಿಯಾಗಿರುತ್ತದೆ.\n🔊 ಇದು ಕನ್ನಡದಲ್ಲಿ ಓದಿ ಹೇಳುತ್ತದೆ.\n{u}',
-      '🌳 {p}, ನೀವು ನಮ್ಮ ಕುಟುಂಬ ವೃಕ್ಷ {b} ನಲ್ಲಿ ಇದ್ದೀರಿ!\nಲಿಂಕ್ ತೆರೆಯಿರಿ: ನಿಮ್ಮ ಫೋಟೋ ಕಾಣುತ್ತದೆ. ಅದು ನೀವೇ ಆಗಿದ್ದರೆ ✓ ಒತ್ತಿ. ನಂತರ ತಂದೆ-ತಾಯಿ, ಸಹೋದರ-ಸಹೋದರಿಯರು ಮತ್ತು ಸಂಬಂಧಿಕರನ್ನು ಫೋಟೋಗಳೊಂದಿಗೆ ನೋಡಿ, ನಿಮ್ಮ ಮಕ್ಕಳು ಮತ್ತು ಫೋಟೋಗಳನ್ನು ಸೇರಿಸಿ.\n🔒 ಉಚಿತ · ಆ್ಯಪ್ ಬೇಡ · ಪಾಸ್‌ವರ್ಡ್ ಬೇಡ · ಫೋನ್ ನಂಬರ್ ಖಾಸಗಿ · 🔊 ಇದು ಓದಿ ಹೇಳುತ್ತದೆ.\n{u}']
+    en: ['🌳 {b} — our family tree\nWhat is it? Our whole family in one place: grandparents, uncles, aunts and cousins, with photos. {n} family members are already in it.\n👉 Open the link, find your name (or tap your photo), then add your children, parents and old photos.\n🔒 Only for our family · free · no app needed · your phone number stays private.\n🔊 It can read aloud in English, Malayalam, Hindi and Kannada.\n{u}',
+      '🌳 {p}, you are in our family tree, {b}!\nOpen the link: you will see your own photo. Tap ✓ if it is you. Then see your parents, brothers, sisters and cousins with photos, and add your children and photos.\n🔒 Free · no app needed · your phone number stays private · 🔊 it can read aloud for you.\n{u}'],
+    ml: ['🌳 {b} — നമ്മുടെ കുടുംബ വൃക്ഷം\nഇതെന്താണ്? നമ്മുടെ കുടുംബം മുഴുവൻ ഒരിടത്ത്: മുത്തച്ഛൻ, മുത്തശ്ശി, അമ്മാവന്മാർ, അമ്മായിമാർ, കസിൻസ്, ഫോട്ടോകളോടെ. ഇതിനകം {n} കുടുംബാംഗങ്ങൾ ഇതിലുണ്ട്.\n👉 ലിങ്ക് തുറക്കുക, നിങ്ങളുടെ പേര് കണ്ടെത്തുക (അല്ലെങ്കിൽ ഫോട്ടോയിൽ തൊടുക), എന്നിട്ട് മക്കളെയും മാതാപിതാക്കളെയും പഴയ ഫോട്ടോകളും ചേർക്കുക.\n🔒 നമ്മുടെ കുടുംബത്തിന് മാത്രം · സൗജന്യം · ആപ്പ് വേണ്ട · നിങ്ങളുടെ ഫോൺ നമ്പർ സ്വകാര്യമായിരിക്കും.\n🔊 ഇത് മലയാളത്തിൽ ഉറക്കെ വായിച്ചു തരും.\n{u}',
+      '🌳 {p}, നിങ്ങൾ നമ്മുടെ കുടുംബ വൃക്ഷമായ {b}-ൽ ഉണ്ട്!\nലിങ്ക് തുറക്കുക: നിങ്ങളുടെ ഫോട്ടോ കാണാം. അത് നിങ്ങളാണെങ്കിൽ ✓ തൊടുക. പിന്നെ മാതാപിതാക്കൾ, സഹോദരങ്ങൾ, കസിൻസ് എന്നിവരെ ഫോട്ടോകളോടെ കാണാം, നിങ്ങളുടെ മക്കളെയും ഫോട്ടോകളും ചേർക്കാം.\n🔒 സൗജന്യം · ആപ്പ് വേണ്ട · ഫോൺ നമ്പർ സ്വകാര്യം · 🔊 ഇത് ഉറക്കെ വായിച്ചു തരും.\n{u}'],
+    hi: ['🌳 {b} — हमारा पारिवारिक वृक्ष\nयह क्या है? हमारा पूरा परिवार एक जगह: दादा-दादी, चाचा-मामा, चाची-मौसी और भाई-बहन, फ़ोटो के साथ। इसमें पहले से {n} परिवार के सदस्य हैं।\n👉 लिंक खोलें, अपना नाम खोजें (या अपनी फ़ोटो पर टैप करें), फिर अपने बच्चे, माता-पिता और पुरानी फ़ोटो जोड़ें।\n🔒 सिर्फ़ हमारे परिवार के लिए · मुफ़्त · कोई ऐप नहीं चाहिए · आपका फ़ोन नंबर निजी रहेगा।\n🔊 यह हिंदी में पढ़कर सुना भी सकता है।\n{u}',
+      '🌳 {p}, आप हमारे पारिवारिक वृक्ष {b} में हैं!\nलिंक खोलें: आपको अपनी फ़ोटो दिखेगी। अगर यह आप हैं तो ✓ दबाएँ। फिर अपने माता-पिता, भाई-बहन और रिश्तेदारों को फ़ोटो के साथ देखें, और अपने बच्चे और फ़ोटो जोड़ें।\n🔒 मुफ़्त · कोई ऐप नहीं · फ़ोन नंबर निजी · 🔊 यह पढ़कर सुना भी सकता है।\n{u}'],
+    kn: ['🌳 {b} — ನಮ್ಮ ಕುಟುಂಬ ವೃಕ್ಷ\nಇದೇನು? ನಮ್ಮ ಇಡೀ ಕುಟುಂಬ ಒಂದೇ ಕಡೆ: ಅಜ್ಜ-ಅಜ್ಜಿ, ಚಿಕ್ಕಪ್ಪ, ಅತ್ತೆ ಮತ್ತು ಸೋದರ ಸಂಬಂಧಿಗಳು, ಫೋಟೋಗಳೊಂದಿಗೆ. ಈಗಾಗಲೇ {n} ಕುಟುಂಬ ಸದಸ್ಯರು ಇದರಲ್ಲಿದ್ದಾರೆ.\n👉 ಲಿಂಕ್ ತೆರೆಯಿರಿ, ನಿಮ್ಮ ಹೆಸರನ್ನು ಹುಡುಕಿ (ಅಥವಾ ನಿಮ್ಮ ಫೋಟೋ ಒತ್ತಿ), ನಂತರ ಮಕ್ಕಳು, ತಂದೆ-ತಾಯಿ ಮತ್ತು ಹಳೆಯ ಫೋಟೋಗಳನ್ನು ಸೇರಿಸಿ.\n🔒 ನಮ್ಮ ಕುಟುಂಬಕ್ಕೆ ಮಾತ್ರ · ಉಚಿತ · ಆ್ಯಪ್ ಬೇಡ · ನಿಮ್ಮ ಫೋನ್ ನಂಬರ್ ಖಾಸಗಿಯಾಗಿರುತ್ತದೆ.\n🔊 ಇದು ಕನ್ನಡದಲ್ಲಿ ಓದಿ ಹೇಳುತ್ತದೆ.\n{u}',
+      '🌳 {p}, ನೀವು ನಮ್ಮ ಕುಟುಂಬ ವೃಕ್ಷ {b} ನಲ್ಲಿ ಇದ್ದೀರಿ!\nಲಿಂಕ್ ತೆರೆಯಿರಿ: ನಿಮ್ಮ ಫೋಟೋ ಕಾಣುತ್ತದೆ. ಅದು ನೀವೇ ಆಗಿದ್ದರೆ ✓ ಒತ್ತಿ. ನಂತರ ತಂದೆ-ತಾಯಿ, ಸಹೋದರ-ಸಹೋದರಿಯರು ಮತ್ತು ಸಂಬಂಧಿಕರನ್ನು ಫೋಟೋಗಳೊಂದಿಗೆ ನೋಡಿ, ನಿಮ್ಮ ಮಕ್ಕಳು ಮತ್ತು ಫೋಟೋಗಳನ್ನು ಸೇರಿಸಿ.\n🔒 ಉಚಿತ · ಆ್ಯಪ್ ಬೇಡ · ಫೋನ್ ನಂಬರ್ ಖಾಸಗಿ · 🔊 ಇದು ಓದಿ ಹೇಳುತ್ತದೆ.\n{u}']
   };
   function inviteFill(t, o) { return t.replace(/\{(\w)\}/g, function (m, k) { return o[k] != null ? o[k] : m; }); }
   function inviteText() {
@@ -3668,35 +3696,242 @@ body.ftp-on .chatfab { display: none; }
     if (sp.length) bits.push(trText(p.gender === 'female' ? 'wife of' : p.gender === 'male' ? 'husband of' : 'spouse of') + ' ' + sp.join(', '));
     return bits.join(' · ');
   }
-  /** Link this phone to person id ("log in"). then(member) runs after. */
-  function claimAs(id, then, code, check) {
+  /** Link this phone to person id ("log in"). then(member) runs after.
+   *  cred = { phone, password } (Dec 21): also makes the mobile login. onCredErr(msg) = a problem with them (weak password...). */
+  function claimAs(id, then, code, check, cred, onCredErr) {
     if (!S.byId[id]) { toast('Your name is waiting for the admin to approve it. You can follow and message after that.', true); return; }
     busy(true, 'Linking…');
     if (check != null) claimAs._check = check; // kept for the 6-digit code screen
-    api('claimMe', { personId: id, code: code || '', check: check != null ? check : (claimAs._check || '') }).then(function (r) {
+    var args = { personId: id, code: code || '', check: check != null ? check : (claimAs._check || '') };
+    if (cred && cred.phone && cred.password) { args.phone = cred.phone; args.password = cred.password; }
+    api('claimMe', args).then(function (r) {
       claimAs._check = '';
-      setMember({ id: id, secret: r.secret }); setMePerson(id, S.byId[id].name);
-      if (S.data.members && S.data.members.indexOf(id) === -1) S.data.members.push(id);
-      toast('This phone is now linked to ' + S.byId[id].name + '.');
-      renderMeChip(); renderBell(); pollNotifs(); loadPrivateFeed(); logVisit('linked', true);
-      closeSheet();
-      S.mfJoinedAt = Date.now(); mfAnimate(); // Home greets them with their family
-      if (S.tab === 'tree' && S.view === 'family') { S.mainId = id; S.navTrail = []; renderFamilyNav(); }
-      if (then) then(member());
+      if (args.phone) localStorage.setItem(PW_HINT_KEY, args.phone);
+      linkedAs(id, r, then, 'linked');
     }).catch(function (e) {
-      if (/^CLAIMED/.test(e.message) || /already linked|code is wrong/.test(e.message)) pairSheet(id, e.message.replace(/^CLAIMED:\s*/, ''), then);
-      else toast(e.message, true);
+      if (/^CLAIMED_PW/.test(e.message)) openLogin({ then: then, phone: args.phone || '', msg: pwErrText(e) });
+      else if (/^CLAIMED/.test(e.message) || /already linked|code is wrong/.test(e.message)) pairSheet(id, e.message.replace(/^CLAIMED:\s*/, ''), then, args.phone);
+      else if (/^(PW_WEAK|PHONE_BAD|PHONE_USED)/.test(e.message) && onCredErr) onCredErr(pwErrText(e));
+      else toast(pwErrText(e), true);
     }).finally(function () { busy(false); });
   }
-  function pairSheet(id, msg, then) {
+  function pairSheet(id, msg, then, phone) {
     openSheet('<h2 style="margin:0 36px 4px 0"><span>Is this you,</span> <span class="no-tr">' + esc(S.byId[id].name) + '</span>?</h2>' +
       '<div class="warnbox">' + esc(msg) + '</div>' +
+      '<p class="small">This name joined on another phone before passwords were added. To use it on this phone too:</p>' +
+      '<button type="button" class="btn ok jn-big" id="pairHelp">🤝 <span>Ask the admin for a reset code</span></button>' +
+      '<div class="jn-alt"><button type="button" class="link small" id="pairCode">I have a reset code</button> · <button type="button" class="link small" id="pairLogin">I have a password</button></div>' +
+      '<div class="lg-or"><span>or</span></div>' +
       '<p class="small">On your other phone, open <b>🔔</b> and tap <b>Link another phone</b>. Type the 6-digit code here:</p>' +
       '<input id="pairIn" class="qa-big" inputmode="numeric" maxlength="6" placeholder="6-digit code" autocomplete="one-time-code">' +
-      '<button type="button" class="btn ok qa-main" id="pairGo">Link this phone</button>' +
-      '<p class="muted small">Lost the other phone? Ask the admin to unlink it. Not you? Close this and pick your own name.</p>');
+      '<button type="button" class="btn light qa-main" id="pairGo">Link this phone</button>' +
+      '<p class="muted small">Not you? Close this and pick your own name.</p>');
+    $('#pairLogin').onclick = function () { openLogin({ then: then, phone: phone }); };
+    $('#pairHelp').onclick = function () { openPwHelp({ personId: id, name: S.byId[id].name, phone: phone, then: then }); };
+    $('#pairCode').onclick = function () { openPwHelp({ personId: id, phone: phone, tab: 'code', then: then }); };
     $('#pairGo').onclick = function () { var c = $('#pairIn').value.replace(/\D/g, ''); if (c.length !== 6) { toast('Type the 6-digit code.', true); return; } claimAs(id, then, c); };
   }
+  /* ------------------------------ 📱 mobile number + password login (Dec 21) ------------------------------
+   * Ansar: "lets have a phone number based login, easy with a mobile and password".
+   * Before, a name was linked to ONE browser (a key kept on that phone). A new phone, a cleared browser, or the link
+   * opened inside WhatsApp (its own browser) said "already linked to another phone" and needed a 6-digit code from the
+   * first phone. Now: mobile number + password works on any phone. Each login still gets its own key, so chats,
+   * follows, groups and private memories work exactly as before. No SMS: the admin sends a reset code on WhatsApp. */
+  var PW_HINT_KEY = 'ft_login_phone_v1', PW_NUDGE_KEY = 'ft_pwnudge_v1_';
+  var PW_COMMON = ['123456', '1234567', '12345678', '123456789', '1234567890', '654321', '111111', '000000', '121212', '123123', 'password', 'qwerty', 'abc123', 'abcdef', 'iloveyou', 'family', 'rootmap'];
+  function phoneDigits(v) { var d = String(v || '').replace(/\D/g, ''); if (d.indexOf('00') === 0) d = d.slice(2); if (d.length === 11 && d.charAt(0) === '0') d = d.slice(1); return d; }
+  function phoneOkC(v) { var d = phoneDigits(v); return d.length >= 10 && d.length <= 15 && !/^(\d)\1+$/.test(d.slice(-10)); }
+  function pwProblemC(pw, phone) {
+    pw = String(pw || '');
+    if (pw.length < 6) return 'The password needs at least 6 letters or numbers.';
+    if (PW_COMMON.indexOf(pw.toLowerCase()) !== -1 || /^(.)\1+$/.test(pw)) return 'That password is too easy to guess. Add a few more letters or numbers.';
+    if (/^\d+$/.test(pw) && pw.length >= 6 && phoneDigits(phone).indexOf(pw) !== -1) return 'Do not use your phone number as the password.';
+    return '';
+  }
+  function pwErrText(e) { var m = String(e && e.message || e); if (/Unknown action: (pw|claimMe|adminPw)/.test(m)) m = 'Deploy the latest Apps Script (New version) first.'; return trText(m.replace(/^[A-Z_]+:\s*/, '')); }
+  function pwHint() { return localStorage.getItem(PW_HINT_KEY) || savedSubmitter().phone || ''; }
+  function pwField(id, ph, auto) {
+    return '<div class="pw-wrap"><input id="' + id + '" class="qa-big" type="password" autocomplete="' + (auto || 'current-password') + '" autocapitalize="off" spellcheck="false" placeholder="' + esc(trText(ph)) + '">' +
+      '<button type="button" class="pw-eye" data-pw-eye="' + id + '" aria-label="' + esc(trText('Show password')) + '">👁</button></div>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-pw-eye]'); if (!b) return;
+    var i = document.getElementById(b.getAttribute('data-pw-eye')); if (!i) return;
+    i.type = i.type === 'password' ? 'text' : 'password'; b.textContent = i.type === 'password' ? '👁' : '🙈';
+  });
+  /** After a link, a login or a reset: this device now belongs to that person (same steps as linking a phone). */
+  function linkedAs(id, r, then, how) {
+    var go = function () {
+      if (!S.byId[id]) { toast('Your name is waiting for the admin to approve it.', true); return; }
+      setMember({ id: id, secret: r.secret }); setMePerson(id, S.byId[id].name);
+      if (S.data.members && S.data.members.indexOf(id) === -1) S.data.members.push(id);
+      if (r.hasPassword) localStorage.setItem(PW_NUDGE_KEY + id, 'done');
+      toast(how === 'login' ? trText('Welcome back') + ', ' + S.byId[id].name + '! 👋' : trText('This phone is now linked to') + ' ' + S.byId[id].name + '.');
+      renderMeChip(); renderBell(); pollNotifs(); loadPrivateFeed(); logVisit(how || 'linked', true);
+      closeSheet();
+      S.mfJoinedAt = Date.now(); mfAnimate();
+      if (S.tab === 'tree' && S.view === 'family') { S.mainId = id; S.navTrail = []; renderFamilyNav(); }
+      if (then) then(member());
+      else if (how === 'login') showMyFamily(id); // logged in on a new phone: straight to their own family
+    };
+    if (S.byId[id]) go(); else load().then(go);
+  }
+  /** 🔓 Log in: mobile number + password. opts: { then, phone, msg } */
+  function openLogin(opts) {
+    opts = opts || {};
+    if (typeof opts === 'function') opts = { then: opts };
+    openSheet('<div class="jn lg">' + jnHead('📱 <span>Log in</span>', '<span>Use your mobile number and password. It works on any phone or computer.</span>') +
+      (opts.msg ? '<div class="warnbox small">' + esc(opts.msg) + '</div>' : '') +
+      '<label class="lg-l" for="lgPh">📞 <span>Mobile number</span></label>' +
+      '<input id="lgPh" class="qa-big" type="tel" inputmode="tel" autocomplete="tel" placeholder="' + esc(trText('Mobile number')) + '" value="' + esc(opts.phone || pwHint()) + '">' +
+      '<label class="lg-l" for="lgPw">🔑 <span>Password</span></label>' + pwField('lgPw', 'Password', 'current-password') +
+      '<div id="lgErr" class="error small"></div>' +
+      '<button type="button" class="btn ok jn-big" data-lg-go>🔓 <span>Log in</span></button>' +
+      '<div class="jn-alt"><button type="button" class="link small" data-lg-forgot>Forgot password?</button> · <button type="button" class="link small" data-lg-code>I have a reset code</button></div>' +
+      '<div class="lg-or"><span>New here?</span></div>' +
+      '<button type="button" class="btn light jn-mid" data-lg-new>🙋 <span>Find my name and make a password</span></button></div>');
+    var ph = $('#lgPh'), pw = $('#lgPw'), err = $('#lgErr');
+    setTimeout(function () { (ph.value ? pw : ph).focus(); }, 80);
+    var go = function () {
+      var v = ph.value.trim(), p = pw.value;
+      if (!phoneOkC(v)) { err.textContent = trText('Please type your full mobile number (10 digits, with country code if outside India).'); ph.focus(); return; }
+      if (!p) { err.textContent = trText('Type your password.'); pw.focus(); return; }
+      err.textContent = ''; busy(true, 'Logging in…');
+      api('pwLogin', { phone: v, password: p }).then(function (r) {
+        localStorage.setItem(PW_HINT_KEY, v);
+        linkedAs(r.person_id, r, opts.then, 'login');
+      }).catch(function (e) {
+        err.textContent = pwErrText(e);
+        if (/^NO_ACCOUNT/.test(e.message)) err.insertAdjacentHTML('beforeend', ' <button type="button" class="link small" data-lg-new>' + esc(trText('Find my name')) + ' ›</button>');
+        if (/^PW_LOCKED|^PW_WRONG/.test(e.message)) pw.select();
+      }).finally(function () { busy(false); });
+    };
+    ph.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); pw.focus(); } };
+    pw.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } };
+    $('#sheetContent').onclick = function (e) {
+      var t = e.target;
+      if (t.closest('[data-jn-say]')) { jnSpkClick(); return; }
+      if (t.closest('[data-lg-go]')) { go(); return; }
+      if (t.closest('[data-lg-forgot]')) { openPwHelp({ phone: ph.value, then: opts.then }); return; }
+      if (t.closest('[data-lg-code]')) { openPwHelp({ phone: ph.value, tab: 'code', then: opts.then }); return; }
+      if (t.closest('[data-lg-new]')) { if (opts.then) openWelcome(opts.then, ''); else openWelcome(); }
+    };
+    jnSpeak(['Log in', 'Type your mobile number and your password.'], false);
+  }
+  /** Forgot password / cannot log in. tab 'ask' = tell the admin; tab 'code' = use the admin's 6-digit code. */
+  function openPwHelp(o) {
+    o = o || {};
+    var tab = o.tab || 'ask', adm = botHostName ? botHostName() : 'the admin';
+    var head = jnHead(tab === 'code' ? '🔢 <span>Use your reset code</span>' : '🤝 <span>Forgot your password?</span>',
+      tab === 'code' ? '<span>Type your mobile number, the 6-digit code from the admin, and a new password.</span>' : '<span>No problem. The admin will send you a 6-digit reset code on WhatsApp.</span>');
+    var body = tab === 'code'
+      ? '<label class="lg-l" for="rcPh">📞 <span>Mobile number</span></label><input id="rcPh" class="qa-big" type="tel" inputmode="tel" autocomplete="tel" placeholder="' + esc(trText('Mobile number')) + '" value="' + esc(o.phone || pwHint()) + '">' +
+        '<label class="lg-l" for="rcCode">🔢 <span>Reset code</span></label><input id="rcCode" class="qa-big" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="' + esc(trText('6-digit code')) + '" value="' + esc(o.code || '') + '">' +
+        '<label class="lg-l" for="rcPw">🔑 <span>New password</span> <small class="muted">(<span>at least 6 letters or numbers</span>)</small></label>' + pwField('rcPw', 'New password', 'new-password') +
+        '<div id="rcErr" class="error small"></div><button type="button" class="btn ok jn-big" data-rc-go>✓ <span>Save and log in</span></button>' +
+        '<div class="jn-alt"><button type="button" class="link small" data-rc-tab="ask">I do not have a code</button></div>'
+      : '<label class="lg-l" for="rcPh">📞 <span>Your mobile number</span></label><input id="rcPh" class="qa-big" type="tel" inputmode="tel" autocomplete="tel" placeholder="' + esc(trText('Mobile number')) + '" value="' + esc(o.phone || pwHint()) + '">' +
+        '<label class="lg-l" for="rcNm">🙂 <span>Your name</span></label><input id="rcNm" class="qa-big" autocomplete="name" placeholder="' + esc(trText('Your name')) + '" value="' + esc(o.name || mePerson().name || savedSubmitter().name || '') + '">' +
+        '<div id="rcErr" class="error small"></div><button type="button" class="btn ok jn-big" data-rc-ask>📩 <span>Ask the admin for a code</span></button>' +
+        '<div class="jn-alt"><button type="button" class="link small" data-rc-tab="code">I already have a code</button> · <button type="button" class="link small" data-rc-login>Back to log in</button></div>';
+    openSheet('<div class="jn lg">' + head + body + '</div>');
+    var err = $('#rcErr');
+    $('#sheetContent').onclick = function (e) {
+      var t = e.target;
+      if (t.closest('[data-jn-say]')) { jnSpkClick(); return; }
+      var tb = t.closest('[data-rc-tab]'); if (tb) { openPwHelp(Object.assign({}, o, { tab: tb.getAttribute('data-rc-tab'), phone: $('#rcPh').value })); return; }
+      if (t.closest('[data-rc-login]')) { openLogin({ phone: $('#rcPh').value, then: o.then }); return; }
+      if (t.closest('[data-rc-ask]')) {
+        var v = $('#rcPh').value.trim(), nm = $('#rcNm').value.trim();
+        if (!phoneOkC(v)) { err.textContent = trText('Please type your full mobile number (10 digits, with country code if outside India).'); return; }
+        if (nm.length < 2) { err.textContent = trText('Please write your name.'); return; }
+        busy(true, 'Sending…');
+        api('pwForgot', { phone: v, name: nm, personId: o.personId || mePerson().id || '' }).then(function () {
+          localStorage.setItem(PW_HINT_KEY, v);
+          $('#sheetContent').querySelector('.jn').innerHTML = jnHead('✅ <span>Sent to the admin</span>') +
+            '<p class="jn-sub">' + esc(trText('{a} will send you a 6-digit code on WhatsApp. Then open this page again and tap "I have a reset code".').replace('{a}', adm)) + '</p>' +
+            '<button type="button" class="btn ok jn-big" data-rc-tab="code">🔢 <span>I have a reset code</span></button>' +
+            '<button type="button" class="btn light jn-mid" data-rc-close>👀 <span>Look around for now</span></button>';
+          $('#sheetContent').querySelector('[data-rc-close]').onclick = closeSheet;
+        }).catch(function (e2) { err.textContent = pwErrText(e2); }).finally(function () { busy(false); });
+        return;
+      }
+      if (t.closest('[data-rc-go]')) {
+        var p = $('#rcPh').value.trim(), c = $('#rcCode').value.replace(/\D/g, ''), np = $('#rcPw').value;
+        if (!phoneOkC(p)) { err.textContent = trText('Please type your full mobile number (10 digits, with country code if outside India).'); return; }
+        if (c.length !== 6) { err.textContent = trText('Type the 6-digit code.'); return; }
+        var bad = pwProblemC(np, p); if (bad) { err.textContent = trText(bad); return; }
+        busy(true, 'Saving…');
+        api('pwReset', { phone: p, code: c, password: np }).then(function (r) {
+          localStorage.setItem(PW_HINT_KEY, p);
+          if (hashParams().rc) history.replaceState(null, '', location.pathname + location.search);
+          linkedAs(r.person_id, r, o.then, 'login');
+          setTimeout(function () { toast(trText('New password saved ✓')); }, 1800);
+        }).catch(function (e3) { err.textContent = pwErrText(e3); }).finally(function () { busy(false); });
+      }
+    };
+  }
+  /** 🔐 Account › Mobile login: set a password (first time) or change it (needs the current one). */
+  function openPwSet() {
+    var m = member(); if (!m || !S.byId[m.id]) { openLogin(); return; }
+    busy(true, 'Opening…');
+    socialApi('pwInfo', {}).then(function (inf) {
+      var has = !!inf.hasPassword;
+      openSheet('<div class="jn lg">' + jnHead('🔐 <span>Mobile login</span>', has
+          ? esc(trText('Your login number')) + ': <b class="no-tr">' + esc(inf.phone) + '</b>'
+          : '<span>Make a password, then you can open RootMap on any phone with your mobile number and this password.</span>') +
+        '<label class="lg-l" for="psPh">📞 <span>Mobile number</span></label><input id="psPh" class="qa-big" type="tel" inputmode="tel" autocomplete="tel" placeholder="' + esc(trText('Mobile number')) + '" value="' + esc(has ? '' : pwHint()) + '">' +
+        (has ? '<label class="lg-l" for="psOld">🔑 <span>Current password</span></label>' + pwField('psOld', 'Current password', 'current-password') : '') +
+        '<label class="lg-l" for="psPw">🆕 <span>' + (has ? 'New password' : 'Make a password') + '</span> <small class="muted">(<span>at least 6 letters or numbers</span>)</small></label>' + pwField('psPw', has ? 'New password' : 'Make a password', 'new-password') +
+        '<div id="psErr" class="error small"></div><button type="button" class="btn ok jn-big" data-ps-go>✓ <span>Save</span></button>' +
+        (has ? '<div class="jn-alt"><button type="button" class="link small" data-ps-forgot>Forgot your current password?</button></div>' : '') +
+        '<p class="muted small">🔒 <span>Your number is private. Only the family admin can see it.</span></p></div>');
+      if (has) $('#psPh').placeholder = trText('Mobile number') + ' (' + inf.phone + ')';
+      var err = $('#psErr');
+      $('#sheetContent').onclick = function (e) {
+        var t = e.target;
+        if (t.closest('[data-jn-say]')) { jnSpkClick(); return; }
+        if (t.closest('[data-ps-forgot]')) { openPwHelp({ personId: m.id, name: S.byId[m.id].name }); return; }
+        if (!t.closest('[data-ps-go]')) return;
+        var v = $('#psPh').value.trim(), np = $('#psPw').value, op = has ? $('#psOld').value : '';
+        if (!phoneOkC(v)) { err.textContent = trText('Please type your full mobile number (10 digits, with country code if outside India).'); return; }
+        if (has && !op) { err.textContent = trText('Type your current password.'); return; }
+        var bad = pwProblemC(np, v); if (bad) { err.textContent = trText(bad); return; }
+        busy(true, 'Saving…');
+        socialApi('pwSet', { phone: v, password: np, oldPassword: op }).then(function (r) {
+          localStorage.setItem(PW_HINT_KEY, v); localStorage.setItem(PW_NUDGE_KEY + m.id, 'done');
+          closeSheet(); toast(trText('Saved ✓ Now you can log in on any phone with') + ' ' + r.phone);
+        }).catch(function (e2) { err.textContent = pwErrText(e2); }).finally(function () { busy(false); });
+      };
+    }).catch(function (e) { toast(pwErrText(e), true); }).finally(function () { busy(false); });
+  }
+  /** Members who joined before Dec 21 have no password: a small bar (once, then every 3 days if closed) asks them to make one. */
+  var PW_NUDGE = { checked: '', need: false, on: false, at: Date.now() };
+  function pwNudgeTick() {
+    var m = member(), bar = $('#pwNudge');
+    var sheetOpen = !$('#sheet').classList.contains('hidden');
+    var ok = !!(m && S.data && S.byId && S.byId[m.id] && !sheetOpen && !FTP.open && !JN_NUDGE.on && $('#chatPop').classList.contains('hidden'));
+    var st = m ? localStorage.getItem(PW_NUDGE_KEY + m.id) || '' : 'done';
+    if (st === 'done' || (st && Date.now() - parseInt(st, 10) < 3 * 864e5)) ok = false;
+    if (ok && PW_NUDGE.checked !== m.id) { // ask the server once per visit
+      PW_NUDGE.checked = m.id; PW_NUDGE.need = false;
+      socialApi('pwInfo', {}).then(function (r) { if (r.hasPassword) localStorage.setItem(PW_NUDGE_KEY + m.id, 'done'); else PW_NUDGE.need = true; }).catch(function () { /* older Apps Script */ });
+    }
+    if (!ok || !PW_NUDGE.need || Date.now() - PW_NUDGE.at < 20000) { if (PW_NUDGE.on && bar && (!ok || !PW_NUDGE.need)) { bar.classList.remove('in'); PW_NUDGE.on = false; } return; }
+    if (PW_NUDGE.on) return;
+    if (!bar) {
+      bar = document.createElement('div'); bar.id = 'pwNudge'; bar.className = 'jn-nudge';
+      bar.innerHTML = '<button type="button" class="jn-nudge-go" data-pwn-go><span class="jn-nudge-ico">🔐</span><span class="jn-nudge-t"><b>Make a password</b><small>Open RootMap on any phone</small></span><span class="jn-nudge-btn">›</span></button><button type="button" class="jn-nudge-x" data-pwn-x aria-label="Later">✕</button>';
+      document.body.appendChild(bar);
+      bar.onclick = function (e) {
+        var mm = member(); bar.classList.remove('in'); PW_NUDGE.on = false;
+        if (e.target.closest('[data-pwn-x]')) { if (mm) localStorage.setItem(PW_NUDGE_KEY + mm.id, String(Date.now())); return; }
+        if (e.target.closest('[data-pwn-go]')) { if (mm) localStorage.setItem(PW_NUDGE_KEY + mm.id, String(Date.now())); openPwSet(); }
+      };
+    }
+    PW_NUDGE.on = true; void bar.offsetWidth; bar.classList.add('in');
+  }
+  setInterval(function () { try { pwNudgeTick(); } catch (e) { /* page still starting */ } }, 1500);
   /** Not in the list: add yourself by saying how you are related ("I am Abdul's son"). */
   function addMyself(then) {
     var sub = savedSubmitter();
@@ -3836,12 +4071,13 @@ body.ftp-on .chatfab { display: none; }
         '<div><i>👨‍👩‍👧‍👦</i><span>Our whole family in one place: grandparents, uncles, aunts and cousins, with photos.</span></div>' +
         '<div><i>🙋</i><span>Find yourself, then add your photo, your children and your parents.</span></div>' +
         '<div><i>📸</i><span>Share old photos and memories. Chat with relatives.</span></div>' +
-        '<div><i>🔒</i><span>Only for our family. Free. No app, no password.</span></div></div>' +
+        '<div><i>🔒</i><span>Only for our family. Free. No app needed.</span></div></div>' +
       '<button type="button" class="btn ok jn-big" data-jn-start>🙋 <span>Find myself</span></button>' +
-      '<button type="button" class="btn light jn-mid" data-jn-later>👀 <span>Just look around</span></button></div>');
+      '<button type="button" class="btn light jn-mid" data-jn-later>👀 <span>Just look around</span></button>' +
+      '<div class="jn-alt"><button type="button" class="link" data-jn-login>🔑 <span>Already joined? Log in</span></button></div></div>');
     jnSpeak(['This is ' + BRAND + ', our family tree.', 'Our whole family in one place: grandparents, uncles, aunts and cousins, with photos.',
       'Find yourself, then add your photo, your children and your parents.', 'Share old photos and memories. Chat with relatives.',
-      'Only for our family. Free. No app, no password.', 'Tap the green button to find yourself.'], true);
+      'Only for our family. Free. No app needed.', 'Tap the green button to find yourself.'], true);
     jnBind();
   }
   /** 2. Find yourself: type or say your name, or tap through the family from the eldest. */
@@ -3851,6 +4087,7 @@ body.ftp-on .chatfab { display: none; }
     openSheet('<div class="jn">' + jnHead(JN.why ? 'Who are you?' : '👋 Who are you?', JN.why ? esc(JN.why) : '<span>Type or say your name.</span>') +
       '<div class="jn-search"><input id="jnQ" type="search" autocomplete="off" placeholder="Your name…" value="' + esc(JN.q) + '">' +
         (jnCanListen() ? '<button type="button" class="jn-mic" data-jn-mic aria-label="Say your name">🎤</button>' : '') + '</div>' +
+      '<div class="jn-lgtop"><button type="button" class="link small" data-jn-login>🔑 <span>Already joined? Log in</span></button></div>' +
       '<div id="jnRes"></div>' +
       '<div id="jnBrowse"></div>' +
       '<div class="jn-alt"><button type="button" class="btn light jn-mid" data-jn-add>＋ <span>I am not here: add me</span></button>' +
@@ -3960,14 +4197,16 @@ body.ftp-on .chatfab { display: none; }
   function jnPhone() {
     var me = S.byId[JN.id], sub = savedSubmitter();
     if (S.me && S.me.isAdmin) { jnLink(); return; }
-    openSheet('<div class="jn">' + jnHead('📞 <span>Your phone number</span>') +
+    openSheet('<div class="jn">' + jnHead('📱 <span>Your mobile number & password</span>') +
       '<div class="jn-lock">🔒 <span>Your number will not be shown or shared with anyone without your permission. Only the family admin can see it, to call you if something needs checking.</span></div>' +
       '<input id="jnPh" class="qa-big jn-phin" type="tel" inputmode="tel" autocomplete="tel" placeholder="Phone number" value="' + esc(sub.phone || '') + '">' +
       '<label class="jn-share"><input type="checkbox" id="jnPhPub"> <span>Show my number to family members</span></label>' +
+      '<label class="lg-l" for="jnPw">🔑 <span>Make a password</span> <small class="muted">(<span>at least 6 letters or numbers</span>)</small></label>' + pwField('jnPw', 'Make a password', 'new-password') +
+      '<p class="small muted jn-pwwhy">📱 <span>With your mobile number and this password you can open RootMap on any phone.</span></p>' +
       '<div id="jnPhErr" class="error small"></div>' +
       '<button type="button" class="btn ok jn-big" data-jn-phone>✓ <span>Next</span></button>' +
-      '<div class="jn-alt"><button type="button" class="link small" data-jn-phskip>Skip</button></div></div>');
-    jnSpeak(['Your phone number', 'Your number will not be shown or shared with anyone without your permission. Only the family admin can see it, to call you if something needs checking.'], true);
+      '<div class="jn-alt"><button type="button" class="link small" data-jn-phskip>Skip (this phone only)</button></div></div>');
+    jnSpeak(['Your mobile number and password', 'Your number will not be shown or shared with anyone without your permission. Only the family admin can see it, to call you if something needs checking.', 'Make a password. With your mobile number and this password you can open RootMap on any phone.'], true);
     void me;
     jnBind();
   }
@@ -3975,6 +4214,7 @@ body.ftp-on .chatfab { display: none; }
   function jnLink() {
     var id = JN.id, then = JN.then, chk = jnCheckText();
     claimAs(id, function (m) {
+      JN.cred = null;
       toast('Welcome, ' + S.byId[id].name + '!');
       var ph = JN.phone; JN.phone = null;
       if (ph && ph.phone) {
@@ -3986,7 +4226,7 @@ body.ftp-on .chatfab { display: none; }
       if (then) { if (S.view === 'family') { S.mainId = id; renderFamilyNav(); } then(m); return; }
       showMyFamily(id);
       setTimeout(jnGuide, 600);
-    }, '', chk);
+    }, '', chk, JN.cred, function (msg) { jnPhone(); var er = $('#jnPhErr'); if (er) er.textContent = msg; });
   }
   /** 7. Guide: what is missing about you and your closest family, photo first. Tapping a row asks one thing at a time. */
   var JN_MISS_ICO = { living: '🙂', birth: '🎂', photo: '📷', place: '📍', family: '🏠' };
@@ -4077,11 +4317,14 @@ body.ftp-on .chatfab { display: none; }
       }
       if (t.closest('[data-jn-again]')) { JN.ans = []; JN.invite = ''; jnFindScreen(); return; }
       if (t.closest('[data-jn-sure]')) { jnNextQ(); return; }
+      if (t.closest('[data-jn-login]')) { openLogin({ then: JN.then }); return; }
       if (t.closest('[data-jn-skipall]')) { jnPhone(); return; }
       if (t.closest('[data-jn-phone]') || t.closest('[data-jn-phskip]')) {
-        var skip = !!t.closest('[data-jn-phskip]'), v = skip ? '' : ($('#jnPh').value || '').trim();
-        if (!skip && v.replace(/\D/g, '').length < 7) { $('#jnPhErr').textContent = trText('Please type the full phone number, or tap Skip.'); return; }
+        var skip = !!t.closest('[data-jn-phskip]'), v = skip ? '' : ($('#jnPh').value || '').trim(), pw = skip ? '' : ($('#jnPw') ? $('#jnPw').value : '');
+        if (!skip && !phoneOkC(v)) { $('#jnPhErr').textContent = trText('Please type your full mobile number (10 digits, with country code if outside India).'); return; }
+        var pwBad = skip ? '' : pwProblemC(pw, v); if (pwBad) { $('#jnPhErr').textContent = trText(pwBad); $('#jnPw').focus(); return; }
         JN.phone = v ? { phone: v, pub: !!($('#jnPhPub') && $('#jnPhPub').checked) } : null;
+        JN.cred = v && pw ? { phone: v, password: pw } : null;
         if (v) localStorage.setItem(SUBMITTER_KEY, JSON.stringify({ name: S.byId[JN.id].name, phone: v }));
         jnLink(); return;
       }
@@ -4094,7 +4337,8 @@ body.ftp-on .chatfab { display: none; }
       if (t.closest('[data-jn-play]')) { if (window.speechSynthesis) speechSynthesis.cancel(); closeSheet(); openFamilyPlayer(); return; }
       if (t.closest('[data-jn-done]')) { if (window.speechSynthesis) speechSynthesis.cancel(); closeSheet(); var m2 = meId(); if (m2) showMyFamily(m2); }
     };
-    var ph = $('#jnPh'); if (ph) ph.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); var b = $('[data-jn-phone]'); if (b) b.click(); } };
+    var ph = $('#jnPh'); if (ph) ph.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); var pw = $('#jnPw'); if (pw) pw.focus(); } };
+    var jpw = $('#jnPw'); if (jpw) jpw.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); var b = $('[data-jn-phone]'); if (b) b.click(); } };
   }
   /** Opened from a personal invite link (#p=ID&me=1): straight to "Is this you?" with their photo. */
   function jnFromInvite(id) {
@@ -4322,10 +4566,10 @@ body.ftp-on .chatfab { display: none; }
   }
   /** Share: a link that opens straight into this animation (#p=ID&play=1), with a message that invites people to add who is missing. */
   var PLAY_TX = {
-    en: '🌳 Watch the family tree of {p} come alive on {b}: {n} relatives, one by one, with photos.\n▶ Tap to play: {u}\nIs someone missing? Add them in 30 seconds, or just send a voice note. No app, no password.',
-    ml: '🌳 {p}-ന്റെ കുടുംബ വൃക്ഷം {b}-ൽ ജീവൻ വയ്ക്കുന്നത് കാണൂ: {n} ബന്ധുക്കൾ, ഓരോരുത്തരായി, ഫോട്ടോകളോടെ.\n▶ പ്ലേ ചെയ്യാൻ തൊടുക: {u}\nആരെങ്കിലും വിട്ടുപോയോ? 30 സെക്കൻഡിൽ ചേർക്കാം, അല്ലെങ്കിൽ ഒരു വോയ്സ് നോട്ട് അയച്ചാൽ മതി. ആപ്പ് വേണ്ട, പാസ്‌വേഡ് വേണ്ട.',
-    hi: '🌳 {b} पर {p} के पारिवारिक वृक्ष को जीवंत होते देखें: {n} रिश्तेदार, एक-एक करके, फ़ोटो के साथ।\n▶ चलाने के लिए टैप करें: {u}\nकोई छूट गया है? 30 सेकंड में जोड़ें, या बस एक वॉइस नोट भेजें। कोई ऐप नहीं, कोई पासवर्ड नहीं।',
-    kn: '🌳 {b} ನಲ್ಲಿ {p} ಅವರ ಕುಟುಂಬ ವೃಕ್ಷ ಜೀವಂತವಾಗುವುದನ್ನು ನೋಡಿ: {n} ಸಂಬಂಧಿಕರು, ಒಬ್ಬೊಬ್ಬರಾಗಿ, ಫೋಟೋಗಳೊಂದಿಗೆ.\n▶ ಪ್ಲೇ ಮಾಡಲು ಒತ್ತಿ: {u}\nಯಾರಾದರೂ ಬಿಟ್ಟುಹೋಗಿದ್ದಾರೆಯೇ? 30 ಸೆಕೆಂಡಿನಲ್ಲಿ ಸೇರಿಸಿ, ಅಥವಾ ಒಂದು ವಾಯ್ಸ್ ನೋಟ್ ಕಳುಹಿಸಿ. ಆ್ಯಪ್ ಬೇಡ, ಪಾಸ್‌ವರ್ಡ್ ಬೇಡ.'
+    en: '🌳 Watch the family tree of {p} come alive on {b}: {n} relatives, one by one, with photos.\n▶ Tap to play: {u}\nIs someone missing? Add them in 30 seconds, or just send a voice note. No app needed.',
+    ml: '🌳 {p}-ന്റെ കുടുംബ വൃക്ഷം {b}-ൽ ജീവൻ വയ്ക്കുന്നത് കാണൂ: {n} ബന്ധുക്കൾ, ഓരോരുത്തരായി, ഫോട്ടോകളോടെ.\n▶ പ്ലേ ചെയ്യാൻ തൊടുക: {u}\nആരെങ്കിലും വിട്ടുപോയോ? 30 സെക്കൻഡിൽ ചേർക്കാം, അല്ലെങ്കിൽ ഒരു വോയ്സ് നോട്ട് അയച്ചാൽ മതി. ആപ്പ് വേണ്ട.',
+    hi: '🌳 {b} पर {p} के पारिवारिक वृक्ष को जीवंत होते देखें: {n} रिश्तेदार, एक-एक करके, फ़ोटो के साथ।\n▶ चलाने के लिए टैप करें: {u}\nकोई छूट गया है? 30 सेकंड में जोड़ें, या बस एक वॉइस नोट भेजें। कोई ऐप नहीं चाहिए।',
+    kn: '🌳 {b} ನಲ್ಲಿ {p} ಅವರ ಕುಟುಂಬ ವೃಕ್ಷ ಜೀವಂತವಾಗುವುದನ್ನು ನೋಡಿ: {n} ಸಂಬಂಧಿಕರು, ಒಬ್ಬೊಬ್ಬರಾಗಿ, ಫೋಟೋಗಳೊಂದಿಗೆ.\n▶ ಪ್ಲೇ ಮಾಡಲು ಒತ್ತಿ: {u}\nಯಾರಾದರೂ ಬಿಟ್ಟುಹೋಗಿದ್ದಾರೆಯೇ? 30 ಸೆಕೆಂಡಿನಲ್ಲಿ ಸೇರಿಸಿ, ಅಥವಾ ಒಂದು ವಾಯ್ಸ್ ನೋಟ್ ಕಳುಹಿಸಿ. ಆ್ಯಪ್ ಬೇಡ.'
   };
   function ftpShareUrl(id) { return siteUrl(id) + '&play=1'; }
   function ftpShare(id) {
@@ -4538,7 +4782,8 @@ body.ftp-on .chatfab { display: none; }
   /* The chat's own language (asked first, remembered): English, മലയാളം, Manglish, हिंदी, Hinglish, ಕನ್ನಡ. Independent of the site language. */
   var BOT_STYLE_KEY = 'ft_bot_style_v1';
   var BOT_STYLES = [['en', 'English'], ['ml', 'മലയാളം'], ['manglish', 'Manglish'], ['hi', 'हिंदी'], ['hinglish', 'Hinglish'], ['kn', 'ಕನ್ನಡ']];
-  var BOT_MIX = {"Already in the family tree.": ["Ithu already family tree-il undu.", "Yeh pehle se family tree mein hai."], "Already in the family tree: {k}.": ["Family tree-il already undu: {k}.", "Family tree mein pehle se hain: {k}."], "Are you a man or a woman?": ["Aanano pennano?", "Aap male ho ya female?"], "Are you married?": ["Kalyanam kazhinjo?", "Aapki shaadi ho gayi hai?"], "Do you have brothers or sisters?": ["Brothers or sisters undo?", "Aapke bhai ya behen hain?"], "Do you have children?": ["Makkal undo?", "Aapke bachche hain?"], "Happy to hear that! 😊": ["Kettittu santhosham! 😊", "Sunke achha laga! 😊"], "Hi {n}! 👋 Can you help me complete your family? It takes 1 minute.": ["Hi {n}! 👋 Ningalude family complete aakkan onnu help cheyyamo? 1 minute mathi.", "Hi {n}! 👋 Apni family complete karne mein help karoge? Bas 1 minute lagega."], "Hi {n}! 👋 So good to see you here.": ["Hi {n}! 👋 Ivide kandathil orupaad santhosham.", "Hi {n}! 👋 Aapko yahan dekh ke bahut achha laga."], "Hi! 👋 I am {h}.": ["Hi! 👋 Njan {h} aanu.", "Hi! 👋 Main {h} hoon."], "Hmm 🤔 Then maybe this is another person with the same name.": ["Hmm 🤔 Appo ithu same peru ulla vere aal aayirikkum.", "Hmm 🤔 Toh shayad yeh same naam ka koi aur hai."], "How are you?": ["Sukhamano?", "Kaise ho aap?"], "I am sorry to hear that. I hope your day gets better. 💛": ["Kettittu vishamam aayi. Innathe divasam nannavatte. 💛", "Sunke bura laga. Umeed hai aapka din achha ho jaaye. 💛"], "I could not find you in the family tree yet. No problem, let us add you! 🙂": ["Ningale ithuvare family tree-il kandilla. Saramilla, namukku add cheyyam! 🙂", "Aap abhi family tree mein nahi mile. Koi baat nahi, add kar dete hain! 🙂"], "I found these people. Which one is you?": ["Ivare kandu. Ithil aaranu ningal?", "Yeh log mile. Inmein aap kaun ho?"], "I found this person. Is this you?": ["Ee aale kandu. Ithu ningal aano?", "Yeh mile. Kya yeh aap ho?"], "I see your children: {k}. Is any child missing?": ["Ningalude makkal: {k}. Aarenkilum vittu poyo?", "Aapke bachche: {k}. Koi chhoot gaya hai?"], "Invite your brothers and sisters too, so the whole family is here.": ["Brothers-ineyum sisters-ineyum invite cheyyu, full family ivide varatte.", "Apne bhai-behen ko bhi invite karo, poori family yahan ho."], "Is your father one of them?": ["Ningalude uppa ivaril aarenkilum aano?", "Kya aapke papa inmein se hain?"], "Is your mother one of them?": ["Ningalude umma ivaril aarenkilum aano?", "Kya aapki mummy inmein se hain?"], "Is {n} your {r}?": ["{n} ningalude {r} aano?", "Kya {n} aapke {r} hain?"], "Last thing: your phone number, please. 🔒 We will not share your number with anyone. Only the family admin can see it.": ["Last aayi: ningalude phone number tharamo? 🔒 Number aarumaayum share cheyyilla. Family admin-nu maathrame kaanan pattu.", "Last cheez: aapka phone number? 🔒 Aapka number kisi se share nahi karenge. Sirf family admin dekh sakte hain."], "Let me check it is really you. 🙂": ["Ithu sherikkum ningal thanne aano ennu nokkatte. 🙂", "Ek baar check kar loon ki yeh sach mein aap ho. 🙂"], "Meanwhile, watch your family come alive ▶": ["Athuvare, ningalude family jeevan vekkunnathu kaanu ▶", "Tab tak, apni family ko zinda hote dekho ▶"], "No problem. 👍": ["Saramilla. 👍", "Koi baat nahi. 👍"], "Not married": ["Kalyanam kazhinjilla", "Shaadi nahi hui"], "Now watch your family come alive ▶": ["Ini ningalude family jeevan vekkunnathu kaanu ▶", "Ab apni family ko zinda hote dekho ▶"], "Sorry, it was not sent: {e}": ["Sorry, ayachilla: {e}", "Sorry, bheja nahi gaya: {e}"], "Thank you for inviting the family! 💛": ["Family-ye invite cheythathinu thanks! 💛", "Family ko invite karne ke liye thanks! 💛"], "Thank you! ✓": ["Thanks! ✓", "Thanks! ✓"], "Thank you, {n}! 🙏 I have sent your details to the admin. You will appear in the family tree after approval.": ["Thanks, {n}! 🙏 Details admin-nu ayachu. Approve aayal family tree-il kaanam.", "Thanks, {n}! 🙏 Aapki details admin ko bhej di. Approve hone ke baad aap family tree mein dikhoge."], "That is wonderful, {n}! 🙏 Thank you for helping our family tree.": ["Adipoli, {n}! 🙏 Nammude family tree-ye help cheythathinu thanks.", "Bahut badhiya, {n}! 🙏 Hamare family tree mein help ke liye thanks."], "That's all": ["Ithre ullu", "Bas itna hi"], "This name is already linked to another phone. If it is you, we will link this phone too.": ["Ee peru vere oru phone-umaayi link aanu. Ithu ningal aanenkil ee phone-um link cheyyam.", "Yeh naam pehle se ek aur phone se linked hai. Agar yeh aap ho, toh yeh phone bhi link kar denge."], "Welcome to the family, {n}! 🎉 This phone is now linked to your name.": ["Family-ilekku swagatham, {n}! 🎉 Ee phone ippo ningalude perumaayi link aayi.", "Family mein swagat hai, {n}! 🎉 Yeh phone ab aapke naam se link ho gaya."], "Welcome to {b}: our family tree with photos. You can see the whole family, find how you are related, and add who is missing. Free, no app, no password. 🌳": ["{b}-ilekku swagatham: photos ulla nammude family tree. Full family kaanam, bandham ariyam, vittu poyavare add cheyyam. Free aanu, app venda, password venda. 🌳", "{b} mein swagat hai: photos ke saath hamara family tree. Poori family dekho, rishta jaano, jo chhoot gaye unhe add karo. Free, koi app nahi, koi password nahi. 🌳"], "What is your father's name?": ["Uppayude peru enthaanu?", "Aapke papa ka naam kya hai?"], "What is your full name?": ["Ningalude full name enthaanu?", "Aapka poora naam kya hai?"], "What is your mother's name?": ["Ummayude peru enthaanu?", "Aapki mummy ka naam kya hai?"], "What is your name? Just your first name is fine.": ["Ningalude peru enthaanu? First name mathi.", "Aapka naam kya hai? Sirf pehla naam bhi chalega."], "Where are you now? Which town or city?": ["Ippo evideya? Ethu sthalathu?", "Abhi kahan ho? Kaun sa shehar?"], "Which year were you born? A guess like \"about 1980\" is fine.": ["Ethu varsham aanu janichathu? \"Around 1980\" ennu paranjaalum mathi.", "Aap kis saal paida hue? \"Around 1980\" jaisa andaaza bhi chalega."], "Who is your mother?": ["Ningalude umma aaranu?", "Aapki mummy kaun hain?"], "Would you like to add your photo, so the family can see you? 📷": ["Family-kku kaanan oru photo add cheyyano? 📷", "Family aapko dekh sake, isliye ek photo add karoge? 📷"], "Write here…": ["Ivide ezhuthu…", "Yahan likho…"], "Your phone number is never shared with anyone.": ["Ningalude phone number aarumaayum share cheyyilla.", "Aapka phone number kabhi kisi se share nahi hota."], "Your phone number, please, so the admin knows who sent it. 🔒 We will not share your number with anyone.": ["Aaranu ayachathu ennu admin-nu ariyaan phone number tharamo? 🔒 Number aarumaayum share cheyyilla.", "Apna phone number do, taaki admin ko pata ho kisne bheja. 🔒 Aapka number kisi se share nahi karenge."], "Your phone number, please. 🔒 We will not share your number with anyone. Only the family admin can see it.": ["Phone number tharamo? 🔒 Number aarumaayum share cheyyilla. Family admin-nu maathrame kaanan pattu.", "Apna phone number do. 🔒 Aapka number kisi se share nahi karenge. Sirf family admin dekh sakte hain."], "Please write a full phone number (10 digits, with country code if outside India).": ["Full phone number ezhuthu (10 digit, India-kku purathaanenkil country code koode).", "Poora phone number likho (10 digit, India ke bahar ho toh country code ke saath)."], "Please write the town or city name.": ["Sthalathinte peru ezhuthu.", "Shehar ka naam likho."], "This is your own name. Please write your father's name.": ["Ithu ningalude swantham peru aanu. Uppayude peru ezhuthu.", "Yeh aapka apna naam hai. Papa ka naam likho."], "online": ["online", "online"], "typing…": ["typing…", "typing…"], "▶ Play my family": ["▶ Ente family play cheyyu", "▶ Meri family chalao"], "✎ Type my name again": ["✎ Peru veendum type cheyyam", "✎ Naam phir se likhta hoon"], "✓ Done": ["✓ Kazhinju", "✓ Ho gaya"], "✓ It is me. The relative is wrong.": ["✓ Ithu njan thanne. Relative aanu thettu.", "✓ Yeh main hi hoon. Rishtedaar galat hai."], "✓ Lovely! Sent to the admin. 💍": ["✓ Adipoli! Admin-nu ayachu. 💍", "✓ Waah! Admin ko bhej diya. 💍"], "✓ Thank you! Sent to the admin.": ["✓ Thanks! Admin-nu ayachu.", "✓ Thanks! Admin ko bhej diya."], "✓ Yes": ["✓ Athe", "✓ Haan"], "✓ {n} added. Anyone else?": ["✓ {n} add aayi. Vere aarenkilum?", "✓ {n} add ho gaya. Aur koi?"], "✗ No": ["✗ Alla", "✗ Nahi"], "✗ No, he is not in the tree": ["✗ Illa, pulli tree-il illa", "✗ Nahi, woh tree mein nahi hain"], "✗ No, she is not in the tree": ["✗ Illa, avar tree-il illa", "✗ Nahi, woh tree mein nahi hain"], "✗ None of these": ["✗ Ivar aarumalla", "✗ Inmein se koi nahi"], "👦 Brother": ["👦 Brother", "👦 Bhai"], "👦 Son": ["👦 Mon", "👦 Beta"], "👧 Daughter": ["👧 Mol", "👧 Beti"], "👧 Sister": ["👧 Sister", "👧 Behen"], "👨 Man": ["👨 Aan", "👨 Male"], "👩 Woman": ["👩 Penn", "👩 Female"], "💍 Yes": ["💍 Athe", "💍 Haan"], "📲 Invite my family": ["📲 Family-ye invite cheyyu", "📲 Family ko invite karo"], "📷 Add my photo": ["📷 Ente photo add cheyyu", "📷 Meri photo add karo"], "🔄 Choose again": ["🔄 Veendum choose cheyyam", "🔄 Phir se chuno"], "🔄 Try again": ["🔄 Veendum try cheyyu", "🔄 Phir try karo"], "😊 Good": ["😊 Sukham", "😊 Badhiya"], "😔 Not so good": ["😔 Athra sukham alla", "😔 Utna achha nahi"], "🙂 OK": ["🙂 Kuzhappamilla", "🙂 Theek hoon"], "🤷 I don't know": ["🤷 Ariyilla", "🤷 Pata nahi"], "🤷 Not sure": ["🤷 Urappilla", "🤷 Pakka nahi"], "Brother or sister?": ["Brother aano sister aano?", "Bhai ya behen?"], "Son or daughter?": ["Mon aano mol aano?", "Beta ya beti?"], "What is your brother's or sister's name? 🙂": ["Brother-nteyo sister-nteyo peru entha? 🙂", "Bhai ya behen ka naam kya hai? 🙂"], "What is your child's name? 🙂": ["Kuttiyude peru entha? 🙂", "Bachche ka naam kya hai? 🙂"], "What is your husband's name?": ["Bharthavinte peru entha?", "Aapke pati ka naam kya hai?"], "What is your wife's name?": ["Bharyayude peru entha?", "Aapki wife ka naam kya hai?"], "Your father's name is not in the family tree yet. What is his name?": ["Uppayude peru ithuvare family tree-il illa. Peru enthaanu?", "Aapke papa ka naam abhi family tree mein nahi hai. Unka naam kya hai?"], "Your mother's name is not in the family tree yet. What is her name?": ["Ummayude peru ithuvare family tree-il illa. Peru enthaanu?", "Aapki mummy ka naam abhi family tree mein nahi hai. Unka naam kya hai?"], "Someone else": ["Vere aal", "Koi aur"], "Later": ["Pinne", "Baad mein"], "Skip all": ["Ellam skip", "Sab skip"], "Sending…": ["Ayakkunnu…", "Bhej rahe hain…"], "Town / city": ["Sthalam", "Shehar"], "Phone number": ["Phone number", "Phone number"], "Your name": ["Ningalude peru", "Aapka naam"], "Full name": ["Full name", "Poora naam"], "Father's name": ["Uppayude peru", "Papa ka naam"], "Mother's name": ["Ummayude peru", "Mummy ka naam"], "Name": ["Peru", "Naam"], "e.g. 1985": ["eg. 1985", "jaise 1985"], "Today": ["Innu", "Aaj"], "Invite": ["Invite", "Invite"]};
+  var BOT_MIX = {"Already in the family tree.": ["Ithu already family tree-il undu.", "Yeh pehle se family tree mein hai."], "Already in the family tree: {k}.": ["Family tree-il already undu: {k}.", "Family tree mein pehle se hain: {k}."], "Are you a man or a woman?": ["Aanano pennano?", "Aap male ho ya female?"], "Are you married?": ["Kalyanam kazhinjo?", "Aapki shaadi ho gayi hai?"], "Do you have brothers or sisters?": ["Brothers or sisters undo?", "Aapke bhai ya behen hain?"], "Do you have children?": ["Makkal undo?", "Aapke bachche hain?"], "Happy to hear that! 😊": ["Kettittu santhosham! 😊", "Sunke achha laga! 😊"], "Hi {n}! 👋 Can you help me complete your family? It takes 1 minute.": ["Hi {n}! 👋 Ningalude family complete aakkan onnu help cheyyamo? 1 minute mathi.", "Hi {n}! 👋 Apni family complete karne mein help karoge? Bas 1 minute lagega."], "Hi {n}! 👋 So good to see you here.": ["Hi {n}! 👋 Ivide kandathil orupaad santhosham.", "Hi {n}! 👋 Aapko yahan dekh ke bahut achha laga."], "Hi! 👋 I am {h}.": ["Hi! 👋 Njan {h} aanu.", "Hi! 👋 Main {h} hoon."], "Hmm 🤔 Then maybe this is another person with the same name.": ["Hmm 🤔 Appo ithu same peru ulla vere aal aayirikkum.", "Hmm 🤔 Toh shayad yeh same naam ka koi aur hai."], "How are you?": ["Sukhamano?", "Kaise ho aap?"], "I am sorry to hear that. I hope your day gets better. 💛": ["Kettittu vishamam aayi. Innathe divasam nannavatte. 💛", "Sunke bura laga. Umeed hai aapka din achha ho jaaye. 💛"], "I could not find you in the family tree yet. No problem, let us add you! 🙂": ["Ningale ithuvare family tree-il kandilla. Saramilla, namukku add cheyyam! 🙂", "Aap abhi family tree mein nahi mile. Koi baat nahi, add kar dete hain! 🙂"], "I found these people. Which one is you?": ["Ivare kandu. Ithil aaranu ningal?", "Yeh log mile. Inmein aap kaun ho?"], "I found this person. Is this you?": ["Ee aale kandu. Ithu ningal aano?", "Yeh mile. Kya yeh aap ho?"], "I see your children: {k}. Is any child missing?": ["Ningalude makkal: {k}. Aarenkilum vittu poyo?", "Aapke bachche: {k}. Koi chhoot gaya hai?"], "Invite your brothers and sisters too, so the whole family is here.": ["Brothers-ineyum sisters-ineyum invite cheyyu, full family ivide varatte.", "Apne bhai-behen ko bhi invite karo, poori family yahan ho."], "Is your father one of them?": ["Ningalude uppa ivaril aarenkilum aano?", "Kya aapke papa inmein se hain?"], "Is your mother one of them?": ["Ningalude umma ivaril aarenkilum aano?", "Kya aapki mummy inmein se hain?"], "Is {n} your {r}?": ["{n} ningalude {r} aano?", "Kya {n} aapke {r} hain?"], "Last thing: your phone number, please. 🔒 We will not share your number with anyone. Only the family admin can see it.": ["Last aayi: ningalude phone number tharamo? 🔒 Number aarumaayum share cheyyilla. Family admin-nu maathrame kaanan pattu.", "Last cheez: aapka phone number? 🔒 Aapka number kisi se share nahi karenge. Sirf family admin dekh sakte hain."], "Let me check it is really you. 🙂": ["Ithu sherikkum ningal thanne aano ennu nokkatte. 🙂", "Ek baar check kar loon ki yeh sach mein aap ho. 🙂"], "Meanwhile, watch your family come alive ▶": ["Athuvare, ningalude family jeevan vekkunnathu kaanu ▶", "Tab tak, apni family ko zinda hote dekho ▶"], "No problem. 👍": ["Saramilla. 👍", "Koi baat nahi. 👍"], "Not married": ["Kalyanam kazhinjilla", "Shaadi nahi hui"], "Now watch your family come alive ▶": ["Ini ningalude family jeevan vekkunnathu kaanu ▶", "Ab apni family ko zinda hote dekho ▶"], "Sorry, it was not sent: {e}": ["Sorry, ayachilla: {e}", "Sorry, bheja nahi gaya: {e}"], "Thank you for inviting the family! 💛": ["Family-ye invite cheythathinu thanks! 💛", "Family ko invite karne ke liye thanks! 💛"], "Thank you! ✓": ["Thanks! ✓", "Thanks! ✓"], "Thank you, {n}! 🙏 I have sent your details to the admin. You will appear in the family tree after approval.": ["Thanks, {n}! 🙏 Details admin-nu ayachu. Approve aayal family tree-il kaanam.", "Thanks, {n}! 🙏 Aapki details admin ko bhej di. Approve hone ke baad aap family tree mein dikhoge."], "That is wonderful, {n}! 🙏 Thank you for helping our family tree.": ["Adipoli, {n}! 🙏 Nammude family tree-ye help cheythathinu thanks.", "Bahut badhiya, {n}! 🙏 Hamare family tree mein help ke liye thanks."], "That's all": ["Ithre ullu", "Bas itna hi"], "This name is already linked to another phone. If it is you, we will link this phone too.": ["Ee peru vere oru phone-umaayi link aanu. Ithu ningal aanenkil ee phone-um link cheyyam.", "Yeh naam pehle se ek aur phone se linked hai. Agar yeh aap ho, toh yeh phone bhi link kar denge."], "Welcome to the family, {n}! 🎉 This phone is now linked to your name.": ["Family-ilekku swagatham, {n}! 🎉 Ee phone ippo ningalude perumaayi link aayi.", "Family mein swagat hai, {n}! 🎉 Yeh phone ab aapke naam se link ho gaya."], "Welcome to {b}: our family tree with photos. You can see the whole family, find how you are related, and add who is missing. Free, no app needed. 🌳": ["{b}-ilekku swagatham: photos ulla nammude family tree. Full family kaanam, bandham ariyam, vittu poyavare add cheyyam. Free aanu, app venda. 🌳", "{b} mein swagat hai: photos ke saath hamara family tree. Poori family dekho, rishta jaano, jo chhoot gaye unhe add karo. Free, koi app nahi chahiye. 🌳"], "What is your father's name?": ["Uppayude peru enthaanu?", "Aapke papa ka naam kya hai?"], "What is your full name?": ["Ningalude full name enthaanu?", "Aapka poora naam kya hai?"], "What is your mother's name?": ["Ummayude peru enthaanu?", "Aapki mummy ka naam kya hai?"], "What is your name? Just your first name is fine.": ["Ningalude peru enthaanu? First name mathi.", "Aapka naam kya hai? Sirf pehla naam bhi chalega."], "Where are you now? Which town or city?": ["Ippo evideya? Ethu sthalathu?", "Abhi kahan ho? Kaun sa shehar?"], "Which year were you born? A guess like \"about 1980\" is fine.": ["Ethu varsham aanu janichathu? \"Around 1980\" ennu paranjaalum mathi.", "Aap kis saal paida hue? \"Around 1980\" jaisa andaaza bhi chalega."], "Who is your mother?": ["Ningalude umma aaranu?", "Aapki mummy kaun hain?"], "Would you like to add your photo, so the family can see you? 📷": ["Family-kku kaanan oru photo add cheyyano? 📷", "Family aapko dekh sake, isliye ek photo add karoge? 📷"], "Write here…": ["Ivide ezhuthu…", "Yahan likho…"], "Your phone number is never shared with anyone.": ["Ningalude phone number aarumaayum share cheyyilla.", "Aapka phone number kabhi kisi se share nahi hota."], "Your phone number, please, so the admin knows who sent it. 🔒 We will not share your number with anyone.": ["Aaranu ayachathu ennu admin-nu ariyaan phone number tharamo? 🔒 Number aarumaayum share cheyyilla.", "Apna phone number do, taaki admin ko pata ho kisne bheja. 🔒 Aapka number kisi se share nahi karenge."], "Your phone number, please. 🔒 We will not share your number with anyone. Only the family admin can see it.": ["Phone number tharamo? 🔒 Number aarumaayum share cheyyilla. Family admin-nu maathrame kaanan pattu.", "Apna phone number do. 🔒 Aapka number kisi se share nahi karenge. Sirf family admin dekh sakte hain."], "Please write a full phone number (10 digits, with country code if outside India).": ["Full phone number ezhuthu (10 digit, India-kku purathaanenkil country code koode).", "Poora phone number likho (10 digit, India ke bahar ho toh country code ke saath)."], "Please write the town or city name.": ["Sthalathinte peru ezhuthu.", "Shehar ka naam likho."], "This is your own name. Please write your father's name.": ["Ithu ningalude swantham peru aanu. Uppayude peru ezhuthu.", "Yeh aapka apna naam hai. Papa ka naam likho."], "online": ["online", "online"], "typing…": ["typing…", "typing…"], "▶ Play my family": ["▶ Ente family play cheyyu", "▶ Meri family chalao"], "✎ Type my name again": ["✎ Peru veendum type cheyyam", "✎ Naam phir se likhta hoon"], "✓ Done": ["✓ Kazhinju", "✓ Ho gaya"], "✓ It is me. The relative is wrong.": ["✓ Ithu njan thanne. Relative aanu thettu.", "✓ Yeh main hi hoon. Rishtedaar galat hai."], "✓ Lovely! Sent to the admin. 💍": ["✓ Adipoli! Admin-nu ayachu. 💍", "✓ Waah! Admin ko bhej diya. 💍"], "✓ Thank you! Sent to the admin.": ["✓ Thanks! Admin-nu ayachu.", "✓ Thanks! Admin ko bhej diya."], "✓ Yes": ["✓ Athe", "✓ Haan"], "✓ {n} added. Anyone else?": ["✓ {n} add aayi. Vere aarenkilum?", "✓ {n} add ho gaya. Aur koi?"], "✗ No": ["✗ Alla", "✗ Nahi"], "✗ No, he is not in the tree": ["✗ Illa, pulli tree-il illa", "✗ Nahi, woh tree mein nahi hain"], "✗ No, she is not in the tree": ["✗ Illa, avar tree-il illa", "✗ Nahi, woh tree mein nahi hain"], "✗ None of these": ["✗ Ivar aarumalla", "✗ Inmein se koi nahi"], "👦 Brother": ["👦 Brother", "👦 Bhai"], "👦 Son": ["👦 Mon", "👦 Beta"], "👧 Daughter": ["👧 Mol", "👧 Beti"], "👧 Sister": ["👧 Sister", "👧 Behen"], "👨 Man": ["👨 Aan", "👨 Male"], "👩 Woman": ["👩 Penn", "👩 Female"], "💍 Yes": ["💍 Athe", "💍 Haan"], "📲 Invite my family": ["📲 Family-ye invite cheyyu", "📲 Family ko invite karo"], "📷 Add my photo": ["📷 Ente photo add cheyyu", "📷 Meri photo add karo"], "🔄 Choose again": ["🔄 Veendum choose cheyyam", "🔄 Phir se chuno"], "🔄 Try again": ["🔄 Veendum try cheyyu", "🔄 Phir try karo"], "😊 Good": ["😊 Sukham", "😊 Badhiya"], "😔 Not so good": ["😔 Athra sukham alla", "😔 Utna achha nahi"], "🙂 OK": ["🙂 Kuzhappamilla", "🙂 Theek hoon"], "🤷 I don't know": ["🤷 Ariyilla", "🤷 Pata nahi"], "🤷 Not sure": ["🤷 Urappilla", "🤷 Pakka nahi"], "Brother or sister?": ["Brother aano sister aano?", "Bhai ya behen?"], "Son or daughter?": ["Mon aano mol aano?", "Beta ya beti?"], "What is your brother's or sister's name? 🙂": ["Brother-nteyo sister-nteyo peru entha? 🙂", "Bhai ya behen ka naam kya hai? 🙂"], "What is your child's name? 🙂": ["Kuttiyude peru entha? 🙂", "Bachche ka naam kya hai? 🙂"], "What is your husband's name?": ["Bharthavinte peru entha?", "Aapke pati ka naam kya hai?"], "What is your wife's name?": ["Bharyayude peru entha?", "Aapki wife ka naam kya hai?"], "Your father's name is not in the family tree yet. What is his name?": ["Uppayude peru ithuvare family tree-il illa. Peru enthaanu?", "Aapke papa ka naam abhi family tree mein nahi hai. Unka naam kya hai?"], "Your mother's name is not in the family tree yet. What is her name?": ["Ummayude peru ithuvare family tree-il illa. Peru enthaanu?", "Aapki mummy ka naam abhi family tree mein nahi hai. Unka naam kya hai?"], "Someone else": ["Vere aal", "Koi aur"], "Later": ["Pinne", "Baad mein"], "Skip all": ["Ellam skip", "Sab skip"], "Sending…": ["Ayakkunnu…", "Bhej rahe hain…"], "Town / city": ["Sthalam", "Shehar"], "Phone number": ["Phone number", "Phone number"], "Your name": ["Ningalude peru", "Aapka naam"], "Full name": ["Full name", "Poora naam"], "Father's name": ["Uppayude peru", "Papa ka naam"], "Mother's name": ["Ummayude peru", "Mummy ka naam"], "Name": ["Peru", "Naam"], "e.g. 1985": ["eg. 1985", "jaise 1985"], "Today": ["Innu", "Aaj"], "Invite": ["Invite", "Invite"]};
+  (function (m) { for (var k in m) BOT_MIX[k] = m[k]; })({"Now make a password 🔑 With your mobile number and this password you can open {b} on any phone.": ["Ini oru password undakku 🔑 Mobile number-um ee password-um vechu ethu phone-ilum {b} open cheyyam.", "Ab ek password banao 🔑 Mobile number aur is password se kisi bhi phone par {b} khol sakte ho."], "At least 6 letters or numbers. Do not share it with anyone.": ["Minimum 6 letters allenkil numbers. Aarodum share cheyyaruthu.", "Kam se kam 6 letters ya numbers. Kisi ko mat batana."], "Make a password": ["Password undakku", "Password banao"], "🔑 I already joined: log in": ["🔑 Njan already join cheythu: login", "🔑 Main pehle se juda hoon: login"], "🔑 Your login: your mobile number and the password you just made.": ["🔑 Ningalude login: mobile number-um ippo undakkiya password-um.", "🔑 Aapka login: mobile number aur abhi banaya password."], "The password needs at least 6 letters or numbers.": ["Password-il minimum 6 letters allenkil numbers venam.", "Password mein kam se kam 6 letters ya numbers chahiye."], "That password is too easy to guess. Add a few more letters or numbers.": ["Aa password valare easy aanu. Kurachu letters allenkil numbers koode cherkku.", "Yeh password bahut easy hai. Kuch aur letters ya numbers jodo."], "Do not use your phone number as the password.": ["Phone number password aakkaruthu.", "Phone number ko password mat banao."], "Please choose a different password.": ["Vere oru password edukku.", "Koi doosra password chuno."]}); // Dec 21 password step
   var BOT_REL = {"ml": {"father": "ഉപ്പ", "mother": "ഉമ്മ", "husband": "ഭർത്താവ്", "wife": "ഭാര്യ", "brother": "സഹോദരൻ", "sister": "സഹോദരി", "son": "മോൻ", "daughter": "മോള്", "child": "കുട്ടി", "husband or wife": "ഭർത്താവ്/ഭാര്യ", "brother or sister": "സഹോദരൻ/സഹോദരി"}, "manglish": {"father": "uppa", "mother": "umma", "husband": "bharthavu", "wife": "bharya", "brother": "brother", "sister": "sister", "son": "mon", "daughter": "mol", "child": "kutti", "husband or wife": "bharthavu/bharya", "brother or sister": "brother/sister"}, "hinglish": {"father": "papa", "mother": "mummy", "husband": "pati", "wife": "wife", "brother": "bhai", "sister": "behen", "son": "beta", "daughter": "beti", "child": "bachcha", "husband or wife": "pati/patni", "brother or sister": "bhai/behen"}};
   var BOT_ACK = {"en": ["Got it 👍", "Okay 👍", "Nice 😊", "Thank you 🙏"], "manglish": ["Seri 👍", "Okay 👍", "Nannayi 😊", "Thanks 🙏"], "ml": ["ശരി 👍", "മനസ്സിലായി 👍", "നന്നായി 😊", "നന്ദി 🙏"], "hi": ["ठीक है 👍", "समझ गया 👍", "बढ़िया 😊", "शुक्रिया 🙏"], "hinglish": ["Theek hai 👍", "Samajh gaya 👍", "Badhiya 😊", "Shukriya 🙏"], "kn": ["ಸರಿ 👍", "ಅರ್ಥವಾಯಿತು 👍", "ಚೆನ್ನಾಗಿದೆ 😊", "ಧನ್ಯವಾದ 🙏"]};
   (function (m) { for (var k in m) BOT_MIX[k] = m[k]; })({"Family helper": ["Family helper", "Family helper"], "By the way, what do you do these days? Work, studies, business, home?": ["Pinne, ippo enthu cheyyunnu? Job, padippu, business, veettil?", "Waise, aajkal kya karte ho? Job, padhai, business, ghar?"], "🎓 Studying": ["🎓 Padikkunnu", "🎓 Padhai"], "💼 Working": ["💼 Job", "💼 Job"], "🏪 Business": ["🏪 Business", "🏪 Business"], "🏠 Homemaker": ["🏠 Veettil", "🏠 Ghar par"], "🌴 Retired": ["🌴 Retired", "🌴 Retired"], "Nice! What are you studying, and where?": ["Nannayi! Enthaanu padikkunnathu, evide?", "Badhiya! Kya padh rahe ho, aur kahan?"], "What work do you do, and where?": ["Enthu jolia, evide?", "Kya kaam karte ho, aur kahan?"], "Tap one of the buttons below 🙂": ["Thazhe ulla oru button tap cheyyu 🙂", "Neeche ek button dabao 🙂"], "Chat with Bot": ["Bot-umaayi chat", "Bot se chat"], "{h}'s family helper": ["{h}-nte family helper", "{h} ka family helper"]});
@@ -4624,10 +4869,11 @@ body.ftp-on .chatfab { display: none; }
     BOT.log.forEach(function (m) { botPaintMsg(m); });
     $('#sheetContent').onclick = botClick;
     var inp = $('#botIn'), sb = $('#botSend');
-    var icon = function () { sb.textContent = !inp.value.trim() && mic ? '🎤' : '➤'; sb.setAttribute('aria-label', !inp.value.trim() && mic ? 'Speak' : 'Send'); };
+    var icon = function () { if (inp.type === 'password') { sb.textContent = '➤'; return; } sb.textContent = !inp.value.trim() && mic ? '🎤' : '➤'; sb.setAttribute('aria-label', !inp.value.trim() && mic ? 'Speak' : 'Send'); };
     inp.addEventListener('input', icon);
     $('#botForm').onsubmit = function (e) {
       e.preventDefault(); var v = inp.value.trim();
+      if (inp.type === 'password') { if (!v || !BOT.ask || BOT.busy) return; inp.value = ''; botAnswer({ text: v, label: '🔑 ••••••' }); return; } // never shown in the chat
       if (!v && mic) { // nothing typed: speak instead (for people who cannot type)
         chDictateLang(inp, sb, JN_LOCALE[LANG] || 'en-IN'); sb.textContent = '🔴';
         var w = setInterval(function () { if (!sb.isConnected) { clearInterval(w); return; } if (!sb.classList.contains('on')) { clearInterval(w); icon(); } }, 300);
@@ -4732,7 +4978,8 @@ body.ftp-on .chatfab { display: none; }
       '<div class="bot-err" id="botErr"></div>';
     if (a.input) {
       f.classList.remove('hidden'); var inp = $('#botIn');
-      inp.type = a.input.type === 'tel' ? 'tel' : 'text'; inp.setAttribute('inputmode', a.input.type === 'tel' ? 'tel' : a.input.type === 'year' ? 'numeric' : 'text');
+      inp.type = a.input.type === 'tel' ? 'tel' : a.input.type === 'password' ? 'password' : 'text'; inp.setAttribute('inputmode', a.input.type === 'tel' ? 'tel' : a.input.type === 'year' ? 'numeric' : 'text');
+      inp.setAttribute('autocomplete', a.input.type === 'password' ? 'new-password' : 'off'); var sb0 = $('#botSend'); if (sb0 && a.input.type === 'password') sb0.textContent = '➤';
       inp.placeholder = bt(a.input.ph || 'Write here…'); inp.value = a.input.value || '';
       inp.setAttribute('autocapitalize', a.input.type === 'name' ? 'words' : 'sentences');
       if (!/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)) setTimeout(function () { if (inp.isConnected) inp.focus(); }, 50);
@@ -4743,10 +4990,11 @@ body.ftp-on .chatfab { display: none; }
   function botAnswer(ans) {
     var a = BOT.ask; if (!a || BOT.busy) return;
     var tx = ans.text || '';
-    var sentence = tx && !ans.v && botAi() && !(a.input && a.input.type === 'tel') &&
+    var isPw = !!(a.input && a.input.type === 'password');
+    var sentence = tx && !ans.v && botAi() && !(a.input && (a.input.type === 'tel' || isPw)) &&
       (/\?/.test(tx) || tx.trim().split(/\s+/).length > (a.input && a.input.type === 'name' ? 3 : 2) || !a.input || (a.check && a.check(ans)));
     if (sentence) { botUnderstand(a, ans); return; }
-    if (tx) BOT.d.lastUser = tx; else if (ans.label) BOT.d.lastUser = ans.label;
+    if (tx && !isPw) BOT.d.lastUser = tx; else if (ans.label && !isPw) BOT.d.lastUser = ans.label;
     if (a.check) { var e = a.check(ans); if (e) { botErr(e); return; } }
     BOT.ask = null; var act = $('#botAct'); if (act) act.innerHTML = ''; var f = $('#botForm'); if (f) f.classList.add('hidden');
     if (ans.label) botPush({ me: true, text: ans.label });
@@ -4810,8 +5058,9 @@ body.ftp-on .chatfab { display: none; }
       botAsk({ say: [bt('Hi {n}! 👋 So good to see you here.', { n: firstName(me) }), bt('How are you?')], chips: BOT_MOOD, input: { ph: 'Write here…' }, on: function (a) { botMood(a, botWhere); } });
       return;
     }
-    botAsk({ say: [bt('Hi! 👋 I am {h}.', { h: botHostName() }), bt('Welcome to {b}: our family tree with photos. You can see the whole family, find how you are related, and add who is missing. Free, no app, no password. 🌳', { b: brandName(S.data.familyName) }), bt('How are you?')],
-      chips: BOT_MOOD, input: { ph: 'Write here…' }, on: function (a) { botMood(a, botWhere); } });
+    botAsk({ say: [bt('Hi! 👋 I am {h}.', { h: botHostName() }), bt('Welcome to {b}: our family tree with photos. You can see the whole family, find how you are related, and add who is missing. Free, no app needed. 🌳', { b: brandName(S.data.familyName) }), bt('How are you?')],
+      chips: BOT_MOOD.concat([{ t: '🔑 I already joined: log in', v: 'login' }]), input: { ph: 'Write here…' },
+      on: function (a) { if (a.v === 'login') { openLogin(); return; } botMood(a, botWhere); } });
   }
   function botMood(a, then) {
     var bad = a.v === 'bad' || /not|bad|sad|sick|tired|illa|മോശ|ठीक नहीं|ಚೆನ್ನಾಗಿಲ್ಲ/i.test(a.text || '');
@@ -4900,15 +5149,22 @@ body.ftp-on .chatfab { display: none; }
     botAsk({ say: [bt('Thank you! ✓'), bt('Last thing: your phone number, please. 🔒 We will not share your number with anyone. Only the family admin can see it.')],
       input: { ph: 'Phone number', type: 'tel', value: sub.phone || '' },
       check: function (a) { return botPhoneErr(a.text); },
-      on: function (a) { BOT.d.phone = a.v === 'skip' ? '' : a.text; botLink(); } });
+      on: function (a) { BOT.d.phone = a.v === 'skip' ? '' : a.text; if (BOT.d.phone) botPassword(); else botLink(); } });
+  }
+  /** Dec 21: a password, so the mobile number + password opens RootMap on any phone. Never sent to the AI or shown in the chat. */
+  function botPassword(errMsg) {
+    botAsk({ noAi: !!errMsg, say: errMsg ? [errMsg] : [bt('Now make a password 🔑 With your mobile number and this password you can open {b} on any phone.', { b: brandName(S.data.familyName) }), bt('At least 6 letters or numbers. Do not share it with anyone.')],
+      input: { ph: 'Make a password', type: 'password' }, chips: [{ t: 'Later', v: 'skip' }],
+      check: function (a) { return a.v === 'skip' ? '' : pwProblemC(a.text, BOT.d.phone); },
+      on: function (a) { BOT.d.pw = a.v === 'skip' ? '' : a.text; botLink(); } });
   }
   function botPhoneErr(t) { var d = String(t || '').replace(/\D/g, ''); return d.length < 10 || d.length > 15 || /^(\d)\1+$/.test(d) ? 'Please write a full phone number (10 digits, with country code if outside India).' : ''; }
   /** "Chat with Ansar" link: opens the helper chat directly (#bot=1). Shared from the chat and after every family animation. */
   var BOT_INV_TX = {
-    en: '💬 {h} wants to chat with you on {b}, our family tree.\nFind your name, check your family and watch your family tree come alive ▶\n{u}\nNo app, no password. Your number is never shared.',
-    ml: '💬 {h} നമ്മുടെ കുടുംബ വൃക്ഷമായ {b}-ൽ നിങ്ങളുമായി ചാറ്റ് ചെയ്യാൻ ആഗ്രഹിക്കുന്നു.\nനിങ്ങളുടെ പേര് കണ്ടെത്തൂ, കുടുംബം പരിശോധിക്കൂ, കുടുംബ വൃക്ഷം ജീവൻ വയ്ക്കുന്നത് കാണൂ ▶\n{u}\nആപ്പ് വേണ്ട, പാസ്‌വേഡ് വേണ്ട. നിങ്ങളുടെ നമ്പർ ആരുമായും പങ്കിടില്ല.',
-    hi: '💬 {h} हमारे पारिवारिक वृक्ष {b} पर आपसे बात करना चाहते हैं।\nअपना नाम खोजें, अपना परिवार देखें और पारिवारिक वृक्ष को जीवंत होते देखें ▶\n{u}\nकोई ऐप नहीं, कोई पासवर्ड नहीं। आपका नंबर किसी से साझा नहीं होगा।',
-    kn: '💬 {h} ನಮ್ಮ ಕುಟುಂಬ ವೃಕ್ಷ {b} ನಲ್ಲಿ ನಿಮ್ಮೊಂದಿಗೆ ಚಾಟ್ ಮಾಡಲು ಬಯಸುತ್ತಾರೆ.\nನಿಮ್ಮ ಹೆಸರು ಹುಡುಕಿ, ಕುಟುಂಬ ನೋಡಿ, ಕುಟುಂಬ ವೃಕ್ಷ ಜೀವಂತವಾಗುವುದನ್ನು ನೋಡಿ ▶\n{u}\nಆ್ಯಪ್ ಬೇಡ, ಪಾಸ್‌ವರ್ಡ್ ಬೇಡ. ನಿಮ್ಮ ಸಂಖ್ಯೆಯನ್ನು ಯಾರಿಗೂ ಹಂಚುವುದಿಲ್ಲ.'
+    en: '💬 {h} wants to chat with you on {b}, our family tree.\nFind your name, check your family and watch your family tree come alive ▶\n{u}\nNo app needed. Your number is never shared.',
+    ml: '💬 {h} നമ്മുടെ കുടുംബ വൃക്ഷമായ {b}-ൽ നിങ്ങളുമായി ചാറ്റ് ചെയ്യാൻ ആഗ്രഹിക്കുന്നു.\nനിങ്ങളുടെ പേര് കണ്ടെത്തൂ, കുടുംബം പരിശോധിക്കൂ, കുടുംബ വൃക്ഷം ജീവൻ വയ്ക്കുന്നത് കാണൂ ▶\n{u}\nആപ്പ് വേണ്ട. നിങ്ങളുടെ നമ്പർ ആരുമായും പങ്കിടില്ല.',
+    hi: '💬 {h} हमारे पारिवारिक वृक्ष {b} पर आपसे बात करना चाहते हैं।\nअपना नाम खोजें, अपना परिवार देखें और पारिवारिक वृक्ष को जीवंत होते देखें ▶\n{u}\nकोई ऐप नहीं चाहिए। आपका नंबर किसी से साझा नहीं होगा।',
+    kn: '💬 {h} ನಮ್ಮ ಕುಟುಂಬ ವೃಕ್ಷ {b} ನಲ್ಲಿ ನಿಮ್ಮೊಂದಿಗೆ ಚಾಟ್ ಮಾಡಲು ಬಯಸುತ್ತಾರೆ.\nನಿಮ್ಮ ಹೆಸರು ಹುಡುಕಿ, ಕುಟುಂಬ ನೋಡಿ, ಕುಟುಂಬ ವೃಕ್ಷ ಜೀವಂತವಾಗುವುದನ್ನು ನೋಡಿ ▶\n{u}\nಆ್ಯಪ್ ಬೇಡ. ನಿಮ್ಮ ಸಂಖ್ಯೆಯನ್ನು ಯಾರಿಗೂ ಹಂಚುವುದಿಲ್ಲ.'
   };
   function botUrl() { return location.origin + location.pathname + '#bot=1' + (LANG ? '&l=' + LANG : ''); }
   function botInviteText() { return inviteFill(BOT_INV_TX[LANG] || BOT_INV_TX.en, { h: botHostName(), b: brandName(S.data.familyName), u: botUrl() }); }
@@ -4925,8 +5181,9 @@ body.ftp-on .chatfab { display: none; }
         var ms = lsJson(MFSENT_KEY, {}); delete ms[id]; lsSet(MFSENT_KEY, ms);
       }
       botSaveCity();
-      setTimeout(function () { openBot(); botFill(bt('Welcome to the family, {n}! 🎉 This phone is now linked to your name.', { n: firstName(id) })); }, 350);
-    }, '', chk);
+      var hadPw = !!BOT.d.pw; BOT.d.pw = '';
+      setTimeout(function () { openBot(); botFill(bt('Welcome to the family, {n}! 🎉 This phone is now linked to your name.', { n: firstName(id) }) + (hadPw ? '\n' + bt('🔑 Your login: your mobile number and the password you just made.') : '')); }, 350);
+    }, '', chk, BOT.d.pw ? { phone: BOT.d.phone, password: BOT.d.pw } : null, function (msg) { BOT.d.pw = ''; botPassword(msg); });
   }
   /** Not in the tree yet: ask the few things the admin needs, then send. */
   function botNotFound() {
@@ -5802,7 +6059,7 @@ body.ftp-on .chatfab { display: none; }
   }
 
   var GROUP_INV_TX = {
-    en: '👨‍👩‍👧 {m} added you to the family group "{g}" on {b}, our family tree.\n👉 Open the link, tap your name or photo, then tap 💬 Chat to read and reply. Free, no app, no password.\n{u}',
+    en: '👨‍👩‍👧 {m} added you to the family group "{g}" on {b}, our family tree.\n👉 Open the link, tap your name or photo, then tap 💬 Chat to read and reply. Free, no app needed.\n{u}',
     ml: '👨‍👩‍👧 {m} നിങ്ങളെ {b} കുടുംബ വൃക്ഷത്തിലെ "{g}" ഫാമിലി ഗ്രൂപ്പിൽ ചേർത്തു.\n👉 ലിങ്ക് തുറന്ന് നിങ്ങളുടെ പേരോ ഫോട്ടോയോ തൊടുക, പിന്നെ 💬 ചാറ്റ് തൊട്ട് വായിക്കാം, മറുപടി നൽകാം. സൗജന്യം, ആപ്പോ പാസ്‌വേഡോ വേണ്ട.\n{u}',
     hi: '👨‍👩‍👧 {m} ने आपको हमारे पारिवारिक वृक्ष {b} के फ़ैमिली ग्रुप "{g}" में जोड़ा है।\n👉 लिंक खोलें, अपना नाम या फ़ोटो दबाएँ, फिर 💬 चैट दबाकर पढ़ें और जवाब दें। मुफ़्त, कोई ऐप या पासवर्ड नहीं।\n{u}',
     kn: '👨‍👩‍👧 {m} ನಿಮ್ಮನ್ನು ನಮ್ಮ ಕುಟುಂಬ ವೃಕ್ಷ {b} ನ "{g}" ಫ್ಯಾಮಿಲಿ ಗುಂಪಿಗೆ ಸೇರಿಸಿದ್ದಾರೆ.\n👉 ಲಿಂಕ್ ತೆರೆಯಿರಿ, ನಿಮ್ಮ ಹೆಸರು ಅಥವಾ ಫೋಟೋ ಒತ್ತಿ, ನಂತರ 💬 ಚಾಟ್ ಒತ್ತಿ ಓದಿ ಮತ್ತು ಉತ್ತರಿಸಿ. ಉಚಿತ, ಆಪ್ ಅಥವಾ ಪಾಸ್‌ವರ್ಡ್ ಬೇಡ.\n{u}'
@@ -6585,7 +6842,7 @@ body.ftp-on .chatfab { display: none; }
       }
       openSheet('<div class="chathead"><button type="button" class="link" data-gi-back>‹</button><span class="av gav big">' + esc(g.emoji || '👨‍👩‍👧') + '</span><div><b class="no-tr" style="font-size:18px">' + esc(g.name) + '</b>' +
         '<div class="small muted"><span class="no-tr">' + (g.members || []).length + '</span> <span>members</span></div></div></div>' +
-        '<div class="warnbox small">🔒 <span>Only members see this group in the portal. The portal has no passwords, so treat it like a family WhatsApp group: do not share bank details, OTPs or passwords here.</span></div>' +
+        '<div class="warnbox small">🔒 <span>Only members see this group in the portal. Treat it like a family WhatsApp group: do not share bank details, OTPs or passwords here.</span></div>' +
         (admin ? '<div id="gRen" class="gren"><input id="gNameEd" maxlength="60" value="' + esc(g.name) + '"><button type="button" class="btn small light" data-gi="rename">✎ <span>Rename</span></button></div>' : '') +
         '<div class="acct-btns" style="margin:8px 0"><button type="button" class="btn ok" data-gi="add">＋ <span>Add members</span></button><button type="button" class="btn light" data-gi="chat">💬 <span>Open chat</span></button></div>' +
         '<ul class="gmem">' + rows() + '</ul>' +
@@ -7146,6 +7403,7 @@ body.ftp-on .chatfab { display: none; }
         '<div class="acct"><span class="av' + (isOnline(p.id) ? ' on' : '') + '">' + avatarInner(p) + '</span><div><b class="no-tr" style="font-size:18px">' + esc(p.name) + '</b>' +
         '<div class="small muted no-tr">' + esc(whoDesc(p)) + '</div><div class="small"><b class="no-tr">' + followersOf(p.id).length + '</b> <span>followers</span> · <b class="no-tr">' + followingOf(p.id).length + '</b> <span>following</span></div></div></div>' +
         '<div class="acct-btns"><button type="button" class="btn" data-acc="profile">👤 <span>My profile</span></button>' +
+        '<button type="button" class="btn light" data-acc="pw">🔐 <span>Mobile login & password</span></button>' +
         '<button type="button" class="btn light" data-acc="inbox">🔔 <span>Notifications</span></button>' +
         '<button type="button" class="btn light" data-acc="family">👪 <span>My family</span></button>' +
         '<button type="button" class="btn light" data-acc="groups">👨‍👩‍👧 <span>Family groups</span></button>' +
@@ -7154,13 +7412,16 @@ body.ftp-on .chatfab { display: none; }
         '<button type="button" class="btn light" data-acc="pair">📱 <span>Link another phone</span></button>' + adminBtn +
         '<button type="button" class="btn light" data-acc="switch">🔄 <span>Not you? Switch</span></button></div>');
     } else {
-      openSheet('<h2 style="margin:0 36px 8px 0">👋 Who are you?</h2><p class="muted small">Pick your name once. Then relatives can see you are here, follow you and message you, and you get news about your family.</p>' +
-        '<button type="button" class="btn ok qa-main" data-acc="pick">🙋 <span>Pick my name</span></button><div class="acct-btns" style="margin-top:10px">' + adminBtn + '</div>');
+      openSheet('<h2 style="margin:0 36px 8px 0">👋 Who are you?</h2><p class="muted small">Log in, or pick your name once. Then relatives can see you are here, follow you and message you, and you get news about your family.</p>' +
+        '<button type="button" class="btn ok qa-main" data-acc="login">📱 <span>Log in with mobile number</span></button>' +
+        '<button type="button" class="btn light qa-main" data-acc="pick" style="margin-top:8px">🙋 <span>New here? Find my name</span></button><div class="acct-btns" style="margin-top:10px">' + adminBtn + '</div>');
     }
     $('#sheetContent').onclick = function (e) {
       var b = e.target.closest('[data-acc]'); if (!b) return;
       var k = b.getAttribute('data-acc');
       if (k === 'pick') openWelcome();
+      if (k === 'login') openLogin();
+      if (k === 'pw') openPwSet();
       if (k === 'profile') openPerson(p.id);
       if (k === 'inbox') openInbox();
       if (k === 'groups') openInbox('chats');
@@ -7892,10 +8153,56 @@ body.ftp-on .chatfab { display: none; }
       if (!confirm('Unlink the phone(s) of ' + S.byId[id].name + '?')) return;
       api('adminResetMember', { personId: id }).then(function (r) { toast(r.reset ? 'Unlinked.' : 'That person has not linked a phone yet.'); }).catch(function (e) { toast(e.message, true); });
     };
+    renderPwAdmin();
     mergeKeep = personPicker($('#mergeKeepHost'), { placeholder: 'Person to keep…' });
     mergeDup = personPicker($('#mergeDupHost'), { placeholder: 'Duplicate to remove…' });
     unionPerson = personPicker($('#unionPersonHost'), { placeholder: 'Pick a person…', onChange: renderUnionEditor });
     $('#unionEditor').innerHTML = '';
+  }
+  /** Admin › Tools › Password help (Dec 21): who asked, a reset code, sent on WhatsApp. */
+  function renderPwAdmin() {
+    var host = $('#pwHelpHost'); if (!host) return;
+    var list = (S.data.pwHelp || []), joined = (S.data.members || []).length, withPw = (S.data.memberLogins || []).length;
+    $('#pwHelpCnt').textContent = list.length ? list.length : '';
+    $('#pwStat').textContent = trText('Members with a password') + ': ' + withPw + ' / ' + joined;
+    host.innerHTML = list.length ? '<ul class="plist">' + list.map(function (x, i) {
+      return '<li><b class="no-tr">' + esc(x.name) + '</b> <span class="small muted no-tr">' + esc(x.phone ? '+' + x.phone : '') + ' · ' + esc(agoText(x.at)) + '</span>' +
+        (x.other && !x.id ? '<div class="small muted">' + esc(trText('This number has no login yet: pick the person below, then make a code.')) + '</div>' : '') +
+        '<div class="actions">' + (x.id ? '<button type="button" class="btn small ok" data-pwr="' + i + '">🔢 <span>Make reset code</span></button>' : '') +
+        '<button type="button" class="btn small light" data-pwx="' + i + '">✕ <span>Dismiss</span></button></div></li>';
+    }).join('') + '</ul>' : '<p class="muted small">No one is waiting for help.</p>';
+    var pick = personPicker($('#pwResetHost'), { placeholder: 'Pick a person…' });
+    var make = function (id, phone) {
+      busy(true, 'Making the code…');
+      api('adminPwReset', { personId: id }).then(function (r) { pwCodeSheet(r, phone); S.data.pwHelp = (S.data.pwHelp || []).filter(function (x) { return x.id !== id; }); })
+        .catch(function (e) { toast(pwErrText(e), true); }).finally(function () { busy(false); });
+    };
+    host.onclick = function (e) {
+      var r = e.target.closest('[data-pwr]'), x = e.target.closest('[data-pwx]');
+      if (r) { var it = list[+r.getAttribute('data-pwr')]; make(it.id, it.phone); return; }
+      if (x) {
+        var it2 = list[+x.getAttribute('data-pwx')];
+        api('adminPwHelpDismiss', { personId: it2.id, phone: it2.phone }).then(function () { S.data.pwHelp = list.filter(function (y) { return y !== it2; }); renderPwAdmin(); }).catch(function (e2) { toast(pwErrText(e2), true); });
+      }
+    };
+    $('#pwResetBtn').onclick = function () {
+      var id = pick.get(); if (!id) { toast('Pick a person first.', true); return; }
+      var own = list.filter(function (y) { return y.id === id; })[0], loose = list.filter(function (y) { return !y.id; }), asked = own || (loose.length === 1 ? loose[0] : null);
+      make(id, asked && asked.phone);
+    };
+  }
+  function pwCodeSheet(r, phone) {
+    var ph = String(r.phone || phone || '').replace(/\D/g, '');
+    var link = location.origin + location.pathname + '#login&rc=' + r.code + (LANG ? '&l=' + LANG : '');
+    var text = trText('Hi') + ' ' + r.name + ' 👋\n' + trText('Your RootMap reset code') + ': *' + r.code + '*\n' +
+      trText('Open this link, type your mobile number and a new password:') + '\n' + link + '\n' + trText('The code works once, for 48 hours.');
+    openSheet('<h2 style="margin:0 36px 6px 0">🔢 <span>Reset code for</span> <span class="no-tr">' + esc(r.name) + '</span></h2>' +
+      '<div class="pw-code no-tr">' + esc(r.code) + '</div>' +
+      '<p class="muted small">Send it to them. The link fills in the code; they type their mobile number and a new password. It works once, for 48 hours. Their old password stops working when they use it.</p>' +
+      '<button type="button" class="btn ok qa-main" id="pwcWa">🟢 <span>Send on WhatsApp</span>' + (ph ? ' <span class="no-tr">+' + esc(ph) + '</span>' : '') + '</button>' +
+      '<button type="button" class="btn light qa-main" id="pwcCopy" style="margin-top:8px">📋 <span>Copy message</span></button>');
+    $('#pwcWa').onclick = function () { var url = 'https://wa.me/' + ph + '?text=' + encodeURIComponent(text); var w = window.open(url, '_blank'); if (!w) location.href = url; };
+    $('#pwcCopy').onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { toast('Copied.'); }).catch(function () { prompt('Copy:', text); }); };
   }
   function renderUnionEditor(pid) {
     var host = $('#unionEditor');
@@ -9016,7 +9323,7 @@ body.ftp-on .chatfab { display: none; }
    ["Group created. Everyone you added sees it when they open the portal.", "ഗ്രൂപ്പ് ഉണ്ടാക്കി. നിങ്ങൾ ചേർത്തവർ പോർട്ടൽ തുറക്കുമ്പോൾ കാണും.", "ग्रुप बन गया। जिन्हें आपने जोड़ा, वे पोर्टल खोलने पर देखेंगे।", "ಗುಂಪು ರಚಿಸಲಾಗಿದೆ. ನೀವು ಸೇರಿಸಿದವರು ಪೋರ್ಟಲ್ ತೆರೆದಾಗ ನೋಡುತ್ತಾರೆ."],
    ["You", "നിങ്ങൾ", "आप", "ನೀವು"], ["Group admin", "ഗ്രൂപ്പ് അഡ്മിൻ", "ग्रुप एडमिन", "ಗುಂಪಿನ ಅಡ್ಮಿನ್"],
    ["Not on the portal yet", "ഇതുവരെ പോർട്ടലിൽ ഇല്ല", "अभी पोर्टल पर नहीं", "ಇನ್ನೂ ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ಇಲ್ಲ"],
-   ["Only members see this group in the portal. The portal has no passwords, so treat it like a family WhatsApp group: do not share bank details, OTPs or passwords here.", "പോർട്ടലിൽ ഈ ഗ്രൂപ്പ് അംഗങ്ങൾക്ക് മാത്രം കാണാം. പോർട്ടലിന് പാസ്‌വേഡ് ഇല്ല, അതിനാൽ ഒരു കുടുംബ വാട്ട്‌സ്ആപ്പ് ഗ്രൂപ്പ് പോലെ കരുതുക: ബാങ്ക് വിവരങ്ങൾ, OTP, പാസ്‌വേഡ് ഇവിടെ പങ്കിടരുത്.", "पोर्टल में यह ग्रुप सिर्फ़ सदस्य देखते हैं। पोर्टल में पासवर्ड नहीं है, इसलिए इसे परिवार के WhatsApp ग्रुप जैसा समझें: बैंक जानकारी, OTP या पासवर्ड यहाँ न डालें।", "ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ಈ ಗುಂಪನ್ನು ಸದಸ್ಯರು ಮಾತ್ರ ನೋಡುತ್ತಾರೆ. ಪೋರ್ಟಲ್‌ಗೆ ಪಾಸ್‌ವರ್ಡ್ ಇಲ್ಲ, ಆದ್ದರಿಂದ ಕುಟುಂಬದ ವಾಟ್ಸ್‌ಆ್ಯಪ್ ಗುಂಪಿನಂತೆ ಬಳಸಿ: ಬ್ಯಾಂಕ್ ವಿವರ, OTP, ಪಾಸ್‌ವರ್ಡ್ ಇಲ್ಲಿ ಹಂಚಬೇಡಿ."],
+   ["Only members see this group in the portal. Treat it like a family WhatsApp group: do not share bank details, OTPs or passwords here.", "പോർട്ടലിൽ ഈ ഗ്രൂപ്പ് അംഗങ്ങൾക്ക് മാത്രം കാണാം. ഒരു കുടുംബ വാട്ട്‌സ്ആപ്പ് ഗ്രൂപ്പ് പോലെ കരുതുക: ബാങ്ക് വിവരങ്ങൾ, OTP, പാസ്‌വേഡ് ഇവിടെ പങ്കിടരുത്.", "पोर्टल में यह ग्रुप सिर्फ़ सदस्य देखते हैं। इसे परिवार के WhatsApp ग्रुप जैसा समझें: बैंक जानकारी, OTP या पासवर्ड यहाँ न डालें।", "ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ಈ ಗುಂಪನ್ನು ಸದಸ್ಯರು ಮಾತ್ರ ನೋಡುತ್ತಾರೆ. ಕುಟುಂಬದ ವಾಟ್ಸ್‌ಆ್ಯಪ್ ಗುಂಪಿನಂತೆ ಬಳಸಿ: ಬ್ಯಾಂಕ್ ವಿವರ, OTP, ಪಾಸ್‌ವರ್ಡ್ ಇಲ್ಲಿ ಹಂಚಬೇಡಿ."],
    ["Rename", "പേര് മാറ്റുക", "नाम बदलें", "ಹೆಸರು ಬದಲಿಸಿ"], ["Add members", "അംഗങ്ങളെ ചേർക്കുക", "सदस्य जोड़ें", "ಸದಸ್ಯರನ್ನು ಸೇರಿಸಿ"],
    ["Open chat", "ചാറ്റ് തുറക്കുക", "चैट खोलें", "ಚಾಟ್ ತೆರೆಯಿರಿ"], ["Leave group", "ഗ്രൂപ്പിൽ നിന്ന് പുറത്തുപോകുക", "ग्रुप छोड़ें", "ಗುಂಪು ಬಿಡಿ"],
    ["Add to group", "ഗ്രൂപ്പിൽ ചേർക്കുക", "ग्रुप में जोड़ें", "ಗುಂಪಿಗೆ ಸೇರಿಸಿ"], ["Remove", "നീക്കുക", "हटाएँ", "ತೆಗೆದುಹಾಕಿ"], ["Make admin", "അഡ്മിനാക്കുക", "एडमिन बनाएँ", "ಅಡ್ಮಿನ್ ಮಾಡಿ"],
@@ -9139,7 +9446,7 @@ body.ftp-on .chatfab { display: none; }
    ['Our whole family in one place: grandparents, uncles, aunts and cousins, with photos.', 'നമ്മുടെ കുടുംബം മുഴുവൻ ഒരിടത്ത്: മുത്തച്ഛൻ, മുത്തശ്ശി, അമ്മാവന്മാർ, അമ്മായിമാർ, കസിൻസ്, ഫോട്ടോകളോടെ.', 'हमारा पूरा परिवार एक जगह: दादा-दादी, चाचा-मामा, चाची-मौसी और भाई-बहन, फ़ोटो के साथ।', 'ನಮ್ಮ ಇಡೀ ಕುಟುಂಬ ಒಂದೇ ಕಡೆ: ಅಜ್ಜ-ಅಜ್ಜಿ, ಚಿಕ್ಕಪ್ಪ, ಅತ್ತೆ ಮತ್ತು ಸೋದರ ಸಂಬಂಧಿಗಳು, ಫೋಟೋಗಳೊಂದಿಗೆ.'],
    ['Find yourself, then add your photo, your children and your parents.', 'നിങ്ങളെ കണ്ടെത്തുക, എന്നിട്ട് നിങ്ങളുടെ ഫോട്ടോയും മക്കളെയും മാതാപിതാക്കളെയും ചേർക്കുക.', 'खुद को खोजें, फिर अपनी फ़ोटो, अपने बच्चे और माता-पिता जोड़ें।', 'ನಿಮ್ಮನ್ನು ಹುಡುಕಿ, ನಂತರ ನಿಮ್ಮ ಫೋಟೋ, ಮಕ್ಕಳು ಮತ್ತು ತಂದೆ-ತಾಯಿಯನ್ನು ಸೇರಿಸಿ.'],
    ['Share old photos and memories. Chat with relatives.', 'പഴയ ഫോട്ടോകളും ഓർമ്മകളും പങ്കിടുക. ബന്ധുക്കളുമായി ചാറ്റ് ചെയ്യുക.', 'पुरानी फ़ोटो और यादें साझा करें। रिश्तेदारों से बात करें।', 'ಹಳೆಯ ಫೋಟೋಗಳು ಮತ್ತು ನೆನಪುಗಳನ್ನು ಹಂಚಿಕೊಳ್ಳಿ. ಸಂಬಂಧಿಕರೊಂದಿಗೆ ಚಾಟ್ ಮಾಡಿ.'],
-   ['Only for our family. Free. No app, no password.', 'നമ്മുടെ കുടുംബത്തിന് മാത്രം. സൗജന്യം. ആപ്പ് വേണ്ട, പാസ്‌വേഡ് വേണ്ട.', 'सिर्फ़ हमारे परिवार के लिए। मुफ़्त। कोई ऐप नहीं, कोई पासवर्ड नहीं।', 'ನಮ್ಮ ಕುಟುಂಬಕ್ಕೆ ಮಾತ್ರ. ಉಚಿತ. ಆ್ಯಪ್ ಬೇಡ, ಪಾಸ್‌ವರ್ಡ್ ಬೇಡ.'],
+   ['Only for our family. Free. No app needed.', 'നമ്മുടെ കുടുംബത്തിന് മാത്രം. സൗജന്യം. ആപ്പ് വേണ്ട.', 'सिर्फ़ हमारे परिवार के लिए। मुफ़्त। कोई ऐप नहीं चाहिए।', 'ನಮ್ಮ ಕುಟುಂಬಕ್ಕೆ ಮಾತ್ರ. ಉಚಿತ. ಆ್ಯಪ್ ಬೇಡ.'],
    ['Find myself', 'എന്നെ കണ്ടെത്തുക', 'खुद को खोजें', 'ನನ್ನನ್ನು ಹುಡುಕಿ'], ['Just look around', 'ചുമ്മാ നോക്കട്ടെ', 'बस देखना है', 'ಸುಮ್ಮನೆ ನೋಡುತ್ತೇನೆ'],
    ['Tap the green button to find yourself.', 'നിങ്ങളെ കണ്ടെത്താൻ പച്ച ബട്ടണിൽ തൊടുക.', 'खुद को खोजने के लिए हरा बटन दबाएँ।', 'ನಿಮ್ಮನ್ನು ಹುಡುಕಲು ಹಸಿರು ಬಟನ್ ಒತ್ತಿ.'],
    ['Type or say your name.', 'നിങ്ങളുടെ പേര് ടൈപ്പ് ചെയ്യുക അല്ലെങ്കിൽ പറയുക.', 'अपना नाम लिखें या बोलें।', 'ನಿಮ್ಮ ಹೆಸರನ್ನು ಟೈಪ್ ಮಾಡಿ ಅಥವಾ ಹೇಳಿ.'],
@@ -9554,7 +9861,7 @@ body.ftp-on .chatfab { display: none; }
    ["This name is already linked to another phone. If it is you, we will link this phone too.", "ഈ പേര് ഇതിനകം മറ്റൊരു ഫോണുമായി ബന്ധിപ്പിച്ചിട്ടുണ്ട്. ഇത് നിങ്ങളാണെങ്കിൽ ഈ ഫോണും ബന്ധിപ്പിക്കാം.", "यह नाम पहले से दूसरे फ़ोन से जुड़ा है। अगर यह आप हैं, तो यह फ़ोन भी जोड़ देंगे।", "ಈ ಹೆಸರು ಈಗಾಗಲೇ ಇನ್ನೊಂದು ಫೋನ್‌ಗೆ ಜೋಡಿಸಲಾಗಿದೆ. ಇದು ನೀವಾಗಿದ್ದರೆ, ಈ ಫೋನ್ ಕೂಡ ಜೋಡಿಸುತ್ತೇವೆ."],
    ["Try it yourself", "സ്വയം പരീക്ഷിക്കുക", "खुद आज़माएँ", "ನೀವೇ ಪ್ರಯತ್ನಿಸಿ"],
    ["Welcome to the family, {n}! 🎉 This phone is now linked to your name.", "കുടുംബത്തിലേക്ക് സ്വാഗതം, {n}! 🎉 ഈ ഫോൺ ഇപ്പോൾ നിങ്ങളുടെ പേരുമായി ബന്ധിപ്പിച്ചു.", "परिवार में स्वागत है, {n}! 🎉 यह फ़ोन अब आपके नाम से जुड़ गया है।", "ಕುಟುಂಬಕ್ಕೆ ಸ್ವಾಗತ, {n}! 🎉 ಈ ಫೋನ್ ಈಗ ನಿಮ್ಮ ಹೆಸರಿಗೆ ಜೋಡಿಸಲಾಗಿದೆ."],
-   ["Welcome to {b}: our family tree with photos. You can see the whole family, find how you are related, and add who is missing. Free, no app, no password. 🌳", "{b}-ലേക്ക് സ്വാഗതം: ഫോട്ടോകളുള്ള നമ്മുടെ കുടുംബ വൃക്ഷം. മുഴുവൻ കുടുംബത്തെയും കാണാം, ബന്ധം അറിയാം, വിട്ടുപോയവരെ ചേർക്കാം. സൗജന്യം, ആപ്പ് വേണ്ട, പാസ്‌വേഡ് വേണ്ട. 🌳", "{b} में स्वागत है: फ़ोटो के साथ हमारा पारिवारिक वृक्ष। पूरा परिवार देखें, रिश्ता जानें, और जो छूटे हैं उन्हें जोड़ें। मुफ़्त, कोई ऐप नहीं, कोई पासवर्ड नहीं। 🌳", "{b} ಗೆ ಸ್ವಾಗತ: ಫೋಟೋಗಳೊಂದಿಗೆ ನಮ್ಮ ಕುಟುಂಬ ವೃಕ್ಷ. ಇಡೀ ಕುಟುಂಬ ನೋಡಿ, ಸಂಬಂಧ ತಿಳಿಯಿರಿ, ಬಿಟ್ಟುಹೋದವರನ್ನು ಸೇರಿಸಿ. ಉಚಿತ, ಆ್ಯಪ್ ಬೇಡ, ಪಾಸ್‌ವರ್ಡ್ ಬೇಡ. 🌳"],
+   ["Welcome to {b}: our family tree with photos. You can see the whole family, find how you are related, and add who is missing. Free, no app needed. 🌳", "{b}-ലേക്ക് സ്വാഗതം: ഫോട്ടോകളുള്ള നമ്മുടെ കുടുംബ വൃക്ഷം. മുഴുവൻ കുടുംബത്തെയും കാണാം, ബന്ധം അറിയാം, വിട്ടുപോയവരെ ചേർക്കാം. സൗജന്യം, ആപ്പ് വേണ്ട. 🌳", "{b} में स्वागत है: फ़ोटो के साथ हमारा पारिवारिक वृक्ष। पूरा परिवार देखें, रिश्ता जानें, और जो छूटे हैं उन्हें जोड़ें। मुफ़्त, कोई ऐप नहीं चाहिए। 🌳", "{b} ಗೆ ಸ್ವಾಗತ: ಫೋಟೋಗಳೊಂದಿಗೆ ನಮ್ಮ ಕುಟುಂಬ ವೃಕ್ಷ. ಇಡೀ ಕುಟುಂಬ ನೋಡಿ, ಸಂಬಂಧ ತಿಳಿಯಿರಿ, ಬಿಟ್ಟುಹೋದವರನ್ನು ಸೇರಿಸಿ. ಉಚಿತ, ಆ್ಯಪ್ ಬೇಡ. 🌳"],
    ["What is your father's name?", "നിങ്ങളുടെ പിതാവിന്റെ പേര് എന്താണ്?", "आपके पिता का नाम क्या है?", "ನಿಮ್ಮ ತಂದೆಯ ಹೆಸರೇನು?"],
    ["What is your full name?", "നിങ്ങളുടെ മുഴുവൻ പേര് എന്താണ്?", "आपका पूरा नाम क्या है?", "ನಿಮ್ಮ ಪೂರ್ಣ ಹೆಸರೇನು?"],
    ["What is your mother's name?", "നിങ്ങളുടെ മാതാവിന്റെ പേര് എന്താണ്?", "आपकी माँ का नाम क्या है?", "ನಿಮ್ಮ ತಾಯಿಯ ಹೆಸರೇನು?"],
@@ -9622,7 +9929,10 @@ body.ftp-on .chatfab { display: none; }
    ["Search your name…", "നിങ്ങളുടെ പേര് തിരയുക…", "अपना नाम खोजें…", "ನಿಮ್ಮ ಹೆಸರು ಹುಡುಕಿ…"],
    ["Deploy the latest Apps Script (New version) first.", "ആദ്യം പുതിയ Apps Script (New version) ഡിപ്ലോയ് ചെയ്യുക.", "पहले नया Apps Script (New version) डिप्लॉय करें।", "ಮೊದಲು ಹೊಸ Apps Script (New version) ಡಿಪ್ಲಾಯ್ ಮಾಡಿ."]].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
   /* spoken Malayalam for the helper chat (Ansar: tone not realistic) */
-  (function (m) { for (var k in m) { if (I18N_WORDS[k]) I18N_WORDS[k][0] = m[k]; else I18N_WORDS[k] = [m[k], '', '']; } })({"How are you?": "സുഖാണോ?", "Happy to hear that! 😊": "കേട്ടപ്പോ സന്തോഷായി! 😊", "I am sorry to hear that. I hope your day gets better. 💛": "അയ്യോ, കേട്ടപ്പോ വിഷമായി. ഇന്നത്തെ ദിവസം നന്നാവട്ടെ കേട്ടോ. 💛", "Where are you now? Which town or city?": "ഇപ്പോ എവിടെയാ ഉള്ളത്? ഏത് സ്ഥലത്താ?", "What is your name? Just your first name is fine.": "പേര് എന്താ? ആദ്യത്തെ പേര് മാത്രം പറഞ്ഞാ മതി.", "Hi! 👋 I am {h}.": "ഹായ്! 👋 ഞാൻ {h} ആണ്.", "Hi {n}! 👋 So good to see you here.": "ഹായ് {n}! 👋 ഇവിടെ കണ്ടതിൽ ഒരുപാട് സന്തോഷം.", "Hi {n}! 👋 Can you help me complete your family? It takes 1 minute.": "ഹായ് {n}! 👋 നമ്മുടെ ഫാമിലി ഒന്ന് complete ആക്കാൻ സഹായിക്കാമോ? ഒരു മിനിറ്റ് മതി.", "Hi! 👋 Welcome to our family tree. Can I help you find your name?": "ഹായ്! 👋 നമ്മുടെ ഫാമിലി ട്രീയിലേക്ക് സ്വാഗതം. പേര് കണ്ടുപിടിക്കാൻ ഞാൻ സഹായിക്കട്ടെ?", "Welcome to {b}: our family tree with photos. You can see the whole family, find how you are related, and add who is missing. Free, no app, no password. 🌳": "{b}-ലേക്ക് സ്വാഗതം! ഫോട്ടോ ഒക്കെ ഉള്ള നമ്മുടെ ഫാമിലി ട്രീ ആണ്. ഫാമിലി മുഴുവൻ കാണാം, ആരാ എന്താ ബന്ധം എന്ന് അറിയാം, വിട്ടുപോയവരെ ചേർക്കാം. ഫ്രീ ആണ്, ആപ്പോ പാസ്‌വേഡോ വേണ്ട. 🌳", "I found this person. Is this you?": "ഇങ്ങനെ ഒരാളെ കണ്ടു. ഇത് നിങ്ങളാണോ?", "I found these people. Which one is you?": "ഇവരെ കണ്ടു. ഇതിൽ ആരാ നിങ്ങൾ?", "Let me check it is really you. 🙂": "ശരിക്കും നിങ്ങൾ തന്നെ ആണോന്ന് ഒന്ന് നോക്കട്ടെ. 🙂", "Is {n} your {r}?": "{n} നിങ്ങളുടെ {r} ആണോ?", "Hmm 🤔 Then maybe this is another person with the same name.": "ഹ്മ് 🤔 അപ്പോ ഇത് ഇതേ പേരുള്ള വേറെ ആരെങ്കിലും ആവും.", "Thank you! ✓": "താങ്ക്സ്! ✓", "Last thing: your phone number, please. 🔒 We will not share your number with anyone. Only the family admin can see it.": "ലാസ്റ്റ് ആയിട്ട് ഫോൺ നമ്പർ ഒന്ന് തരാമോ? 🔒 നമ്പർ ആർക്കും കൊടുക്കില്ല. ഫാമിലി അഡ്മിന് മാത്രേ കാണാൻ പറ്റൂ.", "Your phone number, please. 🔒 We will not share your number with anyone. Only the family admin can see it.": "ഫോൺ നമ്പർ ഒന്ന് തരാമോ? 🔒 നമ്പർ ആർക്കും കൊടുക്കില്ല. ഫാമിലി അഡ്മിന് മാത്രേ കാണാൻ പറ്റൂ.", "Your phone number, please, so the admin knows who sent it. 🔒 We will not share your number with anyone.": "ആരാ അയച്ചതെന്ന് അഡ്മിന് അറിയാൻ ഫോൺ നമ്പർ ഒന്ന് തരാമോ? 🔒 നമ്പർ ആർക്കും കൊടുക്കില്ല.", "Welcome to the family, {n}! 🎉 This phone is now linked to your name.": "ഫാമിലിയിലേക്ക് സ്വാഗതം {n}! 🎉 ഈ ഫോൺ ഇപ്പോ നിങ്ങളുടെ പേരുമായി ലിങ്ക് ആയി.", "I could not find you in the family tree yet. No problem, let us add you! 🙂": "ഫാമിലി ട്രീയിൽ ഇതുവരെ നിങ്ങളെ കണ്ടില്ല. സാരമില്ല, നമുക്ക് ചേർക്കാം! 🙂", "What is your full name?": "മുഴുവൻ പേര് എന്താ?", "Are you a man or a woman?": "ആണാണോ പെണ്ണാണോ?", "What is your father's name?": "ഉപ്പാന്റെ പേര് എന്താ?", "What is your mother's name?": "ഉമ്മാന്റെ പേര് എന്താ?", "Who is your mother?": "ഉമ്മ ആരാ?", "Is your father one of them?": "ഉപ്പ ഇവരിൽ ആരെങ്കിലും ആണോ?", "Is your mother one of them?": "ഉമ്മ ഇവരിൽ ആരെങ്കിലും ആണോ?", "Thank you, {n}! 🙏 I have sent your details to the admin. You will appear in the family tree after approval.": "താങ്ക്സ് {n}! 🙏 ഡീറ്റെയിൽസ് അഡ്മിന് അയച്ചിട്ടുണ്ട്. അപ്രൂവ് ആയാൽ ഫാമിലി ട്രീയിൽ കാണാം.", "Meanwhile, watch your family come alive ▶": "അതുവരെ ഫാമിലി ഒന്ന് കണ്ടുനോക്ക് ▶", "Now watch your family come alive ▶": "ഇനി നിങ്ങളുടെ ഫാമിലി ഒന്ന് കണ്ടുനോക്ക് ▶", "Your father's name is not in the family tree yet. What is his name?": "ഉപ്പാന്റെ പേര് ഇതുവരെ ട്രീയിൽ ഇല്ല. പേര് എന്താ?", "Your mother's name is not in the family tree yet. What is her name?": "ഉമ്മാന്റെ പേര് ഇതുവരെ ട്രീയിൽ ഇല്ല. പേര് എന്താ?", "Which year were you born? A guess like \"about 1980\" is fine.": "ഏത് കൊല്ലാ ജനിച്ചത്? \"ഏകദേശം 1980\" എന്ന് പറഞ്ഞാലും മതി.", "Are you married?": "കല്യാണം കഴിഞ്ഞോ?", "Not married": "കഴിഞ്ഞിട്ടില്ല", "What is your wife's name?": "ഭാര്യയുടെ പേര് എന്താ?", "What is your husband's name?": "ഭർത്താവിന്റെ പേര് എന്താ?", "Do you have children?": "മക്കൾ ഉണ്ടോ?", "I see your children: {k}. Is any child missing?": "മക്കൾ: {k}. ആരെങ്കിലും വിട്ടുപോയിട്ടുണ്ടോ?", "Do you have brothers or sisters?": "കൂടപ്പിറപ്പുകൾ (സഹോദരങ്ങൾ) ഉണ്ടോ?", "What is your brother's or sister's name? 🙂": "സഹോദരന്റെയോ സഹോദരിയുടെയോ പേര് എന്താ? 🙂", "What is your child's name? 🙂": "മോന്റെയോ മോളുടെയോ പേര് എന്താ? 🙂", "Brother or sister?": "സഹോദരനാണോ സഹോദരിയാണോ?", "Son or daughter?": "മോനാണോ മോളാണോ?", "✓ {n} added. Anyone else?": "✓ {n} ചേർത്തു. വേറെ ആരെങ്കിലും ഉണ്ടോ?", "That's all": "ഇത്രേ ഉള്ളൂ", "Would you like to add your photo, so the family can see you? 📷": "ഫാമിലിക്ക് കാണാൻ ഒരു ഫോട്ടോ ഇടുന്നോ? 📷", "That is wonderful, {n}! 🙏 Thank you for helping our family tree.": "അടിപൊളി {n}! 🙏 ഫാമിലി ട്രീക്ക് സഹായിച്ചതിന് ഒരുപാട് താങ്ക്സ്.", "No problem. 👍": "സാരമില്ല. 👍", "✓ Thank you! Sent to the admin.": "✓ താങ്ക്സ്! അഡ്മിന് അയച്ചിട്ടുണ്ട്.", "✓ Lovely! Sent to the admin. 💍": "✓ നന്നായി! അഡ്മിന് അയച്ചിട്ടുണ്ട്. 💍", "By the way, what do you do these days? Work, studies, business, home?": "പിന്നെ, ഇപ്പോ എന്താ പരിപാടി? ജോലി, പഠിത്തം, ബിസിനസ്, അതോ വീട്ടിലാണോ?", "What work do you do, and where?": "എന്ത് ജോലിയാ, എവിടെയാ?", "Nice! What are you studying, and where?": "കൊള്ളാം! എന്താ പഠിക്കുന്നത്, എവിടെയാ?", "⚠️ {n} is already in the family tree. Is it the same person?": "⚠️ {n} ഇപ്പോ തന്നെ ഫാമിലി ട്രീയിൽ ഉണ്ട്. ഇത് അതേ ആള് തന്നെയാണോ?", "✗ No, a different person": "✗ അല്ല, വേറെ ആളാ", "😊 Good": "😊 സുഖാണ്", "😔 Not so good": "😔 അത്ര സുഖമില്ല", "🙂 OK": "🙂 കുഴപ്പമില്ല", "✓ Yes": "✓ അതെ", "✗ No": "✗ അല്ല", "🤷 I don't know": "🤷 അറിയില്ല", "🤷 Not sure": "🤷 ഉറപ്പില്ല", "Later": "പിന്നെ", "typing…": "ടൈപ്പ് ചെയ്യുന്നു…", "Family helper": "ഫാമിലി ഹെൽപ്പർ", "Write here…": "ഇവിടെ എഴുത്…"});
+  (function (m) { for (var k in m) { if (I18N_WORDS[k]) I18N_WORDS[k][0] = m[k]; else I18N_WORDS[k] = [m[k], '', '']; } })({"How are you?": "സുഖാണോ?", "Happy to hear that! 😊": "കേട്ടപ്പോ സന്തോഷായി! 😊", "I am sorry to hear that. I hope your day gets better. 💛": "അയ്യോ, കേട്ടപ്പോ വിഷമായി. ഇന്നത്തെ ദിവസം നന്നാവട്ടെ കേട്ടോ. 💛", "Where are you now? Which town or city?": "ഇപ്പോ എവിടെയാ ഉള്ളത്? ഏത് സ്ഥലത്താ?", "What is your name? Just your first name is fine.": "പേര് എന്താ? ആദ്യത്തെ പേര് മാത്രം പറഞ്ഞാ മതി.", "Hi! 👋 I am {h}.": "ഹായ്! 👋 ഞാൻ {h} ആണ്.", "Hi {n}! 👋 So good to see you here.": "ഹായ് {n}! 👋 ഇവിടെ കണ്ടതിൽ ഒരുപാട് സന്തോഷം.", "Hi {n}! 👋 Can you help me complete your family? It takes 1 minute.": "ഹായ് {n}! 👋 നമ്മുടെ ഫാമിലി ഒന്ന് complete ആക്കാൻ സഹായിക്കാമോ? ഒരു മിനിറ്റ് മതി.", "Hi! 👋 Welcome to our family tree. Can I help you find your name?": "ഹായ്! 👋 നമ്മുടെ ഫാമിലി ട്രീയിലേക്ക് സ്വാഗതം. പേര് കണ്ടുപിടിക്കാൻ ഞാൻ സഹായിക്കട്ടെ?", "Welcome to {b}: our family tree with photos. You can see the whole family, find how you are related, and add who is missing. Free, no app needed. 🌳": "{b}-ലേക്ക് സ്വാഗതം! ഫോട്ടോ ഒക്കെ ഉള്ള നമ്മുടെ ഫാമിലി ട്രീ ആണ്. ഫാമിലി മുഴുവൻ കാണാം, ആരാ എന്താ ബന്ധം എന്ന് അറിയാം, വിട്ടുപോയവരെ ചേർക്കാം. ഫ്രീ ആണ്, ആപ്പോ പാസ്‌വേഡോ വേണ്ട. 🌳", "I found this person. Is this you?": "ഇങ്ങനെ ഒരാളെ കണ്ടു. ഇത് നിങ്ങളാണോ?", "I found these people. Which one is you?": "ഇവരെ കണ്ടു. ഇതിൽ ആരാ നിങ്ങൾ?", "Let me check it is really you. 🙂": "ശരിക്കും നിങ്ങൾ തന്നെ ആണോന്ന് ഒന്ന് നോക്കട്ടെ. 🙂", "Is {n} your {r}?": "{n} നിങ്ങളുടെ {r} ആണോ?", "Hmm 🤔 Then maybe this is another person with the same name.": "ഹ്മ് 🤔 അപ്പോ ഇത് ഇതേ പേരുള്ള വേറെ ആരെങ്കിലും ആവും.", "Thank you! ✓": "താങ്ക്സ്! ✓", "Last thing: your phone number, please. 🔒 We will not share your number with anyone. Only the family admin can see it.": "ലാസ്റ്റ് ആയിട്ട് ഫോൺ നമ്പർ ഒന്ന് തരാമോ? 🔒 നമ്പർ ആർക്കും കൊടുക്കില്ല. ഫാമിലി അഡ്മിന് മാത്രേ കാണാൻ പറ്റൂ.", "Your phone number, please. 🔒 We will not share your number with anyone. Only the family admin can see it.": "ഫോൺ നമ്പർ ഒന്ന് തരാമോ? 🔒 നമ്പർ ആർക്കും കൊടുക്കില്ല. ഫാമിലി അഡ്മിന് മാത്രേ കാണാൻ പറ്റൂ.", "Your phone number, please, so the admin knows who sent it. 🔒 We will not share your number with anyone.": "ആരാ അയച്ചതെന്ന് അഡ്മിന് അറിയാൻ ഫോൺ നമ്പർ ഒന്ന് തരാമോ? 🔒 നമ്പർ ആർക്കും കൊടുക്കില്ല.", "Welcome to the family, {n}! 🎉 This phone is now linked to your name.": "ഫാമിലിയിലേക്ക് സ്വാഗതം {n}! 🎉 ഈ ഫോൺ ഇപ്പോ നിങ്ങളുടെ പേരുമായി ലിങ്ക് ആയി.", "I could not find you in the family tree yet. No problem, let us add you! 🙂": "ഫാമിലി ട്രീയിൽ ഇതുവരെ നിങ്ങളെ കണ്ടില്ല. സാരമില്ല, നമുക്ക് ചേർക്കാം! 🙂", "What is your full name?": "മുഴുവൻ പേര് എന്താ?", "Are you a man or a woman?": "ആണാണോ പെണ്ണാണോ?", "What is your father's name?": "ഉപ്പാന്റെ പേര് എന്താ?", "What is your mother's name?": "ഉമ്മാന്റെ പേര് എന്താ?", "Who is your mother?": "ഉമ്മ ആരാ?", "Is your father one of them?": "ഉപ്പ ഇവരിൽ ആരെങ്കിലും ആണോ?", "Is your mother one of them?": "ഉമ്മ ഇവരിൽ ആരെങ്കിലും ആണോ?", "Thank you, {n}! 🙏 I have sent your details to the admin. You will appear in the family tree after approval.": "താങ്ക്സ് {n}! 🙏 ഡീറ്റെയിൽസ് അഡ്മിന് അയച്ചിട്ടുണ്ട്. അപ്രൂവ് ആയാൽ ഫാമിലി ട്രീയിൽ കാണാം.", "Meanwhile, watch your family come alive ▶": "അതുവരെ ഫാമിലി ഒന്ന് കണ്ടുനോക്ക് ▶", "Now watch your family come alive ▶": "ഇനി നിങ്ങളുടെ ഫാമിലി ഒന്ന് കണ്ടുനോക്ക് ▶", "Your father's name is not in the family tree yet. What is his name?": "ഉപ്പാന്റെ പേര് ഇതുവരെ ട്രീയിൽ ഇല്ല. പേര് എന്താ?", "Your mother's name is not in the family tree yet. What is her name?": "ഉമ്മാന്റെ പേര് ഇതുവരെ ട്രീയിൽ ഇല്ല. പേര് എന്താ?", "Which year were you born? A guess like \"about 1980\" is fine.": "ഏത് കൊല്ലാ ജനിച്ചത്? \"ഏകദേശം 1980\" എന്ന് പറഞ്ഞാലും മതി.", "Are you married?": "കല്യാണം കഴിഞ്ഞോ?", "Not married": "കഴിഞ്ഞിട്ടില്ല", "What is your wife's name?": "ഭാര്യയുടെ പേര് എന്താ?", "What is your husband's name?": "ഭർത്താവിന്റെ പേര് എന്താ?", "Do you have children?": "മക്കൾ ഉണ്ടോ?", "I see your children: {k}. Is any child missing?": "മക്കൾ: {k}. ആരെങ്കിലും വിട്ടുപോയിട്ടുണ്ടോ?", "Do you have brothers or sisters?": "കൂടപ്പിറപ്പുകൾ (സഹോദരങ്ങൾ) ഉണ്ടോ?", "What is your brother's or sister's name? 🙂": "സഹോദരന്റെയോ സഹോദരിയുടെയോ പേര് എന്താ? 🙂", "What is your child's name? 🙂": "മോന്റെയോ മോളുടെയോ പേര് എന്താ? 🙂", "Brother or sister?": "സഹോദരനാണോ സഹോദരിയാണോ?", "Son or daughter?": "മോനാണോ മോളാണോ?", "✓ {n} added. Anyone else?": "✓ {n} ചേർത്തു. വേറെ ആരെങ്കിലും ഉണ്ടോ?", "That's all": "ഇത്രേ ഉള്ളൂ", "Would you like to add your photo, so the family can see you? 📷": "ഫാമിലിക്ക് കാണാൻ ഒരു ഫോട്ടോ ഇടുന്നോ? 📷", "That is wonderful, {n}! 🙏 Thank you for helping our family tree.": "അടിപൊളി {n}! 🙏 ഫാമിലി ട്രീക്ക് സഹായിച്ചതിന് ഒരുപാട് താങ്ക്സ്.", "No problem. 👍": "സാരമില്ല. 👍", "✓ Thank you! Sent to the admin.": "✓ താങ്ക്സ്! അഡ്മിന് അയച്ചിട്ടുണ്ട്.", "✓ Lovely! Sent to the admin. 💍": "✓ നന്നായി! അഡ്മിന് അയച്ചിട്ടുണ്ട്. 💍", "By the way, what do you do these days? Work, studies, business, home?": "പിന്നെ, ഇപ്പോ എന്താ പരിപാടി? ജോലി, പഠിത്തം, ബിസിനസ്, അതോ വീട്ടിലാണോ?", "What work do you do, and where?": "എന്ത് ജോലിയാ, എവിടെയാ?", "Nice! What are you studying, and where?": "കൊള്ളാം! എന്താ പഠിക്കുന്നത്, എവിടെയാ?", "⚠️ {n} is already in the family tree. Is it the same person?": "⚠️ {n} ഇപ്പോ തന്നെ ഫാമിലി ട്രീയിൽ ഉണ്ട്. ഇത് അതേ ആള് തന്നെയാണോ?", "✗ No, a different person": "✗ അല്ല, വേറെ ആളാ", "😊 Good": "😊 സുഖാണ്", "😔 Not so good": "😔 അത്ര സുഖമില്ല", "🙂 OK": "🙂 കുഴപ്പമില്ല", "✓ Yes": "✓ അതെ", "✗ No": "✗ അല്ല", "🤷 I don't know": "🤷 അറിയില്ല", "🤷 Not sure": "🤷 ഉറപ്പില്ല", "Later": "പിന്നെ", "typing…": "ടൈപ്പ് ചെയ്യുന്നു…", "Family helper": "ഫാമിലി ഹെൽപ്പർ", "Write here…": "ഇവിടെ എഴുത്…"});
+
+  /* mobile number + password login (Dec 21) */
+  [["Log in", "ലോഗിൻ ചെയ്യുക", "लॉग इन करें", "ಲಾಗಿನ್ ಮಾಡಿ"], ["Use your mobile number and password. It works on any phone or computer.", "നിങ്ങളുടെ മൊബൈൽ നമ്പറും പാസ്‌വേഡും ഉപയോഗിക്കുക. ഏത് ഫോണിലും കമ്പ്യൂട്ടറിലും പ്രവർത്തിക്കും.", "अपना मोबाइल नंबर और पासवर्ड इस्तेमाल करें। यह किसी भी फ़ोन या कंप्यूटर पर चलता है।", "ನಿಮ್ಮ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್ ಬಳಸಿ. ಯಾವುದೇ ಫೋನ್ ಅಥವಾ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿ ಕೆಲಸ ಮಾಡುತ್ತದೆ."], ["Mobile number", "മൊബൈൽ നമ്പർ", "मोबाइल नंबर", "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ"], ["Your mobile number", "നിങ്ങളുടെ മൊബൈൽ നമ്പർ", "आपका मोबाइल नंबर", "ನಿಮ್ಮ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ"], ["Password", "പാസ്‌വേഡ്", "पासवर्ड", "ಪಾಸ್‌ವರ್ಡ್"], ["Show password", "പാസ്‌വേഡ് കാണിക്കുക", "पासवर्ड दिखाएँ", "ಪಾಸ್‌ವರ್ಡ್ ತೋರಿಸಿ"], ["Forgot password?", "പാസ്‌വേഡ് മറന്നോ?", "पासवर्ड भूल गए?", "ಪಾಸ್‌ವರ್ಡ್ ಮರೆತಿರಾ?"], ["I have a reset code", "എന്റെ കയ്യിൽ റീസെറ്റ് കോഡ് ഉണ്ട്", "मेरे पास रीसेट कोड है", "ನನ್ನ ಬಳಿ ರೀಸೆಟ್ ಕೋಡ್ ಇದೆ"], ["New here?", "ആദ്യമായാണോ?", "नए हैं?", "ಹೊಸಬರೇ?"], ["Find my name and make a password", "എന്റെ പേര് കണ്ടെത്തി പാസ്‌വേഡ് ഉണ്ടാക്കുക", "मेरा नाम खोजें और पासवर्ड बनाएँ", "ನನ್ನ ಹೆಸರು ಹುಡುಕಿ ಪಾಸ್‌ವರ್ಡ್ ಮಾಡಿ"], ["Find my name", "എന്റെ പേര് കണ്ടെത്തുക", "मेरा नाम खोजें", "ನನ್ನ ಹೆಸರು ಹುಡುಕಿ"], ["Please type your full mobile number (10 digits, with country code if outside India).", "മുഴുവൻ മൊബൈൽ നമ്പർ ടൈപ്പ് ചെയ്യുക (10 അക്കം, ഇന്ത്യക്ക് പുറത്താണെങ്കിൽ കൺട്രി കോഡ് കൂടി).", "पूरा मोबाइल नंबर लिखें (10 अंक, भारत के बाहर हों तो कंट्री कोड के साथ)।", "ಪೂರ್ಣ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಟೈಪ್ ಮಾಡಿ (10 ಅಂಕಿ, ಭಾರತದ ಹೊರಗಿದ್ದರೆ ಕಂಟ್ರಿ ಕೋಡ್ ಜೊತೆ)."], ["Type your password.", "പാസ്‌വേഡ് ടൈപ്പ് ചെയ്യുക.", "अपना पासवर्ड लिखें।", "ನಿಮ್ಮ ಪಾಸ್‌ವರ್ಡ್ ಟೈಪ್ ಮಾಡಿ."], ["Type your mobile number and your password.", "നിങ്ങളുടെ മൊബൈൽ നമ്പറും പാസ്‌വേഡും ടൈപ്പ് ചെയ്യുക.", "अपना मोबाइल नंबर और पासवर्ड लिखें।", "ನಿಮ್ಮ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್ ಟೈಪ್ ಮಾಡಿ."], ["Use your reset code", "റീസെറ്റ് കോഡ് ഉപയോഗിക്കുക", "अपना रीसेट कोड इस्तेमाल करें", "ರೀಸೆಟ್ ಕೋಡ್ ಬಳಸಿ"], ["Type your mobile number, the 6-digit code from the admin, and a new password.", "മൊബൈൽ നമ്പർ, അഡ്മിൻ തന്ന 6 അക്ക കോഡ്, പുതിയ പാസ്‌വേഡ് എന്നിവ ടൈപ്പ് ചെയ്യുക.", "अपना मोबाइल नंबर, एडमिन से मिला 6 अंकों का कोड और नया पासवर्ड लिखें।", "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ, ಅಡ್ಮಿನ್ ಕೊಟ್ಟ 6 ಅಂಕಿಯ ಕೋಡ್ ಮತ್ತು ಹೊಸ ಪಾಸ್‌ವರ್ಡ್ ಟೈಪ್ ಮಾಡಿ."], ["Forgot your password?", "പാസ്‌വേഡ് മറന്നോ?", "पासवर्ड भूल गए?", "ಪಾಸ್‌ವರ್ಡ್ ಮರೆತಿರಾ?"], ["No problem. The admin will send you a 6-digit reset code on WhatsApp.", "കുഴപ്പമില്ല. അഡ്മിൻ വാട്ട്‌സ്ആപ്പിൽ 6 അക്ക റീസെറ്റ് കോഡ് അയച്ചുതരും.", "कोई बात नहीं। एडमिन आपको WhatsApp पर 6 अंकों का रीसेट कोड भेजेंगे।", "ಪರವಾಗಿಲ್ಲ. ಅಡ್ಮಿನ್ ವಾಟ್ಸ್‌ಆ್ಯಪ್‌ನಲ್ಲಿ 6 ಅಂಕಿಯ ರೀಸೆಟ್ ಕೋಡ್ ಕಳುಹಿಸುತ್ತಾರೆ."], ["Reset code", "റീസെറ്റ് കോഡ്", "रीसेट कोड", "ರೀಸೆಟ್ ಕೋಡ್"], ["6-digit code", "6 അക്ക കോഡ്", "6 अंकों का कोड", "6 ಅಂಕಿಯ ಕೋಡ್"], ["New password", "പുതിയ പാസ്‌വേഡ്", "नया पासवर्ड", "ಹೊಸ ಪಾಸ್‌ವರ್ಡ್"], ["Current password", "ഇപ്പോഴത്തെ പാസ്‌വേഡ്", "मौजूदा पासवर्ड", "ಈಗಿನ ಪಾಸ್‌ವರ್ಡ್"], ["Make a password", "ഒരു പാസ്‌വേഡ് ഉണ്ടാക്കുക", "पासवर्ड बनाएँ", "ಪಾಸ್‌ವರ್ಡ್ ಮಾಡಿ"], ["at least 6 letters or numbers", "കുറഞ്ഞത് 6 അക്ഷരങ്ങളോ അക്കങ്ങളോ", "कम से कम 6 अक्षर या अंक", "ಕನಿಷ್ಠ 6 ಅಕ್ಷರ ಅಥವಾ ಅಂಕಿ"], ["Save and log in", "സേവ് ചെയ്ത് ലോഗിൻ ചെയ്യുക", "सेव करें और लॉग इन करें", "ಉಳಿಸಿ ಮತ್ತು ಲಾಗಿನ್ ಮಾಡಿ"], ["I do not have a code", "എന്റെ കയ്യിൽ കോഡ് ഇല്ല", "मेरे पास कोड नहीं है", "ನನ್ನ ಬಳಿ ಕೋಡ್ ಇಲ್ಲ"], ["Ask the admin for a code", "അഡ്മിനോട് കോഡ് ചോദിക്കുക", "एडमिन से कोड माँगें", "ಅಡ್ಮಿನ್‌ರಿಂದ ಕೋಡ್ ಕೇಳಿ"], ["I already have a code", "എന്റെ കയ്യിൽ കോഡ് ഉണ്ട്", "मेरे पास कोड है", "ನನ್ನ ಬಳಿ ಕೋಡ್ ಇದೆ"], ["Back to log in", "ലോഗിനിലേക്ക് മടങ്ങുക", "लॉग इन पर वापस", "ಲಾಗಿನ್‌ಗೆ ಹಿಂತಿರುಗಿ"], ["Please write your name.", "നിങ്ങളുടെ പേര് എഴുതുക.", "अपना नाम लिखें।", "ನಿಮ್ಮ ಹೆಸರು ಬರೆಯಿರಿ."], ["Sent to the admin", "അഡ്മിന് അയച്ചു", "एडमिन को भेज दिया", "ಅಡ್ಮಿನ್‌ಗೆ ಕಳುಹಿಸಲಾಗಿದೆ"], ["{a} will send you a 6-digit code on WhatsApp. Then open this page again and tap \"I have a reset code\".", "{a} വാട്ട്‌സ്ആപ്പിൽ 6 അക്ക കോഡ് അയച്ചുതരും. എന്നിട്ട് ഈ പേജ് വീണ്ടും തുറന്ന് \"എന്റെ കയ്യിൽ റീസെറ്റ് കോഡ് ഉണ്ട്\" ടാപ്പ് ചെയ്യുക.", "{a} आपको WhatsApp पर 6 अंकों का कोड भेजेंगे। फिर यह पेज दोबारा खोलें और \"मेरे पास रीसेट कोड है\" दबाएँ।", "{a} ವಾಟ್ಸ್‌ಆ್ಯಪ್‌ನಲ್ಲಿ 6 ಅಂಕಿಯ ಕೋಡ್ ಕಳುಹಿಸುತ್ತಾರೆ. ನಂತರ ಈ ಪುಟ ಮತ್ತೆ ತೆರೆದು \"ನನ್ನ ಬಳಿ ರೀಸೆಟ್ ಕೋಡ್ ಇದೆ\" ಒತ್ತಿ."], ["Look around for now", "ഇപ്പോൾ ചുറ്റും നോക്കാം", "अभी के लिए देखें", "ಸದ್ಯಕ್ಕೆ ನೋಡುತ್ತಿರಿ"], ["New password saved ✓", "പുതിയ പാസ്‌വേഡ് സേവ് ചെയ്തു ✓", "नया पासवर्ड सेव हो गया ✓", "ಹೊಸ ಪಾಸ್‌ವರ್ಡ್ ಉಳಿಸಲಾಗಿದೆ ✓"], ["Mobile login", "മൊബൈൽ ലോഗിൻ", "मोबाइल लॉग इन", "ಮೊಬೈಲ್ ಲಾಗಿನ್"], ["Mobile login & password", "മൊബൈൽ ലോഗിൻ & പാസ്‌വേഡ്", "मोबाइल लॉग इन और पासवर्ड", "ಮೊಬೈಲ್ ಲಾಗಿನ್ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್"], ["Your login number", "നിങ്ങളുടെ ലോഗിൻ നമ്പർ", "आपका लॉग इन नंबर", "ನಿಮ್ಮ ಲಾಗಿನ್ ಸಂಖ್ಯೆ"], ["Make a password, then you can open RootMap on any phone with your mobile number and this password.", "ഒരു പാസ്‌വേഡ് ഉണ്ടാക്കൂ. പിന്നെ മൊബൈൽ നമ്പറും ഈ പാസ്‌വേഡും കൊണ്ട് ഏത് ഫോണിലും RootMap തുറക്കാം.", "पासवर्ड बनाएँ, फिर मोबाइल नंबर और इस पासवर्ड से किसी भी फ़ोन पर RootMap खोल सकते हैं।", "ಪಾಸ್‌ವರ್ಡ್ ಮಾಡಿ, ನಂತರ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಈ ಪಾಸ್‌ವರ್ಡ್‌ನಿಂದ ಯಾವುದೇ ಫೋನ್‌ನಲ್ಲಿ RootMap ತೆರೆಯಬಹುದು."], ["Forgot your current password?", "ഇപ്പോഴത്തെ പാസ്‌വേഡ് മറന്നോ?", "मौजूदा पासवर्ड भूल गए?", "ಈಗಿನ ಪಾಸ್‌ವರ್ಡ್ ಮರೆತಿರಾ?"], ["Your number is private. Only the family admin can see it.", "നിങ്ങളുടെ നമ്പർ സ്വകാര്യമാണ്. കുടുംബ അഡ്മിന് മാത്രമേ കാണാൻ കഴിയൂ.", "आपका नंबर निजी है। सिर्फ़ परिवार के एडमिन देख सकते हैं।", "ನಿಮ್ಮ ಸಂಖ್ಯೆ ಖಾಸಗಿ. ಕುಟುಂಬದ ಅಡ್ಮಿನ್ ಮಾತ್ರ ನೋಡಬಹುದು."], ["Type your current password.", "ഇപ്പോഴത്തെ പാസ്‌വേഡ് ടൈപ്പ് ചെയ്യുക.", "मौजूदा पासवर्ड लिखें।", "ಈಗಿನ ಪಾಸ್‌ವರ್ಡ್ ಟೈಪ್ ಮಾಡಿ."], ["Saved ✓ Now you can log in on any phone with", "സേവ് ചെയ്തു ✓ ഇനി ഏത് ഫോണിലും ലോഗിൻ ചെയ്യാം:", "सेव हो गया ✓ अब किसी भी फ़ोन पर लॉग इन करें:", "ಉಳಿಸಲಾಗಿದೆ ✓ ಈಗ ಯಾವುದೇ ಫೋನ್‌ನಲ್ಲಿ ಲಾಗಿನ್ ಮಾಡಿ:"], ["Open RootMap on any phone", "ഏത് ഫോണിലും RootMap തുറക്കാം", "किसी भी फ़ोन पर RootMap खोलें", "ಯಾವುದೇ ಫೋನ್‌ನಲ್ಲಿ RootMap ತೆರೆಯಿರಿ"], ["Welcome back", "തിരികെ സ്വാഗതം", "फिर से स्वागत है", "ಮತ್ತೆ ಸ್ವಾಗತ"], ["This phone is now linked to", "ഈ ഫോൺ ഇപ്പോൾ ബന്ധിപ്പിച്ചിരിക്കുന്നത്:", "यह फ़ोन अब इनसे जुड़ा है:", "ಈ ಫೋನ್ ಈಗ ಇವರಿಗೆ ಜೋಡಿಸಲಾಗಿದೆ:"], ["Log in with mobile number & password", "മൊബൈൽ നമ്പറും പാസ്‌വേഡും കൊണ്ട് ലോഗിൻ", "मोबाइल नंबर और पासवर्ड से लॉग इन", "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್‌ನಿಂದ ಲಾಗಿನ್"], ["Log in with mobile number", "മൊബൈൽ നമ്പർ കൊണ്ട് ലോഗിൻ", "मोबाइल नंबर से लॉग इन", "ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯಿಂದ ಲಾಗಿನ್"], ["or", "അല്ലെങ്കിൽ", "या", "ಅಥವಾ"], ["Your mobile number & password", "നിങ്ങളുടെ മൊബൈൽ നമ്പറും പാസ്‌വേഡും", "आपका मोबाइल नंबर और पासवर्ड", "ನಿಮ್ಮ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್"], ["Your mobile number and password", "നിങ്ങളുടെ മൊബൈൽ നമ്പറും പാസ്‌വേഡും", "आपका मोबाइल नंबर और पासवर्ड", "ನಿಮ್ಮ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್"], ["With your mobile number and this password you can open RootMap on any phone.", "മൊബൈൽ നമ്പറും ഈ പാസ്‌വേഡും കൊണ്ട് ഏത് ഫോണിലും RootMap തുറക്കാം.", "मोबाइल नंबर और इस पासवर्ड से आप किसी भी फ़ोन पर RootMap खोल सकते हैं।", "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಈ ಪಾಸ್‌ವರ್ಡ್‌ನಿಂದ ಯಾವುದೇ ಫೋನ್‌ನಲ್ಲಿ RootMap ತೆರೆಯಬಹುದು."], ["Make a password. With your mobile number and this password you can open RootMap on any phone.", "ഒരു പാസ്‌വേഡ് ഉണ്ടാക്കൂ. മൊബൈൽ നമ്പറും ഈ പാസ്‌വേഡും കൊണ്ട് ഏത് ഫോണിലും RootMap തുറക്കാം.", "पासवर्ड बनाएँ। मोबाइल नंबर और इस पासवर्ड से आप किसी भी फ़ोन पर RootMap खोल सकते हैं।", "ಪಾಸ್‌ವರ್ಡ್ ಮಾಡಿ. ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಈ ಪಾಸ್‌ವರ್ಡ್‌ನಿಂದ ಯಾವುದೇ ಫೋನ್‌ನಲ್ಲಿ RootMap ತೆರೆಯಬಹುದು."], ["Skip (this phone only)", "ഒഴിവാക്കുക (ഈ ഫോണിൽ മാത്രം)", "छोड़ें (सिर्फ़ इस फ़ोन पर)", "ಬಿಡಿ (ಈ ಫೋನ್‌ನಲ್ಲಿ ಮಾತ್ರ)"], ["Already joined? Log in", "നേരത്തെ ചേർന്നതാണോ? ലോഗിൻ ചെയ്യുക", "पहले से जुड़े हैं? लॉग इन करें", "ಈಗಾಗಲೇ ಸೇರಿದ್ದೀರಾ? ಲಾಗಿನ್ ಮಾಡಿ"], ["New here? Find my name", "ആദ്യമായാണോ? എന്റെ പേര് കണ്ടെത്തുക", "नए हैं? मेरा नाम खोजें", "ಹೊಸಬರೇ? ನನ್ನ ಹೆಸರು ಹುಡುಕಿ"], ["Log in, or pick your name once. Then relatives can see you are here, follow you and message you, and you get news about your family.", "ലോഗിൻ ചെയ്യുക, അല്ലെങ്കിൽ ഒരിക്കൽ നിങ്ങളുടെ പേര് തിരഞ്ഞെടുക്കുക. പിന്നെ ബന്ധുക്കൾക്ക് നിങ്ങൾ ഇവിടെയുണ്ടെന്ന് കാണാം, ഫോളോ ചെയ്യാം, മെസേജ് അയക്കാം; കുടുംബ വാർത്തകൾ നിങ്ങൾക്ക് ലഭിക്കും.", "लॉग इन करें, या एक बार अपना नाम चुनें। फिर रिश्तेदार देख सकते हैं कि आप यहाँ हैं, आपको फ़ॉलो और मैसेज कर सकते हैं, और आपको परिवार की खबरें मिलेंगी।", "ಲಾಗಿನ್ ಮಾಡಿ, ಅಥವಾ ಒಮ್ಮೆ ನಿಮ್ಮ ಹೆಸರು ಆಯ್ಕೆಮಾಡಿ. ನಂತರ ಸಂಬಂಧಿಕರು ನೀವು ಇಲ್ಲಿದ್ದೀರೆಂದು ನೋಡಬಹುದು, ಫಾಲೋ ಮತ್ತು ಮೆಸೇಜ್ ಮಾಡಬಹುದು, ನಿಮಗೆ ಕುಟುಂಬದ ಸುದ್ದಿ ಸಿಗುತ್ತದೆ."], ["Logging in…", "ലോഗിൻ ചെയ്യുന്നു…", "लॉग इन हो रहा है…", "ಲಾಗಿನ್ ಆಗುತ್ತಿದೆ…"], ["The password needs at least 6 letters or numbers.", "പാസ്‌വേഡിന് കുറഞ്ഞത് 6 അക്ഷരങ്ങളോ അക്കങ്ങളോ വേണം.", "पासवर्ड में कम से कम 6 अक्षर या अंक चाहिए।", "ಪಾಸ್‌ವರ್ಡ್‌ಗೆ ಕನಿಷ್ಠ 6 ಅಕ್ಷರ ಅಥವಾ ಅಂಕಿ ಬೇಕು."], ["That password is too easy to guess. Add a few more letters or numbers.", "ആ പാസ്‌വേഡ് ഊഹിക്കാൻ വളരെ എളുപ്പമാണ്. കുറച്ച് അക്ഷരങ്ങളോ അക്കങ്ങളോ കൂടി ചേർക്കുക.", "यह पासवर्ड बहुत आसान है। कुछ और अक्षर या अंक जोड़ें।", "ಆ ಪಾಸ್‌ವರ್ಡ್ ಊಹಿಸಲು ತುಂಬಾ ಸುಲಭ. ಇನ್ನಷ್ಟು ಅಕ್ಷರ ಅಥವಾ ಅಂಕಿ ಸೇರಿಸಿ."], ["Do not use your phone number as the password.", "ഫോൺ നമ്പർ പാസ്‌വേഡ് ആയി ഉപയോഗിക്കരുത്.", "फ़ोन नंबर को पासवर्ड न बनाएँ।", "ಫೋನ್ ಸಂಖ್ಯೆಯನ್ನು ಪಾಸ್‌ವರ್ಡ್ ಆಗಿ ಬಳಸಬೇಡಿ."], ["Please choose a different password.", "ദയവായി മറ്റൊരു പാസ്‌വേഡ് തിരഞ്ഞെടുക്കുക.", "कृपया कोई दूसरा पासवर्ड चुनें।", "ದಯವಿಟ್ಟು ಬೇರೆ ಪಾಸ್‌ವರ್ಡ್ ಆಯ್ಕೆಮಾಡಿ."], ["This number has no password yet. Tap \"New here? Find my name\" to make one.", "ഈ നമ്പറിന് ഇതുവരെ പാസ്‌വേഡ് ഇല്ല. ഒന്ന് ഉണ്ടാക്കാൻ \"ആദ്യമായാണോ? എന്റെ പേര് കണ്ടെത്തുക\" ടാപ്പ് ചെയ്യുക.", "इस नंबर का अभी पासवर्ड नहीं है। बनाने के लिए \"नए हैं? मेरा नाम खोजें\" दबाएँ।", "ಈ ಸಂಖ್ಯೆಗೆ ಇನ್ನೂ ಪಾಸ್‌ವರ್ಡ್ ಇಲ್ಲ. ಮಾಡಲು \"ಹೊಸಬರೇ? ನನ್ನ ಹೆಸರು ಹುಡುಕಿ\" ಒತ್ತಿ."], ["Too many wrong passwords for this number. Wait 15 minutes, or ask the admin for a reset code.", "ഈ നമ്പറിന് വളരെയധികം തെറ്റായ പാസ്‌വേഡുകൾ. 15 മിനിറ്റ് കാത്തിരിക്കുക, അല്ലെങ്കിൽ അഡ്മിനോട് റീസെറ്റ് കോഡ് ചോദിക്കുക.", "इस नंबर पर बहुत बार गलत पासवर्ड। 15 मिनट रुकें, या एडमिन से रीसेट कोड माँगें।", "ಈ ಸಂಖ್ಯೆಗೆ ತುಂಬಾ ತಪ್ಪು ಪಾಸ್‌ವರ್ಡ್‌ಗಳು. 15 ನಿಮಿಷ ಕಾಯಿರಿ, ಅಥವಾ ಅಡ್ಮಿನ್‌ರಿಂದ ರೀಸೆಟ್ ಕೋಡ್ ಕೇಳಿ."], ["That reset code is wrong or has expired. Ask the admin for a new one.", "ആ റീസെറ്റ് കോഡ് തെറ്റാണ് അല്ലെങ്കിൽ കാലാവധി കഴിഞ്ഞു. അഡ്മിനോട് പുതിയത് ചോദിക്കുക.", "यह रीसेट कोड गलत है या उसकी मियाद खत्म हो गई। एडमिन से नया माँगें।", "ಆ ರೀಸೆಟ್ ಕೋಡ್ ತಪ್ಪು ಅಥವಾ ಅವಧಿ ಮುಗಿದಿದೆ. ಅಡ್ಮಿನ್‌ರಿಂದ ಹೊಸದು ಕೇಳಿ."], ["Wrong password.", "തെറ്റായ പാസ്‌വേഡ്.", "गलत पासवर्ड।", "ತಪ್ಪು ಪಾಸ್‌ವರ್ಡ್."], ["Now make a password 🔑 With your mobile number and this password you can open {b} on any phone.", "ഇനി ഒരു പാസ്‌വേഡ് ഉണ്ടാക്കൂ 🔑 മൊബൈൽ നമ്പറും ഈ പാസ്‌വേഡും കൊണ്ട് ഏത് ഫോണിലും {b} തുറക്കാം.", "अब एक पासवर्ड बनाइए 🔑 मोबाइल नंबर और इस पासवर्ड से आप किसी भी फ़ोन पर {b} खोल सकते हैं।", "ಈಗ ಒಂದು ಪಾಸ್‌ವರ್ಡ್ ಮಾಡಿ 🔑 ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಈ ಪಾಸ್‌ವರ್ಡ್‌ನಿಂದ ಯಾವುದೇ ಫೋನ್‌ನಲ್ಲಿ {b} ತೆರೆಯಬಹುದು."], ["At least 6 letters or numbers. Do not share it with anyone.", "കുറഞ്ഞത് 6 അക്ഷരങ്ങളോ അക്കങ്ങളോ. ആരുമായും പങ്കിടരുത്.", "कम से कम 6 अक्षर या अंक। किसी को न बताएँ।", "ಕನಿಷ್ಠ 6 ಅಕ್ಷರ ಅಥವಾ ಅಂಕಿ. ಯಾರಿಗೂ ಹೇಳಬೇಡಿ."], ["🔑 I already joined: log in", "🔑 ഞാൻ നേരത്തെ ചേർന്നു: ലോഗിൻ", "🔑 मैं पहले से जुड़ा हूँ: लॉग इन", "🔑 ನಾನು ಈಗಾಗಲೇ ಸೇರಿದ್ದೇನೆ: ಲಾಗಿನ್"], ["🔑 Your login: your mobile number and the password you just made.", "🔑 നിങ്ങളുടെ ലോഗിൻ: മൊബൈൽ നമ്പറും ഇപ്പോൾ ഉണ്ടാക്കിയ പാസ്‌വേഡും.", "🔑 आपका लॉग इन: आपका मोबाइल नंबर और अभी बनाया पासवर्ड।", "🔑 ನಿಮ್ಮ ಲಾಗಿನ್: ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಈಗ ಮಾಡಿದ ಪಾಸ್‌ವರ್ಡ್."], ["Members with a password", "പാസ്‌വേഡ് ഉള്ള അംഗങ്ങൾ", "पासवर्ड वाले सदस्य", "ಪಾಸ್‌ವರ್ಡ್ ಇರುವ ಸದಸ್ಯರು"], ["Ask the admin for a reset code", "അഡ്മിനോട് റീസെറ്റ് കോഡ് ചോദിക്കുക", "एडमिन से रीसेट कोड माँगें", "ಅಡ್ಮಿನ್‌ರಿಂದ ರೀಸೆಟ್ ಕೋಡ್ ಕೇಳಿ"], ["I have a password", "എനിക്ക് പാസ്‌വേഡ് ഉണ്ട്", "मेरे पास पासवर्ड है", "ನನ್ನ ಬಳಿ ಪಾಸ್‌ವರ್ಡ್ ಇದೆ"], ["This name joined on another phone before passwords were added. To use it on this phone too:", "പാസ്‌വേഡ് വരുന്നതിന് മുമ്പ് ഈ പേര് മറ്റൊരു ഫോണിൽ ചേർന്നതാണ്. ഈ ഫോണിലും ഉപയോഗിക്കാൻ:", "यह नाम पासवर्ड आने से पहले किसी दूसरे फ़ोन पर जुड़ा था। इस फ़ोन पर भी इस्तेमाल करने के लिए:", "ಪಾಸ್‌ವರ್ಡ್ ಬರುವ ಮೊದಲು ಈ ಹೆಸರು ಬೇರೆ ಫೋನ್‌ನಲ್ಲಿ ಸೇರಿತ್ತು. ಈ ಫೋನ್‌ನಲ್ಲೂ ಬಳಸಲು:"]].forEach(function (r) { I18N_WORDS[r[0]] = r.slice(1); });
   function trText(s) {
     if (!s || !(LANG in LANG_IDX)) return s;
     var key = s.replace(/\s+/g, ' ').trim();
@@ -11457,10 +11767,11 @@ body.ftp-on .chatfab { display: none; }
       '<button type="button" class="qbtn qchat" data-nav-act="play">▶ <span>Play family tree</span></button>' +
       '<button type="button" class="qbtn" data-nav-act="chat">🤖 <span>Ask</span></button>' +
       '<button type="button" class="qbtn" data-ev-all>📅 <span>Events</span></button>' +
+      '<button type="button" class="qbtn" data-shop-open>🛍️ <span>Shops</span></button>' + // RM_SHOP_QUICK
       '<button type="button" class="qbtn wa" data-nav-act="invite">📲 <span>Invite</span></button>' +
       '<span class="qstat no-tr">👥 ' + S.data.people.length + '</span></div>';
     if (S.navTrail.length <= 1) { // only on the first screen, so moving around stays compact
-      html += broadcastHtml() + myFamilyHtml() + ftpPlayCardHtml() + stCardHtml() + pulseHtml() + eventsHomeHtml() + helpCardHtml() + newsCardHtml();
+      html += broadcastHtml() + myFamilyHtml() + ftpPlayCardHtml() + stCardHtml() + pulseHtml() + eventsHomeHtml() + (window.RMShop ? window.RMShop.homeHtml() : '') /* RM_SHOP_HOME */ + helpCardHtml() + newsCardHtml();
       var ev = upcomingEvents();
       if (ev.length) {
         html += '<div class="events">' + ev.map(function (x) {
@@ -11709,6 +12020,12 @@ body.ftp-on .chatfab { display: none; }
     personPicker($('#treeSearchHost'), { placeholder: 'Find a person…', onChange: function (id) { if (id) { focusTree(id); setTimeout(renderTreeSearch, 50); } } });
   }
 
+  // Family Business (shop.js) talks to the page through this bridge
+  window.RM_BRIDGE = { S: S, esc: esc, trText: trText, norm: norm, toast: toast, busy: busy, openSheet: openSheet, closeSheet: closeSheet, api: api, socialApiSoft: socialApiSoft,
+    member: member, meId: meId, ensureMember: ensureMember, connectedOf: connectedOf, openPerson: openPerson, waShare: waShare, shrinkImage: shrinkImage, confirmInline: confirmInline,
+    linkify: linkify, savedSubmitter: savedSubmitter, lang: function () { return LANG; }, brand: function () { return (S.data && brandName(S.data.familyName)) || BRAND; }, apiUrl: function () { return CFG.API_URL; },
+    ready: function () { return !!(S.data && S.data.people); }, translate: function (el) { trNode(el); }, rerenderHome: function () { if (S.view === 'family') renderFamilyNav(); },
+    addWords: function (w) { Object.keys(w).forEach(function (k) { if (!I18N_WORDS[k]) I18N_WORDS[k] = w[k]; }); } }; // RM_SHOP_BRIDGE
   // exposed for automated tests only
   window.__ft = { toGedcom: toGedcom, siblingsOf: function (id) { return siblingsOf(S.byId[id]); }, state: S, openMemoryForm: openMemoryForm, openMemory: openMemory, ask: function (q) { return answerQuestion(q).html; } };
 
@@ -11716,5 +12033,6 @@ body.ftp-on .chatfab { display: none; }
 })();
 
   </script>
+  <script src="shop.js?v=20261221" defer></script><!-- RM_SHOP_JS -->
 </body>
 </html>
