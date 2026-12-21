@@ -35,6 +35,17 @@
     if (/Unknown action: spin/.test(m)) { SP.old = true; return tr('The lucky wheel needs the new Apps Script (Rewards.gs). Ask the admin to update it.'); }
     return m;
   }
+  function headline() { return (SP.cfg && SP.cfg.headline) || '🎁 Waiting reward of ₹1000 for you!'; }
+  function spinLink() { return location.origin + location.pathname.replace(/[^/]*$/, '') + 'spin.html'; }
+  /** The whole flow in 4 steps (Ansar, Dec 21: "make it crystal clear"). on = the step the person is at now. */
+  function stepsHtml(on, compact) {
+    var amt = rupee((SP.cfg && SP.cfg.amount) || 5);
+    var st = [['➕', 'Add a missing family member', 'Someone who is not in RootMap yet'], ['🍀', 'Spin the wheel', 'One spin for each new member'],
+      ['💳', 'Won ' + amt + '? Type your UPI ID', 'GPay, PhonePe, Paytm…'], ['✅', 'Admin checks and sends ' + amt + ' to your UPI', 'After the new member is approved']];
+    return '<ol class="sp-steps' + (compact ? ' sp-compact' : '') + '">' + st.map(function (x, i) {
+      return '<li class="' + (i + 1 === on ? 'on' : i + 1 < on ? 'done' : '') + '"><span class="sp-n">' + (i + 1 < on ? '✓' : i + 1) + '</span><span class="sp-ic">' + x[0] + '</span><span class="sp-tx"><b>' + esc(tr(x[1])) + '</b>' + (compact ? '' : '<small>' + esc(tr(x[2])) + '</small>') + '</span></li>';
+    }).join('') + '</ol>';
+  }
   function live() { return !!(SP.cfg && SP.cfg.on && !SP.old); }
   function budgetLeft() { return SP.cfg ? SP.cfg.left : 0; }
 
@@ -90,9 +101,9 @@
     }
     if (left <= 0 && !n) return '';
     if (lsGet(K.hide, 0) > Date.now() && !n) return '';
-    return '<div class="sp-hcard"><span class="big sp-hspin">🍀</span><div><b>' + esc(tr('Add your family & try your luck')) + '</b>' +
-      '<div class="small muted">' + esc(tr('Add a missing family member, then spin the wheel. Win up to')) + ' ' + rupee(SP.cfg.amount) + '.' +
-      (left > 0 ? ' <span class="sp-left">' + rupee(left) + ' ' + esc(tr('left')) + '</span>' : '') + '</div>' +
+    return '<div class="sp-hcard"><span class="big sp-hspin">🍀</span><div style="flex:1;min-width:0"><b class="sp-head">' + esc(tr(headline())) + '</b>' +
+      '<div class="small"><b>' + esc(tr('Want to know how?')) + '</b>' + (left > 0 ? ' <span class="sp-left">' + rupee(left) + ' ' + esc(tr('left')) + '</span>' : '') + '</div>' +
+      stepsHtml(n ? 2 : 1, true) +
       '<div class="sp-hbtns">' + (n ? '<button type="button" class="btn ok small" data-spin-open>🍀 <span>Spin now</span>' + (n > 1 ? ' <b class="no-tr">×' + n + '</b>' : '') + '</button>' : '') +
       '<button type="button" class="btn ' + (n ? 'light' : 'ok') + ' small" data-sp-add>＋ <span>Add & spin</span></button></div></div>' +
       (n ? '' : '<button type="button" class="link" data-sp-hhide aria-label="Hide">✕</button>') + '</div>';
@@ -125,7 +136,7 @@
     var spouses = (S().unionsOf[me] || []).map(function (x) { return x.spouseId; }).filter(function (s) { return S().byId[s]; });
     var rels = ['son', 'daughter', mp.gender === 'female' ? 'husband' : 'wife', 'father', 'mother', 'brother', 'sister'];
     var html = '<div class="sp"><h2 style="margin:0 36px 4px 0">🍀 <span>Add your family & try your luck</span></h2>' +
-      '<p class="muted small">' + esc(tr('Add one missing family member. You get one spin for each new member.')) + '</p>' +
+      stepsHtml(1, true) +
       '<form id="spF" novalidate autocomplete="off">' +
       '<div class="qa-q small"><b>' + esc(tr('Who is this person to you?')) + '</b></div><div class="sp-rels">' +
       rels.map(function (r) { return '<button type="button" class="qa-choice sp-rel' + (st.rel === r ? ' on' : '') + '" data-sp-rel="' + r + '"><span class="qa-ico">' + REL[r][0] + '</span><span>' + esc(tr(REL[r][1])) + '</span></button>'; }).join('') + '</div>' +
@@ -275,7 +286,7 @@
     if (!live()) { B().toast(tr('The lucky wheel is switched off right now.')); return; }
     var l = creds(), c = l.filter(function (x) { return x.rid === rid; })[0] || l[0];
     var left = budgetLeft();
-    var html = '<div class="sp sp-wheelbox"><h2 style="margin:0 36px 2px 0">🍀 <span>Try your luck</span></h2>' +
+    var html = '<div class="sp sp-wheelbox"><h2 style="margin:0 36px 2px 0">🍀 <span>Try your luck</span></h2>' + stepsHtml(c ? 2 : 1, true) +
       (c ? '<p class="small muted"><span>Spin for adding</span> <b class="no-tr">' + esc(c.added || '') + '</b>' + (l.length > 1 ? ' · <span>spins left</span> <b class="no-tr">' + l.length + '</b>' : '') + '</p>'
          : '<p class="small muted">' + esc(tr('Add a missing family member to unlock your spin.')) + '</p>') +
       '<div class="sp-stage"><div class="sp-pointer"></div><div class="sp-rot" id="spRot" style="transform:rotate(' + SP.rot + 'deg)">' + wheelSvg() + '</div></div>' +
@@ -331,9 +342,11 @@
   /** kind: 0 = spun, 1 = won (money on the way), 2 = money received (Ansar, Dec 21: "I received an amount through RootMap…"). */
   function shareText(kind) {
     var b = B().brand(), amt = rupee((SP.cfg && SP.cfg.amount) || 5), link = siteUrl() + '#spin';
-    if (kind === 2) return '🎉 I received ' + amt + ' through ' + b + '! 🌳\nBuild our family tree and try your luck 🍀\nAdd the family members who are missing here: ' + link;
-    return (kind === 1 ? '🎉 I just won ' + amt + ' on ' + b + ' for adding our family members! ' : '🌳 I am adding our family members on ' + b + '. ') +
-      'Add the ones who are missing and try your luck 🍀 ' + link;
+    link = spinLink(); // spin.html: WhatsApp shows the RootMap wheel picture, then it opens the wheel
+    var how = '\n\nWant to know how?\n1️⃣ Add a missing family member\n2️⃣ Spin the ' + b + ' wheel\n3️⃣ Win ' + amt + ' straight to your UPI\n\n👉 ' + link;
+    if (kind === 2) return '🎉 I received ' + amt + ' through ' + b + '! 🌳 Build our family tree and try your luck 🍀' + how;
+    if (kind === 1) return '🎉 I just won ' + amt + ' on ' + b + ' for adding our family members! 🍀' + how;
+    return headline() + ' 🍀' + how;
   }
   function result(d, c) {
     var out = $('#spOut'), go = $('#spGo'); if (go) go.remove();
@@ -455,6 +468,13 @@
     st.textContent = [
       '.sp-hcard{position:relative;display:flex;gap:12px;align-items:flex-start;background:linear-gradient(135deg,#fff7e6,#fff);border:1px solid #f3d9a4;border-radius:14px;padding:12px 14px;margin:10px 0}',
       '.sp-hcard .big{font-size:34px;line-height:1}.sp-hspin{display:inline-block;animation:spWob 3s ease-in-out infinite}',
+      '.sp-head{display:block;font-size:17px;padding-right:18px}',
+      '.sp-steps{list-style:none;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:6px;text-align:left}',
+      '.sp-steps li{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #e9ecef;border-radius:10px;padding:7px 9px;font-size:14px;line-height:1.25}',
+      '.sp-steps li.on{border-color:#2b8a3e;background:#ebfbee;box-shadow:0 0 0 2px #b2f2bb}.sp-steps li.done{opacity:.6}',
+      '.sp-steps .sp-n{flex:none;width:24px;height:24px;border-radius:50%;background:#1f3a5f;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}',
+      '.sp-steps li.on .sp-n{background:#2b8a3e}.sp-steps .sp-ic{flex:none;font-size:18px}.sp-steps .sp-tx{display:flex;flex-direction:column}.sp-steps small{color:#666;font-size:12px}',
+      '.sp-compact li{padding:5px 8px;font-size:13px}.sp-compact .sp-n{width:20px;height:20px;font-size:12px}.sp-compact .sp-ic{font-size:15px}',
       '.sp-hcard>.link{position:absolute;top:6px;right:8px}.sp-hbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}',
       '.sp-left{display:inline-block;background:#2b8a3e;color:#fff;border-radius:999px;padding:0 8px;font-weight:700;font-size:12px}',
       '@keyframes spWob{0%,100%{transform:rotate(0)}50%{transform:rotate(25deg)}}',
@@ -552,6 +572,13 @@
     'Add another member': ['മറ്റൊരു അംഗത്തെ ചേർക്കൂ', 'एक और सदस्य जोड़ें', 'ಇನ್ನೊಬ್ಬ ಸದಸ್ಯರನ್ನು ಸೇರಿಸಿ'],
     'Add missing members': ['വിട്ടുപോയവരെ ചേർക്കൂ', 'छूटे सदस्य जोड़ें', 'ಬಿಟ್ಟುಹೋದವರನ್ನು ಸೇರಿಸಿ'],
     'Spin again': ['വീണ്ടും കറക്കൂ', 'फिर घुमाएँ', 'ಮತ್ತೆ ತಿರುಗಿಸಿ'],
+    'Want to know how?': ['എങ്ങനെയെന്ന് അറിയണോ?', 'जानना चाहते हैं कैसे?', 'ಹೇಗೆಂದು ತಿಳಿಯಬೇಕೆ?'],
+    '🎁 Waiting reward of ₹1000 for you!': ['🎁 ₹1000 സമ്മാനം നിങ്ങളെ കാത്തിരിക്കുന്നു!', '🎁 ₹1000 का इनाम आपका इंतज़ार कर रहा है!', '🎁 ₹1000 ಬಹುಮಾನ ನಿಮಗಾಗಿ ಕಾಯುತ್ತಿದೆ!'],
+    'Add a missing family member': ['വിട്ടുപോയ ഒരു കുടുംബാംഗത്തെ ചേർക്കൂ', 'छूटे हुए परिवार के सदस्य को जोड़ें', 'ಬಿಟ್ಟುಹೋದ ಕುಟುಂಬ ಸದಸ್ಯರನ್ನು ಸೇರಿಸಿ'],
+    'Someone who is not in RootMap yet': ['RootMap-ൽ ഇതുവരെ ഇല്ലാത്ത ഒരാൾ', 'जो अभी RootMap में नहीं हैं', 'ಇನ್ನೂ RootMap ನಲ್ಲಿ ಇಲ್ಲದವರು'],
+    'Spin the wheel': ['ചക്രം കറക്കൂ', 'पहिया घुमाएँ', 'ಚಕ್ರ ತಿರುಗಿಸಿ'],
+    'One spin for each new member': ['ഓരോ പുതിയ അംഗത്തിനും ഒരു കറക്കം', 'हर नए सदस्य पर एक स्पिन', 'ಪ್ರತಿ ಹೊಸ ಸದಸ್ಯರಿಗೆ ಒಂದು ಸುತ್ತು'],
+    'After the new member is approved': ['പുതിയ അംഗത്തെ അംഗീകരിച്ച ശേഷം', 'नए सदस्य की मंज़ूरी के बाद', 'ಹೊಸ ಸದಸ್ಯರನ್ನು ಅನುಮೋದಿಸಿದ ನಂತರ'],
     'Tell the family': ['കുടുംബത്തോട് പറയൂ', 'परिवार को बताएँ', 'ಕುಟುಂಬಕ್ಕೆ ತಿಳಿಸಿ'],
     'Paid to your UPI. Thank you! Share it and invite the family to try their luck.': ['നിങ്ങളുടെ UPI-ലേക്ക് അയച്ചു. നന്ദി! പങ്കിട്ട് കുടുംബത്തെ ക്ഷണിക്കൂ.', 'आपके UPI में भेज दिया। धन्यवाद! शेयर करें और परिवार को बुलाएँ।', 'ನಿಮ್ಮ UPI ಗೆ ಕಳುಹಿಸಲಾಗಿದೆ. ಧನ್ಯವಾದ! ಹಂಚಿ, ಕುಟುಂಬವನ್ನು ಆಹ್ವಾನಿಸಿ.'],
     'Share on WhatsApp': ['WhatsApp-ൽ പങ്കിടൂ', 'WhatsApp पर भेजें', 'WhatsApp ನಲ್ಲಿ ಹಂಚಿ'],
