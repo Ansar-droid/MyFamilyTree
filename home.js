@@ -9,7 +9,7 @@
   var K = { fam: 'rm_home_fam_v1', still: 'rm_home_still_v1', seen: 'rm_home_seen_v1', hush: 'rm_home_hush_v1' };
   var H = { on: null, want: 0, pos: 0, holdTo: 0, hover: false, raf: 0, last: 0 };
   var CAME_FOR = /[#&?]\w/.test(location.hash); // opened from a link to a person, a game, a memory…: go straight there, no animation
- 
+
   /* ------------------------------ small helpers ------------------------------ */
   function $(s, el) { return (el || document).querySelector(s); }
   function S() { return B().S; }
@@ -26,7 +26,7 @@
   function vis(s) { var e = $(s); return !!(e && !e.classList.contains('hidden') && e.getClientRects().length); }
   function calmMotion() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
   function near() { var me = B().meId(); return me ? B().connectedOf(me) : []; }
- 
+
   /* ------------------------------ Home ------------------------------ */
   /** index.html's welcomeHtml() asks for this. One broken card never takes the others down. */
   function html() {
@@ -35,7 +35,7 @@
     var part = function (f) { try { return f() || ''; } catch (e) { console.warn('home card: ' + e.message); return ''; } };
     var b = B();
     return '<div class="welcome hm-home">' + [
-      b.broadcastHtml, b.ftpPlayCardHtml, family, function () { return strip(true); }, whatsNew,
+      b.broadcastHtml, b.ftpPlayCardHtml, family, function () { return strip(true); }, whatsNew, function () { return window.RMPoll ? window.RMPoll.homeHtml() : ''; }, /* RM_POLL_HOME */
       memories, dates, missing, online, remember, story,
       function () { return window.RMStreak ? window.RMStreak.homeTop() + window.RMStreak.homeBoard() : ''; },
       game, function () { return window.RMSpin ? window.RMSpin.homeHtml() : ''; }, playOther,
@@ -43,7 +43,7 @@
       b.pulseHtml, b.newsCardHtml
     ].map(part).join('') + '</div>';
   }
- 
+
   /** "Your family" with Hide / Show, remembered on this phone. */
   function family() {
     var me = B().meId(); if (!me) return B().myFamilyHtml();
@@ -55,7 +55,7 @@
     return '<button type="button" class="hm-famlite" data-hm="fam" aria-expanded="false"><span class="hm-g"><b>👨‍👩‍👧 <span>Your family</span></b><small><span class="no-tr">' + l.length + '</span> <span>connected</span> · <span class="no-tr">' + need + '</span> <span>need info</span></small></span>' +
       '<span class="hm-stack">' + l.filter(function (x) { return !B().isPh(P(x.id)); }).slice(0, 4).map(function (x) { return av(x.id, 's'); }).join('') + '</span><span class="hm-tog"><span>Show</span> <i>⌄</i></span></button>';
   }
- 
+
   /** Eldest, Me, Play, Ask, Events, Shops, Invite. On Home it glides from right to left; a touch stops it. */
   function strip(moving) {
     var me = B().meId();
@@ -68,6 +68,7 @@
         '<button type="button" class="qbtn qchat" data-nav-act="play"' + a + '>▶ <span>Play family tree</span></button>' +
         '<button type="button" class="qbtn" data-nav-act="chat"' + a + '>🤖 <span>Ask</span></button>' +
         '<button type="button" class="qbtn" data-ev-all' + a + '>📅 <span>Events</span></button>' +
+        (window.RMPoll ? '<button type="button" class="qbtn" data-poll="all"' + a + '>📊 <span>Polls</span></button>' : '') + // RM_POLL_STRIP
         (window.RMShop ? '<button type="button" class="qbtn" data-shop-open' + a + '>🛍️ <span>Shops</span></button>' : '') +
         '<button type="button" class="qbtn wa" data-nav-act="invite"' + a + '>📲 <span>Invite</span></button></div>';
     };
@@ -76,13 +77,13 @@
     return '<div class="hm-row"><div class="hm-strip" id="hmStrip">' + set(false) + (still ? '' : set(true)) + '</div>' +
       (calmMotion() ? '' : '<button type="button" class="hm-pause" data-hm="still" aria-label="' + esc(tr(still ? 'Move the buttons' : 'Stop the moving buttons')) + '">' + (still ? '▶' : '❚❚') + '</button>') + '</div>';
   }
- 
+
   /* ------------------------------ the feed ------------------------------ */
   function card(cls, ico, title, text, btns) {
     return '<div class="hm-card ' + cls + '">' + ico + '<div class="hm-g"><b class="no-tr">' + esc(title) + '</b>' + (text ? '<small class="no-tr">' + esc(text) + '</small>' : '') + '<div class="hm-btns">' + btns + '</div></div></div>';
   }
   function whatsNew() { return '<button type="button" class="hm-new" data-hm="intro">✨ <span>What is new in the family</span> <i>▶</i></button>'; }
- 
+
   function memories() {
     var l = (S().memories || []).slice(0, 10);
     var add = '<button type="button" class="hm-mem add" data-hm="mem"><span class="hm-pic">📷</span><small>Share a memory</small></button>';
@@ -92,7 +93,7 @@
         return '<button type="button" class="hm-mem" data-mem-open="' + esc(m.id) + '"><span class="hm-pic mthumb">' + B().memTileInner(m) + '</span><small class="no-tr">' + esc(who ? first(who) : cap || m.uploader_name || '') + '</small></button>';
       }).join('') + add + '</div>';
   }
- 
+
   /** Birthdays, anniversaries and family events of the next days. */
   function dates() {
     var ev = B().upcomingEvents(), out = B().eventsHomeHtml();
@@ -103,7 +104,7 @@
     return out;
   }
   function missing() { return B().helpCardHtml(); }
- 
+
   /** "A is online. Want to chat?" Close family first. */
   function online() {
     var me = B().meId(), on = (S().act.online || []).filter(function (x) { return x !== me && P(x) && !B().isDeceased(P(x)); });
@@ -115,7 +116,7 @@
       '<button type="button" class="btn ok small" data-hm-chat="' + esc(a) + '">💬 <span>Chat</span></button>' +
       on.slice(1, 4).map(function (x) { return '<button type="button" class="hm-mini no-tr" data-hm-chat="' + esc(x) + '">' + av(x, 's live') + esc(first(x)) + '</button>'; }).join(''));
   }
- 
+
   /** One relative who passed away: a quiet card. Their remembrance day first, then a different person each day. Not in the first 40 days. */
   function remember() {
     if (lsGet(K.hush, 0) > Date.now()) return '';
@@ -133,7 +134,7 @@
       '<div class="hm-btns"><button type="button" class="btn small" data-hm-rem="' + esc(id) + '"><span>Talk with their memories</span></button><button type="button" class="btn small light" data-hm-write="' + esc(id) + '"><span>Write a memory</span></button></div></div></div>';
   }
   function story() { return window.RMStory && window.RMStory.cardHtml ? window.RMStory.cardHtml() : B().stCardHtml(); }
- 
+
   function game() {
     var G = window.RMGame; if (!G || !G.open) return '';
     var c = G.cardInfo ? G.cardInfo() : null;
@@ -141,7 +142,7 @@
     c = c || { title: tr('Play a game with your family'), text: tr('Invite someone and start to play.'), button: tr('Play') };
     return card('game', '<span class="hm-ico">🎲' + (c.badge ? '<em class="no-tr">' + esc(c.badge) + '</em>' : '') + '</span>', c.title, c.text, '<button type="button" class="btn ok small no-tr" data-hm="game">' + esc(c.button || tr('Play')) + '</button>');
   }
- 
+
   /** The family tree of another relative, a different one each day. */
   function playOther() {
     var me = B().meId(), l = near().filter(function (x) { var p = P(x.id); return !B().isPh(p) && !B().isDeceased(p) && (P(p.father_id) || P(p.mother_id) || (S().childrenOf[x.id] || []).length); });
@@ -151,7 +152,7 @@
     return card('tree', av(id), tf('Play the family tree of {n}', { n: first(id) }), tr('See how the family is connected, one by one.'),
       '<button type="button" class="btn small" data-hm-play="' + esc(id) + '">▶ <span>Play</span></button><button type="button" class="btn small light" data-ftp-other><span>Choose someone else</span></button>');
   }
- 
+
   /* ------------------------------ taps ------------------------------ */
   document.addEventListener('click', function (e) {
     var t = e.target; if (!t.closest || !B()) return;
@@ -174,7 +175,7 @@
     // Eldest / Me: the person now sits below the feed, so go there
     if (t.closest('[data-hm-go]')) setTimeout(function () { var n = $('.hm-home') && $('#FamilyNav .nfocus'); if (n) n.scrollIntoView({ block: 'start', behavior: calmMotion() ? 'auto' : 'smooth' }); }, 60);
   });
- 
+
   /* ------------------------------ the moving strip ------------------------------ */
   function hold(ms) { H.holdTo = Math.max(H.holdTo, Date.now() + ms); }
   ['pointerdown', 'touchstart', 'touchmove', 'wheel', 'focusin'].forEach(function (n) { document.addEventListener(n, function (e) { if (e.target.closest && e.target.closest('#hmStrip')) hold(5000); }, { capture: true, passive: true }); });
@@ -196,7 +197,7 @@
     H.go = canMove();
     if (H.go && !H.raf) { H.last = 0; H.raf = requestAnimationFrame(glide); }
   }, 400);
- 
+
   /* ------------------------------ opening animation ------------------------------ */
   /** Everything recent: since this person last saw the animation; if nothing, the last 7 days (30 the first time). */
   function news(since) {
@@ -307,7 +308,7 @@
   }
   window.RMHome = { html: html, play: play, loggedIn: loggedIn, busy: function () { return !!H.on || H.want > Date.now(); } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { boot(); }); else setTimeout(boot, 0);
- 
+
   /* ------------------------------ look ------------------------------ */
   function css() {
     if ($('#hmCss')) return;
@@ -352,7 +353,7 @@
     ].join('\n');
     document.head.appendChild(s);
   }
- 
+
   /* ------------------------------ words in Malayalam, Hindi, Kannada (written by Claude, not checked by a native speaker) ------------------------------ */
   var WORDS = {
     'Hide': ['മറയ്ക്കൂ', 'छिपाएँ', 'ಮರೆಮಾಡಿ'],
@@ -399,4 +400,3 @@
   };
   if (B()) B().addWords(WORDS);
 })();
- 
