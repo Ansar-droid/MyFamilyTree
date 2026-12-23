@@ -183,7 +183,7 @@
       '.rs-home{margin:12px 0}.rs-hstrip{display:flex;gap:10px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}.rs-hstrip::-webkit-scrollbar{display:none}',
       '.rs-ht{flex:0 0 auto;width:92px;border:0;background:none;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--text);position:relative}',
       '.rs-ht .rs-logo{width:68px;height:68px;border-radius:18px;font-size:32px;box-shadow:0 1px 4px rgba(0,0,0,.12)}',
-      '.rs-ht b{font-size:12.5px;line-height:1.2;max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rs-ht small{font-size:11px;color:var(--muted);white-space:nowrap}',
+      '.rs-ht b{font-size:12.5px;line-height:1.2;max-width:92px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;text-align:center}.rs-ht small{font-size:11px;color:var(--muted);white-space:nowrap}',
       '.rs-ht .rs-cartn{top:-4px;right:4px}',
       '.rs-hcard{display:flex;gap:10px;align-items:center;background:linear-gradient(135deg,#eafaf1,#fff);border:1px solid #b7e4c7;border-radius:14px;padding:10px 12px;margin:10px 0}',
       '.rs-hcard .big{font-size:30px}.rs-hcard div{flex:1}',
