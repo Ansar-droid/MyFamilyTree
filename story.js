@@ -266,20 +266,22 @@
     var n = Q.tellerName ? Q.tellerName.split(/\s+/)[0] : first(Q.teller);
     return n ? tf('Help {n} tell a story', { n: n }) : tr('Help your elders tell their story');
   }
+  /** The surprise scratch card for a father's or mother's story (rewards.js). */
+  function cardNote(k) { return window.RMSpin && window.RMSpin.cardNote ? window.RMSpin.cardNote(k) : ''; }
   function paintMain() {
     var m = $('#rmsMain'); if (!m) return;
     var spk = B().canSpeak() ? '<button type="button" class="rms-spk" data-rms-voice aria-label="' + esc(tr('Voice on or off')) + '">' + (B().voiceOn() ? '🔊' : '🔇') + '</button>' : '';
     var hd = '<div class="rms-hd">' + (Q.teller || Q.about ? av(Q.about || Q.teller) : '<span class="rms-duo">👵👴</span>') + '<h2 class="no-tr">' + esc(title()) + '</h2>' + spk + '</div>';
     var h = hd;
     if (Q.state === 'sent') {
-      h = '<div class="rms-ty"><div>🙏</div><h2>' + esc(tr('Thank you!')) + '</h2><p>' + esc(tr('Our admin will listen to your story and help add them to the tree.')) + '</p>' +
+      h = '<div class="rms-ty"><div>🙏</div><h2>' + esc(tr('Thank you!')) + '</h2><p>' + esc(tr('Our admin will listen to your story and help add them to the tree.')) + '</p>' + cardNote('sent') +
         '<button type="button" class="rms-b" data-rms-share>📲 <span>' + esc(tr('Ask a relative to record a story too')) + '</span></button></div>';
     } else if (Q.state === 'done') {
       h += '<div class="rms-pl"><button type="button" data-rms-play aria-label="' + esc(tr('Listen')) + '">▶</button><div><div class="bar"><i id="rmsBar"></i></div><span class="no-tr" id="rmsPos">' + (Q.draft.secs ? '0:00 / ' + clock(Q.draft.secs) : '') + '</span></div></div>' +
         '<div class="rms-safe">✓ ' + esc(tr('Saved on this phone until it is sent.')) + '</div>' + facesHtml('Whose voice is this?') + agreeHtml() + aboutHtml() + whoHtml();
     } else {
       var live = Q.state === 'rec' || Q.state === 'pause';
-      if (!live) h += listenHtml() + '<p class="rms-sub">' + esc(tr(Q.about ? 'Press the red button and speak, in any language.' : 'Sit beside them, press the red button and let them speak. Any language is fine.')) + '</p>' + waitHtml();
+      if (!live) h += listenHtml() + '<p class="rms-sub">' + esc(tr(Q.about ? 'Press the red button and speak, in any language.' : 'Sit beside them, press the red button and let them speak. Any language is fine.')) + '</p>' + cardNote('start') + waitHtml();
       if (Q.about) h += aboutHtml(); else if (!live) h += facesHtml('Whose story is it?');
       h += questionHtml();
       if (!live) h += '<p class="rms-lock">🔒 ' + esc(tr('The admin listens first. The family can hear it only if the speaker agrees.')) + '</p>';
@@ -398,7 +400,7 @@
       var raw = String(fr.result), t = audioType(d.blob, '') || 'audio/webm';
       B().api('submitStory', { opId: d.id, audio_data: 'data:' + t + raw.slice(raw.indexOf(';base64,')), seconds: d.secs, about_id: d.about, from_id: me, from_name: me ? P(me).name : who.name, from_phone: who.phone,
         teller_id: d.teller, teller_name: d.tellerName, agree: d.agree, questions: JSON.stringify(d.marks.slice(0, 40)) })
-        .then(function () { Q.sending = false; drop(d.id).then(refreshCard); if (tk === Q.token) { reset(); Q.state = 'sent'; paint(); if (B().voiceOn()) B().speak(['Thank you!', 'Our admin will listen to your story and help add them to the tree.']); } else B().toast(tr('Your story was sent. Thank you!')); }, fail);
+        .then(function () { Q.sending = false; drop(d.id).then(refreshCard); if (window.RMSpin && window.RMSpin.cardSent) window.RMSpin.cardSent(); if (tk === Q.token) { reset(); Q.state = 'sent'; paint(); if (B().voiceOn()) B().speak(['Thank you!', 'Our admin will listen to your story and help add them to the tree.']); } else B().toast(tr('Your story was sent. Thank you!')); }, fail);
     };
     fr.readAsDataURL(d.blob);
   }
@@ -448,7 +450,7 @@
       '<div class="rms-cf">' + (l.length ? [who].concat(l.filter(function (x) { return x !== who; })).slice(0, 3).map(function (x) { return av(x.id); }).join('') : '<span class="rms-duo">👵👴</span>') + '</div>' +
       '<div class="rms-ct"><b class="no-tr">' + esc(who ? tf('Help {n} tell a story', { n: first(who.id) }) : tr('Help your elders tell their story')) + '</b>' +
       '<small class="no-tr">' + esc(w ? tr('A story is not sent yet') : (who ? tr(who.rel) + ' · ' : '') + tr('Sit beside them and press the mic')) + '</small></div>' +
-      '<span class="rms-cm">' + MIC + '</span></div>' + listenHtml() + '</div>';
+      '<span class="rms-cm">' + MIC + '</span></div>' + cardNote('home') + listenHtml() + '</div>';
   }
   function refreshCard() { waiting().then(function () { if (on() && $('.rms-cardw')) { var c = $('.rms-cardw'), x = document.createElement('div'); x.innerHTML = cardHtml(); c.replaceWith(x.firstChild); } }); }
   function openFor(teller) { open(''); if (!Q.open) return; if (P(teller)) { Q.teller = teller; retell(); } }
@@ -618,7 +620,7 @@
     var t = P(x.teller_id), n = t ? t.name : x.teller_name, m = [];
     try { m = JSON.parse(x.questions || '[]'); } catch (e) { /* old story */ }
     return (n ? '<div class="small">🎤 <span>' + esc(tr('Told by')) + '</span> ' + (t ? '<button type="button" class="link no-tr" data-open="' + esc(t.id) + '">' + esc(n) + '</button>' : '<b class="no-tr">' + esc(n) + '</b>') + '</div>' : '') +
-      (Array.isArray(m) && m.length ? '<details class="small"><summary>❓ ' + esc(tr('Questions asked')) + '</summary>' + m.map(function (q) { return '<div class="no-tr">' + clock(+q[0] || 0) + ' · ' + esc(tr(String(q[1] || ''))) + '</div>'; }).join('') + '</details>' : '') + adminShare(x);
+      (Array.isArray(m) && m.length ? '<details class="small"><summary>❓ ' + esc(tr('Questions asked')) + '</summary>' + m.map(function (q) { return '<div class="no-tr">' + clock(+q[0] || 0) + ' · ' + esc(tr(String(q[1] || ''))) + '</div>'; }).join('') + '</details>' : '') + adminShare(x) + (window.RMSpin && window.RMSpin.cardAdmin ? window.RMSpin.cardAdmin(x) : '');
   }
 
   /* ------------------------------ words: [Malayalam, Hindi, Kannada] ------------------------------ */
@@ -797,6 +799,6 @@
     fromLink(75); window.addEventListener('hashchange', function () { fromLink(10); });
     waiting().then(function (l) { if (l.length) refreshCard(); });
   }
-  window.RMStory = { open: open, openFor: openFor, openList: openList, profile: profile, cardHtml: cardHtml, adminRow: adminRow, recorder: recorder, micHelpHtml: micHelpHtml, canRecord: canRecord, link: storyUrl };
+  window.RMStory = { open: open, openFor: openFor, openList: openList, profile: profile, cardHtml: cardHtml, refreshCard: refreshCard, adminRow: adminRow, recorder: recorder, micHelpHtml: micHelpHtml, canRecord: canRecord, link: storyUrl };
   boot(100);
 })();
