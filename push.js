@@ -138,7 +138,7 @@
       : step(1, esc(tr('Tap the icon to the left of the web address'))) + step(2, esc(tr('Tap Permissions, then Notifications'))) + step(3, esc(tr('Choose Allow, then open this page again')))) + '</ol>';
     else if (w === 'no') h += '<p>' + esc(tr('This browser cannot show reminders. Open RootMap in Chrome, or update your browser.')) + '</p>';
     else h += '<button type="button" class="rp-sw' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" data-rp="' + (on ? 'off' : 'on') + '"><span><b>' + esc(tr(on ? 'Reminders are on' : 'Reminders are off')) + '</b><small>' + esc(tr(on ? 'Tap to turn off' : !me ? 'Log in first, then turn on' : 'Tap to turn on')) + '</small></span><i></i></button>';
-    h += '<div class="error small" id="rpErr"></div><div class="rp-list"><b>' + esc(tr('We remind you only about')) + '</b><div>🔥 ' + esc(tr('Your streak, in the evening, if you have not come yet')) + '</div><div>💬 ' + esc(tr('A message you have not read')) + '</div><div>🎂 ' + esc(tr('A birthday in your close family')) + '</div><div>👋 ' + esc(tr('New relatives in the family')) + '</div><div>📸 ' + esc(tr('New family memories')) + '</div><div>📢 ' + esc(tr('News from the admin')) + '</div></div>' +
+    h += '<div class="error small" id="rpErr"></div><div class="rp-list"><b>' + esc(tr('We remind you only about')) + '</b><div>🔥 ' + esc(tr('Your streak, in the evening, if you have not come yet')) + '</div><div>💬 ' + esc(tr('A message you have not read')) + '</div><div>🎂 ' + esc(tr('A birthday in your close family')) + '</div><div>👋 ' + esc(tr('New relatives in the family')) + '</div><div>📸 ' + esc(tr('New family memories')) + '</div><div>📊 ' + esc(tr('New family polls')) + '</div><div>📢 ' + esc(tr('News from the admin')) + '</div></div>' +
       '<p class="small muted">🌙 ' + esc(tf('Streak, message and birthday reminders: {n} a day at most, never at night. Family news comes at once, at any hour. Your messages are never shown on the lock screen.', { n: most() })) + '</p>' + (on ? '<button type="button" class="btn light" data-rp="test">🔔 ' + esc(tr('Send me a test reminder')) + '</button>' : '') + '</div>';
     B().openSheet(h);
     if (w === 'ok' && !on) info().catch(function (e) { var x = $('#rpErr'); if (x && ST.off) x.textContent = e.message; });
@@ -180,7 +180,7 @@
     if (k === 'on') turnOn(); else if (k === 'all') turnOn(true); else if (k === 'off') turnOff(); else if (k === 'test') test(t); else if (k === 'later') { snooze(); hide(); } else { if (k === 'show') snooze(); open(); }
   }, true);
   function go(h) { // a tapped reminder, while the page is already open
-    if (!/^#(streak|chats|p=|m=)/.test(h || '')) return;
+    if (!/^#(streak|chats|p=|m=|poll=)/.test(h || '')) return;
     if (location.hash === h) history.replaceState(null, '', location.pathname + location.search);
     location.hash = h;
   }
@@ -235,6 +235,7 @@
     'Your phone will ask you next. Tap Allow.': ['അടുത്തതായി ഫോൺ ചോദിക്കും. Allow തൊടൂ.', 'अब आपका फ़ोन पूछेगा। Allow पर टैप करें।', 'ಮುಂದೆ ನಿಮ್ಮ ಫೋನ್ ಕೇಳುತ್ತದೆ. Allow ಒತ್ತಿ.'],
     'New relatives in the family': ['കുടുംബത്തിലെ പുതിയ ബന്ധുക്കൾ', 'परिवार में नए रिश्तेदार', 'ಕುಟುಂಬದಲ್ಲಿ ಹೊಸ ಸಂಬಂಧಿಕರು'],
     'New family memories': ['പുതിയ കുടുംബ ഓർമ്മകൾ', 'परिवार की नई यादें', 'ಕುಟುಂಬದ ಹೊಸ ನೆನಪುಗಳು'],
+    'New family polls': ['പുതിയ കുടുംബ വോട്ടെടുപ്പുകൾ', 'परिवार के नए पोल', 'ಹೊಸ ಕುಟುಂಬ ಮತದಾನಗಳು'],
     'News from the admin': ['അഡ്മിന്റെ അറിയിപ്പുകൾ', 'एडमिन की ख़बरें', 'ಅಡ್ಮಿನ್ ಸುದ್ದಿ'],
     'We remind you only about': ['ഇവ മാത്രം ഓർമ്മിപ്പിക്കും', 'हम सिर्फ़ इनकी याद दिलाते हैं', 'ಇವುಗಳನ್ನು ಮಾತ್ರ ನೆನಪಿಸುತ್ತೇವೆ'],
     'Your streak, in the evening, if you have not come yet': ['നിങ്ങളുടെ സ്ട്രീക്ക്: അന്ന് വന്നിട്ടില്ലെങ്കിൽ വൈകുന്നേരം', 'आपकी स्ट्रीक, शाम को, अगर आप उस दिन नहीं आए', 'ನಿಮ್ಮ ಸ್ಟ್ರೀಕ್: ಆ ದಿನ ಬಂದಿಲ್ಲದಿದ್ದರೆ ಸಂಜೆ'],
