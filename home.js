@@ -1,0 +1,402 @@
+/* RootMap · New Home + opening animation · Dec 23
+ * Home order: Play my family tree, Your family (show / hide), a moving strip of quick buttons, then a feed that starts with
+ * Memories and shows one feature per card. Right after login, and on the first open of the day, a short animation shows what is new.
+ * Loaded after index.html's main script; talks to it through window.RM_BRIDGE. If this file is missing, index.html shows the old Home.
+ */
+(function () {
+  'use strict';
+  var B = function () { return window.RM_BRIDGE; };
+  var K = { fam: 'rm_home_fam_v1', still: 'rm_home_still_v1', seen: 'rm_home_seen_v1', hush: 'rm_home_hush_v1' };
+  var H = { on: null, want: 0, pos: 0, holdTo: 0, hover: false, raf: 0, last: 0 };
+  var CAME_FOR = /[#&?]\w/.test(location.hash); // opened from a link to a person, a game, a memory…: go straight there, no animation
+ 
+  /* ------------------------------ small helpers ------------------------------ */
+  function $(s, el) { return (el || document).querySelector(s); }
+  function S() { return B().S; }
+  function esc(v) { return B().esc(v); }
+  function tr(s) { return B().trText(s); }
+  function tf(s, o) { return tr(s).replace(/\{(\w+)\}/g, function (m, k) { return o[k] == null ? '' : o[k]; }); }
+  function lsGet(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage full */ } }
+  function P(id) { return S().byId && S().byId[id]; }
+  function first(id) { var p = P(id); return p ? p.name.split(/\s+/)[0] : ''; }
+  function india() { return new Date(Date.now() + 19800000).toISOString().slice(0, 10); }
+  function dayNo() { return Math.floor((Date.now() + 19800000) / 864e5); }
+  function av(id, cls) { var p = P(id); return '<span class="hm-av ' + (cls || '') + '">' + (p ? B().avatarInner(p) : '?') + '</span>'; }
+  function vis(s) { var e = $(s); return !!(e && !e.classList.contains('hidden') && e.getClientRects().length); }
+  function calmMotion() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  function near() { var me = B().meId(); return me ? B().connectedOf(me) : []; }
+ 
+  /* ------------------------------ Home ------------------------------ */
+  /** index.html's welcomeHtml() asks for this. One broken card never takes the others down. */
+  function html() {
+    css();
+    if (S().navTrail.length > 1) return '<div class="welcome">' + strip(false) + '</div>'; // moving around the tree: only the buttons
+    var part = function (f) { try { return f() || ''; } catch (e) { console.warn('home card: ' + e.message); return ''; } };
+    var b = B();
+    return '<div class="welcome hm-home">' + [
+      b.broadcastHtml, b.ftpPlayCardHtml, family, function () { return strip(true); }, whatsNew,
+      memories, dates, missing, online, remember, story,
+      function () { return window.RMStreak ? window.RMStreak.homeTop() + window.RMStreak.homeBoard() : ''; },
+      game, function () { return window.RMSpin ? window.RMSpin.homeHtml() : ''; }, playOther,
+      function () { return window.RMShop ? window.RMShop.homeHtml() : ''; },
+      b.pulseHtml, b.newsCardHtml
+    ].map(part).join('') + '</div>';
+  }
+ 
+  /** "Your family" with Hide / Show, remembered on this phone. */
+  function family() {
+    var me = B().meId(); if (!me) return B().myFamilyHtml();
+    var joined = S().mfJoinedAt && Date.now() - S().mfJoinedAt < 120000;
+    if (lsGet(K.fam, 1) || joined) {
+      return '<div class="hm-fam"><button type="button" class="hm-tog" data-hm="fam" aria-expanded="true"><span>Hide</span> <i>⌃</i></button>' + B().myFamilyHtml() + '</div>';
+    }
+    var l = near(), need = [{ id: me }].concat(l).filter(function (x) { return B().mfMissing(x.id) > 0; }).length;
+    return '<button type="button" class="hm-famlite" data-hm="fam" aria-expanded="false"><span class="hm-g"><b>👨‍👩‍👧 <span>Your family</span></b><small><span class="no-tr">' + l.length + '</span> <span>connected</span> · <span class="no-tr">' + need + '</span> <span>need info</span></small></span>' +
+      '<span class="hm-stack">' + l.filter(function (x) { return !B().isPh(P(x.id)); }).slice(0, 4).map(function (x) { return av(x.id, 's'); }).join('') + '</span><span class="hm-tog"><span>Show</span> <i>⌄</i></span></button>';
+  }
+ 
+  /** Eldest, Me, Play, Ask, Events, Shops, Invite. On Home it glides from right to left; a touch stops it. */
+  function strip(moving) {
+    var me = B().meId();
+    var set = function (copy) {
+      var a = copy ? ' tabindex="-1"' : '';
+      return '<div class="hm-set"' + (copy ? ' aria-hidden="true"' : '') + '>' +
+        (moving ? '' : '<button type="button" class="qbtn" data-hm="home">🏠 <span>Home</span></button>') +
+        '<button type="button" class="qbtn" data-hm-go data-nav-act="home"' + a + '>👴 <span>Eldest</span></button>' +
+        (me ? '<button type="button" class="qbtn" data-hm-go data-nav="' + esc(me) + '"' + a + '>🙋 <span>Me</span></button>' : '<button type="button" class="qbtn" data-nav-act="whoami"' + a + '>🙋 <span>Who am I?</span></button>') +
+        '<button type="button" class="qbtn qchat" data-nav-act="play"' + a + '>▶ <span>Play family tree</span></button>' +
+        '<button type="button" class="qbtn" data-nav-act="chat"' + a + '>🤖 <span>Ask</span></button>' +
+        '<button type="button" class="qbtn" data-ev-all' + a + '>📅 <span>Events</span></button>' +
+        (window.RMShop ? '<button type="button" class="qbtn" data-shop-open' + a + '>🛍️ <span>Shops</span></button>' : '') +
+        '<button type="button" class="qbtn wa" data-nav-act="invite"' + a + '>📲 <span>Invite</span></button></div>';
+    };
+    if (!moving) return '<div class="hm-row"><div class="hm-strip">' + set(false) + '</div></div>';
+    var still = lsGet(K.still, 0) || calmMotion();
+    return '<div class="hm-row"><div class="hm-strip" id="hmStrip">' + set(false) + (still ? '' : set(true)) + '</div>' +
+      (calmMotion() ? '' : '<button type="button" class="hm-pause" data-hm="still" aria-label="' + esc(tr(still ? 'Move the buttons' : 'Stop the moving buttons')) + '">' + (still ? '▶' : '❚❚') + '</button>') + '</div>';
+  }
+ 
+  /* ------------------------------ the feed ------------------------------ */
+  function card(cls, ico, title, text, btns) {
+    return '<div class="hm-card ' + cls + '">' + ico + '<div class="hm-g"><b class="no-tr">' + esc(title) + '</b>' + (text ? '<small class="no-tr">' + esc(text) + '</small>' : '') + '<div class="hm-btns">' + btns + '</div></div></div>';
+  }
+  function whatsNew() { return '<button type="button" class="hm-new" data-hm="intro">✨ <span>What is new in the family</span> <i>▶</i></button>'; }
+ 
+  function memories() {
+    var l = (S().memories || []).slice(0, 10);
+    var add = '<button type="button" class="hm-mem add" data-hm="mem"><span class="hm-pic">📷</span><small>Share a memory</small></button>';
+    return '<div class="mstrip-h"><b>📸 <span>Family memories</span></b>' + (l.length ? '<button type="button" class="link small" data-nav-act="memories">See all</button>' : '') + '</div>' +
+      '<div class="hm-mems">' + l.map(function (m) {
+        var who = (m.tagged_ids || []).filter(P)[0] || (P(m.about_id) ? m.about_id : ''), cap = String(m.caption || '').replace(/\s+/g, ' ').trim();
+        return '<button type="button" class="hm-mem" data-mem-open="' + esc(m.id) + '"><span class="hm-pic mthumb">' + B().memTileInner(m) + '</span><small class="no-tr">' + esc(who ? first(who) : cap || m.uploader_name || '') + '</small></button>';
+      }).join('') + add + '</div>';
+  }
+ 
+  /** Birthdays, anniversaries and family events of the next days. */
+  function dates() {
+    var ev = B().upcomingEvents(), out = B().eventsHomeHtml();
+    if (ev.length) out += '<div class="events">' + ev.map(function (x) {
+      var who = x.ids.map(function (i) { return '<button type="button" class="link" data-nav="' + esc(i) + '">' + esc(P(i).name) + '</button>'; }).join(' & ');
+      return '<div class="event' + (x.e.n === 0 ? ' today' : '') + '"><span>' + (x.kind === 'birthday' ? '🎂' : '💍') + '</span> <span class="no-tr">' + who + '</span> · <span>' + (x.kind === 'birthday' ? 'Birthday' : 'Wedding anniversary') + '</span> <span class="muted no-tr">(' + esc(B().dayLabel(x.e)) + (x.e.years > 0 ? ', ' + x.e.years : '') + ')</span></div>';
+    }).join('') + '</div>';
+    return out;
+  }
+  function missing() { return B().helpCardHtml(); }
+ 
+  /** "A is online. Want to chat?" Close family first. */
+  function online() {
+    var me = B().meId(), on = (S().act.online || []).filter(function (x) { return x !== me && P(x) && !B().isDeceased(P(x)); });
+    if (!me || !on.length) return '';
+    var rank = {}; near().forEach(function (x, i) { rank[x.id] = i + 1; });
+    on.sort(function (a, b) { return (rank[a] || 9999) - (rank[b] || 9999); });
+    var a = on[0];
+    return card('on', av(a, 'live'), tf('{n} is online now', { n: first(a) }), tr('Want to chat?'),
+      '<button type="button" class="btn ok small" data-hm-chat="' + esc(a) + '">💬 <span>Chat</span></button>' +
+      on.slice(1, 4).map(function (x) { return '<button type="button" class="hm-mini no-tr" data-hm-chat="' + esc(x) + '">' + av(x, 's live') + esc(first(x)) + '</button>'; }).join(''));
+  }
+ 
+  /** One relative who passed away: a quiet card. Their remembrance day first, then a different person each day. Not in the first 40 days. */
+  function remember() {
+    if (lsGet(K.hush, 0) > Date.now()) return '';
+    var rel = {}, t = india(), ok = function (id) {
+      if (!B().mcOn(id)) return false;
+      var d = Date.parse(P(id).death_date || ''); return !(String(P(id).death_date || '').length >= 7 && Date.now() - d < 40 * 864e5);
+    };
+    near().forEach(function (x) { rel[x.id] = x.rel; });
+    var all = S().data.people.map(function (p) { return p.id; }).filter(ok); if (!all.length) return '';
+    var day = all.filter(function (id) { var d = String(P(id).death_date || ''); return d.length === 10 && d.slice(5) === t.slice(5); });
+    var mine = all.filter(function (id) { return rel[id]; }), pool = mine.length ? mine : all;
+    var id = day.filter(function (x) { return rel[x]; })[0] || day[0] || pool[dayNo() % pool.length], p = P(id);
+    return '<div class="hm-card rem"><button type="button" class="hm-x" data-hm="hush" aria-label="' + esc(tr('Hide this for a month')) + '">✕</button>' + av(id) + '<div class="hm-g"><small class="hm-kick">🕯️ <span>' + esc(tr(day.indexOf(id) !== -1 ? 'Remembering today' : 'In loving memory')) + '</span></small>' +
+      '<b class="no-tr">' + esc(p.name) + '</b><small class="no-tr">' + esc([rel[id] ? tr(rel[id]) : '', B().lifeText(p)].filter(String).join(' · ')) + '</small><p>' + esc(tr('Do you miss them? Sit for a while with their memories.')) + '</p>' +
+      '<div class="hm-btns"><button type="button" class="btn small" data-hm-rem="' + esc(id) + '"><span>Talk with their memories</span></button><button type="button" class="btn small light" data-hm-write="' + esc(id) + '"><span>Write a memory</span></button></div></div></div>';
+  }
+  function story() { return window.RMStory && window.RMStory.cardHtml ? window.RMStory.cardHtml() : B().stCardHtml(); }
+ 
+  function game() {
+    var G = window.RMGame; if (!G || !G.open) return '';
+    var c = G.cardInfo ? G.cardInfo() : null;
+    if (G.cardInfo && !c) return '';
+    c = c || { title: tr('Play a game with your family'), text: tr('Invite someone and start to play.'), button: tr('Play') };
+    return card('game', '<span class="hm-ico">🎲' + (c.badge ? '<em class="no-tr">' + esc(c.badge) + '</em>' : '') + '</span>', c.title, c.text, '<button type="button" class="btn ok small no-tr" data-hm="game">' + esc(c.button || tr('Play')) + '</button>');
+  }
+ 
+  /** The family tree of another relative, a different one each day. */
+  function playOther() {
+    var me = B().meId(), l = near().filter(function (x) { var p = P(x.id); return !B().isPh(p) && !B().isDeceased(p) && (P(p.father_id) || P(p.mother_id) || (S().childrenOf[x.id] || []).length); });
+    var ids = l.length ? l.map(function (x) { return x.id; }) : S().data.people.filter(function (p) { return p.id !== me && !B().isPh(p) && !B().isDeceased(p) && (S().childrenOf[p.id] || []).length; }).map(function (p) { return p.id; });
+    if (!ids.length) return '';
+    var id = ids[dayNo() % ids.length];
+    return card('tree', av(id), tf('Play the family tree of {n}', { n: first(id) }), tr('See how the family is connected, one by one.'),
+      '<button type="button" class="btn small" data-hm-play="' + esc(id) + '">▶ <span>Play</span></button><button type="button" class="btn small light" data-ftp-other><span>Choose someone else</span></button>');
+  }
+ 
+  /* ------------------------------ taps ------------------------------ */
+  document.addEventListener('click', function (e) {
+    var t = e.target; if (!t.closest || !B()) return;
+    var x = t.closest('[data-hm]');
+    if (x) {
+      var k = x.getAttribute('data-hm');
+      if (k === 'fam') { lsSet(K.fam, lsGet(K.fam, 1) ? 0 : 1); if (!lsGet(K.fam, 1)) S().mfJoinedAt = 0; B().rerenderHome(); }
+      else if (k === 'still') { lsSet(K.still, lsGet(K.still, 0) ? 0 : 1); H.pos = 0; B().rerenderHome(); }
+      else if (k === 'intro') play();
+      else if (k === 'mem') B().openMemoryForm();
+      else if (k === 'game') window.RMGame.open();
+      else if (k === 'hush') { lsSet(K.hush, Date.now() + 30 * 864e5); B().rerenderHome(); }
+      else if (k === 'home') { S().navTrail = []; S().mainId = B().meId() || B().defaultRoot(); B().rerenderHome(); var f = $('#FamilyNav'); if (f) f.scrollTop = 0; }
+      return;
+    }
+    if ((x = t.closest('[data-hm-chat]'))) { B().openChatWith(x.getAttribute('data-hm-chat')); return; }
+    if ((x = t.closest('[data-hm-rem]'))) { var id = x.getAttribute('data-hm-rem'); B().ensureMember(function () { B().openMemorialChat(id); }, 'Pick your own name once, so they can greet you.'); return; }
+    if ((x = t.closest('[data-hm-write]'))) { B().openMemoryForm({ about: x.getAttribute('data-hm-write'), kind: 'memory' }); return; }
+    if ((x = t.closest('[data-hm-play]'))) { B().openFamilyPlayer(x.getAttribute('data-hm-play')); return; }
+    // Eldest / Me: the person now sits below the feed, so go there
+    if (t.closest('[data-hm-go]')) setTimeout(function () { var n = $('.hm-home') && $('#FamilyNav .nfocus'); if (n) n.scrollIntoView({ block: 'start', behavior: calmMotion() ? 'auto' : 'smooth' }); }, 60);
+  });
+ 
+  /* ------------------------------ the moving strip ------------------------------ */
+  function hold(ms) { H.holdTo = Math.max(H.holdTo, Date.now() + ms); }
+  ['pointerdown', 'touchstart', 'touchmove', 'wheel', 'focusin'].forEach(function (n) { document.addEventListener(n, function (e) { if (e.target.closest && e.target.closest('#hmStrip')) hold(5000); }, { capture: true, passive: true }); });
+  document.addEventListener('pointerover', function (e) { H.hover = e.pointerType === 'mouse' && !!(e.target.closest && e.target.closest('#hmStrip')); }, { passive: true });
+  function canMove() {
+    var s = $('#hmStrip'); if (!s || s.children.length < 2 || H.on || document.hidden || vis('#sheet')) return null;
+    var r = s.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < window.innerHeight ? s : null;
+  }
+  function glide(now) {
+    H.raf = 0; var s = $('#hmStrip'); if (!s || s.children.length < 2 || !H.go) return;
+    var w = s.children[1].offsetLeft - s.children[0].offsetLeft, dt = Math.min(60, now - (H.last || now)); H.last = now;
+    if (H.el !== s) { H.el = s; s.scrollLeft = H.pos; } // Home was drawn again: carry on from the same place
+    if (Date.now() < H.holdTo || H.hover) { H.pos = s.scrollLeft; if (H.pos >= w) { H.pos -= w; s.scrollLeft = H.pos; } }
+    else { H.pos += dt * 0.026; if (H.pos >= w) H.pos -= w; s.scrollLeft = H.pos; }
+    H.raf = requestAnimationFrame(glide);
+  }
+  setInterval(function () { // works only while the strip can be seen, so it costs nothing elsewhere
+    if (!B()) return;
+    H.go = canMove();
+    if (H.go && !H.raf) { H.last = 0; H.raf = requestAnimationFrame(glide); }
+  }, 400);
+ 
+  /* ------------------------------ opening animation ------------------------------ */
+  /** Everything recent: since this person last saw the animation; if nothing, the last 7 days (30 the first time). */
+  function news(since) {
+    var look = function (t) {
+      var iso = new Date(t).toISOString(), isNew = function (x) { return x && x.created_at && String(x.created_at) > iso; };
+      var ppl = S().data.people.filter(function (p) { return isNew(p) && !B().isPh(p); }).sort(function (a, b) { return (B().isDeceased(a) ? 1 : 0) - (B().isDeceased(b) ? 1 : 0) || (a.created_at < b.created_at ? 1 : -1); });
+      var fam = (S().famList || []).filter(function (g) { return g.ids.length && g.ids.every(function (i) { return isNew(P(i)); }); });
+      var mem = (S().memories || []).filter(isNew);
+      return ppl.length || mem.length ? { ppl: ppl, fam: fam, mem: mem } : null;
+    };
+    var n = since ? look(since) : null; if (n) { n.when = 'Since your last visit'; return n; }
+    n = look(Date.now() - (since ? 7 : 30) * 864e5); if (n) n.when = since ? 'This week' : 'This month';
+    return n;
+  }
+  function toppers() {
+    var d = lsGet('rm_streak_v1', null), ok = function (l) { return (l || []).filter(function (x) { return P(x[0]) && !B().isDeceased(P(x[0])); }).slice(0, 3); };
+    if (window.RMStreak && d && d.on) {
+      var w = ok(d.week), l = w.length ? w : ok(d.all);
+      if (l.length) return { h: w.length ? "This week's toppers" : 'Family toppers', l: l.map(function (x) { return { id: x[0], n: first(x[0]), s: Number(x[1]).toLocaleString('en-IN') + ' ' + tr('points') }; }) };
+    }
+    var c = ((S().data && S().data.topContributors) || []).slice(0, 3);
+    return c.length ? { h: 'Top helpers', l: c.map(function (x) { return { id: '', n: String(x.name).split(/\s+/)[0], s: String(x.count) }; }) } : null;
+  }
+  function sceneHello() {
+    var me = B().meId();
+    return '<svg class="hm-svg" viewBox="0 0 200 170" aria-hidden="true"><g class="r"><path pathLength="1" d="M100 128C96 146 78 148 58 158"/><path pathLength="1" d="M100 128C104 146 122 148 142 158"/><path pathLength="1" d="M100 128V164"/></g>' +
+      '<g class="b"><path pathLength="1" d="M100 130V62"/><path pathLength="1" d="M100 100C84 92 66 90 52 72"/><path pathLength="1" d="M100 92C116 84 134 84 148 66"/><path pathLength="1" d="M100 66C92 52 82 46 74 32"/><path pathLength="1" d="M100 66C108 52 118 46 126 30"/></g>' +
+      '<g class="n"><circle cx="52" cy="70" r="11"/><circle cx="148" cy="64" r="11"/><circle cx="74" cy="30" r="11"/><circle cx="126" cy="28" r="11"/><circle cx="100" cy="60" r="13" class="me"/></g></svg>' +
+      '<div class="hm-brand no-tr">' + esc(B().brand()) + '</div><h2 class="no-tr">' + esc(me ? tf('Welcome, {n}', { n: first(me) }) : tr('Welcome to the family')) + '</h2>';
+  }
+  function sceneNew(n) {
+    var chip = function (i, c, one, many) { return c ? '<span class="hm-chip">' + i + ' <b class="no-tr">' + c + '</b> <span>' + esc(tr(c === 1 ? one : many)) + '</span></span>' : ''; };
+    return '<small class="hm-when">' + esc(tr(n.when)) + '</small><h2>🌱 <span>' + esc(tr('New in the family')) + '</span></h2>' +
+      (n.ppl.length ? '<div class="hm-faces">' + n.ppl.slice(0, 6).map(function (p, i) { return '<span style="--i:' + i + '">' + av(p.id) + '<small class="no-tr">' + esc(first(p.id)) + '</small></span>'; }).join('') + '</div>' : '') +
+      '<div class="hm-chips">' + chip('👥', n.ppl.length, 'new person', 'new people') + chip('🏡', n.fam.length, 'new family', 'new families') + chip('📸', n.mem.length, 'new memory', 'new memories') + '</div>' +
+      (n.fam.length ? '<p class="no-tr">' + esc(n.fam.slice(0, 3).map(function (g) { return g.name; }).join(' · ') + (n.fam.length > 3 ? ' +' + (n.fam.length - 3) : '')) + '</p>' : '');
+  }
+  function sceneTop(t) {
+    var o = t.l.length > 1 ? [1, 0, 2] : [0];
+    return '<h2>🏆 <span>' + esc(tr(t.h)) + '</span></h2><div class="hm-pod no-tr">' + o.map(function (i) {
+      var x = t.l[i]; if (!x) return '';
+      return '<div class="p' + (i + 1) + '"><span class="hm-lift">' + (x.id ? av(x.id) : '<span class="hm-av">' + esc(x.n.charAt(0)) + '</span>') + '<b>' + esc(x.n) + '</b><small>' + esc(x.s) + '</small></span><span class="hm-bar"><i>' + ['🥇', '🥈', '🥉'][i] + '</i></span></div>';
+    }).join('') + '</div>';
+  }
+  /** Plays the scenes one after another. Tap = next, Skip = straight to Home. */
+  function play() {
+    if (H.on || !B() || !B().ready()) return false;
+    css(); H.want = 0;
+    var me = B().meId() || '-', seen = lsGet(K.seen, {}), before = seen[me] || {}, t0 = Date.now();
+    var d = document.createElement('div'), i = -1, timer = 0, list = null, back = document.activeElement;
+    d.className = 'hm-intro'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', tr('What is new in the family'));
+    d.innerHTML = '<div class="hm-prog"></div><button type="button" class="hm-skip">' + esc(tr('Skip')) + ' ›</button><div class="hm-scene" aria-live="polite"></div><div class="hm-tap small">' + esc(tr('Tap for next')) + '</div>';
+    document.body.appendChild(d); H.on = d;
+    function build() { // decided after the fresh list has arrived, so the newest people are in it
+      list = []; var n = null, t = null;
+      try { n = news(before.t); } catch (e) { console.warn(e); } try { t = toppers(); } catch (e2) { console.warn(e2); }
+      if (n) list.push([sceneNew(n), 3800]); if (t) list.push([sceneTop(t), 3800]);
+      seen = lsGet(K.seen, {}); seen[me] = { t: t0, day: india() }; lsSet(K.seen, seen);
+      $('.hm-prog', d).innerHTML = [0].concat(list).map(function () { return '<i></i>'; }).join('');
+      $('.hm-prog', d).firstChild.className = 'done';
+    }
+    function draw(h, ms) {
+      var s = $('.hm-scene', d); s.innerHTML = '<div>' + h + '</div>';
+      clearTimeout(timer); if (ms) timer = setTimeout(next, ms);
+    }
+    function next() {
+      if (H.on !== d) return;
+      if (!list) { // the greeting covers the loading time, 5 seconds at most
+        if (!S().loadedOnce && Date.now() - t0 < 5000) { clearTimeout(timer); timer = setTimeout(next, 250); return; }
+        build();
+      }
+      i++; if (i >= list.length) { end(); return; }
+      var bars = $('.hm-prog', d).children; bars[i + 1].style.setProperty('--ms', list[i][1] + 'ms'); if (bars[i]) bars[i].className = 'done'; bars[i + 1].className = 'now';
+      draw(list[i][0], list[i][1]);
+    }
+    function end() {
+      if (H.on !== d) return;
+      clearTimeout(timer); document.removeEventListener('keydown', key, true); H.on = null;
+      if (!list) { seen = lsGet(K.seen, {}); seen[me] = { t: t0, day: india() }; lsSet(K.seen, seen); }
+      d.classList.add('out'); setTimeout(function () { d.remove(); }, 380);
+      var f = $('#FamilyNav'), m = $('#myFam');
+      if (f) { f.classList.add('hm-reveal'); setTimeout(function () { f.classList.remove('hm-reveal'); }, 1100); }
+      if (m) { m.classList.remove('anim'); void m.offsetWidth; m.classList.add('anim'); }
+      try { if (back && back.isConnected) back.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+    }
+    function key(e) { if (e.key === 'Escape') { e.stopPropagation(); end(); } else if (e.key === 'Tab') { e.preventDefault(); $('.hm-skip', d).focus(); } }
+    document.addEventListener('keydown', key, true);
+    d.addEventListener('click', function (e) { e.stopPropagation(); if (e.target.closest('.hm-skip')) end(); else if (list || Date.now() - t0 > 600) next(); });
+    $('.hm-skip', d).focus({ preventScroll: true });
+    draw(sceneHello(), 2000);
+    return true;
+  }
+  /** Someone just logged in on this phone: play as soon as the login screens are closed. */
+  function loggedIn() { if (!CAME_FOR) H.want = Date.now() + 120000; }
+  function tick() {
+    if (!H.want) return;
+    if (Date.now() > H.want) { H.want = 0; return; }
+    if (!B().ready() || !B().member() || S().tab !== 'tree' || document.hidden || vis('#sheet') || vis('#loading') || vis('#chatPop') || H.film()) return;
+    play();
+  }
+  function boot() {
+    var b = B(); if (!b) return;
+    H.film = b.playing || function () { return false; };
+    b.playing = function () { return !!H.on || H.want > Date.now() || H.film(); }; // topper cards wait until the animation is over
+    var m = b.member();
+    if (m && !CAME_FOR && (lsGet(K.seen, {})[m.id] || {}).day !== india()) { H.want = Date.now() + 120000; tick(); }
+    setInterval(tick, 400);
+  }
+  window.RMHome = { html: html, play: play, loggedIn: loggedIn, busy: function () { return !!H.on || H.want > Date.now(); } };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { boot(); }); else setTimeout(boot, 0);
+ 
+  /* ------------------------------ look ------------------------------ */
+  function css() {
+    if ($('#hmCss')) return;
+    var s = document.createElement('style'); s.id = 'hmCss';
+    s.textContent = [
+      '.hm-home .hc-acts{flex-wrap:wrap}',
+      '.hm-g{flex:1 1 auto;min-width:0}',
+      '.hm-av{flex:0 0 auto;width:52px;height:52px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#e4ecf6;color:var(--brand);font-weight:700;font-size:20px;position:relative}',
+      '.hm-av img{width:100%;height:100%;object-fit:cover;border-radius:50%}.hm-av.s{width:28px;height:28px;font-size:13px}',
+      '.hm-av.live::after{content:"";position:absolute;right:1px;bottom:1px;width:12px;height:12px;border-radius:50%;background:#1fa855;border:2px solid #fff}.hm-av.s.live::after{width:8px;height:8px}',
+      '.hm-fam{position:relative}.hm-fam .mf-hd{padding-right:92px}',
+      '.hm-tog{display:inline-flex;align-items:center;gap:5px;min-height:38px;padding:0 13px;border:1px solid #c9d8ea;border-radius:999px;background:#fff;color:var(--brand);font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}.hm-tog i{font-style:normal}',
+      '.hm-fam>.hm-tog{position:absolute;top:8px;right:10px;z-index:1}.hm-fam .mf-hello{margin-top:42px}',
+      '.hm-famlite{display:flex;align-items:center;gap:10px;width:100%;margin:10px 0;padding:10px 10px 10px 14px;border:1px solid #d6e4f5;border-radius:16px;background:#f3f8ff;font:inherit;text-align:left;color:inherit;cursor:pointer}.hm-famlite b{font-size:16px;color:var(--brand)}.hm-famlite small{display:block;color:var(--muted)}',
+      '.hm-stack{display:flex}.hm-stack .hm-av{margin-left:-8px;border:2px solid #fff}@media(max-width:379px){.hm-stack{display:none}}',
+      '.hm-row{display:flex;align-items:center;gap:6px;margin:10px 0}',
+      '.hm-strip{flex:1 1 auto;min-width:0;display:flex;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 26px),transparent)}.hm-strip::-webkit-scrollbar{display:none}',
+      '.hm-set{flex:0 0 auto;min-width:100%;display:flex;gap:8px;justify-content:space-between;padding:2px 8px 2px 0;box-sizing:border-box}.hm-set:first-child{padding-left:8px}.hm-set .qbtn{flex:0 0 auto;min-height:44px;font-size:15px;padding:7px 15px}',
+      '.hm-pause{flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--muted);font-size:11px;cursor:pointer}',
+      '.hm-new{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:0 0 4px;padding:8px 14px;border:0;border-radius:12px;background:#fff6dd;color:#6b4a00;font:inherit;font-weight:600;text-align:left;cursor:pointer}.hm-new span{flex:1}.hm-new i{font-style:normal}',
+      '.hm-mems{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}.hm-mem{flex:0 0 auto;width:132px;border:0;background:none;padding:0;font:inherit;text-align:left;cursor:pointer;scroll-snap-align:start;color:inherit}',
+      '.hm-mem .hm-pic{display:flex;align-items:center;justify-content:center;position:relative;width:132px;height:132px;border-radius:14px;overflow:hidden;background:#eef2f7}.hm-mem small{display:block;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}.hm-mem.add .hm-pic{font-size:34px;border:2px dashed #b9c8da;background:#f7fafd;box-sizing:border-box}',
+      '.hm-card{position:relative;display:flex;gap:12px;align-items:flex-start;margin:10px 0;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.hm-card b{font-size:17px;line-height:1.25;overflow-wrap:anywhere}.hm-card small{display:block;color:var(--muted);font-size:14px;margin-top:2px}.hm-card p{margin:6px 0 0;font-size:15px}',
+      '.hm-btns{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}.hm-btns .btn{min-height:42px}.hm-mini{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 12px 0 6px;border:1px solid var(--line);border-radius:999px;background:#fff;font:inherit;font-size:14px;cursor:pointer;color:inherit}',
+      '.hm-ico{position:relative;flex:0 0 auto;width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:30px;background:#fff}.hm-ico em{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:#d93636;color:#fff;font:700 12px/20px inherit;font-style:normal;text-align:center}',
+      '.hm-card.on{background:#effaf3;border-color:#c5e8d2}.hm-card.game{background:#fff4e6;border-color:#f6d9b0}.hm-card.tree{background:#eef5ff;border-color:#d6e4f5}',
+      '.hm-card.rem{margin:22px 0;background:#f6f3ee;border-color:#e2dacd;padding-right:44px}.hm-card.rem .hm-av{width:60px;height:60px;filter:grayscale(.35)}.hm-card.rem .hm-kick{color:#7a6850;margin:0 0 2px}.hm-card.rem .btn:not(.light){background:#5d5140;border-color:#5d5140;color:#fff}',
+      '.hm-x{position:absolute;top:4px;right:4px;width:40px;height:40px;border:0;background:none;color:#8b7d68;font-size:15px;cursor:pointer}',
+      '.hm-reveal .welcome>*{animation:hmUp .45s both cubic-bezier(.2,.7,.3,1)}.hm-reveal .welcome>*:nth-child(2){animation-delay:.08s}.hm-reveal .welcome>*:nth-child(3){animation-delay:.16s}.hm-reveal .welcome>*:nth-child(n+4){animation-delay:.24s}',
+      '@keyframes hmUp{from{opacity:0;transform:translateY(22px)}}@keyframes hmPop{from{opacity:0;transform:scale(.3)}}@keyframes hmDraw{from{stroke-dashoffset:1;opacity:0}15%{opacity:1}to{stroke-dashoffset:0}}@keyframes hmIn{from{opacity:0}}@keyframes hmFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}@keyframes hmRise{from{transform:scaleY(0)}}',
+      '.hm-intro{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#1f3a5f,#245a55 70%,#2f6d5a);color:#fff;text-align:center;cursor:pointer;animation:hmIn .2s both;transition:opacity .35s,transform .35s;padding:70px 16px 60px;box-sizing:border-box;overflow:auto}.hm-intro.out{opacity:0;transform:scale(1.06);pointer-events:none}',
+      '.hm-scene{width:100%;max-width:520px}.hm-scene>div>*{animation:hmUp .5s both}.hm-scene h2{margin:6px 0 14px;font-size:28px;line-height:1.25;color:#fff}.hm-scene p{margin:12px 0 0;font-size:18px}',
+      '.hm-prog{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:16px;right:16px;display:flex;gap:6px}.hm-prog i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}.hm-prog i::after{content:"";display:block;height:100%;background:#fff;transform-origin:left;transform:scaleX(0)}.hm-prog i.done::after{transform:none}.hm-prog i.now::after{animation:hmFill var(--ms) linear both}',
+      '.hm-skip{position:absolute;top:calc(env(safe-area-inset-top) + 24px);right:12px;min-height:44px;padding:0 18px;border:1px solid rgba(255,255,255,.6);border-radius:22px;background:rgba(0,0,0,.2);color:#fff;font:inherit;font-weight:600;font-size:16px;cursor:pointer}.hm-tap{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 20px);left:0;right:0;color:rgba(255,255,255,.85)}',
+      '.hm-svg{width:min(62vw,250px);display:block;margin:0 auto 8px}.hm-svg path{fill:none;stroke:#e9d8a6;stroke-width:4;stroke-linecap:round;stroke-dasharray:1;animation:hmDraw .8s both ease-out}.hm-svg .r path{stroke:#b9a57a;stroke-width:3}.hm-svg .b path{animation-delay:.4s}.hm-svg circle{fill:#8fd3a8;transform-box:fill-box;transform-origin:center;animation:hmPop .4s both 1s cubic-bezier(.3,1.5,.5,1)}.hm-svg circle:nth-child(2n){animation-delay:1.15s}.hm-svg .me{fill:#ffd166}',
+      '.hm-brand{font-size:17px;font-weight:600;color:#e9d8a6}.hm-when{font-size:16px;color:#e9d8a6;display:block}',
+      '.hm-faces{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px;justify-items:center;max-width:340px;margin:0 auto}.hm-faces>span{animation:hmPop .45s both cubic-bezier(.3,1.5,.5,1);animation-delay:calc(var(--i)*.14s + .2s);max-width:100px}.hm-faces small{display:block;margin-top:4px;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hm-intro .hm-av{width:72px;height:72px;font-size:28px;border:3px solid rgba(255,255,255,.85);box-sizing:border-box}',
+      '.hm-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}.hm-chip{padding:8px 14px;border-radius:20px;background:rgba(255,255,255,.16);font-size:16px}',
+      '.hm-pod{display:flex;justify-content:center;align-items:flex-end;gap:10px}.hm-pod>div{flex:1 1 0;max-width:130px;min-width:0}.hm-lift{display:block;animation:hmUp .5s both .6s}.hm-pod b{display:block;font-size:18px;overflow:hidden;text-overflow:ellipsis}.hm-pod small{display:block;font-size:15px;margin-bottom:8px}.hm-bar{display:flex;justify-content:center;padding-top:8px;box-sizing:border-box;border-radius:12px 12px 0 0;background:rgba(255,255,255,.2);transform-origin:bottom;animation:hmRise .6s both .2s cubic-bezier(.2,.8,.3,1)}.hm-bar i{font-style:normal;font-size:32px}.hm-pod .p1 .hm-bar{height:130px;background:rgba(255,209,102,.45)}.hm-pod .p2 .hm-bar{height:92px}.hm-pod .p3 .hm-bar{height:64px}',
+      '@media(max-height:560px){.hm-svg{width:120px}.hm-intro .hm-av{width:52px;height:52px}.hm-pod .p1 .hm-bar{height:80px}.hm-pod .p2 .hm-bar{height:60px}.hm-pod .p3 .hm-bar{height:48px}.hm-faces{grid-template-columns:repeat(6,1fr);max-width:none}}',
+      '@media(prefers-reduced-motion:reduce){.hm-intro *,.hm-reveal *{animation-name:hmIn!important;animation-delay:0s!important}.hm-svg path{animation:none!important}.hm-prog i.now::after{animation-name:hmFill!important}.hm-intro.out{transform:none}}'
+    ].join('\n');
+    document.head.appendChild(s);
+  }
+ 
+  /* ------------------------------ words in Malayalam, Hindi, Kannada (written by Claude, not checked by a native speaker) ------------------------------ */
+  var WORDS = {
+    'Hide': ['മറയ്ക്കൂ', 'छिपाएँ', 'ಮರೆಮಾಡಿ'],
+    'Show': ['കാണിക്കൂ', 'दिखाएँ', 'ತೋರಿಸಿ'],
+    'Home': ['ഹോം', 'होम', 'ಮುಖಪುಟ'],
+    'Move the buttons': ['ബട്ടണുകൾ നീക്കുക', 'बटन चलाएँ', 'ಬಟನ್‌ಗಳನ್ನು ಚಲಿಸಿ'],
+    'Stop the moving buttons': ['ബട്ടണുകൾ നിർത്തുക', 'चलते बटन रोकें', 'ಚಲಿಸುವ ಬಟನ್‌ಗಳನ್ನು ನಿಲ್ಲಿಸಿ'],
+    'What is new in the family': ['കുടുംബത്തിലെ പുതിയ വിശേഷങ്ങൾ', 'परिवार में नया क्या है', 'ಕುಟುಂಬದಲ್ಲಿ ಹೊಸದೇನು'],
+    'Family memories': ['കുടുംബ ഓർമ്മകൾ', 'परिवार की यादें', 'ಕುಟುಂಬದ ನೆನಪುಗಳು'],
+    'Share a memory': ['ഒരു ഓർമ്മ പങ്കുവെക്കൂ', 'एक याद साझा करें', 'ಒಂದು ನೆನಪು ಹಂಚಿಕೊಳ್ಳಿ'],
+    '{n} is online now': ['{n} ഇപ്പോൾ ഓൺലൈനിലുണ്ട്', '{n} अभी ऑनलाइन हैं', '{n} ಈಗ ಆನ್‌ಲೈನ್‌ನಲ್ಲಿದ್ದಾರೆ'],
+    'Want to chat?': ['സംസാരിക്കണോ?', 'बात करना चाहेंगे?', 'ಮಾತನಾಡಬೇಕೇ?'],
+    'Chat': ['ചാറ്റ്', 'चैट', 'ಚಾಟ್'],
+    'Remembering today': ['ഇന്ന് ഓർക്കുന്നു', 'आज याद करते हुए', 'ಇಂದು ಸ್ಮರಿಸುತ್ತಾ'],
+    'In loving memory': ['സ്നേഹത്തോടെ ഓർക്കുന്നു', 'प्यार भरी यादों में', 'ಪ್ರೀತಿಯ ನೆನಪಿನಲ್ಲಿ'],
+    'Do you miss them? Sit for a while with their memories.': ['അവരെ മിസ്സ് ചെയ്യുന്നുണ്ടോ? അവരുടെ ഓർമ്മകൾക്കൊപ്പം അൽപനേരം ഇരിക്കാം.', 'उनकी याद आती है? थोड़ी देर उनकी यादों के साथ बैठिए।', 'ಅವರ ನೆನಪಾಗುತ್ತಿದೆಯೇ? ಸ್ವಲ್ಪ ಹೊತ್ತು ಅವರ ನೆನಪುಗಳೊಂದಿಗೆ ಕುಳಿತುಕೊಳ್ಳಿ.'],
+    'Talk with their memories': ['അവരുടെ ഓർമ്മകളോട് സംസാരിക്കൂ', 'उनकी यादों से बात करें', 'ಅವರ ನೆನಪುಗಳೊಂದಿಗೆ ಮಾತನಾಡಿ'],
+    'Write a memory': ['ഒരു ഓർമ്മ എഴുതൂ', 'एक याद लिखें', 'ಒಂದು ನೆನಪು ಬರೆಯಿರಿ'],
+    'Hide this for a month': ['ഒരു മാസത്തേക്ക് മറയ്ക്കുക', 'एक महीने के लिए छिपाएँ', 'ಒಂದು ತಿಂಗಳು ಮರೆಮಾಡಿ'],
+    'Play a game with your family': ['കുടുംബത്തോടൊപ്പം ഒരു കളി കളിക്കൂ', 'परिवार के साथ खेल खेलें', 'ಕುಟುಂಬದೊಂದಿಗೆ ಆಟ ಆಡಿ'],
+    'Invite someone and start to play.': ['ഒരാളെ ക്ഷണിച്ച് കളി തുടങ്ങൂ.', 'किसी को बुलाएँ और खेल शुरू करें।', 'ಯಾರನ್ನಾದರೂ ಆಹ್ವಾನಿಸಿ ಆಟ ಶುರುಮಾಡಿ.'],
+    'Play': ['പ്ലേ', 'चलाएँ', 'ಪ್ಲೇ'],
+    'Play the family tree of {n}': ['{n}-ന്റെ കുടുംബവൃക്ഷം കാണൂ', '{n} का परिवार वृक्ष देखें', '{n} ಅವರ ವಂಶವೃಕ್ಷ ನೋಡಿ'],
+    'See how the family is connected, one by one.': ['കുടുംബബന്ധങ്ങൾ ഓരോന്നായി കാണൂ.', 'देखें परिवार कैसे जुड़ा है, एक-एक करके।', 'ಕುಟುಂಬ ಹೇಗೆ ಜೋಡಿಕೊಂಡಿದೆ ಎಂದು ಒಂದೊಂದಾಗಿ ನೋಡಿ.'],
+    'Choose someone else': ['മറ്റൊരാളെ തിരഞ്ഞെടുക്കൂ', 'किसी और को चुनें', 'ಬೇರೆಯವರನ್ನು ಆರಿಸಿ'],
+    'Welcome, {n}': ['സ്വാഗതം, {n}', 'स्वागत है, {n}', 'ಸ್ವಾಗತ, {n}'],
+    'Welcome to the family': ['കുടുംബത്തിലേക്ക് സ്വാഗതം', 'परिवार में स्वागत है', 'ಕುಟುಂಬಕ್ಕೆ ಸ್ವಾಗತ'],
+    'New in the family': ['കുടുംബത്തിൽ പുതിയത്', 'परिवार में नया', 'ಕುಟುಂಬದಲ್ಲಿ ಹೊಸದು'],
+    'Since your last visit': ['കഴിഞ്ഞ സന്ദർശനത്തിന് ശേഷം', 'आपकी पिछली विज़िट के बाद', 'ನಿಮ್ಮ ಕಳೆದ ಭೇಟಿಯ ನಂತರ'],
+    'This week': ['ഈ ആഴ്ച', 'इस हफ़्ते', 'ಈ ವಾರ'],
+    'This month': ['ഈ മാസം', 'इस महीने', 'ಈ ತಿಂಗಳು'],
+    'new person': ['പുതിയ ആൾ', 'नया व्यक्ति', 'ಹೊಸ ವ್ಯಕ್ತಿ'],
+    'new people': ['പുതിയ ആളുകൾ', 'नए लोग', 'ಹೊಸ ಜನರು'],
+    'new family': ['പുതിയ കുടുംബം', 'नया परिवार', 'ಹೊಸ ಕುಟುಂಬ'],
+    'new families': ['പുതിയ കുടുംബങ്ങൾ', 'नए परिवार', 'ಹೊಸ ಕುಟುಂಬಗಳು'],
+    'new memory': ['പുതിയ ഓർമ്മ', 'नई याद', 'ಹೊಸ ನೆನಪು'],
+    'new memories': ['പുതിയ ഓർമ്മകൾ', 'नई यादें', 'ಹೊಸ ನೆನಪುಗಳು'],
+    "This week's toppers": ['ഈ ആഴ്ചയിലെ മുൻനിരക്കാർ', 'इस हफ़्ते के टॉपर', 'ಈ ವಾರದ ಟಾಪರ್‌ಗಳು'],
+    'Family toppers': ['കുടുംബത്തിലെ മുൻനിരക്കാർ', 'परिवार के टॉपर', 'ಕುಟುಂಬದ ಟಾಪರ್‌ಗಳು'],
+    'Top helpers': ['കൂടുതൽ സഹായിച്ചവർ', 'सबसे ज़्यादा मदद करने वाले', 'ಹೆಚ್ಚು ಸಹಾಯ ಮಾಡಿದವರು'],
+    'Skip': ['ഒഴിവാക്കൂ', 'छोड़ें', 'ಬಿಟ್ಟುಬಿಡಿ'],
+    'Tap for next': ['അടുത്തതിന് തൊടൂ', 'आगे के लिए छुएँ', 'ಮುಂದಿನದಕ್ಕೆ ತಟ್ಟಿ'],
+    'Pick your own name once, so they can greet you.': ['നിങ്ങളുടെ പേര് ഒരിക്കൽ തിരഞ്ഞെടുക്കൂ.', 'एक बार अपना नाम चुनें।', 'ಒಮ್ಮೆ ನಿಮ್ಮ ಹೆಸರನ್ನು ಆರಿಸಿ.']
+  };
+  if (B()) B().addWords(WORDS);
+})();
+ 
