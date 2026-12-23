@@ -111,7 +111,7 @@
   }
   function open() {
     css(); (function () {
-      B().openSheet('<div class="no-tr"><h2 style="margin:0 36px 8px 0">📊 ' + esc(tr('Family polls')) + '</h2><button type="button" class="btn ok qa-main" style="margin:0 0 12px" data-poll="new">＋ ' + esc(tr('Create a poll')) + '</button><div id="plList">' + listInner() + '</div><div class="error small" id="plErr"></div></div>');
+      if (B().navAs) B().navAs('polls', function () { open(); }); B().openSheet('<div class="no-tr"><h2 style="margin:0 36px 8px 0">📊 ' + esc(tr('Family polls')) + '</h2><button type="button" class="btn ok qa-main" style="margin:0 0 12px" data-poll="new">＋ ' + esc(tr('Create a poll')) + '</button><div id="plList">' + listInner() + '</div><div class="error small" id="plErr"></div></div>');
       load().catch(function (e) { var x = $('#plErr'), l = $('#plList'); if (x) x.textContent = oldText(e); if (l && !P.list) l.innerHTML = ''; });
     })();
   }
@@ -126,7 +126,7 @@
   function see(id) {
     var p = byId(id); css();
     if (!p) { B().toast(tr('This poll is not there any more, or it is only for some relatives.'), true); return; }
-    B().openSheet('<div id="plOne" class="no-tr" data-id="' + esc(id) + '" style="padding-top:8px">' + oneInner(p) + '</div>');
+    if (B().navAs) B().navAs('poll' + id, function () { see(id); }); B().openSheet('<div id="plOne" class="no-tr" data-id="' + esc(id) + '" style="padding-top:8px">' + oneInner(p) + '</div>');
   }
   function state(id, to) {
     B().busy(true, tr('Saving…'));
