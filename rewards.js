@@ -108,8 +108,8 @@
     if (left <= 0 && !n) return '';
     if (lsGet(K.hide, 0) > Date.now() && !n) return '';
     return '<div class="sp-hcard"><span class="big sp-hspin">🍀</span><div style="flex:1;min-width:0"><b class="sp-head">' + esc(tr(headline())) + '</b>' +
-      '<div class="small"><b>' + esc(tr('Want to know how?')) + '</b>' + (left > 0 ? ' <span class="sp-left">' + rupee(left) + ' ' + esc(tr('left')) + '</span>' : '') + '</div>' +
-      prizeHtml() + stepsHtml(n ? 2 : 1, true) +
+      '<div class="small">' + (left > 0 ? '<span class="sp-left">' + rupee(left) + ' ' + esc(tr('left')) + '</span>' : '') + '</div>' +
+      prizeHtml() + '<details class="sp-more"><summary>' + esc(tr('Want to know how?')) + '</summary>' + stepsHtml(n ? 2 : 1, true) + '</details>' + /* RM_AUDIT: the steps open with a tap */
       '<div class="sp-hbtns">' + (n ? '<button type="button" class="btn ok small" data-spin-open>🍀 <span>Spin now</span>' + (n > 1 ? ' <b class="no-tr">×' + n + '</b>' : '') + '</button>' : '') +
       '<button type="button" class="btn ' + (n ? 'light' : 'ok') + ' small" data-sp-add>＋ <span>Add & spin</span></button></div></div>' +
       (n ? '' : '<button type="button" class="link" data-sp-hhide aria-label="Hide">✕</button>') + '</div>';
@@ -509,6 +509,7 @@
       '.sp-hcard{position:relative;display:flex;gap:12px;align-items:flex-start;background:linear-gradient(135deg,#fff7e6,#fff);border:1px solid #f3d9a4;border-radius:14px;padding:12px 14px;margin:10px 0}',
       '.sp-hcard .big{font-size:34px;line-height:1}.sp-hspin{display:inline-block;animation:spWob 3s ease-in-out infinite}',
       '.sp-head{display:block;font-size:17px;padding-right:18px}',
+      '.sp-more{margin:6px 0}.sp-more summary{font-weight:700;font-size:15px;color:var(--brand-2);cursor:pointer;padding:8px 0;min-height:28px}',
       '.sp-steps{list-style:none;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:6px;text-align:left}',
       '.sp-steps li{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #e9ecef;border-radius:10px;padding:7px 9px;font-size:14px;line-height:1.25}',
       '.sp-steps li.on{border-color:#2b8a3e;background:#ebfbee;box-shadow:0 0 0 2px #b2f2bb}.sp-steps li.done{opacity:.6}',
