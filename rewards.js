@@ -34,7 +34,8 @@
     if (/Unknown action: spin/.test(m)) { SP.old = true; return tr('The lucky wheel needs the new Apps Script (Rewards.gs). Ask the admin to update it.'); }
     return m;
   }
-  function headline() { return (SP.cfg && SP.cfg.headline) || '🎁 Waiting reward of ₹1000 for you!'; }
+  /** Ansar chose (Dec 23, decision card): promise only prizes that a spin can win. An older headline in the Settings tab that names ₹1000 is not shown. */
+  function headline() { var h = SP.cfg && SP.cfg.headline || ''; return !h || /1,?000/.test(h) ? '🎁 Surprise cash prizes for you!' : h; }
   function spinLink() { return location.origin + location.pathname.replace(/[^/]*$/, '') + 'spin.html'; }
   /** The whole flow in 4 steps (Ansar, Dec 21: "make it crystal clear"). on = the step the person is at now. */
   function stepsHtml(on, compact) {
@@ -44,10 +45,10 @@
       return '<li class="' + (i + 1 === on ? 'on' : i + 1 < on ? 'done' : '') + '"><span class="sp-n">' + (i + 1 < on ? '✓' : i + 1) + '</span><span class="sp-ic">' + x[0] + '</span><span class="sp-tx"><b>' + esc(tr(x[1])) + '</b>' + (compact ? '' : '<small>' + esc(tr(x[2])) + '</small>') + '</span></li>';
     }).join('') + '</ol>';
   }
-  /** The amounts that can be won (nothing with an older Rewards.gs, or when the budget is used up). Which spin wins is not told (Ansar, Dec 23). */
+  /** A short true line about the prizes. The amounts and which spin wins are not shown (Ansar, Dec 23). Nothing when the budget is used up. */
   function prizeHtml() {
     var c = SP.cfg; if (!c || !c.wins || !(c.left > 0)) return '';
-    return '<div class="sp-prizes no-tr"><b>🎁 ' + esc(tr('You can win')) + '</b><span class="sp-coins">' + c.wins.map(function (n) { return '<i>' + rupee(n) + '</i>'; }).join('') + '</span><small>' + esc(tr('Not every spin wins money, but every new member gives you points.')) + '</small></div>';
+    return '<div class="sp-prizes no-tr"><b>🎁 ' + esc(tr('Some spins win a surprise cash prize')) + '</b><small>' + esc(tr('Not every spin wins money, but every new member gives you points.')) + '</small></div>';
   }
   function live() { return !!(SP.cfg && SP.cfg.on && !SP.old); }
   function budgetLeft() { return SP.cfg ? SP.cfg.left : 0; }
@@ -267,13 +268,15 @@
   function debounce(fn, ms) { var t; return function () { var a = arguments; clearTimeout(t); t = setTimeout(function () { fn.apply(null, a); }, ms); }; }
 
   /* ------------------------------ the wheel ------------------------------ */
-  function slices() { return (SP.cfg && SP.cfg.slices && SP.cfg.slices.length ? SP.cfg.slices : [['₹5', 'win'], ['Better luck next time', 'lose'], ['₹5', 'win'], ['Better luck next time', 'lose']]); }
+  /** Slices of the type "show" can never win, so they are not drawn. */
+  function canWin(x) { return x[1] !== 'show'; }
+  function slices() { return (SP.cfg && SP.cfg.slices && SP.cfg.slices.length ? SP.cfg.slices.filter(canWin) : [['₹5', 'win'], ['Better luck next time', 'lose'], ['₹5', 'win'], ['Better luck next time', 'lose']]); }
   function wheelSvg() {
     var l = slices(), n = l.length, seg = 360 / n, c = 150, r = 146, out = '';
     var pt = function (a, rr) { var rad = a * Math.PI / 180; return [(c + rr * Math.sin(rad)).toFixed(2), (c - rr * Math.cos(rad)).toFixed(2)]; };
     l.forEach(function (s, i) {
       var a0 = i * seg, a1 = (i + 1) * seg, p0 = pt(a0, r), p1 = pt(a1, r), mid = a0 + seg / 2;
-      var fill = s[1] === 'show' ? (i % 2 ? '#e0a800' : '#c98a00') : COLORS[i % COLORS.length];
+      var fill = s[1] === 'show' ? (i % 2 ? '#e0a800' : '#c98a00') : COLORS[(i === n - 1 && i && i % COLORS.length === 0 ? i + 3 : i) % COLORS.length]; // the last one never like the first
       out += '<path d="M' + c + ',' + c + ' L' + p0[0] + ',' + p0[1] + ' A' + r + ',' + r + ' 0 0,1 ' + p1[0] + ',' + p1[1] + ' Z" fill="' + fill + '" stroke="#fff" stroke-width="2"/>';
       var label = tr(s[0]), words = String(label).split(' '), lines = [], cur = '';
       words.forEach(function (w) { if ((cur + ' ' + w).trim().length > 11 && cur) { lines.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); });
@@ -328,7 +331,7 @@
       SP.cfg = d; lsSet(K.cfg, d);
       var a0 = curAngle(rot); rot.classList.remove('sp-free');
       rot.style.transform = 'rotate(' + a0 + 'deg)'; void rot.offsetWidth;
-      var n = slices().length, seg = 360 / n, i = d.spin.slice;
+      var n = slices().length, seg = 360 / n, i = (d.slices || []).slice(0, d.spin.slice).filter(canWin).length; // the server counts the slices that are not drawn too
       var jitter = (Math.random() - 0.5) * seg * 0.6;
       var target = (360 - ((i + 0.5) * seg + jitter) % 360 + 360) % 360;
       var end = a0 + 360 * 5 + ((target - a0 % 360) + 360) % 360;
@@ -602,7 +605,7 @@
     'SPIN': ['കറക്കൂ', 'घुमाएँ', 'ತಿರುಗಿಸಿ'],
     'Spinning…': ['കറങ്ങുന്നു…', 'घूम रहा है…', 'ತಿರುಗುತ್ತಿದೆ…'],
     'You unlocked a spin!': ['നിങ്ങൾക്ക് ഒരു കറക്കം കിട്ടി!', 'आपको एक स्पिन मिला!', 'ನಿಮಗೆ ಒಂದು ಸುತ್ತು ಸಿಕ್ಕಿತು!'],
-    'You can win': ['നിങ്ങൾക്ക് നേടാം', 'आप जीत सकते हैं', 'ನೀವು ಗೆಲ್ಲಬಹುದು'],
+    'Some spins win a surprise cash prize': ['ചില കറക്കങ്ങളിൽ ഒരു സർപ്രൈസ് പണസമ്മാനം കിട്ടും', 'कुछ स्पिन पर सरप्राइज़ नकद इनाम मिलता है', 'ಕೆಲವು ಸುತ್ತುಗಳಲ್ಲಿ ಅಚ್ಚರಿಯ ನಗದು ಬಹುಮಾನ ಸಿಗುತ್ತದೆ'],
     'Not every spin wins money, but every new member gives you points.': ['എല്ലാ കറക്കത്തിനും പണം കിട്ടില്ല, പക്ഷേ ഓരോ പുതിയ അംഗത്തിനും പോയിന്റ് കിട്ടും.', 'हर स्पिन पर पैसे नहीं मिलते, पर हर नए सदस्य पर अंक मिलते हैं।', 'ಪ್ರತಿ ಸುತ್ತಿಗೂ ಹಣ ಸಿಗುವುದಿಲ್ಲ, ಆದರೆ ಪ್ರತಿ ಹೊಸ ಸದಸ್ಯರಿಗೆ ಅಂಕ ಸಿಗುತ್ತದೆ.'],
     'Add one more and try again!': ['ഒരാളെ കൂടി ചേർത്ത് വീണ്ടും ശ്രമിക്കൂ!', 'एक और जोड़ें और फिर कोशिश करें!', 'ಇನ್ನೊಬ್ಬರನ್ನು ಸೇರಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ!'],
     'Well done! You earn points': ['നന്നായി! നിങ്ങൾക്ക് പോയിന്റ് കിട്ടും', 'शाबाश! आपको अंक मिलेंगे', 'ಚೆನ್ನಾಗಿದೆ! ನಿಮಗೆ ಅಂಕ ಸಿಗುತ್ತದೆ'],
@@ -627,7 +630,7 @@
     'Won? Type your UPI ID': ['നേടിയോ? UPI ID നൽകൂ', 'जीते? अपना UPI ID लिखें', 'ಗೆದ್ದಿರಾ? UPI ID ಬರೆಯಿರಿ'],
     'Admin checks and sends your reward to UPI': ['അഡ്മിൻ പരിശോധിച്ച് സമ്മാനം UPI-ലേക്ക് അയയ്ക്കും', 'एडमिन जाँच कर इनाम UPI पर भेजेंगे', 'ಅಡ್ಮಿನ್ ಪರಿಶೀಲಿಸಿ ಬಹುಮಾನವನ್ನು UPI ಗೆ ಕಳುಹಿಸುತ್ತಾರೆ'],
     'Want to know how?': ['എങ്ങനെയെന്ന് അറിയണോ?', 'जानना चाहते हैं कैसे?', 'ಹೇಗೆಂದು ತಿಳಿಯಬೇಕೆ?'],
-    '🎁 Waiting reward of ₹1000 for you!': ['🎁 ₹1000 സമ്മാനം നിങ്ങളെ കാത്തിരിക്കുന്നു!', '🎁 ₹1000 का इनाम आपका इंतज़ार कर रहा है!', '🎁 ₹1000 ಬಹುಮಾನ ನಿಮಗಾಗಿ ಕಾಯುತ್ತಿದೆ!'],
+    '🎁 Surprise cash prizes for you!': ['🎁 നിങ്ങൾക്കായി സർപ്രൈസ് പണസമ്മാനങ്ങൾ!', '🎁 आपके लिए सरप्राइज़ नकद इनाम!', '🎁 ನಿಮಗಾಗಿ ಅಚ್ಚರಿಯ ನಗದು ಬಹುಮಾನಗಳು!'],
     'Add a missing family member': ['വിട്ടുപോയ ഒരു കുടുംബാംഗത്തെ ചേർക്കൂ', 'छूटे हुए परिवार के सदस्य को जोड़ें', 'ಬಿಟ್ಟುಹೋದ ಕುಟುಂಬ ಸದಸ್ಯರನ್ನು ಸೇರಿಸಿ'],
     'Someone who is not in RootMap yet': ['RootMap-ൽ ഇതുവരെ ഇല്ലാത്ത ഒരാൾ', 'जो अभी RootMap में नहीं हैं', 'ಇನ್ನೂ RootMap ನಲ್ಲಿ ಇಲ್ಲದವರು'],
     'Spin the wheel': ['ചക്രം കറക്കൂ', 'पहिया घुमाएँ', 'ಚಕ್ರ ತಿರುಗಿಸಿ'],
