@@ -237,7 +237,7 @@
     if (!live()) { B().toast(ST.old ? tr('Streaks need the new Apps Script (Streaks.gs). Ask the admin to update it.') : tr('Please wait a moment and try again.')); return; }
     css();
     ST.tab = tab === 'me' && !mine() ? 'week' : tab || 'week';
-    B().openSheet('<div id="rkSheet"><h2 style="margin:0 36px 8px 0" id="rkHead"></h2><div class="rk-seg big" id="rkTabs"></div><div id="rkBody"></div></div>');
+    if (B().navAs) B().navAs('rk', function () { open(ST.tab); }); B().openSheet('<div id="rkSheet"><h2 style="margin:0 36px 8px 0" id="rkHead"></h2><div class="rk-seg big" id="rkTabs"></div><div id="rkBody"></div></div>');
     $('#sheetContent').onclick = null; // an earlier screen's taps must not answer here
     sheetBody();
     load(true);
