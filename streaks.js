@@ -191,6 +191,8 @@
     var idx = (dayNo() + 3) % 7, d = { ml: ['തി', 'ചൊ', 'ബു', 'വ്യാ', 'വെ', 'ശ', 'ഞാ'], hi: ['सो', 'मं', 'बु', 'गु', 'शु', 'श', 'र'], kn: ['ಸೋ', 'ಮಂ', 'ಬು', 'ಗು', 'ಶು', 'ಶ', 'ಭಾ'] }[B().lang()] || ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
     return '<span class="rk-week no-tr">' + d.map(function (x, i) { return '<i class="' + (m.wd[i] ? 'on' : i === idx ? 'now' : '') + '">' + x + '</i>'; }).join('') + '</span>';
   }
+  /** "The topper on Sunday night gets ₹50" (Rewards.gs, TOP_AMOUNT). */
+  function topPrize() { var lk = window.RMSpin && window.RMSpin.luck && window.RMSpin.luck(); return lk && lk.top ? '<div class="rk-line no-tr">👑 <b>' + esc(tf('The topper on Sunday night gets {a}', { a: '₹' + nf(lk.top) })) + '</b></div>' : ''; }
   function boardInner() {
     if (!live()) return '';
     var wk = shown(ST.d.week), tab = ST.homeTab === 'all' || !wk.length ? 'all' : 'week', l = shown(ST.d[tab]), m = mine();
@@ -202,7 +204,7 @@
       ['week', 'all'].map(function (k) { return k === 'week' && !wk.length ? '' : '<button type="button" class="' + (k === tab ? 'on' : '') + '" data-rk-home="' + k + '">' + esc(tr(k === 'week' ? 'This week' : 'All time')) + '</button>'; }).join('') + '</span></div>' +
       '<div class="rk-pod">' + l.slice(0, 3).map(function (x, i) {
         return '<button type="button" class="rk-p p' + (i + 1) + '" data-rk-open="' + esc(x[0]) + '"><span class="rk-m">' + medal(i) + '</span>' + av(x[0]) + '<b class="no-tr">' + esc(first(x[0])) + '</b><small class="no-tr">' + esc(pts(x[1])) + (x[2] > 1 ? ' · 🔥' + x[2] : '') + '</small></button>';
-      }).join('') + '</div>' + (line ? '<div class="rk-line no-tr">🎯 ' + esc(line) + '</div>' : '') +
+      }).join('') + '</div>' + (line ? '<div class="rk-line no-tr">🎯 ' + esc(line) + '</div>' : '') + topPrize() +
       '<div class="rk-acts"><button type="button" class="btn light small" data-streak-open="week">' + esc(tr('See all')) + '</button><button type="button" class="btn light small" data-rk-share="board">📤 <span>' + esc(tr('Share')) + '</span></button></div></div>';
   }
   function paint() {
@@ -249,6 +251,7 @@
   function listHtml(k) {
     var l = shown(ST.d[k]), m = mine(), inList = false, last = shown(ST.d.last)[0], out = '';
     if (k === 'week' && last) out += '<div class="rk-line no-tr">👑 ' + esc(tr("Last week's winner")) + ': <b>' + esc(P(last[0]).name) + '</b> · ' + esc(pts(last[1])) + '</div>';
+    if (k === 'week') out += topPrize();
     if (!l.length) out += '<p class="muted center">' + esc(tr('No points yet this week. Be the first!')) + '</p>';
     out += '<ol class="rk-list">' + l.map(function (x, i) {
       var self = m && x[0] === m.id; if (self) inList = true;
@@ -856,5 +859,181 @@
     "Saved ✓": ["സേവ് ചെയ്തു ✓", "सेव हो गया ✓", "ಉಳಿಸಲಾಗಿದೆ ✓"],
     "Congratulations! You are a family topper! 👏🏆": ["അഭിനന്ദനങ്ങൾ! നിങ്ങൾ കുടുംബത്തിലെ ടോപ്പറാണ്! 👏🏆", "बधाई हो! आप परिवार के टॉपर हैं! 👏🏆", "ಅಭಿನಂದನೆಗಳು! ನೀವು ಕುಟುಂಬದ ಟಾಪರ್! 👏🏆"],
     "Happy birthday! 🎂🎉": ["ജന്മദിനാശംസകൾ! 🎂🎉", "जन्मदिन मुबारक हो! 🎂🎉", "ಹುಟ್ಟುಹಬ್ಬದ ಶುಭಾಶಯಗಳು! 🎂🎉"]
+  };
+})();
+
+/* ------------------------------ Cards between the posts · Dec 23 (Ansar) ------------------------------
+ * While someone scrolls Memories, People, the Home / family page or the chat list, now and then a card with a relative's photo:
+ * a real ₹ winner, a story reward, the topper of the week, who is online, who added the most. Only true things, from the Spins and
+ * Story Cards tabs, the leaderboard and the online list; no card when there is nothing to tell. ✕ = no more today.
+ * The lists are drawn by index.html; this only puts cards between their rows, so index.html needs no change. */
+(function () {
+  'use strict';
+  var B = function () { return window.RM_BRIDGE; };
+  var KX = 'rm_feed_hide_v1', KT = 'rm_feed_turn_v1', turn = 0, seen = [];
+  function $(q, el) { return (el || document).querySelector(q); }
+  function S() { return B().S; }
+  function P(id) { return id && S().byId ? S().byId[id] : null; }
+  function first(id) { var p = P(id); return p ? p.name.split(/\s+/)[0] : ''; }
+  function esc(v) { return B().esc(v); }
+  function tf(s, o) { return B().trText(s).replace(/\{(\w+)\}/g, function (m, k) { return !o || o[k] == null ? '' : o[k]; }); }
+  function lsGet(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage full */ } }
+  function today() { return new Date(Date.now() + 19800000).toISOString().slice(0, 10); } // India
+  function rs(n) { return '₹' + (Number(n) || 0).toLocaleString('en-IN'); }
+  function nf(n) { return (Number(n) || 0).toLocaleString('en-IN'); }
+  function alive(id) { var p = P(id); return !!p && !B().isDeceased(p); }
+  /** Another one first on every visit. */
+  function spun(l) { var k = l.length ? turn % l.length : 0; return l.slice(k).concat(l.slice(0, k)); }
+
+  /* ---- what can be told now ---- */
+  function wins() {
+    var lk = window.RMSpin && window.RMSpin.luck && window.RMSpin.luck(), me = B().meId(); if (!lk) return [];
+    return spun(lk.recent || []).map(function (x) {
+      var mine = !!me && x.id === me, o = { k: 'win' + (x.id || x.n) + x.a + x.at, c: 'win', id: x.id, ic: '🍀', h: tf('A winner in our family'), t: mine ? tf('You won {a}!', { a: rs(x.a) }) : tf('{n} won {a}!', { n: x.n, a: rs(x.a) }), s: tf('for adding family members') };
+      if (mine) { o.b = '📤 ' + tf('Tell the family'); o.a = 'data-sp-share="1"'; } else if (lk.left > 0) { o.q = tf('Want to try your luck?'); o.b = '🍀 ' + tf('Try my luck'); o.a = 'data-sp-add'; }
+      return o;
+    });
+  }
+  function stories() {
+    var lk = window.RMSpin && window.RMSpin.luck && window.RMSpin.luck(), me = B().meId(), sp = window.RMSpin && window.RMSpin.cardTask && window.RMSpin.cardTask(); if (!lk) return [];
+    return spun((lk.stories || []).filter(function (x) { return P(x.id); })).map(function (x) {
+      if (x.k === 'top') return { k: 'week' + x.id + x.at, c: 'top', id: x.id, ic: '👑', h: tf('Topper of the week'), t: x.id === me ? tf('You won {a}!', { a: rs(x.a) }) : tf('{n} won {a}!', { n: first(x.id), a: rs(x.a) }), s: tf('for the most points in a week'),
+        q: x.id === me ? '' : tf('Want to be the next one?'), b: x.id === me ? '' : tf('Tap here to know how'), a: 'data-rk-tab="how"' };
+      var o = { k: 'story' + x.id, c: 'story', id: x.id, ic: '🎙️', h: tf('A family story was saved'), t: x.id === me ? tf('You won {a}!', { a: rs(x.a) }) : tf('{n} won {a}!', { n: first(x.id), a: rs(x.a) }), s: P(x.by) && x.by !== x.id ? tf('for getting {n} to tell a story', { n: first(x.by) }) : tf('for recording a family story') };
+      if (x.id !== me && sp && sp.s === 'start') { o.q = lk.card ? tf('Get {a} for a genuine story. Try yours!', { a: rs(lk.card) }) : tf('Ask your father or mother. Try yours!'); o.b = '🎙️ ' + tf('Try yours'); o.a = sp.a; }
+      return o;
+    });
+  }
+  function board() { var d = lsGet('rm_streak_v1', null); return d && d.on !== false ? d : null; }
+  function toppers() {
+    var lk = window.RMSpin && window.RMSpin.luck && window.RMSpin.luck(), prize = lk && lk.top || 0;
+    var d = board(), me = B().meId(), l = (d && d.week || []).filter(function (x) { return alive(x[0]) && x[1] > 0; }), x = l[0]; if (!x) return [];
+    return [{ k: 'top' + x[0], c: 'top', id: x[0], ic: '👑', h: tf('Meet the topper of the week'), t: x[0] === me ? tf('It is you!') : P(x[0]).name, s: nf(x[1]) + ' ' + tf('points') + (x[2] > 1 ? ' · 🔥 ' + tf('{n} days in a row', { n: x[2] }) : ''),
+      q: prize ? tf('The topper on Sunday night gets {a}', { a: rs(prize) }) : x[0] === me ? '' : tf('Want to be the next one?'), b: x[0] === me ? '📤 ' + tf('Share') : tf('Tap here to know how'), a: x[0] === me ? 'data-rk-share="me"' : 'data-rk-tab="how"' }];
+  }
+  function helpers() {
+    var d = board(), me = B().meId(); if (!d) return [];
+    var a = (d.adders || []).filter(function (x) { return alive(x[0]) && x[1] > 1; })[0], z = (d.streaks || []).filter(function (x) { return alive(x[0]) && x[1] > 2; })[0], out = [];
+    if (a) out.push({ k: 'add' + a[0], c: 'add', id: a[0], ic: '🌳', h: tf('Added the most family'), t: a[0] === me ? tf('It is you!') : P(a[0]).name, s: tf('{n} members added', { n: nf(a[1]) }), q: tf('Who is still missing?'), b: '＋ ' + tf('Add missing members'), a: 'data-sp-add' });
+    if (z && z[0] !== me) out.push({ k: 'str' + z[0], c: 'top', id: z[0], ic: '🔥', h: tf('Longest streak'), t: P(z[0]).name, s: tf('{n} days in a row', { n: z[1] }), b: '👏 ' + tf('Cheer'), a: 'data-rk-chat="' + esc(z[0]) + '" data-rk-say="cheer"' });
+    return spun(out);
+  }
+  function online() {
+    var me = B().meId(), rank = {}; if (!me) return [];
+    B().connectedOf(me).forEach(function (x, i) { rank[x.id] = i + 1; });
+    return (S().act.online || []).filter(function (x) { return x !== me && alive(x); }).sort(function (a, b) { return (rank[a] || 9999) - (rank[b] || 9999); })
+      .map(function (x) { return { k: 'on' + x, c: 'on', id: x, ic: '', h: tf('Online now'), t: tf('{n} is online now', { n: first(x) }), s: '', q: tf('Want to chat?'), b: '💬 ' + tf('Chat'), a: 'data-rk-chat="' + esc(x) + '"' }; });
+  }
+  /** The order for one screen: a different kind each time, never the same card twice. */
+  function plan(place) {
+    var src = { win: wins(), top: toppers(), on: online(), story: stories(), add: helpers() };
+    var turnOf = { mem: ['win', 'top', 'story', 'on', 'win', 'add'], people: ['win', 'on', 'top', 'story', 'win', 'add'], tree: ['win', 'top', 'story', 'add'], chat: ['win', 'on', 'top'] }[place], out = [], any = true;
+    while (any && out.length < 12) { any = false; turnOf.forEach(function (k) { var x = src[k].shift(); if (x) { out.push(x); any = true; } }); }
+    return out;
+  }
+
+  function cardHtml(o) {
+    var p = P(o.id), face = p ? B().avatarInner(p) : esc((o.t || '?').charAt(0).toUpperCase());
+    if (!p && o.c === 'win') face = '🎉'; // a winner whose number is not linked to anyone in the tree
+    return '<button type="button" class="rf-x" data-rf-x aria-label="' + esc(tf('Hide')) + '">✕</button><div class="rf-row">' +
+      '<' + (p ? 'button type="button" data-rk-open="' + esc(o.id) + '" aria-label="' + esc(p.name) + '"' : 'span') + ' class="rf-ph"><span class="rf-av">' + face + '</span>' + (o.ic ? '<i>' + o.ic + '</i>' : '<i class="rf-dot"></i>') + '</' + (p ? 'button' : 'span') + '>' +
+      '<div class="rf-g"><small class="rf-h">' + esc(o.h) + '</small><b>' + esc(o.t) + '</b>' + (o.s ? '<span>' + esc(o.s) + '</span>' : '') + (o.q ? '<em>' + esc(o.q) + '</em>' : '') + '</div></div>' +
+      (o.b ? '<button type="button" class="btn rf-b" ' + o.a + '>' + esc(o.b) + '</button>' : '');
+  }
+  function make(o, tag) {
+    var d = document.createElement(tag || 'div'); d.className = 'rf no-tr rf-' + o.c; d.setAttribute('data-rf', o.k); d.innerHTML = cardHtml(o); return d;
+  }
+
+  /* ---- where: after which rows ---- */
+  /** spots = the elements a card comes after. late = the list was already on the screen: only below what is visible, so nothing jumps. */
+  function put(place, host, spots, tag, late) {
+    if (!host || $('.rf', host) || lsGet(KX, '') === today()) return;
+    if (!spots.length) return;
+    var l = plan(place), i = 0;
+    spots.forEach(function (el) {
+      if (i >= l.length || (late && el.getBoundingClientRect().bottom < innerHeight)) return;
+      el.parentNode.insertBefore(make(l[i++], tag), el.nextSibling);
+    });
+    if (i) css();
+  }
+  function nth(list, from, step, max) { var out = []; for (var i = from; i <= list.length && out.length < max; i += step) out.push(list[i - 1]); return out; }
+  var AT = {
+    mem: function (late) { var h = $('#memFeed'); if (h) put('mem', h, nth(Array.prototype.filter.call(h.children, function (x) { return !x.matches('.fc,.empty,.rf'); }), 2, 5, 8), '', late); },
+    people: function (late) {
+      var h = $('#peopleList'), q = $('#peopleSearch'), f = $('#peopleFilter'); if (!h || (q && q.value.trim()) || (f && f.value !== 'all')) return;
+      var cols = Math.max(1, getComputedStyle(h).gridTemplateColumns.split(' ').length), rows = Array.prototype.filter.call(h.children, function (x) { return !x.matches('.empty,.rf'); });
+      put('people', h, nth(rows, cols * 3, cols * 6, 6), 'li', late);
+    },
+    tree: function (late) {
+      var h = $('#FamilyNav'), home = h && $('.hm-home', h); if (!h) return;
+      if (home) { var a = $('.hm-mems', home), kids = Array.prototype.slice.call(home.children), i = kids.indexOf(a), b = kids[i + 5]; if (i !== -1) put('tree', h, b ? [a, b] : [a], '', late); return; }
+      put('tree', h, Array.prototype.slice.call(h.querySelectorAll('.nsec')).slice(2, 3), '', late);
+    },
+    chat: function () { var h = $('#ibBody'), u = h && $('.gh-hero', h) && h.querySelector('.nlist'); if (!u) return; var n = u.children.length, end = h.lastElementChild; put('chat', h, n > 11 ? nth(u.children, 3, 8, 3) : n > 5 ? [u.children[2], u.children[n - 1]] : end !== u ? [u, end] : [u], n > 5 ? 'li' : ''); }
+  };
+  function safe(k, late) { try { if (B() && B().ready()) AT[k](late); } catch (e) { console.warn('feed card: ' + e.message); } }
+  function watch(sel, k) {
+    var h = $(sel); if (!h || seen.indexOf(h) !== -1) return; seen.push(h);
+    new MutationObserver(function () { safe(k); }).observe(h, { childList: true }); // runs before the screen is painted
+  }
+  function boot(n) {
+    if (!B() || !B().ready()) { if (n < 240) setTimeout(function () { boot(n + 1); }, 250); return; }
+    B().addWords(WORDS);
+    turn = lsGet(KT, 0); lsSet(KT, (turn + 1) % 5040); // the newest winner first, then the others on later visits
+    watch('#memFeed', 'mem'); watch('#peopleList', 'people'); watch('#FamilyNav', 'tree');
+    var sc = $('#sheetContent'); if (sc) new MutationObserver(function () { seen = seen.filter(function (x) { return x.isConnected; }); watch('#ibBody', 'chat'); }).observe(sc, { childList: true });
+    ['mem', 'people', 'tree'].forEach(function (k) { safe(k, true); });
+    var left = 20, iv = setInterval(function () { // the winners and the leaderboard arrive a little after the first screen
+      ['mem', 'people', 'tree'].forEach(function (k) { safe(k, true); }); if (--left <= 0) clearInterval(iv);
+    }, 1500);
+  }
+  document.addEventListener('click', function (e) {
+    if (!e.target || !e.target.closest || !e.target.closest('[data-rf-x]')) return;
+    e.preventDefault(); e.stopPropagation(); lsSet(KX, today());
+    Array.prototype.forEach.call(document.querySelectorAll('.rf'), function (x) { x.remove(); });
+    B().toast(tf('OK, no more of these cards today.'));
+  }, true);
+
+  function css() {
+    if (document.getElementById('rfCss')) return;
+    var st = document.createElement('style'); st.id = 'rfCss';
+    st.textContent = [
+      '.rf{position:relative;box-sizing:border-box;list-style:none;border-radius:18px;padding:16px 14px 14px;margin:12px 0;color:#fff;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.16);background:#14532d}',
+      '.rf:before{content:"";position:absolute;right:-46px;top:-46px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.09);pointer-events:none}.rf:after{content:"";position:absolute;left:-30px;bottom:-60px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.07);pointer-events:none}',
+      '.rf-win{background:linear-gradient(135deg,#14532d,#1f7a43)}.rf-top{background:linear-gradient(135deg,#7a3b00,#b85c00)}.rf-on{background:linear-gradient(135deg,#1f3a5f,#2f5c94)}.rf-story{background:linear-gradient(135deg,#5b2166,#8a3a7c)}.rf-add{background:linear-gradient(135deg,#0b4f51,#14777a)}',
+      '#peopleList>.rf{grid-column:1/-1;margin:4px 0}.nlist>.rf{border-bottom:0}.nlist>li.rf>button.rf-b{display:block;width:100%}',
+      '.rf-row{position:relative;z-index:1;display:flex;align-items:center;gap:14px}.rf-ph{position:relative;flex:none;border:0;background:none;padding:0;font:inherit;cursor:pointer}.rf-av{display:flex;align-items:center;justify-content:center;width:86px;height:86px;border-radius:50%;overflow:hidden;background:#fff;color:#1f3a5f;font-size:36px;font-weight:800;box-shadow:0 0 0 4px #ffd43b}.rf-av img{width:100%;height:100%;object-fit:cover}',
+      '.rf-ph i{position:absolute;right:-6px;bottom:-4px;width:34px;height:34px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:19px;box-shadow:0 2px 6px rgba(0,0,0,.3)}.rf-on .rf-av{box-shadow:0 0 0 4px #51cf66}.rf-ph .rf-dot{width:22px;height:22px;right:2px;bottom:2px;background:#40c057;border:3px solid #fff;box-sizing:border-box}',
+      '.rf-g{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;overflow-wrap:anywhere}.rf-g b{font-size:21px;line-height:1.25}.rf-g span{font-size:15px;line-height:1.35}.rf-g em{font-style:normal;font-weight:700;font-size:15px;color:#ffe066;line-height:1.35}.rf-h{font-size:13px;font-weight:700;padding-right:26px}',
+      '.rf .rf-b{position:relative;z-index:1;display:block;width:100%;margin-top:12px;min-height:48px;background:#fff;color:#1b2a3a;border:0;border-radius:12px;font-size:16.5px;font-weight:800;text-align:center}.rf .rf-x{position:absolute;z-index:2;top:2px;right:2px;width:40px;height:40px;border:0;background:none;color:#fff;font-size:16px;cursor:pointer;padding:0;display:block;text-align:center}',
+      '@media (max-width:340px){.rf-av{width:68px;height:68px;font-size:28px}.rf-g b{font-size:18px}.rf-row{gap:12px}}@media (min-width:900px){.rf{display:flex;align-items:center;gap:16px}.rf-row{flex:1}.rf .rf-b,.nlist>li.rf>button.rf-b{width:auto;margin:0 34px 0 0;padding:0 22px}}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+  window.RMCards = { _plan: plan, _run: function (k) { safe(k); }, _words: function () { return WORDS; } };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { boot(0); }); else setTimeout(function () { boot(0); }, 0);
+
+  /* words in Malayalam, Hindi, Kannada (written by Claude, not checked by a native speaker); the others are in the lists above and in home.js */
+  var WORDS = {
+    'A winner in our family': ['നമ്മുടെ കുടുംബത്തിലെ വിജയി', 'हमारे परिवार के विजेता', 'ನಮ್ಮ ಕುಟುಂಬದ ವಿಜೇತರು'],
+    '{n} won {a}!': ['{n}-ന് {a} കിട്ടി!', '{n} ने {a} जीते!', '{n} ಅವರಿಗೆ {a} ಸಿಕ್ಕಿದೆ!'],
+    'You won {a}!': ['നിങ്ങൾക്ക് {a} കിട്ടി!', 'आपने {a} जीते!', 'ನಿಮಗೆ {a} ಸಿಕ್ಕಿದೆ!'],
+    'for adding family members': ['കുടുംബാംഗങ്ങളെ ചേർത്തതിന്', 'परिवार के सदस्य जोड़ने पर', 'ಕುಟುಂಬ ಸದಸ್ಯರನ್ನು ಸೇರಿಸಿದ್ದಕ್ಕೆ'],
+    'Want to try your luck?': ['ഭാഗ്യം പരീക്ഷിക്കണോ?', 'अपनी किस्मत आज़माएँगे?', 'ನಿಮ್ಮ ಅದೃಷ್ಟ ಪರೀಕ್ಷಿಸುವಿರಾ?'],
+    'A family story was saved': ['ഒരു കുടുംബ കഥ സൂക്ഷിച്ചു', 'एक पारिवारिक कहानी सहेजी गई', 'ಒಂದು ಕುಟುಂಬದ ಕಥೆ ಉಳಿಯಿತು'],
+    'for getting {n} to tell a story': ['{n}-നെക്കൊണ്ട് കഥ പറയിച്ചതിന്', '{n} से कहानी सुनवाने पर', '{n} ಅವರಿಂದ ಕಥೆ ಹೇಳಿಸಿದ್ದಕ್ಕೆ'],
+    'for recording a family story': ['ഒരു കുടുംബ കഥ റെക്കോർഡ് ചെയ്തതിന്', 'परिवार की कहानी रिकॉर्ड करने पर', 'ಕುಟುಂಬದ ಕಥೆ ರೆಕಾರ್ಡ್ ಮಾಡಿದ್ದಕ್ಕೆ'],
+    'Ask your father or mother. Try yours!': ['നിങ്ങളുടെ അച്ഛനോടോ അമ്മയോടോ ചോദിക്കൂ!', 'अपने पिता या माता से पूछें। आप भी आज़माएँ!', 'ನಿಮ್ಮ ತಂದೆ ಅಥವಾ ತಾಯಿಯನ್ನು ಕೇಳಿ. ನೀವೂ ಪ್ರಯತ್ನಿಸಿ!'],
+    'Try yours': ['നിങ്ങളും ശ്രമിക്കൂ', 'आप भी आज़माएँ', 'ನೀವೂ ಪ್ರಯತ್ನಿಸಿ'],
+    'Topper of the week': ['ആഴ്ചയിലെ ടോപ്പർ', 'हफ़्ते के टॉपर', 'ವಾರದ ಟಾಪರ್'],
+    'for the most points in a week': ['ഒരാഴ്ചയിൽ ഏറ്റവും കൂടുതൽ പോയിന്റിന്', 'हफ़्ते में सबसे ज़्यादा अंकों के लिए', 'ಒಂದು ವಾರದಲ್ಲಿ ಅತಿ ಹೆಚ್ಚು ಅಂಕಗಳಿಗೆ'],
+    'The topper on Sunday night gets {a}': ['ഞായറാഴ്ച രാത്രി ഒന്നാമതുള്ളയാൾക്ക് {a}', 'रविवार रात के टॉपर को {a} मिलेंगे', 'ಭಾನುವಾರ ರಾತ್ರಿಯ ಟಾಪರ್‌ಗೆ {a}'],
+    'Get {a} for a genuine story. Try yours!': ['യഥാർത്ഥ കഥയ്ക്ക് {a} നേടൂ. നിങ്ങളും ശ്രമിക്കൂ!', 'सच्ची कहानी पर {a} पाएँ। आप भी आज़माएँ!', 'ನಿಜವಾದ ಕಥೆಗೆ {a} ಪಡೆಯಿರಿ. ನೀವೂ ಪ್ರಯತ್ನಿಸಿ!'],
+    'Meet the topper of the week': ['ഈ ആഴ്ചയിലെ ടോപ്പറെ കാണൂ', 'मिलिए इस हफ़्ते के टॉपर से', 'ಈ ವಾರದ ಟಾಪರ್ ಅನ್ನು ಭೇಟಿ ಮಾಡಿ'],
+    'Want to be the next one?': ['അടുത്തത് നിങ്ങളാകണോ?', 'अगले टॉपर आप बनेंगे?', 'ಮುಂದಿನವರು ನೀವಾಗಬೇಕೇ?'],
+    'Tap here to know how': ['എങ്ങനെയെന്ന് അറിയാൻ ഇവിടെ തൊടൂ', 'कैसे? जानने के लिए यहाँ छुएँ', 'ಹೇಗೆಂದು ತಿಳಿಯಲು ಇಲ್ಲಿ ಒತ್ತಿ'],
+    'Who is still missing?': ['ഇനിയും ആരാണ് വിട്ടുപോയത്?', 'अभी कौन छूटा है?', 'ಇನ್ನೂ ಯಾರು ಬಿಟ್ಟುಹೋಗಿದ್ದಾರೆ?'],
+    'OK, no more of these cards today.': ['ശരി, ഇന്ന് ഇനി ഈ കാർഡുകൾ ഇല്ല.', 'ठीक है, आज ये कार्ड और नहीं दिखेंगे।', 'ಸರಿ, ಇಂದು ಈ ಕಾರ್ಡ್‌ಗಳು ಇನ್ನು ಬರುವುದಿಲ್ಲ.']
   };
 })();
