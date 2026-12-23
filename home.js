@@ -173,6 +173,7 @@
     if ((x = t.closest('[data-hm-write]'))) { B().openMemoryForm({ about: x.getAttribute('data-hm-write'), kind: 'memory' }); return; }
     if ((x = t.closest('[data-hm-play]'))) { B().openFamilyPlayer(x.getAttribute('data-hm-play')); return; }
     // Eldest / Me: the person now sits below the feed, so go there
+    if (t.closest('[data-hm-go]') && $('.net-box.hidden')) { S().netOpen = true; B().rerenderHome(); } // RM_AUDIT
     if (t.closest('[data-hm-go]')) setTimeout(function () { var n = $('.hm-home') && $('#FamilyNav .nfocus'); if (n) n.scrollIntoView({ block: 'start', behavior: calmMotion() ? 'auto' : 'smooth' }); }, 60);
   });
 
@@ -377,6 +378,7 @@
       '.hm-card{position:relative;display:flex;gap:12px;align-items:flex-start;margin:10px 0;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.hm-card b{font-size:17px;line-height:1.25;overflow-wrap:anywhere}.hm-card small{display:block;color:var(--muted);font-size:14px;margin-top:2px}.hm-card p{margin:6px 0 0;font-size:15px}',
       '.hm-btns{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}.hm-btns .btn{min-height:42px}.hm-mini{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 12px 0 6px;border:1px solid var(--line);border-radius:999px;background:#fff;font:inherit;font-size:14px;cursor:pointer;color:inherit}',
       '.hm-ico{position:relative;flex:0 0 auto;width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:30px;background:#fff}.hm-ico em{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:#d93636;color:#fff;font:700 12px/20px inherit;font-style:normal;text-align:center}',
+      '.hm-card.tree{padding:10px 14px}.hm-card.tree small{display:none}.hm-card.tree .hm-btns{margin-top:6px}.hm-card.tree .hm-btns,.hm-card.rem .hm-btns{gap:6px}.hm-card.tree .hm-btns .btn,.hm-card.rem .hm-btns .btn{padding-left:10px;padding-right:10px;font-size:14px}',
       '.hm-card.on{background:#effaf3;border-color:#c5e8d2}.hm-card.game{background:#fff4e6;border-color:#f6d9b0}.hm-card.tree{background:#eef5ff;border-color:#d6e4f5}',
       '.hm-card.rem{margin:22px 0;background:#f6f3ee;border-color:#e2dacd;padding-right:44px}.hm-card.rem .hm-av{width:60px;height:60px;filter:grayscale(.35)}.hm-card.rem .hm-kick{color:#7a6850;margin:0 0 2px}.hm-card.rem .btn:not(.light){background:#5d5140;border-color:#5d5140;color:#fff}',
       '.hm-x{position:absolute;top:4px;right:4px;width:40px;height:40px;border:0;background:none;color:#8b7d68;font-size:15px;cursor:pointer}',
