@@ -540,7 +540,7 @@
       if (document.getElementById('rmSpinHome')) paintHome(); else if (B().rerenderHome) B().rerenderHome();
     }).catch(function (e) { err(e); }).then(fromHash);
   }
-  window.RMSpin = { onApi: onApi, homeHtml: homeHtml, adminTools: adminTools, open: function () { if (creds().length) openWheel(); else openAdd(); }, add: openAdd, wheel: openWheel, ageToYear: ageToYear, refresh: function () { return load().then(paintHome); } };
+  window.RMSpin = { onApi: onApi, homeHtml: homeHtml, adminTools: adminTools, open: function () { if (creds().length) openWheel(); else openAdd(); }, add: openAdd, wheel: openWheel, confetti: confetti, myPhone: myPhone, ageToYear: ageToYear, refresh: function () { return load().then(paintHome); } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { boot(0); }); else boot(0);
 
   /* ------------------------------ words in Malayalam, Hindi, Kannada (written by Claude, not checked by a native speaker) ------------------------------ */
@@ -597,4 +597,248 @@
     'Son': ['മകൻ', 'बेटा', 'ಮಗ'], 'Daughter': ['മകൾ', 'बेटी', 'ಮಗಳು'], 'Wife': ['ഭാര്യ', 'पत्नी', 'ಹೆಂಡತಿ'], 'Husband': ['ഭർത്താവ്', 'पति', 'ಗಂಡ'],
     'Father': ['പിതാവ്', 'पिता', 'ತಂದೆ'], 'Mother': ['മാതാവ്', 'माता', 'ತಾಯಿ'], 'Brother': ['സഹോദരൻ', 'भाई', 'ಸಹೋದರ'], 'Sister': ['സഹോദരി', 'बहन', 'ಸಹೋದರಿ']
   };
+})();
+
+/* ------------------------------ Scratch card for a father's or mother's story · Dec 23 ------------------------------
+ * A relative records a story from their father or mother (story.js). When the admin approves it, one scratch card appears.
+ * Every card wins; how much stays a surprise until it is scratched. They type a mobile number or UPI ID, the admin pays.
+ * One card per person. The server keeps and checks everything: backend/Rewards.gs (spinCard...). */
+(function () {
+  'use strict';
+  var B = function () { return window.RM_BRIDGE || null; };
+  var KC = 'rm_story_card_v1', KP = 'rm_story_card_pop_v1';
+  var C = { d: null, me: '', at: 0, off: false, busy: false, ad: null, adT: 0 };
+  function $(s, el) { return (el || document).querySelector(s); }
+  function esc(v) { return B().esc(v); }
+  function tr(s) { return B().trText(s); }
+  function tf(s, o) { return tr(s).replace(/\{(\w+)\}/g, function (m, k) { return o[k] == null ? '' : o[k]; }); }
+  function lsGet(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage full */ } }
+  function rs(n) { return '₹' + (Number(n) || 0).toLocaleString('en-IN'); }
+  function P(id) { var S = B().S; return id && S.byId ? S.byId[id] : null; }
+  function first(id) { return P(id) ? P(id).name.split(/\s+/)[0] : ''; }
+  function storiesOn() { var d = B().S.data; return !!(window.RMStory && d && d.voiceStories !== false); }
+  function mine() { return C.d && C.me === B().meId() ? C.d : null; }
+
+  /* ---- data ---- */
+  function load() {
+    var me = B().meId(); if (!me || C.busy || C.off) return;
+    C.busy = true;
+    B().socialApiSoft('spinCardMine', {}).then(function (d) { if (me !== B().meId()) return; C.d = d; C.me = me; lsSet(KC, { me: me, d: d }); paint(); })
+      .catch(function (e) { if (/Unknown action/.test(e.message)) { C.off = true; C.d = null; paint(); } }).then(function () { C.busy = false; C.at = Date.now(); });
+  }
+  function set(ch) { if (!C.d || !C.d.card) return; Object.assign(C.d.card, ch); lsSet(KC, { me: C.me, d: C.d }); paint(); }
+  function paint() { if (window.RMStory && window.RMStory.refreshCard) window.RMStory.refreshCard(); }
+
+  /* ---- which step is this person at? '' = nothing to show ---- */
+  function state() {
+    if (!B() || !storiesOn() || C.off) return '';
+    var d = mine(); if (!d) return '';
+    if (d.card) return d.card.status === 'paid' && Date.now() - Date.parse(d.card.paid_at) > 7 * 864e5 ? '' : d.card.status;
+    return !d.on ? '' : d.waiting ? 'waiting' : 'start';
+  }
+  /** Small line inside the story screens and under the Home card. */
+  function cardNote(k) {
+    var s = state(); if (!s) return '';
+    css();
+    var c = C.d.card, btn = function (a, i, t, sub) { return '<button type="button" class="sc-n" ' + a + '><i>' + i + '</i><span class="no-tr"><b>' + esc(t) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span><em>›</em></button>'; };
+    var line = function (i, t) { return '<div class="sc-n"><i>' + i + '</i><span class="no-tr"><b>' + esc(t) + '</b></span></div>'; };
+    if (k === 'start') return s === 'start' ? line('🎁', tr("Record your father's or mother's story. After the admin approves it, you get a surprise scratch card.")) : '';
+    if (k === 'sent') return s === 'start' || s === 'waiting' ? line('🎁', tr('After the admin approves it, your surprise scratch card appears here in RootMap.')) : '';
+    if (s === 'start') return btn('data-sc-rec', '🎁', tr('Get a surprise scratch card'), tr("Record your father's or mother's story"));
+    if (s === 'waiting') return line('⏳', tr('The admin is listening to your story. Your surprise scratch card comes next.'));
+    if (s === 'ready') return btn('data-sc-open', '🎁', tr('Your scratch card is ready!'), tr('Tap to scratch'));
+    if (s === 'scratched') return btn('data-sc-open', '💰', tf('You won {n}!', { n: rs(c.amount) }), tr('Tell us where to send it'));
+    if (s === 'claimed') return btn('data-sc-open', '💸', tf('{n} is on the way', { n: rs(c.amount) }), c.to);
+    return btn('data-sc-share', '✅', tf('{n} was sent to you. Thank you!', { n: rs(c.amount) }), tr('Tell the family'));
+  }
+  /** The father or mother who can tell it (living first); otherwise a story about them; otherwise the normal screen. */
+  function record() {
+    B().ensureMember(function () {
+      var p = P(B().meId()); if (!p) return;
+      var l = [p.father_id, p.mother_id].filter(function (id) { return P(id) && !B().isPh(P(id)); }), alive = l.filter(function (id) { return !B().isDeceased(P(id)); });
+      if (alive.length) window.RMStory.openFor(alive[0]); else window.RMStory.open(l[0] || '');
+    }, 'streak');
+  }
+
+  /* ---- the card ---- */
+  function openCard() {
+    var d = mine(), c = d && d.card; if (!c) { load(); return; }
+    css();
+    if (c.status === 'ready') {
+      B().openSheet('<div class="sc" id="sc"><h2 class="no-tr">🎁 ' + esc(tr('Your scratch card is ready!')) + '</h2><p class="muted no-tr">' + esc(tr('Thank you for keeping your family story alive.')) + '</p>' +
+        '<div class="sc-box no-tr" id="scBox"><div class="sc-in"><small>' + esc(tr('You won')) + '</small><b>' + rs(c.amount) + '</b><span>🎉 🎉 🎉</span></div><canvas id="scCv"></canvas></div>' +
+        '<p class="sc-tip no-tr" id="scTip">👆 ' + esc(tr('Rub the card with your finger')) + '</p><div id="scPay"></div><button type="button" class="btn light" id="scAll" data-sc-all>' + esc(tr('Open it for me')) + '</button></div>');
+      $('#sheetContent').onclick = null;
+      foil();
+    } else {
+      B().openSheet('<div class="sc" id="sc"><h2 class="no-tr">🎁 ' + esc(tr('Your scratch card')) + '</h2><div class="sc-box no-tr"><div class="sc-in"><small>' + esc(tr('You won')) + '</small><b>' + rs(c.amount) + '</b><span>🎉 🎉 🎉</span></div></div><div id="scPay"></div></div>');
+      $('#sheetContent').onclick = null;
+      payHtml();
+    }
+  }
+  /** Silver paper on top; it opens by itself when about half is rubbed away. */
+  function foil() {
+    var cv = $('#scCv'), box = $('#scBox'), r = box.getBoundingClientRect(), k = Math.min(2, window.devicePixelRatio || 1), g = cv.getContext('2d'), w = r.width, h = r.height, seen = {}, n = 0, last = null, down = false;
+    cv.width = Math.round(w * k); cv.height = Math.round(h * k); g.scale(k, k);
+    var gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#aeb7c2'); gr.addColorStop(0.45, '#e6ebf0'); gr.addColorStop(1, '#98a3b0');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.font = '26px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.globalAlpha = 0.5;
+    for (var y = 22; y < h; y += 44) for (var x = 26 + (y % 88 > 40 ? 26 : 0); x < w; x += 54) g.fillText('🌳', x, y);
+    g.globalAlpha = 1; g.globalCompositeOperation = 'destination-out'; g.lineCap = 'round'; g.lineWidth = 46;
+    var COLS = 14, ROWS = 7;
+    var rub = function (e) {
+      var b = cv.getBoundingClientRect(), px = e.clientX - b.left, py = e.clientY - b.top;
+      g.beginPath(); g.moveTo(last ? last[0] : px, last ? last[1] : py); g.lineTo(px + 0.1, py); g.stroke();
+      var steps = last ? Math.ceil(Math.hypot(px - last[0], py - last[1]) / 10) : 1;
+      for (var i = 1; i <= steps; i++) { // which squares are open now
+        var qx = last ? last[0] + (px - last[0]) * i / steps : px, qy = last ? last[1] + (py - last[1]) * i / steps : py;
+        for (var a = -1; a <= 1; a++) for (var c = -1; c <= 1; c++) { var ix = Math.floor((qx + a * 16) / w * COLS), iy = Math.floor((qy + c * 16) / h * ROWS); if (ix >= 0 && iy >= 0 && ix < COLS && iy < ROWS && !seen[ix + '_' + iy]) { seen[ix + '_' + iy] = 1; n++; } }
+      }
+      last = [px, py];
+      if (n > COLS * ROWS * 0.45) reveal();
+    };
+    cv.onpointerdown = function (e) { down = true; last = null; try { cv.setPointerCapture(e.pointerId); } catch (x2) { /* old phone */ } rub(e); };
+    cv.onpointermove = function (e) { if (down) rub(e); };
+    cv.onpointerup = cv.onpointercancel = function () { down = false; last = null; };
+  }
+  function reveal() {
+    var cv = $('#scCv'); if (!cv || cv.dataset.done) return;
+    cv.dataset.done = 1; cv.classList.add('off'); setTimeout(function () { cv.remove(); }, 450);
+    var t = $('#scTip'), a = $('#scAll'); if (t) t.remove(); if (a) a.remove();
+    if (window.RMSpin.confetti) window.RMSpin.confetti();
+    var id = C.d.card.id; set({ status: 'scratched' });
+    B().socialApiSoft('spinCardScratch', { id: id }).catch(function () { /* weak signal: typing the number saves it too */ });
+    payHtml();
+    setTimeout(function () { var p = $('#scPay'); if (p) p.scrollIntoView({ block: 'end', behavior: 'smooth' }); }, 700);
+  }
+  function payHtml(edit) {
+    var h = $('#scPay'), c = C.d && C.d.card; if (!h || !c) return;
+    if (c.status === 'paid') { h.innerHTML = '<div class="okbox no-tr">✅ ' + esc(tf('{n} was sent to you. Thank you!', { n: rs(c.amount) })) + '</div>' + shareBtn(); return; }
+    if (c.status === 'claimed' && !edit) {
+      h.innerHTML = '<div class="okbox no-tr">✓ ' + esc(tf('The admin will send {n} to {t}', { n: rs(c.amount), t: c.to })) + '</div><button type="button" class="link" data-sc-edit>' + esc(tr('Change the number')) + '</button>' + shareBtn(); return;
+    }
+    var ph = String((window.RMSpin.myPhone && window.RMSpin.myPhone()) || '').replace(/\D/g, '').slice(-10);
+    h.innerHTML = '<form id="scF" class="no-tr" novalidate><label for="scTo"><b>' + esc(tf('Where shall we send {n}?', { n: rs(c.amount) })) + '</b><small>' + esc(tr('Your Google Pay / PhonePe mobile number, or UPI ID')) + '</small></label>' +
+      '<input id="scTo" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="98xxxxxxxx" value="' + (/^[6-9]\d{9}$/.test(ph) ? ph : '') + '"><div id="scE" class="error small" role="alert"></div><button type="submit" class="btn ok">💸 ' + esc(tr('Send it here')) + '</button></form>';
+    $('#scF').onsubmit = function (e) {
+      e.preventDefault();
+      var v = $('#scTo').value.replace(/\s+/g, ''), d = v.replace(/^\+?91(?=\d{10}$)/, '').replace(/^0(?=\d{10}$)/, '');
+      if (!/^[6-9]\d{9}$/.test(d) && !/^[a-z0-9.\-_]{2,256}@[a-z][a-z0-9.]{1,64}$/i.test(v)) { $('#scE').textContent = tr('Type a 10-digit mobile number, or a UPI ID like name@okaxis.'); return; }
+      B().busy(true, tr('Sending…'));
+      B().socialApiSoft('spinCardPay', { id: c.id, to: v }).then(function (r) { set({ status: 'claimed', to: r.to }); payHtml(); }).catch(function (er) { var x = $('#scE'); if (x) x.textContent = tr(er.message); }).then(function () { B().busy(false); });
+    };
+  }
+  function shareBtn() { return '<button type="button" class="btn light" data-sc-share>📤 <span class="no-tr">' + esc(tr('Tell the family')) + '</span></button>'; }
+  function shareText() { return '🎁 I recorded a story from my parents on ' + B().brand() + ' and got a surprise scratch card! 🎉\n\nSit with your father or mother, press the red button and let them speak.\n\n👉 ' + (window.RMStory.link ? window.RMStory.link() : location.origin + location.pathname); }
+
+  /* ---- a card that is ready opens by itself, once a day, at a free moment ---- */
+  function free() {
+    var sh = $('#sheet'), a = document.activeElement;
+    return !document.hidden && B().ready() && !B().playing() && !(B().popBusy && B().popBusy()) && sh && sh.classList.contains('hidden') && !$('.rk-pop, #spBanner, .crop-ov, #rpAsk') && B().S.tab !== 'admin' && !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
+  }
+  setInterval(function () {
+    try {
+      if (!B() || !B().ready() || document.hidden) return;
+      var me = B().meId(); if (!me) return;
+      if (C.me !== me) { var k = lsGet(KC, {}); C.me = me; C.d = k.me === me ? k.d : null; C.at = 0; }
+      if (Date.now() - C.at > (state() === 'waiting' ? 90000 : 600000)) load();
+      var day = new Date().toDateString(), link = /^#card\b/.test(location.hash);
+      if (state() === 'ready' && C.at && (link || lsGet(KP, '') !== day) && free()) { lsSet(KP, day); if (link) history.replaceState(null, '', location.pathname + location.search); openCard(); }
+    } catch (e) { /* page still starting */ }
+  }, 2500);
+  document.addEventListener('click', function (e) {
+    var t = B() && e.target.closest && e.target.closest('[data-sc-rec],[data-sc-open],[data-sc-share],[data-sc-all],[data-sc-edit],[data-sc-give],[data-sc-set]'); if (!t) return;
+    e.preventDefault(); e.stopPropagation();
+    var g = function (k) { return t.getAttribute('data-sc-' + k); };
+    if (g('rec') != null) record(); else if (g('open') != null) openCard(); else if (g('share') != null) B().waShare(shareText()); else if (g('all') != null) reveal(); else if (g('edit') != null) payHtml(true); else adminTap(t);
+  }, true);
+
+  /* ---- admin: inside each voice story, plus what is still to pay ---- */
+  function adLoad(fresh) {
+    if (C.adT && !fresh) return; C.adT = 1;
+    setTimeout(function () { B().api('spinCardList', {}).then(function (d) { C.ad = d; C.adT = 0; adPaint(); }).catch(function () { C.adT = 0; }); }, 60); // an older Apps Script: nothing is shown
+  }
+  function cardAdmin(x) { css(); adLoad(); return '<div class="sc-ad" data-sc-story="' + esc(x.id) + '" data-from="' + esc(x.from_id || '') + '"></div>'; }
+  function sure(t, text) { if (t.dataset.sure) return true; t.dataset.sure = 1; t.textContent = text; return false; }
+  function payRow(r) {
+    var upi = r.to && r.to.indexOf('@') !== -1, link = upi ? 'upi://pay?pa=' + encodeURIComponent(r.to) + '&pn=' + encodeURIComponent(r.name) + '&am=' + encodeURIComponent(r.amount) + '&cu=INR&tn=' + encodeURIComponent(B().brand() + ' story reward') : '';
+    var st = { ready: '🎁 ' + tr('Card not opened yet'), scratched: '⏳ ' + tr('Opened, number not given yet'), claimed: '💳 ' + tr('To pay'), paid: '✅ ' + tr('Paid'), rejected: '✗ ' + tr('Cancelled') }[r.status];
+    return '<div class="sc-row' + (r.status === 'claimed' ? ' due' : '') + '"><div class="no-tr"><b>' + esc(r.name) + '</b> · ' + rs(r.amount) + ' · ' + esc(st) + (r.to ? '<br>' + (upi ? 'UPI: ' : '📱 ') + '<b>' + esc(r.to) + '</b>' : '') + '</div><div class="sc-bt">' +
+      (r.status === 'claimed' ? (link ? '<a class="btn small ok" href="' + esc(link) + '">💳 ' + esc(tr('Pay')) + '</a>' : '') + '<button type="button" class="btn small ' + (link ? 'light' : 'ok') + '" data-sc-set="paid" data-id="' + esc(r.id) + '">✓ ' + esc(tr('Mark as paid')) + '</button>' : '') +
+      (r.status === 'paid' ? '<button type="button" class="link small" data-sc-set="claimed" data-id="' + esc(r.id) + '">' + esc(tr('Undo')) + '</button>' : '') +
+      (/^(ready|scratched|claimed)$/.test(r.status) ? '<button type="button" class="link small" data-sc-set="rejected" data-id="' + esc(r.id) + '">' + esc(tr('Cancel card')) + '</button>' : '') + '</div></div>';
+  }
+  function adPaint() {
+    var d = C.ad; if (!d) return;
+    var stories = B().S.stories || [], live = d.list.filter(function (r) { return r.status !== 'rejected'; });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-sc-story]'), function (e) {
+      var id = e.getAttribute('data-sc-story'), from = e.getAttribute('data-from'), c = live.filter(function (r) { return r.story_id === id; })[0], had = live.filter(function (r) { return r.person_id === from; })[0], p = P(from), x = stories.filter(function (y) { return y.id === id; })[0] || {};
+      var par = p && ([p.father_id, p.mother_id].indexOf(x.teller_id) !== -1 || [p.father_id, p.mother_id].indexOf(x.about_id) !== -1) && (x.teller_id || x.about_id);
+      e.innerHTML = c ? payRow(c) : had ? '<small class="muted no-tr">🎁 ' + esc(tf('{n} already has a scratch card.', { n: first(from) })) + '</small>' : !d.on ? '' : !p ? '<small class="muted">🎁 ' + esc(tr('No scratch card: this person was not logged in.')) + '</small>'
+        : '<button type="button" class="btn small ok" data-sc-give="' + esc(id) + '">🎁 ' + esc(tf('Approve: {n} scratch card for {p}', { n: rs(d.amount), p: first(from) })) + '</button><small class="muted no-tr">' + esc(par ? '✓ ' + tr('Story of their father or mother') : '⚠️ ' + tr('Not marked as a story of their father or mother')) + '</small>';
+    });
+    var h = $('#admin-stories .st-admin'), b = $('#scSum'); if (!h) return;
+    if (!b) { b = document.createElement('div'); b.id = 'scSum'; h.insertBefore(b, h.children[1] || null); }
+    var due = d.list.filter(function (r) { return r.status === 'claimed'; });
+    b.innerHTML = '<details class="sc-sum"' + (due.length || b.dataset.open ? ' open' : '') + '><summary>🎁 <b>' + esc(tr('Story scratch cards')) + '</b> · <span class="no-tr">' + rs(d.given) + ' ' + esc(tr('given')) + ' · ' + rs(d.paid) + ' ' + esc(tr('paid')) + (due.length ? ' · <b>' + due.length + ' ' + esc(tr('to pay')) + '</b>' : '') + '</span></summary>' +
+      due.map(payRow).join('') + '<form id="scSet" class="sc-set"><label><input type="checkbox" name="on"' + (d.on ? ' checked' : '') + '> ' + esc(tr('Give scratch cards')) + '</label><label>₹ <input name="amount" inputmode="numeric" value="' + esc(d.amount) + '" aria-label="' + esc(tr('Rupees on every new scratch card')) + '"></label><button type="submit" class="btn small light">' + esc(tr('Save')) + '</button></form><small class="muted">' + esc(tr('One card per person. The amount is used for new cards only.')) + '</small></details>';
+    $('#scSet').onsubmit = function (e) { e.preventDefault(); B().api('spinCardSave', { on: e.target.on.checked ? 1 : 0, amount: e.target.amount.value.trim() }).then(function (r) { C.ad = r; adPaint(); B().toast(tr('Saved ✓')); }).catch(function (er) { B().toast(tr(er.message), true); }); };
+  }
+  function adminTap(t) {
+    var give = t.getAttribute('data-sc-give'), id = t.getAttribute('data-id'), st = t.getAttribute('data-sc-set');
+    if (give) {
+      var x = (B().S.stories || []).filter(function (y) { return y.id === give; })[0];
+      if (x && x.status === 'new') { B().toast(tr('Listen to the story first, then approve it.'), true); return; }
+      if (!sure(t, tr('Sure? Tap again to give the card'))) return;
+    } else if (st === 'rejected' && !sure(t, tr('Sure? Tap again to cancel'))) return;
+    t.disabled = true;
+    B().api(give ? 'spinCardGive' : 'spinCardSet', give ? { story: give } : { id: id, status: st }).then(function (d) { C.ad = d; adPaint(); B().toast(tr(give ? 'Approved. The scratch card is on their phone now.' : 'Saved ✓')); }).catch(function (e) { t.disabled = false; B().toast(tr(e.message), true); adPaint(); });
+  }
+
+  function css() {
+    if ($('#scCss')) return;
+    var s = document.createElement('style'); s.id = 'scCss';
+    s.textContent = '.sc-n{display:flex;align-items:center;gap:10px;width:100%;margin:8px 0 0;border:1px solid #ffd43b;background:#fff9db;border-radius:12px;padding:9px 12px;font:inherit;color:#4d3800;text-align:left;min-height:48px}button.sc-n{cursor:pointer;border-width:2px}.sc-n i{font-style:normal;font-size:26px;flex:none}.sc-n span{flex:1;min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}.sc-n b{font-size:15px;line-height:1.3}.sc-n small{font-size:13px;color:#6b5200}.sc-n em{font-style:normal;font-size:22px}' +
+      '.sc{text-align:center}.sc h2{margin:0 36px 4px}.sc p{margin:4px 0 10px}.sc-box{position:relative;width:min(100%,340px);height:180px;margin:10px auto;border-radius:18px;overflow:hidden;background:radial-gradient(circle,#fff9db,#ffd43b);box-shadow:0 6px 20px rgba(0,0,0,.18);user-select:none;-webkit-user-select:none}.sc-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#5c3d00}.sc-in b{font-size:58px;line-height:1.1}.sc-box canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;transition:opacity .4s}.sc-box canvas.off{opacity:0;pointer-events:none}' +
+      '.sc-tip{font-weight:700;font-size:16px}#scPay .btn,#scAll{width:100%;margin-top:10px;min-height:48px}#scF{text-align:left}#scF label small{display:block;color:var(--muted);font-size:13.5px}#scTo{width:100%;font-size:22px;padding:12px;margin-top:8px;letter-spacing:.5px}' +
+      '.sc-ad{margin:6px 0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}.sc-row{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:10px;margin:5px 0;font-size:14px;overflow-wrap:anywhere}.sc-row.due{border-left:4px solid #f08c00}.sc-bt{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:5px}.sc-sum{background:#fff9db;border-radius:10px;padding:8px 10px;margin:6px 0}.sc-sum summary{cursor:pointer}.sc-set{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0 4px}.sc-set label{display:flex;align-items:center;gap:6px}.sc-set input[name=amount]{width:76px}.sc-set input[type=checkbox]{width:20px;height:20px}';
+    document.head.appendChild(s);
+  }
+  /** For the task list and the small reminder cards (streaks.js). */
+  function cardTask() {
+    var s = state(); if (!s) return null;
+    return { s: s, i: s === 'waiting' ? '⏳' : '🎁', a: s === 'start' ? 'data-sc-rec' : /^(ready|scratched|claimed)$/.test(s) ? 'data-sc-open' : '', t: tr(s === 'ready' ? 'Your scratch card is ready!' : "Record your father's or mother's story"),
+      x: tr(s === 'start' ? 'Surprise scratch card after the admin approves' : s === 'waiting' ? 'The admin is listening to your story. Your surprise scratch card comes next.' : s === 'ready' ? 'Tap to scratch' : s === 'scratched' ? 'Tell us where to send it' : 'Your scratch card') };
+  }
+  Object.assign(window.RMSpin, { cardNote: cardNote, cardTask: cardTask, cardAdmin: cardAdmin, cardSent: function () { if (C.d && !C.d.card && C.d.on && B().meId()) { C.d.waiting = true; paint(); } setTimeout(load, 4000); }, cardLoad: load });
+
+  /* words: Malayalam, Hindi, Kannada (written by Claude, not checked by a native speaker) */
+  var W = {
+    "Record your father's or mother's story. After the admin approves it, you get a surprise scratch card.": ["അച്ഛന്റെയോ അമ്മയുടെയോ കഥ റെക്കോർഡ് ചെയ്യൂ. അഡ്മിൻ അംഗീകരിച്ചാൽ നിങ്ങൾക്ക് ഒരു സർപ്രൈസ് സ്ക്രാച്ച് കാർഡ് കിട്ടും.", "अपने पिता या माँ की कहानी रिकॉर्ड करें। एडमिन की मंज़ूरी के बाद आपको एक सरप्राइज़ स्क्रैच कार्ड मिलेगा।", "ನಿಮ್ಮ ತಂದೆ ಅಥವಾ ತಾಯಿಯ ಕಥೆ ರೆಕಾರ್ಡ್ ಮಾಡಿ. ಅಡ್ಮಿನ್ ಅನುಮೋದಿಸಿದ ನಂತರ ಅಚ್ಚರಿಯ ಸ್ಕ್ರ್ಯಾಚ್ ಕಾರ್ಡ್ ಸಿಗುತ್ತದೆ."],
+    'After the admin approves it, your surprise scratch card appears here in RootMap.': ['അഡ്മിൻ അംഗീകരിച്ചാൽ നിങ്ങളുടെ സർപ്രൈസ് സ്ക്രാച്ച് കാർഡ് RootMap-ൽ കാണാം.', 'एडमिन की मंज़ूरी के बाद आपका सरप्राइज़ स्क्रैच कार्ड यहीं RootMap में दिखेगा।', 'ಅಡ್ಮಿನ್ ಅನುಮೋದಿಸಿದ ನಂತರ ನಿಮ್ಮ ಅಚ್ಚರಿಯ ಸ್ಕ್ರ್ಯಾಚ್ ಕಾರ್ಡ್ ಇಲ್ಲೇ RootMap ನಲ್ಲಿ ಕಾಣುತ್ತದೆ.'],
+    'Get a surprise scratch card': ['സർപ്രൈസ് സ്ക്രാച്ച് കാർഡ് നേടൂ', 'सरप्राइज़ स्क्रैच कार्ड पाएँ', 'ಅಚ್ಚರಿಯ ಸ್ಕ್ರ್ಯಾಚ್ ಕಾರ್ಡ್ ಪಡೆಯಿರಿ'],
+    "Record your father's or mother's story": ["അച്ഛന്റെയോ അമ്മയുടെയോ കഥ റെക്കോർഡ് ചെയ്യൂ", "अपने पिता या माँ की कहानी रिकॉर्ड करें", "ನಿಮ್ಮ ತಂದೆ ಅಥವಾ ತಾಯಿಯ ಕಥೆ ರೆಕಾರ್ಡ್ ಮಾಡಿ"],
+    'Surprise scratch card after the admin approves': ['അഡ്മിൻ അംഗീകരിച്ചാൽ സർപ്രൈസ് സ്ക്രാച്ച് കാർഡ്', 'एडमिन की मंज़ूरी के बाद सरप्राइज़ स्क्रैच कार्ड', 'ಅಡ್ಮಿನ್ ಅನುಮೋದಿಸಿದ ನಂತರ ಅಚ್ಚರಿಯ ಸ್ಕ್ರ್ಯಾಚ್ ಕಾರ್ಡ್'],
+    'The admin is listening to your story. Your surprise scratch card comes next.': ['അഡ്മിൻ നിങ്ങളുടെ കഥ കേൾക്കുകയാണ്. അടുത്തത് നിങ്ങളുടെ സ്ക്രാച്ച് കാർഡ്.', 'एडमिन आपकी कहानी सुन रहे हैं। इसके बाद आपका स्क्रैच कार्ड आएगा।', 'ಅಡ್ಮಿನ್ ನಿಮ್ಮ ಕಥೆ ಕೇಳುತ್ತಿದ್ದಾರೆ. ನಂತರ ನಿಮ್ಮ ಸ್ಕ್ರ್ಯಾಚ್ ಕಾರ್ಡ್ ಬರುತ್ತದೆ.'],
+    'Your scratch card is ready!': ['നിങ്ങളുടെ സ്ക്രാച്ച് കാർഡ് റെഡി!', 'आपका स्क्रैच कार्ड तैयार है!', 'ನಿಮ್ಮ ಸ್ಕ್ರ್ಯಾಚ್ ಕಾರ್ಡ್ ಸಿದ್ಧ!'],
+    'Your scratch card': ['നിങ്ങളുടെ സ്ക്രാച്ച് കാർഡ്', 'आपका स्क्रैच कार्ड', 'ನಿಮ್ಮ ಸ್ಕ್ರ್ಯಾಚ್ ಕಾರ್ಡ್'],
+    'Tap to scratch': ['സ്ക്രാച്ച് ചെയ്യാൻ തൊടൂ', 'स्क्रैच करने के लिए छुएँ', 'ಸ್ಕ್ರ್ಯಾಚ್ ಮಾಡಲು ಒತ್ತಿ'],
+    'You won': ['നിങ്ങൾക്ക് കിട്ടി', 'आपने जीते', 'ನೀವು ಗೆದ್ದಿದ್ದೀರಿ'],
+    'You won {n}!': ['നിങ്ങൾക്ക് {n} കിട്ടി!', 'आपने {n} जीते!', 'ನೀವು {n} ಗೆದ್ದಿದ್ದೀರಿ!'],
+    'Tell us where to send it': ['എവിടേക്ക് അയക്കണമെന്ന് പറയൂ', 'बताएँ कहाँ भेजें', 'ಎಲ್ಲಿಗೆ ಕಳುಹಿಸಬೇಕು ಎಂದು ತಿಳಿಸಿ'],
+    '{n} is on the way': ['{n} ഉടൻ എത്തും', '{n} जल्द पहुँचेंगे', '{n} ಶೀಘ್ರದಲ್ಲೇ ಬರುತ್ತದೆ'],
+    '{n} was sent to you. Thank you!': ['{n} നിങ്ങൾക്ക് അയച്ചു. നന്ദി!', '{n} आपको भेज दिए गए। धन्यवाद!', '{n} ನಿಮಗೆ ಕಳುಹಿಸಲಾಗಿದೆ. ಧನ್ಯವಾದಗಳು!'],
+    'Tell the family': ['കുടുംബത്തോട് പറയൂ', 'परिवार को बताएँ', 'ಕುಟುಂಬಕ್ಕೆ ತಿಳಿಸಿ'],
+    'Thank you for keeping your family story alive.': ['കുടുംബത്തിന്റെ കഥ കാത്തുസൂക്ഷിച്ചതിന് നന്ദി.', 'परिवार की कहानी सँजोने के लिए धन्यवाद।', 'ನಿಮ್ಮ ಕುಟುಂಬದ ಕಥೆಯನ್ನು ಉಳಿಸಿದ್ದಕ್ಕೆ ಧನ್ಯವಾದಗಳು.'],
+    'Rub the card with your finger': ['വിരൽ കൊണ്ട് കാർഡിൽ ഉരയ്ക്കൂ', 'कार्ड को उँगली से रगड़ें', 'ಕಾರ್ಡ್ ಅನ್ನು ಬೆರಳಿನಿಂದ ಉಜ್ಜಿ'],
+    'Open it for me': ['എനിക്കായി തുറക്കൂ', 'मेरे लिए खोल दें', 'ನನಗಾಗಿ ತೆರೆಯಿರಿ'],
+    'Where shall we send {n}?': ['{n} എവിടേക്ക് അയക്കണം?', '{n} कहाँ भेजें?', '{n} ಎಲ್ಲಿಗೆ ಕಳುಹಿಸಬೇಕು?'],
+    'Your Google Pay / PhonePe mobile number, or UPI ID': ['Google Pay / PhonePe മൊബൈൽ നമ്പർ, അല്ലെങ്കിൽ UPI ID', 'आपका Google Pay / PhonePe मोबाइल नंबर, या UPI ID', 'ನಿಮ್ಮ Google Pay / PhonePe ಮೊಬೈಲ್ ಸಂಖ್ಯೆ, ಅಥವಾ UPI ID'],
+    'Send it here': ['ഇവിടേക്ക് അയക്കൂ', 'यहाँ भेजें', 'ಇಲ್ಲಿಗೆ ಕಳುಹಿಸಿ'],
+    'Type a 10-digit mobile number, or a UPI ID like name@okaxis.': ['10 അക്ക മൊബൈൽ നമ്പർ അല്ലെങ്കിൽ name@okaxis പോലുള്ള UPI ID ടൈപ്പ് ചെയ്യൂ.', '10 अंकों का मोबाइल नंबर या name@okaxis जैसा UPI ID लिखें।', '10 ಅಂಕಿಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಅಥವಾ name@okaxis ನಂತಹ UPI ID ಬರೆಯಿರಿ.'],
+    'The admin will send {n} to {t}': ['അഡ്മിൻ {n} {t}-ലേക്ക് അയക്കും', 'एडमिन {n} {t} पर भेजेंगे', 'ಅಡ್ಮಿನ್ {n} ಅನ್ನು {t} ಗೆ ಕಳುಹಿಸುತ್ತಾರೆ'],
+    'Change the number': ['നമ്പർ മാറ്റുക', 'नंबर बदलें', 'ಸಂಖ್ಯೆ ಬದಲಿಸಿ']
+  };
+  (function words(n) { if (B() && B().addWords) B().addWords(W); else if (n > 0) setTimeout(function () { words(n - 1); }, 250); })(240);
 })();
