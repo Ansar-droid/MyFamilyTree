@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   var B = function () { return window.RM_BRIDGE || null; };
-  var K = { data: 'rm_streak_v1', time: 'rm_streak_time_v1', cards: 'rm_streak_cards_v1', said: 'rm_streak_said_v1', got: 'rm_streak_got_v1', guide: 'rm_streak_guide_v1', vis: 'rm_streak_visitor_v1' };
+  var K = { data: 'rm_streak_v1', time: 'rm_streak_time_v1', cards: 'rm_streak_cards_v1', said: 'rm_streak_said_v1', got: 'rm_streak_got_v1', guide: 'rm_streak_guide_v1' };
   var ST = { d: null, old: false, booted: false, tab: 'week', homeTab: 'week', lastCard: 0, lastWho: '', lastTouch: Date.now(), timer: null, quiet: 0, pop: null, due: null, extra: 0, fix: 0 };
   var T0 = Date.now();
 
@@ -292,7 +292,9 @@
     else if (k === 'lang') press('#langBtn');
     else if (k === 'play') B().openFamilyPlayer(myId() || '');
     else if (k === 'invite') { if (!press('#FamilyNav [data-nav-act="invite"]')) B().waShare(shareText('board')); }
-    else { press('#navMore'); press('#sheetContent [data-mo="' + k + '"]'); } // story, ask, bot
+    else if (k === 'sell') window.RMShop.list();
+    else if (k === 'listen') window.RMStory.openList('');
+    else { press('#navMore'); press('#sheetContent [data-mo="' + k + '"]'); if (k === 'big') B().closeSheet(); } // story, ask, bot, big
   }
   /** Which part does this tap open? Counts from anywhere in the portal, not only from the task list. */
   var OPENS = [['play', '[data-nav-act="play"],[data-mo="play"],[data-rk-go="play"]'], ['people', '[data-tab="people"]'], ['memories', '[data-tab="memories"],[data-nav-act="memories"]'], ['chats', '#navChat,[data-nav-act="chats"]'], ['polls', '[data-poll="all"]'],
@@ -418,7 +420,9 @@
   }
   function unslide() { var d = ST.pop; ST.pop = null; G.on = false; clearTimeout(ST.popT); if (d) { d.classList.add('out'); setTimeout(function () { d.remove(); }, 260); } }
   /* ------------------------------ the guide: one small card at a time, each with one thing to do ------------------------------ */
-  var G = { due: 0, on: false, act: 0, seenSheet: false, t0: 0, run: 0, ev: null };
+  /** Ansar, Dec 23: the cards keep coming. After a round (6 cards, or nothing new left) they rest a little and start again; ✕ = quiet for 10 minutes. */
+  var GUIDE_REST = 5 * 60000;
+  var G = { again: 0, due: 0, on: false, act: 0, seenSheet: false, t0: 0, run: 0, ev: null };
   function gGet() { var g = lsGet(K.guide, {}); return g.day === today() && g.me === myId() ? g : { day: today(), me: myId(), seen: {}, n: 0, at: 0 }; }
   /** head line, picture, title, small line, button; other = the quiet second button. */
   function guideCard(o) {
@@ -455,8 +459,45 @@
     });
     if (up) { G.ev = { up: 1, id: up }; if (gotToday() && !G.on) G.due = Date.now() + 4000; } else if (down) G.ev = { up: 0, id: down };
   }
-  /** Everything worth doing now, best first. Each one is offered once a day; what is done is not offered. */
+  /** "Do you know?": one card for every feature, so that people find out what RootMap can do (Ansar, Dec 23). Used by the small cards and by the
+   *  cards between the posts. [part, picture, question or promise, small line, button, what it opens, shown when]. What this person never opened comes first. */
+  function tips() {
+    var m = mine(), me = myId(), p = me && P(me), lk = window.RMSpin && window.RMSpin.luck ? window.RMSpin.luck() : null, gift = window.RMSpin && window.RMSpin.cardTask && window.RMSpin.cardTask();
+    var lives = function (id) { var x = P(id); return x && !B().isPh(x) && !B().isDeceased(x); }, dad = p && lives(p.father_id), mum = p && !dad && lives(p.mother_id);
+    var money = gift ? gift.s === 'start' && lk && lk.card : !me && lk && lk.card, voice = S().data.voiceStories !== false && !!window.RMStory; // ₹ only for someone who can still get it
+    var sh = window.RMShop && window.RMShop.homeHtml ? window.RMShop.homeHtml() : '', shops = !!sh && sh.indexOf('data-shop-new') === -1 && sh.length > 60, heard = S().data.famStories;
+    var l = [
+      ['shops', '🛍️', 'You can order through RootMap', 'Buy from your own relatives. The order goes to them on WhatsApp', 'Order now', 'data-shop-open', shops],
+      ['story', '🎙️', dad ? 'What does your father want to tell about his family?' : mum ? 'What does your mother want to tell about her family?' : 'What do your elders want to tell about the family?',
+        money ? tf('Let them speak. Get {a} for a genuine story', { a: '₹' + nf(lk.card) }) : 'Let them speak and keep their voice for the family', 'Let them speak', me ? 'data-sc-rec' : go('story'), voice],
+      ['play', '▶️', 'You can watch your family tree play', 'See how everyone is connected, one by one', 'Play', go('play'), 1],
+      ['chats', '💬', 'You can chat with your whole family here', 'Make a family group and talk together', 'Open chats', go('chats'), 1],
+      ['luck', '🍀', 'Every missing member you add gives you a spin', 'Some spins win a surprise cash prize', 'Try your luck', 'data-sp-add', lk && lk.left > 0],
+      ['polls', '📊', 'You can ask the whole family a question', 'Make a poll: where to meet, what to cook, which date', 'Family polls', 'data-poll="all"', window.RMPoll],
+      ['memories', '📸', 'You can share old family photos', 'Relatives can like them and write what they remember', 'Share a photo', 'data-rk-mem', 1],
+      ['ask', '🤖', 'You can ask anything about the family', 'For example: who is the brother of my grandfather?', 'Ask now', go('ask'), 1],
+      ['game', '🎮', 'You can play a quiz about your own family', '7 picture questions. Invite someone to play with you', 'Play', 'data-game-open', window.RMGame],
+      ['events', '📅', 'You can invite the family to a wedding or a gathering', 'Tell everyone the date and see who is coming', 'Events', 'data-ev-all', 1],
+      ['board', '🏆', 'The topper of the week is celebrated here', lk && lk.top ? tf('The topper on Sunday night gets {a}', { a: '₹' + nf(lk.top) }) : 'You get points for visiting, chatting and adding people', 'See the leaderboard', 'data-rk-tab="week"', live()],
+      ['sell', '🏪', 'You can show your own business here, free', 'Relatives order from you on WhatsApp', 'Show my business', go('sell'), window.RMShop],
+      ['remind', '⏰', 'You can get family news on this phone', 'Birthdays, messages and news, also when RootMap is closed', 'Turn on', 'data-push-open', window.RMPush],
+      ['listen', '🎧', 'You can hear the stories of your elders', 'In their own voice', 'Listen', go('listen'), voice && heard && heard.n],
+      ['people', '🔍', 'You can find any relative by name', 'See their parents, children and how to reach them', 'Find a relative', go('people'), 1],
+      ['live', '🟢', 'You can see who is online now', 'Say hello while they are here', 'See who is here', go('live'), 1],
+      ['fill', '👋', 'You can add your details just by chatting', 'Answer one question at a time. You can also speak', 'Start', go('bot'), S().data.helperBot !== false],
+      ['stats', '📈', 'How many people are in our family?', 'See the numbers, places and names', 'Show me', go('stats'), 1],
+      ['invite', '📲', 'More relatives, more stories', 'Send RootMap to a relative on WhatsApp', 'Invite', go('invite'), 1],
+      ['big', '🔎', 'You can make the letters bigger', 'Easier to read for everyone', 'Bigger text', go('big'), !document.documentElement.classList.contains('big-text')],
+      ['lang', '🌐', 'You can read RootMap in your own language', 'English · മലയാളം · हिन्दी · ಕನ್ನಡ', 'Choose', go('lang'), 1]
+    ].filter(function (x) { return x[6]; });
+    var got = m && m.tried || [], open = function (x) { return got.indexOf(x[0]) !== -1; };
+    return l.filter(function (x) { return !open(x); }).concat(l.filter(open)).map(function (x) {
+      return { k: 'tip-' + x[0], part: x[0], ic: x[1], q: tr(x[2]), s: tr(x[3]), btn: tr(x[4]), a: x[5], pts: m && !open(x) && !/^(luck|memories|story)$/.test(x[0]) /* these buttons go further than the part itself */ && PARTS.some(function (y) { return y[0] === x[0]; }) && ST.d.pts['try'] || 0 };
+    });
+  }
+  /** Everything worth doing now, best first. What was not offered yet today comes first; what is done is not offered. */
   function guideList(m) {
+    if (!m) return visitorList();
     var out = [], pt = ST.d.pts, day = dayNo(), ic = function (x) { return '<span class="rk-ic">' + x + '</span>'; };
     var add = function (k, pic, title, line, btn, a) { out.push({ k: k, pic: pic, title: esc(title), line: line, btn: btn, a: a }); };
     var plusPts = function (n) { return !n ? '' : tf('Earn {n} points', { n: n }); };
@@ -475,51 +516,62 @@
     if (w.length) { w = w[day % w.length]; add('won', P(w.id) ? av(w.id) : ic('🍀'), tf('{n} won {a} for adding family members!', { n: w.n, a: '₹' + nf(w.a) }), tr('Want to try your luck?'), tr('Try my luck'), 'data-sp-add'); }
     var g = missingNear(m.id), x = g.length ? g[day % Math.min(g.length, 6)] : null;
     if (x && !m.td.help) add('help', av(x.id), tf(x.t, { n: first(x.id) }), plusPts(x.p), tr('Add now'), 'data-rk-help="' + esc(x.id) + '"');
-    if (gift && gift.s === 'start') add('story', ic('🎁'), gift.t, gift.x, tr('Record'), gift.a);
     var nw = window.RMHome && window.RMHome.fresh ? window.RMHome.fresh() : null;
     if (nw && nw.ppl + nw.mem) add('news', ic('✨'), nw.ppl ? tf('{n} new people in the family', { n: nw.ppl }) : tf('{n} new memories', { n: nw.mem }), tr('Since your last visit'), tr('Show me'), 'data-rk-film');
-    if (window.RMGame && !m.td.game) add('game', ic('🎮'), tr('Who knows the family best?'), tr('Play 7 picture questions and challenge a relative'), tr('Play'), 'data-game-open');
     var young = new Date().getFullYear() - 13; // children are not invited
     var away = B().connectedOf(m.id).filter(function (y) { var p = P(y.id); return !(parseInt(p.birth_date, 10) > young) && !B().isDeceased(p) && !B().isPh(p) && !B().hasJoined(y.id); });
     if (away.length) { var v = away[day % Math.min(away.length, 8)].id; add('invite', av(v), tf('{n} is not here yet', { n: first(v) }), tr('Invite them. It is more fun together.'), tr('Invite'), go('invite')); }
-    if (m.tried && pt['try']) PARTS.filter(function (y) { return (!y[4] || y[4]()) && m.tried.indexOf(y[0]) === -1 && !/^(invite|game|board|story|luck)$/.test(y[0]); }).slice(0, 3).forEach(function (y) { add('part-' + y[0], ic(y[1]), tf('Have you seen this? {n}', { n: tr(y[2]) }), plusPts(pt['try']), tr('Open'), y[3]); });
     var rest = out.splice(fixed), r = rest.length ? day % Math.min(rest.length, 4) : 0; // another order every day, but the winner always comes early
     rest = rest.slice(r).concat(rest.slice(0, r));
     var wi = rest.filter(function (y) { return y.k === 'won'; }); rest = rest.filter(function (y) { return y.k !== 'won'; });
-    return out.concat(wi, rest);
+    return weave(out.concat(wi, rest));
+  }
+  /** One thing to do, one "Do you know?", and so on. */
+  function weave(l) {
+    var t = tips().map(tipCard), out = [];
+    while (l.length || t.length) { if (l.length) out.push(l.shift()); if (t.length) out.push(t.shift()); }
+    return out;
+  }
+  function tipCard(x) { return { k: x.k, h: '💡 ' + tr('Do you know?'), pic: '<span class="rk-ic">' + x.ic + '</span>', title: esc(x.q), line: x.s + (x.pts ? ' · ' + tf('Earn {n} points', { n: x.pts }) : ''), btn: x.btn, a: x.a }; }
+  /** Not logged in: real winners and what RootMap can do. */
+  function visitorList() {
+    var lk = window.RMSpin && window.RMSpin.luck ? window.RMSpin.luck() : null;
+    return weave((lk && lk.left > 0 ? lk.recent : []).slice(0, 3).map(function (w, i) {
+      return { k: 'won' + i, h: '🍀 ' + tr('Try your luck'), pic: P(w.id) ? av(w.id) : '<span class="rk-ic">🍀</span>', title: esc(tf('{n} won {a} for adding family members!', { n: w.n, a: '₹' + nf(w.a) })), line: tr('Want to try your luck?'), btn: tr('Try my luck'), a: 'data-sp-add' };
+    }));
   }
   function guideNext() {
-    var m = mine(); G.due = 0; G.on = false; if (!m || !ST.d.max) return; // "most cards a day" = 0 switches the guide off
-    var g = gGet(), l = guideList(m).filter(function (x) { return !g.seen[x.k]; }), c = l[0], up = G.t0 ? m.t - G.t0 : 0; G.t0 = 0;
+    var m = mine(); G.due = 0; G.on = false; if ((!m && myId()) || !ST.d || !ST.d.max) return; // "most cards a day" = 0 switches the guide off
+    var g = gGet(), all = guideList(m), l = all.filter(function (x) { return !g.seen[x.k]; }), c = l[0], up = m && G.t0 ? m.t - G.t0 : 0; G.t0 = 0;
+    if (!c && !G.run && all.length) { g.seen = {}; c = all[0]; } // everything was offered already: start again from the best one
     if (G.run >= 6 || !c) {
-      if (g.bye || (!G.run && !up)) return;
+      if (!c) g.seen = {};
+      var some = G.run || up; G.run = 0; G.again = Date.now() + GUIDE_REST; lsSet(K.guide, g);
+      if (g.bye || !some || !m) return;
       g.bye = 1; g.at = Date.now(); lsSet(K.guide, g); G.run = 0;
       guideCard({ k: 'bye', h: tr('Well done today!'), pic: '<span class="rk-ic">🏆</span>', title: esc(tf('Come back tomorrow for +{n} points', { n: loginPts({ s: m.s + 1 }) })), line: above(m), btn: '📤 ' + tr('Tell the family'), a: 'data-rk-share="board"', other: '<button type="button" class="btn light" data-streak-open="how">' + esc(tr('All tasks')) + '</button>' });
       return;
     }
     g.seen[c.k] = 1; g.n++; g.at = Date.now(); lsSet(K.guide, g); G.run++;
     if (G.ev && /^(up|dn)/.test(c.k)) G.ev = null;
-    c.a += ' data-act'; c.h = up > 0 ? '✅ ' + tf('Well done! +{n}', { n: nf(up) }) : tr('Earn more points');
+    c.a += ' data-act'; c.h = up > 0 ? '✅ ' + tf('Well done! +{n}', { n: nf(up) }) : c.h || tr('Earn more points');
     guideCard(c);
   }
   /** They went to do it: the next card comes when that screen is closed again. */
   function guideActed() { var m = mine(); G.act = Date.now(); G.t0 = m ? m.t : 0; G.seenSheet = false; G.on = false; G.due = Date.now() + 1800; }
   function guideBoot() {
     setInterval(function () {
+      if (!G.due && !G.on && (myId() ? gotToday() : G.guest)) { // resting
+        if (!G.again) G.again = Date.now() + GUIDE_REST; else if (Date.now() > G.again) { G.again = 0; G.due = Date.now(); }
+      } else if (G.due) G.again = 0;
       if (!G.due || document.hidden || !B() || !B().ready()) return;
       if (vis('#sheet') || B().playing()) { G.seenSheet = true; G.due = Math.max(G.due, Date.now() + 1500); return; } // still busy with it
       if (Date.now() < G.due || Date.now() < ST.quiet || !calm(true) || (B().popBusy && B().popBusy())) return;
       if (G.act && !G.seenSheet && Date.now() - G.act < 20000) return; // a page without a window (People, Dashboard...): time to look around
       G.act = 0; guideNext();
     }, 500);
-    var g = gGet(); if (gotToday() && myId() && !g.bye) G.due = Math.max(Date.now() + 5000, g.at + 180000); // opened again today: go on where they stopped
-    (function visitor(n) { setTimeout(function () { // not logged in: one real winner a day, so they know what it is about
-      if (myId() || lsGet(K.vis, '') === today()) return;
-      if (!calm(true) || vis('#sheet') || (B().popBusy && B().popBusy())) { if (n > 0) visitor(n - 1); return; }
-      var lk = window.RMSpin && window.RMSpin.luck ? window.RMSpin.luck() : null, w = lk && lk.left > 0 && lk.recent[0]; if (!w) return;
-      lsSet(K.vis, today());
-      guideCard({ k: 'bye', h: '🍀 ' + tr('Try your luck'), pic: P(w.id) ? av(w.id) : '<span class="rk-ic">🍀</span>', title: esc(tf('{n} won {a} for adding family members!', { n: w.n, a: '₹' + nf(w.a) })), line: tr('Want to try your luck?'), btn: tr('Try my luck'), a: 'data-sp-add data-act', other: '<button type="button" class="btn light" data-rk-x>' + esc(tr('Later')) + '</button>' });
-    }, 6000); })(20);
+    var g = gGet(); if (gotToday() && myId()) G.due = Math.max(Date.now() + 5000, g.at + 60000); // opened again today: go on where they stopped
+    if (!myId()) setTimeout(function () { if (!myId() && !G.on) { G.guest = true; G.due = Date.now(); } }, 6000); // visitors: winners and what RootMap can do
   }
   /** Someone to celebrate, picked at random: this week's top 3, last week's winner, longest streak, most members added. */
   function toppers() {
@@ -617,7 +669,7 @@
       if (wasDay) { lsSet(K.got, {}); rewardSoon(); } else if (wasOn) G.due = Date.now() + 3000;
       return;
     }
-    if (has('data-rk-x')) { ST.quiet = Date.now() + 10 * 60000; G.due = 0; unslide(); return; } // closed by hand: leave them alone for 10 minutes
+    if (has('data-rk-x')) { ST.quiet = Date.now() + 10 * 60000; G.due = 0; G.again = ST.quiet; unslide(); return; } // closed by hand: leave them alone for 10 minutes
     if (t.closest('.rk-pop')) unslide();
     if (has('data-rk-next')) { guideNext(); return; }
     if (has('data-rk-full')) { var fm = mine(); if (fm) showReward(fm); return; }
@@ -704,7 +756,7 @@
     document.head.appendChild(st);
   }
 
-  window.RMStreak = { sign: sign, onApi: onApi, homeTop: homeTop, homeBoard: homeBoard, profile: profile, chip: chip, live: live, guides: function () { return !ST.old && !(ST.d && !ST.d.on); }, adminTools: adminTools, open: open, refresh: function () { return load(true); }, _card: maybe, _guide: guideNext, _reward: function () { var m = mine(); if (m) showReward(m); }, _calm: calm, _hide: unslide, _words: function () { return WORDS; } };
+  window.RMStreak = { sign: sign, onApi: onApi, homeTop: homeTop, homeBoard: homeBoard, profile: profile, chip: chip, live: live, guides: function () { return !ST.old && !(ST.d && !ST.d.on); }, adminTools: adminTools, open: open, refresh: function () { return load(true); }, _card: maybe, _guide: guideNext, _reward: function () { var m = mine(); if (m) showReward(m); }, _calm: calm, _hide: unslide, tips: tips, _words: function () { return WORDS; } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { boot(0); }); else setTimeout(function () { boot(0); }, 0);
 
   /* ------------------------------ words in Malayalam, Hindi, Kannada (written by Claude, not checked by a native speaker) ------------------------------ */
@@ -926,21 +978,17 @@
     return (S().act.online || []).filter(function (x) { return x !== me && alive(x); }).sort(function (a, b) { return (rank[a] || 9999) - (rank[b] || 9999); })
       .map(function (x) { return { k: 'on' + x, c: 'on', id: x, ic: '', h: tf('Online now'), t: tf('{n} is online now', { n: first(x) }), s: '', q: tf('Want to chat?'), b: '💬 ' + tf('Chat'), a: 'data-rk-chat="' + esc(x) + '"' }; });
   }
-  /** Parts of RootMap worth trying; the ones this person has not opened yet come first. */
+  /** "Do you know?" cards; what this person has not opened yet comes first. */
   function features() {
-    var d = board(), me = B().meId(), got = d && d.me && d.me.id === me && d.me.tried || [];
-    var l = [['play', '▶️', 'Watch your family tree play', 'See how everyone is connected, one by one', '▶ ', 'Play', 'data-rk-go="play"', 1], ['game', '🎮', 'How well do you know your family?', '7 picture questions. Invite someone to play with you', '🎮 ', 'Play', 'data-game-open', window.RMGame],
-      ['polls', '📊', 'Ask the whole family', 'Make a poll: where to meet, what to cook, which date', '📊 ', 'Family polls', 'data-poll="all"', window.RMPoll], ['chats', '💬', 'One chat for your whole family', 'Make a family group and talk together', '💬 ', 'Open chats', 'data-rk-go="chats"', 1],
-      ['shops', '🛍️', 'Family Business', 'Buy from your own relatives, or show your shop here', '🛍️ ', 'See the shops', 'data-shop-open', window.RMShop], ['events', '📅', 'A wedding or a gathering?', 'Tell everyone the date and see who is coming', '📅 ', 'Events', 'data-ev-all', 1],
-      ['ask', '🤖', 'Ask anything about the family', 'For example: who is the brother of my grandfather?', '🤖 ', 'Ask now', 'data-rk-go="ask"', 1], ['remind', '⏰', 'Never miss family news', 'Get birthdays, messages and news on this phone', '🔔 ', 'Turn on', 'data-push-open', window.RMPush]].filter(function (x) { return x[7]; });
-    l = spun(l); l = l.filter(function (x) { return got.indexOf(x[0]) === -1; }).concat(l.filter(function (x) { return got.indexOf(x[0]) !== -1; }));
-    return l.map(function (x) { return { k: 'feat-' + x[0], c: 'feat', id: '', ic: '', face: x[1], h: tf('Try this in RootMap'), t: tf(x[2]), s: tf(x[3]), b: x[4] + tf(x[5]), a: x[6] }; });
+    if (!window.RMStreak || !window.RMStreak.tips) return [];
+    var l = window.RMStreak.tips(), a = l.slice(0, 2), b = l.slice(2), k = b.length ? turn % b.length : 0; // another order at every visit, the two best always early
+    return a.concat(b.slice(k), b.slice(0, k)).map(function (x) { return { k: 'feat-' + x.part, c: 'feat', id: '', ic: '', face: x.ic, h: '💡 ' + tf('Do you know?'), t: x.q, s: x.s, b: x.btn, a: x.a }; });
   }
   function hidden() { var h = lsGet(KX, {}); return h.day === today() ? h.k || [] : []; } // closed with ✕ today
   /** The order for one screen: a different kind each time, never the same card twice. */
   function plan(place) {
     var src = { win: wins(), top: toppers(), on: online(), story: stories(), add: helpers(), feat: features() };
-    var turnOf = { mem: ['win', 'feat', 'top', 'story', 'feat', 'on', 'win', 'add'], people: ['win', 'on', 'feat', 'top', 'story', 'win', 'add'], tree: ['feat', 'win', 'add', 'story'], browse: ['win', 'top', 'story', 'add'], strip: ['win', 'top', 'story'], chat: ['win', 'on', 'top'] }[place], out = [], any = true, no = hidden();
+    var turnOf = { mem: ['win', 'feat', 'top', 'feat', 'story', 'feat', 'on', 'feat', 'win', 'feat', 'add', 'feat'], people: ['win', 'feat', 'on', 'feat', 'top', 'feat', 'story', 'feat', 'win', 'add'], tree: ['feat', 'win', 'add', 'story'], browse: ['win', 'top', 'story', 'add'], strip: ['win', 'top', 'story'], chat: ['win', 'on', 'feat', 'top', 'feat'] }[place], out = [], any = true, no = hidden();
     while (any && out.length < 12) { any = false; turnOf.forEach(function (k) { var x = src[k].shift(); if (x) { if (no.indexOf(x.k) === -1) out.push(x); any = true; } }); }
     return out;
   }
@@ -1048,7 +1096,53 @@
 
   /* words in Malayalam, Hindi, Kannada (written by Claude, not checked by a native speaker); the others are in the lists above and in home.js */
   var WORDS = {
-    'Try this in RootMap': ['RootMap-ൽ ഇത് പരീക്ഷിക്കൂ', 'RootMap में यह आज़माएँ', 'RootMap ನಲ್ಲಿ ಇದನ್ನು ಪ್ರಯತ್ನಿಸಿ'],
+    'Do you know?': ['അറിയാമോ?', 'क्या आप जानते हैं?', 'ನಿಮಗೆ ಗೊತ್ತೇ?'],
+    'You can order through RootMap': ['RootMap വഴി സാധനങ്ങൾ ഓർഡർ ചെയ്യാം', 'आप RootMap से ऑर्डर कर सकते हैं', 'RootMap ಮೂಲಕ ಆರ್ಡರ್ ಮಾಡಬಹುದು'],
+    'Buy from your own relatives. The order goes to them on WhatsApp': ['സ്വന്തം ബന്ധുക്കളിൽ നിന്ന് വാങ്ങൂ. ഓർഡർ WhatsApp-ൽ അവർക്ക് കിട്ടും', 'अपने रिश्तेदारों से खरीदें। ऑर्डर उन्हें WhatsApp पर मिलता है', 'ನಿಮ್ಮ ಸಂಬಂಧಿಕರಿಂದಲೇ ಖರೀದಿಸಿ. ಆರ್ಡರ್ WhatsApp ನಲ್ಲಿ ಅವರಿಗೆ ಹೋಗುತ್ತದೆ'],
+    'Order now': ['ഇപ്പോൾ ഓർഡർ ചെയ്യൂ', 'अभी ऑर्डर करें', 'ಈಗ ಆರ್ಡರ್ ಮಾಡಿ'],
+    'What does your father want to tell about his family?': ['നിങ്ങളുടെ അച്ഛന് തന്റെ കുടുംബത്തെക്കുറിച്ച് എന്താണ് പറയാനുള്ളത്?', 'आपके पिता अपने परिवार के बारे में क्या बताना चाहते हैं?', 'ನಿಮ್ಮ ತಂದೆ ತಮ್ಮ ಕುಟುಂಬದ ಬಗ್ಗೆ ಏನು ಹೇಳಲು ಬಯಸುತ್ತಾರೆ?'],
+    'What does your mother want to tell about her family?': ['നിങ്ങളുടെ അമ്മയ്ക്ക് തന്റെ കുടുംബത്തെക്കുറിച്ച് എന്താണ് പറയാനുള്ളത്?', 'आपकी माँ अपने परिवार के बारे में क्या बताना चाहती हैं?', 'ನಿಮ್ಮ ತಾಯಿ ತಮ್ಮ ಕುಟುಂಬದ ಬಗ್ಗೆ ಏನು ಹೇಳಲು ಬಯಸುತ್ತಾರೆ?'],
+    'What do your elders want to tell about the family?': ['മുതിർന്നവർക്ക് കുടുംബത്തെക്കുറിച്ച് എന്താണ് പറയാനുള്ളത്?', 'आपके बड़े परिवार के बारे में क्या बताना चाहते हैं?', 'ನಿಮ್ಮ ಹಿರಿಯರು ಕುಟುಂಬದ ಬಗ್ಗೆ ಏನು ಹೇಳಲು ಬಯಸುತ್ತಾರೆ?'],
+    'Let them speak. Get {a} for a genuine story': ['അവർ സംസാരിക്കട്ടെ. യഥാർത്ഥ കഥയ്ക്ക് {a} നേടൂ', 'उन्हें बोलने दें। सच्ची कहानी पर {a} पाएँ', 'ಅವರು ಮಾತನಾಡಲಿ. ನಿಜವಾದ ಕಥೆಗೆ {a} ಪಡೆಯಿರಿ'],
+    'Let them speak and keep their voice for the family': ['അവർ സംസാരിക്കട്ടെ. ആ ശബ്ദം കുടുംബത്തിനായി സൂക്ഷിക്കാം', 'उन्हें बोलने दें और उनकी आवाज़ परिवार के लिए सहेजें', 'ಅವರು ಮಾತನಾಡಲಿ, ಅವರ ಧ್ವನಿಯನ್ನು ಕುಟುಂಬಕ್ಕಾಗಿ ಉಳಿಸಿ'],
+    'Let them speak': ['അവർ സംസാരിക്കട്ടെ', 'उन्हें बोलने दें', 'ಅವರು ಮಾತನಾಡಲಿ'],
+    'You can watch your family tree play': ['നിങ്ങളുടെ കുടുംബവൃക്ഷം ഓടിച്ചു കാണാം', 'आप अपना परिवार वृक्ष चलता हुआ देख सकते हैं', 'ನಿಮ್ಮ ಕುಟುಂಬ ವೃಕ್ಷವನ್ನು ಪ್ಲೇ ಮಾಡಿ ನೋಡಬಹುದು'],
+    'You can chat with your whole family here': ['കുടുംബത്തോട് മുഴുവൻ ഇവിടെ സംസാരിക്കാം', 'आप यहाँ पूरे परिवार से बात कर सकते हैं', 'ಇಲ್ಲಿ ಇಡೀ ಕುಟುಂಬದೊಂದಿಗೆ ಮಾತನಾಡಬಹುದು'],
+    'Every missing member you add gives you a spin': ['വിട്ടുപോയ ഓരോരുത്തരെയും ചേർക്കുമ്പോൾ ഒരു സ്പിൻ കിട്ടും', 'हर छूटे सदस्य को जोड़ने पर एक स्पिन मिलता है', 'ಬಿಟ್ಟುಹೋದ ಪ್ರತಿ ಸದಸ್ಯರನ್ನು ಸೇರಿಸಿದಾಗ ಒಂದು ಸ್ಪಿನ್ ಸಿಗುತ್ತದೆ'],
+    'You can ask the whole family a question': ['കുടുംബത്തോട് മുഴുവൻ ഒരു ചോദ്യം ചോദിക്കാം', 'आप पूरे परिवार से एक सवाल पूछ सकते हैं', 'ಇಡೀ ಕುಟುಂಬಕ್ಕೆ ಒಂದು ಪ್ರಶ್ನೆ ಕೇಳಬಹುದು'],
+    'You can share old family photos': ['പഴയ കുടുംബ ഫോട്ടോകൾ പങ്കുവെക്കാം', 'आप परिवार की पुरानी तस्वीरें साझा कर सकते हैं', 'ಹಳೆಯ ಕುಟುಂಬದ ಫೋಟೋಗಳನ್ನು ಹಂಚಿಕೊಳ್ಳಬಹುದು'],
+    'Relatives can like them and write what they remember': ['ബന്ധുക്കൾക്ക് ലൈക്ക് ചെയ്യാനും ഓർമ്മകൾ എഴുതാനും കഴിയും', 'रिश्तेदार पसंद कर सकते हैं और अपनी यादें लिख सकते हैं', 'ಸಂಬಂಧಿಕರು ಲೈಕ್ ಮಾಡಿ ತಮ್ಮ ನೆನಪುಗಳನ್ನು ಬರೆಯಬಹುದು'],
+    'Share a photo': ['ഫോട്ടോ പങ്കുവെക്കൂ', 'तस्वीर साझा करें', 'ಫೋಟೋ ಹಂಚಿಕೊಳ್ಳಿ'],
+    'You can ask anything about the family': ['കുടുംബത്തെക്കുറിച്ച് എന്തും ചോദിക്കാം', 'आप परिवार के बारे में कुछ भी पूछ सकते हैं', 'ಕುಟುಂಬದ ಬಗ್ಗೆ ಏನನ್ನಾದರೂ ಕೇಳಬಹುದು'],
+    'You can play a quiz about your own family': ['സ്വന്തം കുടുംബത്തെക്കുറിച്ചുള്ള ക്വിസ് കളിക്കാം', 'आप अपने ही परिवार पर क्विज़ खेल सकते हैं', 'ನಿಮ್ಮದೇ ಕುಟುಂಬದ ಬಗ್ಗೆ ಕ್ವಿಜ್ ಆಡಬಹುದು'],
+    'You can invite the family to a wedding or a gathering': ['കല്യാണത്തിനോ ഒത്തുചേരലിനോ കുടുംബത്തെ ക്ഷണിക്കാം', 'आप परिवार को शादी या मिलन में बुला सकते हैं', 'ಮದುವೆ ಅಥವಾ ಸೇರುವಿಕೆಗೆ ಕುಟುಂಬವನ್ನು ಆಹ್ವಾನಿಸಬಹುದು'],
+    'The topper of the week is celebrated here': ['ആഴ്ചയിലെ ടോപ്പറെ ഇവിടെ ആദരിക്കുന്നു', 'हफ़्ते के टॉपर को यहाँ सम्मान मिलता है', 'ವಾರದ ಟಾಪರ್ ಅನ್ನು ಇಲ್ಲಿ ಗೌರವಿಸಲಾಗುತ್ತದೆ'],
+    'You get points for visiting, chatting and adding people': ['വരുന്നതിനും ചാറ്റ് ചെയ്യുന്നതിനും ആളുകളെ ചേർക്കുന്നതിനും പോയിന്റ് കിട്ടും', 'आने, चैट करने और लोगों को जोड़ने पर अंक मिलते हैं', 'ಬರುವುದಕ್ಕೆ, ಚಾಟ್ ಮಾಡುವುದಕ್ಕೆ ಮತ್ತು ಜನರನ್ನು ಸೇರಿಸುವುದಕ್ಕೆ ಅಂಕ ಸಿಗುತ್ತದೆ'],
+    'See the leaderboard': ['ലീഡർബോർഡ് കാണൂ', 'लीडरबोर्ड देखें', 'ಲೀಡರ್‌ಬೋರ್ಡ್ ನೋಡಿ'],
+    'You can show your own business here, free': ['നിങ്ങളുടെ ബിസിനസ് ഇവിടെ സൗജന്യമായി കാണിക്കാം', 'आप अपना व्यवसाय यहाँ मुफ़्त दिखा सकते हैं', 'ನಿಮ್ಮ ವ್ಯಾಪಾರವನ್ನು ಇಲ್ಲಿ ಉಚಿತವಾಗಿ ತೋರಿಸಬಹುದು'],
+    'Relatives order from you on WhatsApp': ['ബന്ധുക്കൾ WhatsApp വഴി നിങ്ങളോട് ഓർഡർ ചെയ്യും', 'रिश्तेदार WhatsApp पर आपसे ऑर्डर करते हैं', 'ಸಂಬಂಧಿಕರು WhatsApp ನಲ್ಲಿ ನಿಮಗೆ ಆರ್ಡರ್ ಮಾಡುತ್ತಾರೆ'],
+    'Show my business': ['എന്റെ ബിസിനസ് കാണിക്കൂ', 'मेरा व्यवसाय दिखाएँ', 'ನನ್ನ ವ್ಯಾಪಾರ ತೋರಿಸಿ'],
+    'You can get family news on this phone': ['കുടുംബ വാർത്തകൾ ഈ ഫോണിൽ കിട്ടും', 'परिवार की खबरें इस फ़ोन पर मिल सकती हैं', 'ಕುಟುಂಬದ ಸುದ್ದಿ ಈ ಫೋನ್‌ನಲ್ಲಿ ಪಡೆಯಬಹುದು'],
+    'Birthdays, messages and news, also when RootMap is closed': ['ജന്മദിനങ്ങൾ, സന്ദേശങ്ങൾ, വാർത്തകൾ. RootMap അടച്ചിരിക്കുമ്പോഴും', 'जन्मदिन, संदेश और खबरें, RootMap बंद हो तब भी', 'ಹುಟ್ಟುಹಬ್ಬ, ಸಂದೇಶ ಮತ್ತು ಸುದ್ದಿ, RootMap ಮುಚ್ಚಿದ್ದರೂ ಸಹ'],
+    'You can hear the stories of your elders': ['മുതിർന്നവരുടെ കഥകൾ കേൾക്കാം', 'आप अपने बड़ों की कहानियाँ सुन सकते हैं', 'ನಿಮ್ಮ ಹಿರಿಯರ ಕಥೆಗಳನ್ನು ಕೇಳಬಹುದು'],
+    'In their own voice': ['അവരുടെ സ്വന്തം ശബ്ദത്തിൽ', 'उनकी अपनी आवाज़ में', 'ಅವರದೇ ಧ್ವನಿಯಲ್ಲಿ'],
+    'Listen': ['കേൾക്കൂ', 'सुनें', 'ಕೇಳಿ'],
+    'You can find any relative by name': ['ഏത് ബന്ധുവിനെയും പേരുകൊണ്ട് കണ്ടെത്താം', 'आप किसी भी रिश्तेदार को नाम से ढूँढ सकते हैं', 'ಯಾವುದೇ ಸಂಬಂಧಿಕರನ್ನು ಹೆಸರಿನಿಂದ ಹುಡುಕಬಹುದು'],
+    'See their parents, children and how to reach them': ['അവരുടെ മാതാപിതാക്കൾ, മക്കൾ, ബന്ധപ്പെടാനുള്ള വഴി എന്നിവ കാണൂ', 'उनके माता-पिता, बच्चे और संपर्क का तरीका देखें', 'ಅವರ ತಂದೆತಾಯಿ, ಮಕ್ಕಳು ಮತ್ತು ಸಂಪರ್ಕಿಸುವ ದಾರಿ ನೋಡಿ'],
+    'You can see who is online now': ['ഇപ്പോൾ ആരെല്ലാം ഓൺലൈനിലുണ്ടെന്ന് കാണാം', 'आप देख सकते हैं कि अभी कौन ऑनलाइन है', 'ಈಗ ಯಾರು ಆನ್‌ಲೈನ್‌ನಲ್ಲಿದ್ದಾರೆ ಎಂದು ನೋಡಬಹುದು'],
+    'Say hello while they are here': ['അവർ ഇവിടെയുള്ളപ്പോൾ ഒരു ഹലോ പറയൂ', 'जब वे यहाँ हैं तब नमस्ते कहें', 'ಅವರು ಇಲ್ಲಿರುವಾಗಲೇ ಹಲೋ ಹೇಳಿ'],
+    'See who is here': ['ആരുണ്ടെന്ന് കാണൂ', 'देखें कौन है', 'ಯಾರಿದ್ದಾರೆ ನೋಡಿ'],
+    'You can add your details just by chatting': ['ചാറ്റ് ചെയ്തുകൊണ്ട് തന്നെ വിവരങ്ങൾ ചേർക്കാം', 'आप चैट करके ही अपनी जानकारी जोड़ सकते हैं', 'ಚಾಟ್ ಮಾಡುತ್ತಲೇ ನಿಮ್ಮ ವಿವರ ಸೇರಿಸಬಹುದು'],
+    'Answer one question at a time. You can also speak': ['ഒരു സമയം ഒരു ചോദ്യത്തിന് ഉത്തരം പറയൂ. സംസാരിക്കുകയും ചെയ്യാം', 'एक बार में एक सवाल का जवाब दें। बोल भी सकते हैं', 'ಒಮ್ಮೆಗೆ ಒಂದು ಪ್ರಶ್ನೆಗೆ ಉತ್ತರಿಸಿ. ಮಾತನಾಡಲೂಬಹುದು'],
+    'Start': ['തുടങ്ങൂ', 'शुरू करें', 'ಪ್ರಾರಂಭಿಸಿ'],
+    'How many people are in our family?': ['നമ്മുടെ കുടുംബത്തിൽ എത്ര പേരുണ്ട്?', 'हमारे परिवार में कितने लोग हैं?', 'ನಮ್ಮ ಕುಟುಂಬದಲ್ಲಿ ಎಷ್ಟು ಜನರಿದ್ದಾರೆ?'],
+    'See the numbers, places and names': ['എണ്ണവും സ്ഥലങ്ങളും പേരുകളും കാണൂ', 'संख्या, जगहें और नाम देखें', 'ಸಂಖ್ಯೆ, ಸ್ಥಳ ಮತ್ತು ಹೆಸರುಗಳನ್ನು ನೋಡಿ'],
+    'More relatives, more stories': ['കൂടുതൽ ബന്ധുക്കൾ, കൂടുതൽ കഥകൾ', 'जितने रिश्तेदार, उतनी कहानियाँ', 'ಹೆಚ್ಚು ಸಂಬಂಧಿಕರು, ಹೆಚ್ಚು ಕಥೆಗಳು'],
+    'Send RootMap to a relative on WhatsApp': ['ഒരു ബന്ധുവിന് WhatsApp-ൽ RootMap അയയ്ക്കൂ', 'किसी रिश्तेदार को WhatsApp पर RootMap भेजें', 'ಒಬ್ಬ ಸಂಬಂಧಿಕರಿಗೆ WhatsApp ನಲ್ಲಿ RootMap ಕಳುಹಿಸಿ'],
+    'You can make the letters bigger': ['അക്ഷരങ്ങൾ വലുതാക്കാം', 'आप अक्षर बड़े कर सकते हैं', 'ಅಕ್ಷರಗಳನ್ನು ದೊಡ್ಡದಾಗಿಸಬಹುದು'],
+    'Easier to read for everyone': ['എല്ലാവർക്കും വായിക്കാൻ എളുപ്പം', 'सबके लिए पढ़ना आसान', 'ಎಲ್ಲರಿಗೂ ಓದಲು ಸುಲಭ'],
+    'You can read RootMap in your own language': ['RootMap നിങ്ങളുടെ ഭാഷയിൽ വായിക്കാം', 'आप RootMap अपनी भाषा में पढ़ सकते हैं', 'RootMap ಅನ್ನು ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಓದಬಹುದು'],
+    'Choose': ['തിരഞ്ഞെടുക്കൂ', 'चुनें', 'ಆಯ್ಕೆಮಾಡಿ'],
     'Watch your family tree play': ['നിങ്ങളുടെ കുടുംബവൃക്ഷം കാണൂ', 'अपना परिवार वृक्ष चलता हुआ देखें', 'ನಿಮ್ಮ ಕುಟುಂಬ ವೃಕ್ಷ ನೋಡಿ'],
     'See how everyone is connected, one by one': ['എല്ലാവരും എങ്ങനെ ബന്ധപ്പെട്ടിരിക്കുന്നു എന്ന് ഓരോരുത്തരായി കാണൂ', 'सब कैसे जुड़े हैं, एक-एक करके देखें', 'ಎಲ್ಲರೂ ಹೇಗೆ ಸಂಬಂಧಿಸಿದ್ದಾರೆ ಎಂದು ಒಬ್ಬೊಬ್ಬರಾಗಿ ನೋಡಿ'],
     'Play': ['കളിക്കൂ', 'चलाएँ', 'ಆಡಿ'],
