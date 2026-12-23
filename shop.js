@@ -249,8 +249,8 @@
     var url = 'https://wa.me/' + String(num || '').replace(/[^\d]/g, '') + (text ? '?text=' + encodeURIComponent(text) : '');
     var w = window.open(url, '_blank'); if (!w) location.href = url;
   }
-  function sheet(html, onclick) {
-    css();
+  function sheet(html, onclick, key, again) {
+    css(); if (key && B().navAs) B().navAs(key, again); // Back can open this screen again
     B().openSheet('<div class="rs">' + html + '</div>');
     if (onclick) $('#sheetContent').onclick = onclick;
   }
@@ -277,7 +277,7 @@
       (myOrd.length ? '<button type="button" class="btn light" data-rs-myorders>🧾 <span>My orders</span></button>' : '') + '</div>' +
       (nNew ? '<button type="button" class="rs-alert" data-rs-manage="' + esc(mine.filter(function (s) { return newOrders(s.id); })[0].id) + '" data-rs-tab="orders">🔔 <span><b class="no-tr">' + nNew + '</b> <span>' + (nNew === 1 ? 'new order is waiting for you' : 'new orders are waiting for you') + '</span></span></button>' : '') +
       '<div id="rsList"></div>';
-    if (!$('#rsList') || !keepInput) sheet(head, homeClick); else { $('.rs').innerHTML = head; }
+    if (!$('#rsList') || !keepInput) sheet(head, homeClick, 'shops', function () { openHome({ fresh: false }); }); else { $('.rs').innerHTML = head; }
     paintList();
     var q = $('#rsQ');
     q.oninput = debounce(function () { SH.q = q.value; paintList(); }, 150);
@@ -342,7 +342,7 @@
       (ps.length > 8 ? '<input id="rsPQ" class="rs-q" type="search" placeholder="Search in this shop…" autocomplete="off">' : '') +
       '<div class="rs-grid" id="rsGrid"></div>' +
       '<div class="rs-bar" id="rsBar">' + cartBar(s.id) + '</div>';
-    sheet(html, function (e) { shopClick(e, s); });
+    sheet(html, function (e) { shopClick(e, s); }, 'shop' + sid, function () { openShop(sid); });
     paintGrid(s);
     var pq = $('#rsPQ'); if (pq) pq.oninput = debounce(function () { SH.pq = pq.value; paintGrid(s); }, 150);
   }
@@ -634,7 +634,7 @@
       '<div class="rs-tabs"><button type="button" data-rs-t="products" class="' + (tab === 'products' ? 'on' : '') + '">📦 <span>Products</span></button>' +
       '<button type="button" data-rs-t="orders" class="' + (tab === 'orders' ? 'on' : '') + '">🧾 <span>Orders</span>' + (n ? '<b class="badge no-tr">' + n + '</b>' : '') + '</button>' +
       '<button type="button" data-rs-t="details" class="' + (tab === 'details' ? 'on' : '') + '">⚙️ <span>Shop</span></button></div><div id="rsMan"></div>';
-    sheet(html, function (e) { manageClick(e, s); });
+    sheet(html, function (e) { manageClick(e, s); }, 'manage' + sid, function () { openManage(sid, tab); });
     paintManage(s, tab);
   }
   function paintManage(s, tab) {
