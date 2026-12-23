@@ -2000,7 +2000,7 @@ html.big-text .rms-duo { display: none; }
       tile('data-mt="stats"', '📊', 'Dashboard') + tile('data-mt="live"', '🟢', 'Active now', b('#liveBadge')) + tile('data-mt="mine"', '📝', 'My submissions', b('#mineBadge')) +
       (admin ? tile('data-mt="admin"', '✅', 'Admin', b('#adminBadge')) : '') +
       tile('data-game-open', '🎮', 'Know Your Family') /* RM_GAME_MORE */ + tile('data-mo="play"', '▶', 'Play family tree') + (stOn() ? tile('data-mo="story"', '🎙️', 'Tell a story') : '') +
-      tile('data-mo="events"', '📅', 'Events') + tile('data-shop-open', '🛍️', 'Family Business') /* RM_SHOP_MORE */ + tile('data-spin-open', '🍀', 'Try your luck') /* RM_SPIN_MORE */ + (window.RMStreak && window.RMStreak.live() ? tile('data-streak-open', '🔥', 'Streak & leaderboard') : '') /* RM_STREAK_MORE */ + (window.RMPush ? tile('data-push-open', '⏰', 'Phone reminders') : '') /* RM_PUSH_MORE */ + (botOn() ? tile('data-mo="bot"', '👋', 'Help me fill my details') : '') + tile('data-mo="ask"', '🤖', 'Ask about the family') +
+      tile('data-mo="events"', '📅', 'Events') + (window.RMPoll ? tile('data-poll="all"', '📊', 'Family polls') : '') /* RM_POLL_MORE */ + tile('data-shop-open', '🛍️', 'Family Business') /* RM_SHOP_MORE */ + tile('data-spin-open', '🍀', 'Try your luck') /* RM_SPIN_MORE */ + (window.RMStreak && window.RMStreak.live() ? tile('data-streak-open', '🔥', 'Streak & leaderboard') : '') /* RM_STREAK_MORE */ + (window.RMPush ? tile('data-push-open', '⏰', 'Phone reminders') : '') /* RM_PUSH_MORE */ + (botOn() ? tile('data-mo="bot"', '👋', 'Help me fill my details') : '') + tile('data-mo="ask"', '🤖', 'Ask about the family') +
       tile('data-mo="big"', '🔎', document.documentElement.classList.contains('big-text') ? 'Normal text size' : 'Bigger text') /* RM_UX */ + tile('data-mo="lang"', '🌐', 'Language') + tile('data-mo="refresh"', '⟳', 'Refresh') + '</div>');
     $('#sheetContent').onclick = function (e) {
       var t = e.target.closest('[data-mt]'); if (t) { closeSheet(); switchTab(t.getAttribute('data-mt')); return; }
@@ -12211,6 +12211,7 @@ html.big-text .rms-duo { display: none; }
     hush: function () { jnSay._pending = null; if (window.speechSynthesis) try { speechSynthesis.cancel(); } catch (e) { /* none */ } } }); // RM_STORY_BRIDGE
   Object.assign(window.RM_BRIDGE, { socialApi: socialApi, prepareVideo: prepareVideo, fmtDate: fmtDate, newId: obNewId }); // RM_CHATFILE_BRIDGE
   Object.assign(window.RM_BRIDGE, { popBusy: typeof popBusy === 'function' ? popBusy : function () { return false; } }); // RM_PUSH_BRIDGE
+  Object.assign(window.RM_BRIDGE, { groupsAll: groupsAll, siteUrl: siteUrl }); // RM_POLL_BRIDGE
   // exposed for automated tests only
   window.__ft = { toGedcom: toGedcom, siblingsOf: function (id) { return siblingsOf(S.byId[id]); }, state: S, openMemoryForm: openMemoryForm, openMemory: openMemory, ask: function (q) { return answerQuestion(q).html; } };
 
@@ -12224,6 +12225,7 @@ html.big-text .rms-duo { display: none; }
   <script src="streaks.js?v=20261223" defer></script><!-- RM_STREAK_JS -->
   <script src="push.js?v=20261223" defer></script><!-- RM_PUSH_JS -->
   <script src="game.js?v=20261223" defer></script><!-- RM_GAME_JS -->
+  <script src="polls.js?v=20261223" defer></script><!-- RM_POLL_JS -->
   <script src="home.js?v=20261223" defer></script><!-- RM_HOME_JS -->
   <script src="story.js?v=20261223b" defer></script><!-- RM_STORY_JS -->
 </body>
