@@ -1975,7 +1975,7 @@ html.big-text .rms-duo { display: none; }
       S.loadedOnce = true;
       if (!S.hashDone) handleHash();
       if ((hashParams().p || location.hash.match(/^#m=/)) && !member() && hashParams().me !== '1' && hashParams().play !== '1') S.welcomeAfterShare = true; // came from a WhatsApp link: ask who they are once they close it
-      if (window.RM_GAME_LINK || /[#&]game=/.test(location.hash)) { S.welcomeAfterShare = false; } // RM_GAME_LINK_FIRST: game.js opens the game
+      if (window.RM_GAME_LINK || /[#&]game=/.test(location.hash) || window.RM_POLL_LINK || /[#&]poll=/.test(location.hash) /* RM_POLL_LINK_FIRST: the poll first, log-in when an answer is tapped */) { S.welcomeAfterShare = false; } // RM_GAME_LINK_FIRST: game.js opens the game
       else if (S.loginFromHash) { /* #login link: the log-in screen is already open */ }
       else if (!LANG && !hashParams().p && !location.hash.match(/^#m=/)) openLangSheet(true);
       else if (!member() && !(d.me && d.me.isAdmin) && !hashParams().p && !location.hash.match(/^#m=/) && !/#story\b|[?&]go=story\b/.test(location.href) /* RM_STORY_LINK */ && d.people.length) loginFirst(); // log-in screen first (Dec 21)
@@ -12211,7 +12211,7 @@ html.big-text .rms-duo { display: none; }
     hush: function () { jnSay._pending = null; if (window.speechSynthesis) try { speechSynthesis.cancel(); } catch (e) { /* none */ } } }); // RM_STORY_BRIDGE
   Object.assign(window.RM_BRIDGE, { socialApi: socialApi, prepareVideo: prepareVideo, fmtDate: fmtDate, newId: obNewId }); // RM_CHATFILE_BRIDGE
   Object.assign(window.RM_BRIDGE, { popBusy: typeof popBusy === 'function' ? popBusy : function () { return false; } }); // RM_PUSH_BRIDGE
-  Object.assign(window.RM_BRIDGE, { groupsAll: groupsAll, siteUrl: siteUrl }); // RM_POLL_BRIDGE
+  Object.assign(window.RM_BRIDGE, { groupsAll: groupsAll, siteUrl: siteUrl, openLogin: openLogin }); // RM_POLL_BRIDGE
   // exposed for automated tests only
   window.__ft = { toGedcom: toGedcom, siblingsOf: function (id) { return siblingsOf(S.byId[id]); }, state: S, openMemoryForm: openMemoryForm, openMemory: openMemory, ask: function (q) { return answerQuestion(q).html; } };
 
