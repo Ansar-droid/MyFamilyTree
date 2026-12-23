@@ -37,7 +37,7 @@
   function askMic() {
     return navigator.mediaDevices.getUserMedia({ audio: true }).then(function (s) { s.getTracks().forEach(function (t) { t.stop(); }); }).catch(function () { /* said no: the story and chat screens explain it later */ }).then(function () { ST.mic = false; });
   }
-  function most() { return get(MAX).n || 3; }
+  function most() { return get(MAX).n || 2; }
 
   /* ------------------------------ on / off ------------------------------ */
   function info() {
@@ -112,7 +112,7 @@
     var n = streak(), ios = can() === 'ios', d = document.createElement('div'); d.id = 'rpAsk'; d.className = 'rk-pop rp-ask no-tr'; d.setAttribute('role', 'dialog');
     var row = function (ic, h, x) { return '<div class="rp-row"><span class="rp-ic">' + ic + '</span><div><b>' + esc(h) + '</b><small>' + esc(x) + '</small></div></div>'; };
     d.innerHTML = '<div class="rp-h">' + esc(n ? tf('Keep your {n}-day streak safe?', { n: n }) : tr('Hear your family news first?')) + '</div>' +
-      row('🔔', tr('Notifications'), tf('New relatives, new memories, messages and your streak. {n} a day at most, never at night.', { n: most() })) +
+      row('🔔', tr('Notifications'), tr('New memories and new relatives, as soon as they happen. Also messages, birthdays and your streak.')) +
       (ST.mic && !ios ? row('🎤', tr('Microphone'), tr('For voice messages and stories. It listens only while you record.')) : '') +
       (ios ? '' : '<p class="rp-tip">👉 ' + esc(tr('Your phone will ask you next. Tap Allow.')) + '</p>') +
       '<div class="rp-btns"><button type="button" class="btn light" data-rp="later">' + esc(tr('Not now')) + '</button><button type="button" class="btn ok" data-rp="' + (ios ? 'show' : 'all') + '">' + esc(tr(ios ? 'Show me how' : 'Allow')) + '</button></div>';
@@ -139,7 +139,7 @@
     else if (w === 'no') h += '<p>' + esc(tr('This browser cannot show reminders. Open RootMap in Chrome, or update your browser.')) + '</p>';
     else h += '<button type="button" class="rp-sw' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" data-rp="' + (on ? 'off' : 'on') + '"><span><b>' + esc(tr(on ? 'Reminders are on' : 'Reminders are off')) + '</b><small>' + esc(tr(on ? 'Tap to turn off' : !me ? 'Log in first, then turn on' : 'Tap to turn on')) + '</small></span><i></i></button>';
     h += '<div class="error small" id="rpErr"></div><div class="rp-list"><b>' + esc(tr('We remind you only about')) + '</b><div>🔥 ' + esc(tr('Your streak, in the evening, if you have not come yet')) + '</div><div>💬 ' + esc(tr('A message you have not read')) + '</div><div>🎂 ' + esc(tr('A birthday in your close family')) + '</div><div>👋 ' + esc(tr('New relatives in the family')) + '</div><div>📸 ' + esc(tr('New family memories')) + '</div><div>📢 ' + esc(tr('News from the admin')) + '</div></div>' +
-      '<p class="small muted">🌙 ' + esc(tf('{n} a day at most, never at night. Your messages are never shown on the lock screen.', { n: most() })) + '</p>' + (on ? '<button type="button" class="btn light" data-rp="test">🔔 ' + esc(tr('Send me a test reminder')) + '</button>' : '') + '</div>';
+      '<p class="small muted">🌙 ' + esc(tf('Streak, message and birthday reminders: {n} a day at most, never at night. Family news comes at once, at any hour. Your messages are never shown on the lock screen.', { n: most() })) + '</p>' + (on ? '<button type="button" class="btn light" data-rp="test">🔔 ' + esc(tr('Send me a test reminder')) + '</button>' : '') + '</div>';
     B().openSheet(h);
     if (w === 'ok' && !on) info().catch(function (e) { var x = $('#rpErr'); if (x && ST.off) x.textContent = e.message; });
   }
@@ -230,7 +230,7 @@
     'Hear your family news first?': ['കുടുംബ വിശേഷങ്ങൾ ആദ്യം അറിയണോ?', 'परिवार की ख़बरें सबसे पहले पाएँ?', 'ಕುಟುಂಬದ ಸುದ್ದಿ ಮೊದಲು ತಿಳಿಯಬೇಕೇ?'],
     'Notifications': ['അറിയിപ്പുകൾ', 'सूचनाएँ', 'ಅಧಿಸೂಚನೆಗಳು'],
     'Microphone': ['മൈക്രോഫോൺ', 'माइक्रोफ़ोन', 'ಮೈಕ್ರೋಫೋನ್'],
-    'New relatives, new memories, messages and your streak. {n} a day at most, never at night.': ['പുതിയ ബന്ധുക്കൾ, പുതിയ ഓർമ്മകൾ, സന്ദേശങ്ങൾ, സ്ട്രീക്ക്. ദിവസം പരമാവധി {n}, രാത്രിയിൽ ഇല്ല.', 'नए रिश्तेदार, नई यादें, संदेश और आपकी स्ट्रीक। दिन में ज़्यादा से ज़्यादा {n}, रात में कभी नहीं।', 'ಹೊಸ ಸಂಬಂಧಿಕರು, ಹೊಸ ನೆನಪುಗಳು, ಸಂದೇಶಗಳು, ಸ್ಟ್ರೀಕ್. ದಿನಕ್ಕೆ ಹೆಚ್ಚೆಂದರೆ {n}, ರಾತ್ರಿ ಇಲ್ಲ.'],
+    'New memories and new relatives, as soon as they happen. Also messages, birthdays and your streak.': ['പുതിയ ഓർമ്മകളും പുതിയ ബന്ധുക്കളും ഉടൻ അറിയാം. സന്ദേശങ്ങൾ, ജന്മദിനങ്ങൾ, സ്ട്രീക്ക് എന്നിവയും.', 'नई यादें और नए रिश्तेदार, तुरंत जानें। साथ में संदेश, जन्मदिन और आपकी स्ट्रीक।', 'ಹೊಸ ನೆನಪುಗಳು ಮತ್ತು ಹೊಸ ಸಂಬಂಧಿಕರು, ತಕ್ಷಣ ತಿಳಿಯಿರಿ. ಜೊತೆಗೆ ಸಂದೇಶಗಳು, ಹುಟ್ಟುಹಬ್ಬಗಳು ಮತ್ತು ನಿಮ್ಮ ಸ್ಟ್ರೀಕ್.'],
     'For voice messages and stories. It listens only while you record.': ['ശബ്ദ സന്ദേശങ്ങൾക്കും കഥകൾക്കും. റെക്കോർഡ് ചെയ്യുമ്പോൾ മാത്രം കേൾക്കും.', 'आवाज़ वाले संदेशों और कहानियों के लिए। सिर्फ़ रिकॉर्ड करते समय सुनता है।', 'ಧ್ವನಿ ಸಂದೇಶ ಮತ್ತು ಕಥೆಗಳಿಗಾಗಿ. ರೆಕಾರ್ಡ್ ಮಾಡುವಾಗ ಮಾತ್ರ ಕೇಳುತ್ತದೆ.'],
     'Your phone will ask you next. Tap Allow.': ['അടുത്തതായി ഫോൺ ചോദിക്കും. Allow തൊടൂ.', 'अब आपका फ़ोन पूछेगा। Allow पर टैप करें।', 'ಮುಂದೆ ನಿಮ್ಮ ಫೋನ್ ಕೇಳುತ್ತದೆ. Allow ಒತ್ತಿ.'],
     'New relatives in the family': ['കുടുംബത്തിലെ പുതിയ ബന്ധുക്കൾ', 'परिवार में नए रिश्तेदार', 'ಕುಟುಂಬದಲ್ಲಿ ಹೊಸ ಸಂಬಂಧಿಕರು'],
@@ -240,7 +240,7 @@
     'Your streak, in the evening, if you have not come yet': ['നിങ്ങളുടെ സ്ട്രീക്ക്: അന്ന് വന്നിട്ടില്ലെങ്കിൽ വൈകുന്നേരം', 'आपकी स्ट्रीक, शाम को, अगर आप उस दिन नहीं आए', 'ನಿಮ್ಮ ಸ್ಟ್ರೀಕ್: ಆ ದಿನ ಬಂದಿಲ್ಲದಿದ್ದರೆ ಸಂಜೆ'],
     'A message you have not read': ['വായിക്കാത്ത ഒരു സന്ദേശം', 'कोई संदेश जो आपने नहीं पढ़ा', 'ನೀವು ಓದದ ಸಂದೇಶ'],
     'A birthday in your close family': ['അടുത്ത കുടുംബത്തിലെ ജന്മദിനം', 'आपके क़रीबी परिवार में जन्मदिन', 'ನಿಮ್ಮ ಹತ್ತಿರದ ಕುಟುಂಬದ ಹುಟ್ಟುಹಬ್ಬ'],
-    '{n} a day at most, never at night. Your messages are never shown on the lock screen.': ['ദിവസം പരമാവധി {n}, രാത്രിയിൽ ഇല്ല. നിങ്ങളുടെ സന്ദേശങ്ങൾ ലോക്ക് സ്ക്രീനിൽ ഒരിക്കലും കാണിക്കില്ല.', 'दिन में ज़्यादा से ज़्यादा {n}, रात में कभी नहीं। आपके संदेश लॉक स्क्रीन पर कभी नहीं दिखते।', 'ದಿನಕ್ಕೆ ಹೆಚ್ಚೆಂದರೆ {n}, ರಾತ್ರಿ ಇಲ್ಲ. ನಿಮ್ಮ ಸಂದೇಶಗಳನ್ನು ಲಾಕ್ ಸ್ಕ್ರೀನ್‌ನಲ್ಲಿ ಎಂದಿಗೂ ತೋರಿಸುವುದಿಲ್ಲ.'],
+    'Streak, message and birthday reminders: {n} a day at most, never at night. Family news comes at once, at any hour. Your messages are never shown on the lock screen.': ['സ്ട്രീക്ക്, സന്ദേശം, ജന്മദിന ഓർമ്മപ്പെടുത്തൽ: ദിവസം പരമാവധി {n}, രാത്രിയിൽ ഇല്ല. കുടുംബ വിശേഷങ്ങൾ ഏത് സമയത്തും ഉടൻ വരും. നിങ്ങളുടെ സന്ദേശങ്ങൾ ലോക്ക് സ്ക്രീനിൽ ഒരിക്കലും കാണിക്കില്ല.', 'स्ट्रीक, संदेश और जन्मदिन के रिमाइंडर: दिन में ज़्यादा से ज़्यादा {n}, रात में कभी नहीं। परिवार की ख़बरें तुरंत आती हैं, किसी भी समय। आपके संदेश लॉक स्क्रीन पर कभी नहीं दिखते।', 'ಸ್ಟ್ರೀಕ್, ಸಂದೇಶ ಮತ್ತು ಹುಟ್ಟುಹಬ್ಬದ ಜ್ಞಾಪನೆಗಳು: ದಿನಕ್ಕೆ ಹೆಚ್ಚೆಂದರೆ {n}, ರಾತ್ರಿ ಇಲ್ಲ. ಕುಟುಂಬದ ಸುದ್ದಿ ಯಾವ ಸಮಯದಲ್ಲಾದರೂ ತಕ್ಷಣ ಬರುತ್ತದೆ. ನಿಮ್ಮ ಸಂದೇಶಗಳನ್ನು ಲಾಕ್ ಸ್ಕ್ರೀನ್‌ನಲ್ಲಿ ಎಂದಿಗೂ ತೋರಿಸುವುದಿಲ್ಲ.'],
     'Send me a test reminder': ['ഒരു പരീക്ഷണ ഓർമ്മപ്പെടുത്തൽ അയക്കൂ', 'मुझे एक टेस्ट रिमाइंडर भेजें', 'ಪರೀಕ್ಷಾ ಜ್ಞಾಪನೆ ಕಳುಹಿಸಿ'],
     'Sent. It should arrive in a few seconds.': ['അയച്ചു. കുറച്ച് സെക്കൻഡിൽ എത്തും.', 'भेज दिया। कुछ सेकंड में आ जाना चाहिए।', 'ಕಳುಹಿಸಲಾಗಿದೆ. ಕೆಲವೇ ಸೆಕೆಂಡುಗಳಲ್ಲಿ ಬರುತ್ತದೆ.'],
     'The reminder could not be sent. Turn reminders off and on again.': ['ഓർമ്മപ്പെടുത്തൽ അയക്കാനായില്ല. ഓഫാക്കി വീണ്ടും ഓണാക്കൂ.', 'रिमाइंडर नहीं भेजा जा सका। बंद करके फिर चालू करें।', 'ಜ್ಞಾಪನೆ ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ. ಆಫ್ ಮಾಡಿ ಮತ್ತೆ ಆನ್ ಮಾಡಿ.'],
