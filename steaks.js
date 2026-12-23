@@ -1,0 +1,550 @@
+/* RootMap · Daily streak, points and leaderboard · Dec 23
+ * Home: today's 3 steps + leaderboard. Everywhere: a topper card slides in now and then. Profiles: streak and points.
+ * The SERVER counts every point from the family's own records (backend/Streaks.gs); this file only shows them.
+ * Loaded after index.html's main script; talks to it through window.RM_BRIDGE.
+ */
+(function () {
+  'use strict';
+  var B = function () { return window.RM_BRIDGE || null; };
+  var K = { data: 'rm_streak_v1', time: 'rm_streak_time_v1', cards: 'rm_streak_cards_v1', said: 'rm_streak_said_v1' };
+  var ST = { d: null, old: false, booted: false, tab: 'week', homeTab: 'week', lastCard: 0, lastWho: '', lastTouch: Date.now(), timer: null, quiet: 0, pop: null };
+  var T0 = Date.now();
+
+  /* ------------------------------ small helpers ------------------------------ */
+  function $(s, el) { return (el || document).querySelector(s); }
+  function esc(v) { return B().esc(v); }
+  function tr(s) { return B().trText(s); }
+  /** Sentence with a name or number inside: tf('Say hello to {n}', { n: 'Sara' }) in the visitor's language. */
+  function tf(s, o) { return tr(s).replace(/\{(\w+)\}/g, function (m, k) { return o[k] == null ? '' : o[k]; }); }
+  function lsGet(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage full */ } }
+  function S() { return B().S; }
+  function P(id) { return S().byId && S().byId[id]; }
+  function first(id) { var p = P(id); return p ? p.name.split(/\s+/)[0] : ''; }
+  function today() { return new Date(Date.now() + 19800000).toISOString().slice(0, 10); } // India
+  function dayNo() { return Math.floor((Date.now() + 19800000) / 864e5); }
+  function live() { return !!(ST.d && ST.d.on && !ST.old); }
+  function myId() { var m = B().member && B().member(); return m && P(m.id) ? m.id : ''; }
+  /** My numbers, only when they belong to the person logged in on this phone now. */
+  function mine() { var m = live() && ST.d.me; return m && m.id === myId() ? m : null; }
+  function nf(n) { return (Number(n) || 0).toLocaleString('en-IN'); }
+  function pts(n) { return nf(n) + ' ' + tr('points'); }
+  function av(id) { var p = P(id); return '<span class="rk-av">' + (p ? B().avatarInner(p) : '?') + '</span>'; }
+  function shown(l) { return (l || []).filter(function (x) { var p = P(x[0]); return p && !B().isDeceased(p); }); }
+  function who(id) { return (live() && ST.d.who && ST.d.who[id]) || null; } // [streak, all points, week points, best streak, members added]
+  function medal(i) { return ['🥇', '🥈', '🥉'][i] || String(i + 1); }
+  function badges(w) {
+    var out = '', b = w[3], a = w[4];
+    var sb = [[365, '🏆'], [200, '🚀'], [100, '🌟'], [60, '👑'], [30, '💎'], [14, '🥇'], [7, '🥈'], [3, '🥉']].filter(function (x) { return b >= x[0]; })[0];
+    var ab = [[25, '🌲'], [10, '🌳'], [5, '🌿'], [1, '🌱']].filter(function (x) { return a >= x[0]; })[0];
+    if (sb) out += '<span class="rk-tag">' + sb[1] + ' ' + esc(tf('{n}-day badge', { n: sb[0] })) + '</span>';
+    if (ab) out += '<span class="rk-tag">' + ab[1] + ' ' + esc(tf('{n} members added', { n: a })) + '</span>';
+    return out;
+  }
+
+  /* ------------------------------ data ------------------------------ */
+  function load(fresh) {
+    var asked = myId();
+    return B().socialApiSoft('streakMe', fresh ? { fresh: fresh === true ? 1 : fresh } : {}).then(function (d) {
+      if (asked !== myId()) return load(true); // someone else logged in meanwhile
+      ST.old = false;
+      var before = ST.d && ST.d.me && d.me && ST.d.me.id === d.me.id ? ST.d : null;
+      ST.d = d; ST.day = today(); lsSet(K.data, d);
+      paint();
+      if (d.on && d.me) gained(before, d);
+      return d;
+    }).catch(function (e) { if (/Unknown action/.test(e.message)) { ST.old = true; paint(); } });
+  }
+  function soon(ms) { clearTimeout(ST.timer); ST.timer = setTimeout(function () { load(2); }, ms || 4000); }
+  /** Points went up: a small "+3 🔥". The first visit of the day gets a card instead. */
+  function gained(before, d) {
+    var up = before ? d.me.t - before.me.t : 0;
+    if (d.first) {
+      var extra = Math.max(0, before ? up - d.me.d : 0);
+      wait(function () { showDay(d, extra); }, 40);
+      return;
+    }
+    if (before && up > 0) {
+      var x = document.createElement('div'); x.className = 'rk-plus no-tr'; x.textContent = '+' + up + ' 🔥';
+      document.body.appendChild(x); setTimeout(function () { x.remove(); }, 2600);
+    }
+  }
+  /** index.html calls this before each request: a new member is signed with this phone's login, so the points reach the right person. */
+  function sign(body) {
+    if (body.action !== 'submitRequest' || body.me) return;
+    var m = B() && B().member(); if (m) { body.me = m.id; body.secret = m.secret; }
+  }
+  /** ...and after each saved request. */
+  function onApi(body) {
+    var a = body.action;
+    if (/^(claimMe|pwLogin|pwReset)$/.test(a)) { soon(1500); return; } // just logged in: my own numbers
+    if (!live() || !myId()) return;
+    if (a === 'sendMessage') { // only the first message to each relative earns, so no extra call for the rest
+      var s = lsGet(K.said, {}); if (s.day !== today() || s.me !== myId()) s = { day: today(), me: myId(), to: {} };
+      if (s.to[body.to]) return;
+      s.to[body.to] = 1; lsSet(K.said, s); soon(3000);
+    } else if (/^(submitRequest|amendRequest|submitMemory|addComment|adminDecide|adminMerge|shopOrderStatus|gameDone)$/.test(a)) soon(5000);
+  }
+
+  /* ------------------------------ time spent (only while the page is open and used) ------------------------------ */
+  function touch() { ST.lastTouch = Date.now(); }
+  ['pointerdown', 'keydown', 'scroll', 'touchmove'].forEach(function (n) { document.addEventListener(n, touch, { capture: true, passive: true }); });
+  setInterval(function () {
+    if (document.hidden || !live() || !myId() || Date.now() - ST.lastTouch > 90000) return;
+    var t = lsGet(K.time, {}), me = myId();
+    if (t.day !== today() || t.me !== me) t = { day: today(), me: me, s: 0, sent: 0 };
+    t.s += 15; lsSet(K.time, t);
+    if (t.sent >= 5 || ST.ticking || t.s < (t.sent + 1) * 300) return;
+    ST.ticking = true;
+    B().socialApiSoft('streakTick', { minutes: 5 }).then(function () {
+      var n = lsGet(K.time, {}); if (n.day === t.day && n.me === me) { n.sent = t.sent + 1; lsSet(K.time, n); }
+      soon(1500);
+    }).catch(function () { /* weak signal: the next round tries again */ }).then(function () { ST.ticking = false; });
+  }, 15000);
+
+  /* ------------------------------ today's 3 steps ------------------------------ */
+  /** A relative to say hello to: a birthday today first, then close family who joined, a different one each day. */
+  function helloTo(me) {
+    var bd = B().upcomingEvents().filter(function (x) { return x.kind === 'birthday' && x.e.n === 0 && x.ids[0] !== me; })[0];
+    if (bd) return { id: bd.ids[0], bday: true };
+    var l = B().connectedOf(me).filter(function (x) { var p = P(x.id); return !B().isDeceased(p) && !B().isPh(p); });
+    var j = l.filter(function (x) { return B().hasJoined(x.id); }); if (j.length) l = j; else l = l.slice(0, 8);
+    return l.length ? { id: l[dayNo() % l.length].id } : null;
+  }
+  /** What is missing near me: my parents, then the husband's / wife's family, then grandparents, then details. */
+  function missingNear(me) {
+    var out = [], pt = ST.d.pts, no = function (id) { return !P(id) || B().isPh(P(id)); };
+    var add = function (id, t, n) { if (P(id) && !B().isPh(P(id))) out.push({ id: id, t: t, p: n }); };
+    var mates = (S().unionsOf[me] || []).map(function (x) { return x.spouseId; }).filter(P), my = P(me);
+    var par = function (id, n) { var p = P(id); if (!p) return; if (no(p.father_id)) add(id, id === me ? 'Add your father' : 'Add the father of {n}', n); if (no(p.mother_id)) add(id, id === me ? 'Add your mother' : 'Add the mother of {n}', n); };
+    par(me, pt.add);
+    mates.forEach(function (s) {
+      par(s, pt.inlaw);
+      var sb = B().siblingsOf(s); if (!sb.full.length && !sb.half.length && P(s).siblings_done !== 'YES') add(s, 'Add brothers / sisters of {n}', pt.inlaw);
+    });
+    [my.father_id, my.mother_id].forEach(function (x) { par(x, pt.add); });
+    mates.forEach(function (s) { [P(s).father_id, P(s).mother_id].forEach(function (x) { par(x, pt.inlaw); }); });
+    if (out.length < 3) B().connectedOf(me).forEach(function (x) { var p = P(x.id); if (out.length < 8 && !B().isPh(p) && B().completeness(p).miss.length) add(x.id, 'Fill the details of {n}', pt.edit); });
+    return out;
+  }
+  function steps(m) {
+    var h = helloTo(m.id), g = missingNear(m.id), x = g.length ? g[dayNo() % Math.min(g.length, 6)] : null, pt = ST.d.pts;
+    return [
+      { ok: true, i: '🔥', t: tr('Open RootMap'), p: pt.visit + pt.day * Math.min(Math.max(m.s - 1, 0), 10) },
+      { ok: m.td.chat > 0, i: h && h.bday ? '🎂' : '👋', t: m.td.chat > 0 ? tr('Said hello') : h ? tf(h.bday ? 'Wish {n} a happy birthday' : 'Say hello to {n}', { n: first(h.id) }) : tr('Say hello to a relative'), p: pt.chat, a: h ? 'data-rk-chat="' + esc(h.id) + '"' + (h.bday ? ' data-rk-say="bday"' : '') : 'data-rk-tab="how"' },
+      { ok: !!m.td.help, i: '🌳', t: m.td.help ? tr('Helped the family') : x ? tf(x.t, { n: first(x.id) }) : tr('Share a memory'), p: x ? x.p : pt.memory, a: x ? 'data-rk-help="' + esc(x.id) + '"' : 'data-rk-mem' }
+    ];
+  }
+
+  /* ------------------------------ Home ------------------------------ */
+  function homeTop() { if (!B()) return ''; css(); return '<div id="rkTop">' + topInner() + '</div>'; }
+  function homeBoard() { return B() ? '<div id="rkBoard">' + boardInner() + '</div>' : ''; }
+  function topInner() {
+    if (!live()) return '';
+    var m = mine();
+    if (!m) {
+      if (myId()) return ''; // logged in, my numbers are on their way
+      return '<div class="rk-card rk-top"><div class="rk-row"><span class="rk-fire">🔥</span><div class="rk-g"><b>' + esc(tr('Start your daily streak')) + '</b><div class="small muted">' + esc(tr('Come every day, chat and add family to earn points.')) + '</div></div>' +
+        '<button type="button" class="btn ok small" data-rk-join>' + esc(tr('Log in')) + '</button></div></div>';
+    }
+    var st = steps(m), left = st.filter(function (x) { return !x.ok; }).length;
+    return '<div class="rk-card rk-top"><button type="button" class="rk-row rk-tap" data-streak-open="me"><span class="rk-fire' + (m.s ? '' : ' off') + '">🔥<b class="no-tr">' + m.s + '</b></span>' +
+      '<span class="rk-g"><b class="no-tr">' + esc(tf('{n}-day streak', { n: m.s })) + '</b>' + week(m) + '</span>' +
+      '<span class="rk-r no-tr"><b>' + nf(m.w) + '</b><small>' + esc(tr('this week')) + (m.rw ? ' · #' + m.rw : '') + '</small></span></button>' +
+      '<div class="rk-steps">' + st.map(function (x) {
+        return x.ok || !x.a ? '<div class="rk-step ok"><i>✓</i><span class="no-tr">' + esc(x.t) + '</span></div>'
+          : '<button type="button" class="rk-step" ' + x.a + '><i>' + x.i + '</i><span class="no-tr">' + esc(x.t) + '</span><em class="no-tr">+' + x.p + '</em></button>';
+      }).join('') + '</div>' +
+      '<div class="rk-foot small no-tr">' + esc(left ? tf('Finish all 3 today: +{n} bonus', { n: ST.d.pts.all3 }) : tr('All 3 done today. See you tomorrow! 🎉')) + '</div></div>';
+  }
+  function week(m) {
+    var idx = (dayNo() + 3) % 7, d = { ml: ['തി', 'ചൊ', 'ബു', 'വ്യാ', 'വെ', 'ശ', 'ഞാ'], hi: ['सो', 'मं', 'बु', 'गु', 'शु', 'श', 'र'], kn: ['ಸೋ', 'ಮಂ', 'ಬು', 'ಗು', 'ಶು', 'ಶ', 'ಭಾ'] }[B().lang()] || ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+    return '<span class="rk-week no-tr">' + d.map(function (x, i) { return '<i class="' + (m.wd[i] ? 'on' : i === idx ? 'now' : '') + '">' + x + '</i>'; }).join('') + '</span>';
+  }
+  function boardInner() {
+    if (!live()) return '';
+    var wk = shown(ST.d.week), tab = ST.homeTab === 'all' || !wk.length ? 'all' : 'week', l = shown(ST.d[tab]), m = mine();
+    if (!l.length) return '';
+    var line = '';
+    if (m && m.ahead && P(m.ahead[0]) && m.w < (wk[0] || [0, 0])[1]) line = tf('{p} more points to pass {n}', { p: m.ahead[1] - m.w + 1, n: first(m.ahead[0]) });
+    else if (m && m.rw === 1) line = tr('You are on top this week! 👑');
+    return '<div class="rk-card"><div class="rk-h"><b>🏆 <span>' + esc(tr('Leaderboard')) + '</span></b><span class="rk-seg">' +
+      ['week', 'all'].map(function (k) { return k === 'week' && !wk.length ? '' : '<button type="button" class="' + (k === tab ? 'on' : '') + '" data-rk-home="' + k + '">' + esc(tr(k === 'week' ? 'This week' : 'All time')) + '</button>'; }).join('') + '</span></div>' +
+      '<div class="rk-pod">' + l.slice(0, 3).map(function (x, i) {
+        return '<button type="button" class="rk-p p' + (i + 1) + '" data-rk-open="' + esc(x[0]) + '"><span class="rk-m">' + medal(i) + '</span>' + av(x[0]) + '<b class="no-tr">' + esc(first(x[0])) + '</b><small class="no-tr">' + esc(pts(x[1])) + (x[2] > 1 ? ' · 🔥' + x[2] : '') + '</small></button>';
+      }).join('') + '</div>' + (line ? '<div class="rk-line no-tr">🎯 ' + esc(line) + '</div>' : '') +
+      '<div class="rk-acts"><button type="button" class="btn light small" data-streak-open="week">' + esc(tr('See all')) + '</button><button type="button" class="btn light small" data-rk-share="board">📤 <span>' + esc(tr('Share')) + '</span></button></div></div>';
+  }
+  function paint() {
+    if (!B()) return;
+    css();
+    var a = $('#rkTop'), b = $('#rkBoard');
+    if (a) a.innerHTML = topInner();
+    if (b) b.innerHTML = boardInner();
+    if (!a && live()) { try { B().rerenderHome(); } catch (e) { /* not on Home */ } }
+    try { B().renderMeChip(); } catch (e2) { /* ignore */ }
+    if ($('#rkSheet')) sheetBody();
+    var pr = $('#rkProf'); if (pr) pr.outerHTML = profile(pr.getAttribute('data-id')) || '';
+  }
+  function chip(id) { var m = mine(); return m && m.id === id && m.s > 0 ? '<span class="rk-chip">🔥' + m.s + '</span>' : ''; }
+
+  /* ------------------------------ on every profile ------------------------------ */
+  function profile(id) {
+    if (!live() || !P(id) || B().isDeceased(P(id))) return '';
+    css();
+    var w = who(id), m = mine(), self = m && m.id === id;
+    if (self) w = [m.s, m.t, m.w, m.b, m.add + m.inlaw];
+    if (!w) return '';
+    var r = shown(ST.d.week).map(function (x) { return x[0]; }).indexOf(id) + 1;
+    return '<button type="button" class="rk-prof" id="rkProf" data-id="' + esc(id) + '" data-streak-open="' + (self ? 'me' : 'week') + '"><span class="rk-nums no-tr"><span><b>🔥 ' + w[0] + '</b><small>' + esc(tr('day streak')) + '</small></span><span><b>⭐ ' + nf(w[1]) + '</b><small>' + esc(tr('points')) + '</small></span>' +
+      '<span><b>🏅 ' + (r ? '#' + r : '–') + '</b><small>' + esc(tr('this week')) + '</small></span></span>' + (badges(w) ? '<span class="rk-tags no-tr">' + badges(w) + '</span>' : '') + '</button>';
+  }
+
+  /* ------------------------------ the full sheet ------------------------------ */
+  function open(tab) {
+    if (!live()) { B().toast(ST.old ? tr('Streaks need the new Apps Script (Streaks.gs). Ask the admin to update it.') : tr('Please wait a moment and try again.')); return; }
+    css();
+    ST.tab = tab === 'me' && !mine() ? 'week' : tab || 'week';
+    B().openSheet('<div id="rkSheet"><h2 style="margin:0 36px 8px 0">🔥 <span>' + esc(tr('Streak & leaderboard')) + '</span></h2><div class="rk-seg big" id="rkTabs"></div><div id="rkBody"></div></div>');
+    $('#sheetContent').onclick = null; // an earlier screen's taps must not answer here
+    sheetBody();
+    load(true);
+  }
+  function sheetBody() {
+    var t = ST.tab, tabs = [['week', 'This week'], ['all', 'All time']].concat(mine() ? [['me', 'My points']] : []).concat([['how', 'How to earn']]);
+    $('#rkTabs').innerHTML = tabs.map(function (x) { return '<button type="button" class="' + (x[0] === t ? 'on' : '') + '" data-rk-tab="' + x[0] + '">' + esc(tr(x[1])) + '</button>'; }).join('');
+    $('#rkBody').innerHTML = t === 'me' ? meHtml() : t === 'how' ? howHtml() : listHtml(t);
+  }
+  function listHtml(k) {
+    var l = shown(ST.d[k]), m = mine(), inList = false, last = shown(ST.d.last)[0], out = '';
+    if (k === 'week' && last) out += '<div class="rk-line no-tr">👑 ' + esc(tr("Last week's winner")) + ': <b>' + esc(P(last[0]).name) + '</b> · ' + esc(pts(last[1])) + '</div>';
+    if (!l.length) out += '<p class="muted center">' + esc(tr('No points yet this week. Be the first!')) + '</p>';
+    out += '<ol class="rk-list">' + l.map(function (x, i) {
+      var self = m && x[0] === m.id; if (self) inList = true;
+      return '<li><button type="button" class="' + (self ? 'self' : '') + '" data-rk-open="' + esc(x[0]) + '"><span class="rk-no no-tr">' + medal(i) + '</span>' + av(x[0]) + '<span class="rk-g no-tr"><b>' + esc(P(x[0]).name) + '</b>' + (x[2] ? '<small>🔥 ' + esc(tf('{n}-day streak', { n: x[2] })) + '</small>' : '') + '</span><b class="no-tr">' + nf(x[1]) + '</b></button></li>';
+    }).join('') + '</ol>';
+    if (m && !inList) out += '<div class="rk-line no-tr">' + esc(tr('You')) + ': <b>' + ((k === 'week' ? m.rw : m.rt) ? '#' + (k === 'week' ? m.rw : m.rt) : '–') + '</b> · ' + esc(pts(k === 'week' ? m.w : m.t)) + '</div>';
+    if (k === 'week') out += '<p class="small muted center">' + esc(tr('A new race starts every Monday, so everyone has a chance.')) + '</p>';
+    return out + '<button type="button" class="btn ok rk-wide" data-rk-share="board">📤 <span>' + esc(tr('Share on WhatsApp')) + '</span></button>';
+  }
+  var CAT = [['visit', '📅', 'Opening every day'], ['streak', '🔥', 'Days in a row'], ['time', '⏱️', 'Time spent'], ['chat', '💬', 'Chatting'], ['order', '🛍️', 'Family Business orders'], ['add', '👨‍👩‍👧', 'Missing members added'],
+    ['inlaw', '💍', "Husband's / wife's family added"], ['edit', '✎', 'Details filled'], ['memory', '📸', 'Memories shared'], ['comment', '💭', 'Comments'], ['game', '🎮', 'Family games'], /* RM_GAME_POINTS */ ['all3', '✅', "Today's 3 steps"]];
+  function meHtml() {
+    var m = mine(); if (!m) return '';
+    var nx = ST.d.miles.filter(function (z) { return z[0] > m.s; })[0], b = badges([m.s, m.t, m.w, m.b, m.add + m.inlaw]);
+    return '<div class="rk-me"><span class="rk-fire big' + (m.s ? '' : ' off') + '">🔥<b class="no-tr">' + m.s + '</b></span><div class="rk-g"><b class="no-tr">' + esc(tf('{n}-day streak', { n: m.s })) + '</b>' + week(m) + '<div class="small muted no-tr">' + esc(tr('Best')) + ': ' + m.b + '</div></div></div>' +
+      (nx ? '<div class="rk-line no-tr">🎁 ' + esc(tf('{d} more days to the {n}-day bonus: +{p}', { d: nx[0] - m.s, n: nx[0], p: nx[1] })) + '</div>' : '') +
+      '<div class="rk-nums no-tr"><span><b>' + nf(m.d) + '</b><small>' + esc(tr('today')) + '</small></span><span><b>' + nf(m.w) + '</b><small>' + esc(tr('this week')) + '</small></span><span><b>' + nf(m.t) + '</b><small>' + esc(tr('All time')) + '</small></span></div>' +
+      (m.wait ? '<div class="rk-line no-tr">⏳ ' + esc(tf('{n} points on the way, after approval', { n: m.wait })) + '</div>' : '') + (b ? '<div class="rk-tags no-tr">' + b + '</div>' : '') +
+      '<ul class="rk-cat">' + CAT.filter(function (c) { return m.c[c[0]]; }).map(function (c) { return '<li><i>' + c[1] + '</i><span>' + esc(tr(c[2])) + '</span><b class="no-tr">' + nf(m.c[c[0]]) + '</b></li>'; }).join('') + '</ul>' +
+      '<button type="button" class="btn ok rk-wide" data-rk-share="me">📤 <span>' + esc(tr('Share my streak')) + '</span></button>';
+  }
+  function howHtml() {
+    var p = ST.d.pts, me = myId(), sp = me ? (S().unionsOf[me] || []).map(function (x) { return x.spouseId; }).filter(P)[0] : '';
+    var row = function (i, t, s, n, a) { return n ? '<li>' + (a ? '<button type="button" ' + a + '>' : '<div>') + '<i>' + i + '</i><span class="rk-g"><b class="no-tr">' + esc(t) + '</b><small>' + esc(tr(s)) + '</small></span><em class="no-tr">+' + n + '</em>' + (a ? '</button>' : '</div>') + '</li>' : ''; };
+    return '<ul class="rk-how">' +
+      row('📅', tr('Open RootMap every day'), 'More for each day in a row', p.visit) +
+      row('👨‍👩‍👧', tr('Add a missing family member'), 'After the admin approves', p.add, me ? 'data-rk-help="' + esc(me) + '"' : 'data-rk-join') +
+      row('💍', sp ? tf('Add the family of {n}', { n: first(sp) }) : tr("Add your husband's / wife's family"), 'After the admin approves', p.inlaw, sp ? 'data-rk-help="' + esc(sp) + '"' : '') +
+      row('🛍️', tr('Order from a family business'), 'After the shop confirms the order', p.order, 'data-shop-open') +
+      row('💬', tr('Chat with a relative'), 'For each relative, up to 5 a day', p.chat, me ? 'data-rk-hello' : 'data-rk-join') +
+      row('🎮', tr('Play a family game together'), 'When a relative finishes it too, up to 2 a day', p.game, 'data-game-open') +
+      row('📸', tr('Share a memory'), 'Up to 2 a day', p.memory, 'data-rk-mem') +
+      row('✎', tr('Fill a missing detail'), 'After the admin approves', p.edit) +
+      row('💭', tr('Write a comment'), 'Up to 5 a day', p.comment) +
+      row('⏱️', tr('Spend time here'), 'For every 5 minutes, up to 25 minutes a day', p.time) +
+      row('✅', tr("Finish today's 3 steps"), 'Shown on Home every day', p.all3) + '</ul>' +
+      '<div class="rk-line">🛟 ' + esc(tr('Missed one day? Your streak is safe once a week.')) + '</div>' +
+      '<p class="small muted center">' + esc(tr('Points are for fun and family pride. They are not money.')) + '</p>';
+  }
+  function shareText(kind) {
+    var b = B().brand(), link = location.origin + location.pathname + '#streak', m = mine();
+    if (kind === 'me' && m) return '🔥 I am on a ' + m.s + '-day streak on ' + b + ' with ' + nf(m.t) + ' points! Can you beat me?\n\n👉 ' + link;
+    var wk = shown(ST.d.week), l = wk.length ? wk : shown(ST.d.all);
+    return '🏆 ' + b + ' family leaderboard' + (wk.length ? ' this week' : '') + '\n\n' + l.slice(0, 5).map(function (x, i) { return medal(i) + (i > 2 ? '.' : '') + ' ' + P(x[0]).name + ': ' + nf(x[1]) + ' points' + (x[2] > 1 ? ' 🔥' + x[2] : ''); }).join('\n') + '\n\nCome and join us 👉 ' + link;
+  }
+
+  /* ------------------------------ slide-in cards: topper, a small push, first visit of the day ------------------------------ */
+  function vis(s) { var e = $(s); return !!(e && !e.classList.contains('hidden') && e.getClientRects().length); }
+  /** Never over typing, forms, checkout, chats, remembrance pages, or another pop-up. */
+  function calm() {
+    if (document.hidden || !B() || !B().ready() || !live() || ST.pop || B().playing()) return false;
+    var a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return false;
+    if (vis('#loading') || vis('#chatPop') || $('.jn-nudge.in') || $('#spBanner') || $('#rpAsk') /* RM_PUSH_CALM */ || $('.crop-ov') || S().tab === 'admin') return false;
+    if (vis('#sheet')) { // a sheet is open: only on the profile of someone living, with nothing to fill in
+      var m = location.hash.match(/^#p=(.+)$/), p = m && P(decodeURIComponent(m[1]));
+      if (!p || !$('#sheetContent .person-head') || B().isDeceased(p) || $('#sheetContent input, #sheetContent textarea, #sheetContent form')) return false;
+    }
+    return true;
+  }
+  function wait(fn, n) { if (calm()) fn(); else if (n > 0) setTimeout(function () { wait(fn, n - 1); }, 3000); }
+  function slide(html, ms, cls) {
+    css();
+    var d = document.createElement('div'); d.className = 'rk-pop ' + (cls || ''); d.setAttribute('role', 'status');
+    d.innerHTML = html + '<button type="button" class="rk-x" data-rk-x aria-label="' + esc(tr('Close')) + '">✕</button>';
+    document.body.appendChild(d); ST.pop = d; ST.lastCard = Date.now();
+    clearTimeout(ST.popT); ST.popT = setTimeout(unslide, ms || 9000);
+  }
+  function unslide() { var d = ST.pop; ST.pop = null; clearTimeout(ST.popT); if (d) { d.classList.add('out'); setTimeout(function () { d.remove(); }, 260); } }
+  function showDay(d, extra) {
+    var m = d.me, hit = d.miles.filter(function (z) { return z[0] === m.s; })[0];
+    slide('<span class="rk-fire big">🔥<b class="no-tr">' + m.s + '</b></span><div class="rk-g no-tr"><b>' + esc(hit ? tf('{n} days in a row! +{p} bonus 🎉', { n: hit[0], p: hit[1] }) : m.s > 1 ? tf('Day {n}! Welcome back', { n: m.s }) : tr('Welcome! Your streak starts today')) + '</b>' +
+      '<small>' + esc(tf('+{n} points today', { n: m.d })) + (extra ? ' · ' + esc(tf('+{n} since your last visit', { n: extra })) : '') + '</small><small>' + esc(m.s > 1 ? tr('Come back tomorrow to keep it going') : tr('Come back tomorrow for day 2')) + '</small></div>', 8000, 'day');
+  }
+  /** Someone to celebrate, picked at random: this week's top 3, last week's winner, longest streak, most members added. */
+  function toppers() {
+    var out = [], d = ST.d, me = myId();
+    shown(d.week).slice(0, 3).forEach(function (x, i) { out.push({ id: x[0], h: i ? tf('{m} Number {n} this week', { m: medal(i), n: i + 1 }) : '🏆 ' + tr("This week's topper"), s: pts(x[1]) + (x[2] > 1 ? ' · 🔥 ' + x[2] : '') }); });
+    shown(d.last).slice(0, 1).forEach(function (x) { out.push({ id: x[0], h: '👑 ' + tr("Last week's winner"), s: pts(x[1]) }); });
+    shown(d.streaks).slice(0, 1).forEach(function (x) { if (x[1] > 2) out.push({ id: x[0], h: '🔥 ' + tr('Longest streak'), s: tf('{n} days in a row', { n: x[1] }) }); });
+    shown(d.adders).slice(0, 1).forEach(function (x) { out.push({ id: x[0], h: '🌳 ' + tr('Added the most family'), s: tf('{n} members added', { n: x[1] }) }); });
+    if (!out.length) shown(d.all).slice(0, 3).forEach(function (x) { out.push({ id: x[0], h: '🏆 ' + tr('Family topper'), s: pts(x[1]) }); });
+    out.forEach(function (x) { x.me = x.id === me; x.k = x.id + x.h; });
+    return out;
+  }
+  function showTopper() {
+    var l = toppers(), r = l.filter(function (x) { return x.k !== ST.lastWho; }); if (r.length) l = r;
+    if (!l.length) return false;
+    var x = l[Math.floor(Math.random() * l.length)]; ST.lastWho = x.k;
+    slide('<button type="button" class="rk-who" data-rk-open="' + esc(x.id) + '">' + av(x.id) + '<span class="rk-g no-tr"><small>' + esc(x.h) + '</small><b>' + esc(x.me ? tr('It is you!') : P(x.id).name) + '</b><small>' + esc(x.s) + '</small></span></button>' +
+      (x.me ? '<button type="button" class="btn ok small" data-rk-share="me">📤 <span>' + esc(tr('Share')) + '</span></button>' : myId() ? '<button type="button" class="btn ok small" data-rk-chat="' + esc(x.id) + '" data-rk-say="cheer">👏 <span>' + esc(tr('Cheer')) + '</span></button>'
+        : '<button type="button" class="btn ok small" data-streak-open="week">🏆</button>'));
+    return true;
+  }
+  /** A small push that says exactly what to do next. */
+  function showNudge() {
+    var m = mine(); if (!m) return false;
+    var st = steps(m), l = [], nx = ST.d.miles.filter(function (z) { return z[0] > m.s; })[0];
+    st.forEach(function (x) { if (!x.ok && x.a) l.push(['<span class="rk-ic">' + x.i + '</span>', x.t, tf('Earn {n} points', { n: x.p }), x.a, tr('Do it')]); });
+    if (m.ahead && P(m.ahead[0])) l.push([av(m.ahead[0]), tf('{p} more points to pass {n}', { p: m.ahead[1] - m.w + 1, n: first(m.ahead[0]) }), tr('This week'), 'data-rk-tab="how"', tr('How?')]);
+    if (nx && nx[0] - m.s <= 3) l.push(['<span class="rk-ic">🎁</span>', tf('{d} more days to the {n}-day bonus: +{p}', { d: nx[0] - m.s, n: nx[0], p: nx[1] }), tr('Come back tomorrow to keep it going'), 'data-streak-open="me"', tr('See')]);
+    if (!l.length) return false;
+    var x = l[Math.floor(Math.random() * l.length)];
+    slide(x[0] + '<div class="rk-g no-tr"><b>' + esc(x[1]) + '</b><small>' + esc(x[2]) + '</small></div><button type="button" class="btn ok small" ' + x[3] + '>' + esc(x[4]) + '</button>');
+    return true;
+  }
+  /** Called after someone moves around: sometimes shows a card. force = tests. */
+  function maybe(force) {
+    if (!calm()) return false;
+    var c = lsGet(K.cards, {}), now = Date.now(); if (c.day !== today()) c = { day: today(), n: 0 };
+    if (!force) {
+      if (now - T0 < 25000 || c.n >= ST.d.max || now - ST.lastCard < ST.d.gap * 60000 || now < ST.quiet || Math.random() > 0.6) return false;
+    }
+    var ok = force === 'nudge' || (!force && c.n % 3 === 2) ? showNudge() || showTopper() : showTopper();
+    if (ok) { c.n++; lsSet(K.cards, c); }
+    return ok;
+  }
+
+  /* ------------------------------ admin: Admin › Tools › Streaks and points ------------------------------ */
+  function adminTools() {
+    css();
+    var a = document.getElementById('pwPanel'); if (!a) return;
+    var box = document.getElementById('rkAdmin');
+    if (!box) { box = document.createElement('div'); box.id = 'rkAdmin'; box.className = 'panel'; a.parentNode.insertBefore(box, a); }
+    box.innerHTML = '<h3>🔥 <span>Streaks and points</span></h3><div class="small muted">' + esc(tr('Loading…')) + '</div>';
+    B().api('streakAdminGet', {}).then(function (d) { adminPaint(box, d); }).catch(function (e) {
+      box.lastChild.textContent = /Unknown action/.test(e.message) ? tr('Streaks need the new Apps Script (Streaks.gs). Ask the admin to update it.') : e.message;
+    });
+  }
+  function adminPaint(box, d) {
+    box.innerHTML = '<h3>🔥 <span>Streaks and points</span></h3><p class="muted small">Points are counted again with the new values, also for past days. Changes you make in admin mode earn no points.</p>' +
+      '<form id="rkAdF"><label class="rk-ad"><span>Show streaks and the leaderboard</span><select name="STREAK"><option value="YES">YES</option><option value="NO"' + (d.on ? '' : ' selected') + '>NO</option></select></label>' +
+      d.rows.map(function (r) { return '<label class="rk-ad"><span>' + esc(r.label) + '</span><input type="number" inputmode="numeric" name="' + esc(r.key) + '" min="' + r.min + '" max="' + r.max + '" step="1" value="' + r.value + '"></label>'; }).join('') +
+      '<div class="error small" id="rkAdE"></div><div class="actions"><button class="btn small ok" type="submit">Save</button></div></form>';
+    $('#rkAdF').onsubmit = function (e) {
+      e.preventDefault();
+      var v = {}; Array.prototype.forEach.call(e.target.elements, function (i) { if (i.name) v[i.name] = i.value.trim() === '' ? 'empty' : i.value; });
+      $('#rkAdE').textContent = ''; B().busy(true, tr('Saving…'));
+      B().api('streakAdminSave', { values: v }).then(function (n) { adminPaint(box, n); B().toast(tr('Saved ✓')); load(true); }).catch(function (er) { $('#rkAdE').textContent = er.message; }).then(function () { B().busy(false); });
+    };
+  }
+
+  /* ------------------------------ taps ------------------------------ */
+  var SAY = { cheer: 'Congratulations! You are a family topper! 👏🏆', bday: 'Happy birthday! 🎂🎉' };
+  function chat(id, say) {
+    B().openChatWith(id);
+    if (say && SAY[say]) setTimeout(function () { var i = $('#chatIn'); if (i && !i.value) { i.value = tr(SAY[say]); i.dispatchEvent(new Event('input', { bubbles: true })); } }, 150); // ready to send, the person decides
+  }
+  document.addEventListener('click', function (e) {
+    if (!B() || !e.target || !e.target.closest) return;
+    var t = e.target.closest('[data-streak-open],[data-rk-tab],[data-rk-home],[data-rk-open],[data-rk-chat],[data-rk-hello],[data-rk-help],[data-rk-mem],[data-rk-share],[data-rk-join],[data-rk-x]');
+    if (!t) { // moving around: maybe a topper card, once the new screen is there
+      if (e.target.closest('.rk-pop')) return;
+      if (e.target.closest('[data-tab],[data-nav],[data-nav-act],[data-open],[data-close],[data-mt],[data-mem-open]')) setTimeout(maybe, 1200);
+      return;
+    }
+    e.preventDefault(); e.stopPropagation();
+    var g = function (k) { return t.getAttribute(k); }, has = function (k) { return t.hasAttribute(k); };
+    if (has('data-rk-x')) { ST.quiet = Date.now() + 10 * 60000; unslide(); return; } // closed by hand: leave them alone for 10 minutes
+    if (t.closest('.rk-pop')) unslide();
+    if (has('data-rk-home')) { ST.homeTab = g('data-rk-home'); $('#rkBoard').innerHTML = boardInner(); return; }
+    if (has('data-rk-tab')) { ST.tab = g('data-rk-tab'); if ($('#rkSheet')) sheetBody(); else open(ST.tab); return; }
+    if (has('data-rk-join')) { B().ensureMember(function () { load(true); }, 'streak'); return; }
+    if (has('data-rk-share')) { B().waShare(shareText(g('data-rk-share'))); return; }
+    if (has('data-rk-chat')) { chat(g('data-rk-chat'), g('data-rk-say')); return; }
+    if (has('data-rk-hello')) { var h = helloTo(myId()); if (h) chat(h.id, h.bday && 'bday'); return; }
+    if (has('data-rk-help')) { B().openMfSheet(g('data-rk-help')); return; }
+    if (has('data-rk-mem')) { B().openMemoryForm(); return; }
+    if (has('data-rk-open')) { B().openPerson(g('data-rk-open')); return; }
+    open(g('data-streak-open') || (mine() ? 'me' : 'week'));
+  }, true);
+  var scrolled = 0, lastTop = 0; // long scrolling (memories, people) counts as moving around too
+  document.addEventListener('scroll', function (e) {
+    var el = e.target; if (!el || el.tagName !== 'MAIN') return;
+    scrolled += Math.abs(el.scrollTop - lastTop); lastTop = el.scrollTop;
+    if (scrolled > 2500) { scrolled = 0; setTimeout(maybe, 700); }
+  }, { capture: true, passive: true });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && ST.booted && ST.day && ST.day !== today()) load(); }); // left open overnight: a new day starts
+
+  function fromHash() {
+    if (!/^#streak\b/.test(location.hash)) return;
+    history.replaceState(null, '', location.pathname + location.search);
+    var go = function (n) { if (vis('#sheet') || vis('#loading')) { if (n > 0) setTimeout(function () { go(n - 1); }, 700); return; } if (live()) open('week'); };
+    go(60);
+  }
+  window.addEventListener('hashchange', function () { if (B() && B().ready()) fromHash(); });
+  function boot(n) {
+    if (!B() || !B().ready()) { if (n < 240) setTimeout(function () { boot(n + 1); }, 250); return; }
+    if (ST.booted) return; ST.booted = true;
+    B().addWords(WORDS);
+    ST.d = lsGet(K.data, null);
+    if (ST.d) { if (ST.d.today !== today() && ST.d.me) ST.d.me.td = { v: 0, chat: 0, help: 0, min: 0 }; paint(); }
+    load().then(fromHash);
+  }
+
+  /* ------------------------------ styles ------------------------------ */
+  function css() {
+    if (document.getElementById('rkCss')) return;
+    var st = document.createElement('style'); st.id = 'rkCss';
+    st.textContent = [
+      '.rk-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0}.rk-top{background:linear-gradient(135deg,#fff4e6,#fff 65%);border-color:#ffd8a8}',
+      '.rk-row{display:flex;align-items:center;gap:10px;width:100%}.rk-tap{border:0;background:none;font:inherit;color:inherit;text-align:left;padding:0;cursor:pointer}',
+      '.rk-g{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.rk-g>b{overflow-wrap:anywhere}.rk-g small{color:var(--muted);font-size:12.5px}',
+      '.rk-fire{position:relative;flex:none;font-size:38px;line-height:1;width:44px;text-align:center}.rk-fire b{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);font-size:15px;color:#fff;text-shadow:0 0 3px #a33,0 1px 3px #a33,0 0 5px #a33}.rk-fire.off{filter:grayscale(1);opacity:.6}.rk-fire.big{font-size:52px;width:60px}.rk-fire.big b{font-size:19px}',
+      '.rk-r{flex:none;text-align:right;display:flex;flex-direction:column}.rk-r b{font-size:20px;line-height:1.1}.rk-r small{color:var(--muted);font-size:12px}',
+      '.rk-week{display:flex;gap:3px}.rk-week i{font-style:normal;font-size:11px;min-width:19px;height:19px;padding:0 2px;border-radius:10px;background:#eceff3;color:#5b6472;display:flex;align-items:center;justify-content:center}.rk-week i.on{background:#e8590c;color:#fff;font-weight:700}.rk-week i.now{box-shadow:0 0 0 1.5px #e8590c inset}',
+      '.rk-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}.rk-step{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid #ffc078;background:#fff;border-radius:10px;padding:7px 4px;font:inherit;font-size:12.5px;line-height:1.2;color:var(--text);text-align:center;min-height:64px;cursor:pointer}',
+      '.rk-step i{font-style:normal;font-size:19px}.rk-step span{overflow-wrap:anywhere}.rk-step em{position:absolute;top:4px;right:5px;font-style:normal;font-weight:700;font-size:11.5px;color:#b84300}.rk-step.ok{background:#ebfbee;border-color:#b2f2bb;color:#2b6a3a;cursor:default}.rk-step.ok i{color:#2b8a3e;font-weight:800}',
+      '.rk-foot{text-align:center;color:#8a4b12;margin-top:6px}',
+      '.rk-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.rk-seg{display:flex;background:#eef2f7;border-radius:999px;padding:2px}.rk-seg button{border:0;background:none;font:inherit;font-size:13px;color:var(--muted);border-radius:999px;padding:6px 11px;min-height:34px;cursor:pointer}.rk-seg button.on{background:#fff;color:var(--brand);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.15)}.rk-seg.big{margin-bottom:10px}.rk-seg.big button{flex:1;padding:8px 4px;min-height:40px}',
+      '.rk-av{flex:none;width:44px;height:44px;border-radius:50%;background:#dbe4ee;color:var(--brand);font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center;overflow:hidden}.rk-av img{width:100%;height:100%;object-fit:cover}',
+      '.rk-pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}.rk-p{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;border-radius:12px;background:#f6f8fa;padding:10px 4px 8px;font:inherit;color:var(--text);cursor:pointer;min-width:0}.rk-p.p1{background:#fff3bf}.rk-p b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}.rk-p small{font-size:12px;color:#555;text-align:center}.rk-p .rk-av{width:54px;height:54px}.rk-m{position:absolute;top:4px;left:6px;font-size:20px;z-index:1}',
+      '.rk-line{background:#fff9db;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:14px;text-align:center}.rk-acts{display:flex;gap:8px;margin-top:8px}.rk-acts .btn{flex:1}.rk-wide{width:100%;margin-top:10px}',
+      '.rk-list,.rk-cat,.rk-how{list-style:none;margin:0;padding:0}.rk-list button,.rk-how button,.rk-how div,.rk-cat li{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;font:inherit;color:var(--text);text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}.rk-list button,.rk-how button{cursor:pointer}.rk-list .self{background:#fff4e6;border-radius:10px}.rk-no{flex:none;width:28px;text-align:center;font-weight:700}',
+      '.rk-how i,.rk-cat i{font-style:normal;font-size:20px;width:28px;text-align:center;flex:none}.rk-how em{font-style:normal;font-weight:800;color:#b84300;flex:none}.rk-how button em:after{content:" ›"}.rk-cat span{flex:1}',
+      '.rk-me{display:flex;align-items:center;gap:12px}.rk-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0;width:100%}.rk-nums>span{background:#f6f8fa;border-radius:10px;padding:7px 4px;text-align:center;display:flex;flex-direction:column}.rk-nums b{font-size:17px}.rk-nums small{color:var(--muted);font-size:12px}',
+      '.rk-prof{display:block;width:100%;border:1px solid #ffd8a8;background:#fffaf3;border-radius:12px;padding:4px 8px;margin:8px 0;font:inherit;color:var(--text);cursor:pointer}.rk-prof .rk-nums>span{background:none}.rk-tags{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:4px 0}.rk-tag{background:#fff3bf;color:#6b4e00;border-radius:999px;padding:3px 9px;font-size:12.5px}',
+      '.rk-chip{flex:none;font-size:12.5px;font-weight:700;margin-left:3px}',
+      '@media (max-width:760px){.mechip:not(.anon){position:relative;overflow:visible}.rk-chip{position:absolute;right:-3px;bottom:-5px;margin:0;background:#e8590c;color:#fff;border-radius:999px;padding:0 4px;font-size:11px;line-height:15px;white-space:nowrap}}',
+      '.rk-pop{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 10px);z-index:44;width:min(440px,calc(100vw - 16px));display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #ffc078;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:10px 38px 10px 10px;animation:rkUp .35s ease-out}.rk-pop.out{opacity:0;transition:opacity .25s}.rk-pop.day{border-color:#e8590c}',
+      '.rk-who{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;background:none;font:inherit;color:inherit;text-align:left;padding:0;cursor:pointer}.rk-pop .rk-av{width:50px;height:50px;box-shadow:0 0 0 3px #ffd43b}.rk-pop .btn{flex:none}.rk-ic{font-size:32px;flex:none}.rk-x{position:absolute;top:0;right:0;width:36px;height:36px;border:0;background:none;color:var(--muted);font-size:16px;cursor:pointer}',
+      '@keyframes rkUp{from{transform:translate(-50%,40px);opacity:0}to{transform:translate(-50%,0);opacity:1}}',
+      '.rk-plus{position:fixed;left:50%;bottom:calc(var(--nav-h) + 110px);z-index:60;pointer-events:none;background:#e8590c;color:#fff;font-weight:800;font-size:20px;border-radius:999px;padding:8px 18px;animation:rkPlus 2.6s ease-out forwards}@keyframes rkPlus{0%{transform:translate(-50%,20px) scale(.7);opacity:0}15%{transform:translate(-50%,0) scale(1.1);opacity:1}75%{transform:translate(-50%,-20px);opacity:1}100%{transform:translate(-50%,-50px);opacity:0}}',
+      '.rk-ad{display:flex;align-items:center;gap:10px;margin:6px 0;color:var(--text)}.rk-ad span{flex:1}.rk-ad input,.rk-ad select{width:84px;flex:none}',
+      '@media (max-width:340px){.rk-week i{min-width:16px;height:17px;font-size:10px}.rk-r b{font-size:17px}}@media (max-width:320px){.rk-week{gap:1px}.rk-week i{min-width:15px;height:17px;font-size:10px;padding:0 1px}.rk-r small{font-size:11px}}',
+      '@media (prefers-reduced-motion:reduce){.rk-pop,.rk-plus{animation:none}}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+
+  window.RMStreak = { sign: sign, onApi: onApi, homeTop: homeTop, homeBoard: homeBoard, profile: profile, chip: chip, live: live, adminTools: adminTools, open: open, refresh: function () { return load(true); }, _card: maybe, _calm: calm, _hide: unslide, _words: function () { return WORDS; } };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { boot(0); }); else setTimeout(function () { boot(0); }, 0);
+
+  /* ------------------------------ words in Malayalam, Hindi, Kannada (written by Claude, not checked by a native speaker) ------------------------------ */
+  var WORDS = {
+    "points": ["പോയിന്റ്", "अंक", "ಅಂಕಗಳು"],
+    "this week": ["ഈ ആഴ്ച", "इस हफ़्ते", "ಈ ವಾರ"],
+    "today": ["ഇന്ന്", "आज", "ಇಂದು"],
+    "day streak": ["ദിവസം തുടർച്ചയായി", "दिन लगातार", "ದಿನ ಸತತ"],
+    "you": ["നിങ്ങൾ", "आप", "ನೀವು"],
+    "Say hello to {n}": ["{n}-നോട് ഒരു ഹലോ പറയൂ", "{n} को नमस्ते कहें", "{n} ಅವರಿಗೆ ನಮಸ್ಕಾರ ಹೇಳಿ"],
+    "{n}-day badge": ["{n} ദിവസത്തെ ബാഡ്ജ്", "{n} दिन का बैज", "{n} ದಿನದ ಬ್ಯಾಡ್ಜ್"],
+    "{n} members added": ["{n} പേരെ ചേർത്തു", "{n} सदस्य जोड़े", "{n} ಸದಸ್ಯರನ್ನು ಸೇರಿಸಿದ್ದಾರೆ"],
+    "Add the father of {n}": ["{n}-ന്റെ അച്ഛനെ ചേർക്കൂ", "{n} के पिता को जोड़ें", "{n} ಅವರ ತಂದೆಯನ್ನು ಸೇರಿಸಿ"],
+    "Add the mother of {n}": ["{n}-ന്റെ അമ്മയെ ചേർക്കൂ", "{n} की माँ को जोड़ें", "{n} ಅವರ ತಾಯಿಯನ್ನು ಸೇರಿಸಿ"],
+    "Add your father": ["നിങ്ങളുടെ അച്ഛനെ ചേർക്കൂ", "अपने पिता को जोड़ें", "ನಿಮ್ಮ ತಂದೆಯನ್ನು ಸೇರಿಸಿ"],
+    "Add your mother": ["നിങ്ങളുടെ അമ്മയെ ചേർക്കൂ", "अपनी माँ को जोड़ें", "ನಿಮ್ಮ ತಾಯಿಯನ್ನು ಸೇರಿಸಿ"],
+    "Add brothers / sisters of {n}": ["{n}-ന്റെ സഹോദരങ്ങളെ ചേർക്കൂ", "{n} के भाई-बहन जोड़ें", "{n} ಅವರ ಸಹೋದರ-ಸಹೋದರಿಯರನ್ನು ಸೇರಿಸಿ"],
+    "Fill the details of {n}": ["{n}-ന്റെ വിവരങ്ങൾ പൂരിപ്പിക്കൂ", "{n} की जानकारी भरें", "{n} ಅವರ ವಿವರ ತುಂಬಿ"],
+    "Said hello": ["ഹലോ പറഞ്ഞു", "नमस्ते कहा", "ನಮಸ್ಕಾರ ಹೇಳಿದ್ದೀರಿ"],
+    "Helped the family": ["കുടുംബത്തെ സഹായിച്ചു", "परिवार की मदद की", "ಕುಟುಂಬಕ್ಕೆ ಸಹಾಯ ಮಾಡಿದ್ದೀರಿ"],
+    "Open RootMap": ["RootMap തുറക്കൂ", "RootMap खोलें", "RootMap ತೆರೆಯಿರಿ"],
+    "Wish {n} a happy birthday": ["{n}-ന് ജന്മദിനാശംസ നേരൂ", "{n} को जन्मदिन की बधाई दें", "{n} ಅವರಿಗೆ ಹುಟ್ಟುಹಬ್ಬದ ಶುಭಾಶಯ ಹೇಳಿ"],
+    "Say hello to a relative": ["ഒരു ബന്ധുവിനോട് ഹലോ പറയൂ", "किसी रिश्तेदार को नमस्ते कहें", "ಒಬ್ಬ ಸಂಬಂಧಿಕರಿಗೆ ನಮಸ್ಕಾರ ಹೇಳಿ"],
+    "Start your daily streak": ["ദിവസവും വരൂ, സ്ട്രീക്ക് തുടങ്ങൂ", "अपनी रोज़ की स्ट्रीक शुरू करें", "ನಿಮ್ಮ ದಿನದ ಸ್ಟ್ರೀಕ್ ಆರಂಭಿಸಿ"],
+    "Come every day, chat and add family to earn points.": ["ദിവസവും വന്ന് ചാറ്റ് ചെയ്ത്, കുടുംബത്തെ ചേർത്ത് പോയിന്റ് നേടൂ.", "रोज़ आएँ, चैट करें, परिवार जोड़ें और अंक पाएँ।", "ಪ್ರತಿದಿನ ಬನ್ನಿ, ಚಾಟ್ ಮಾಡಿ, ಕುಟುಂಬ ಸೇರಿಸಿ, ಅಂಕ ಗಳಿಸಿ."],
+    "{n}-day streak": ["തുടർച്ചയായി {n} ദിവസം", "लगातार {n} दिन", "ಸತತ {n} ದಿನ"],
+    "Finish all 3 today: +{n} bonus": ["ഇന്ന് മൂന്നും ചെയ്താൽ: +{n} ബോണസ്", "आज तीनों पूरे करें: +{n} बोनस", "ಇಂದು ಮೂರನ್ನೂ ಮುಗಿಸಿ: +{n} ಬೋನಸ್"],
+    "All 3 done today. See you tomorrow! 🎉": ["ഇന്ന് മൂന്നും ചെയ്തു. നാളെ കാണാം! 🎉", "आज तीनों पूरे हुए। कल मिलते हैं! 🎉", "ಇಂದು ಮೂರೂ ಮುಗಿದಿದೆ. ನಾಳೆ ಸಿಗೋಣ! 🎉"],
+    "{p} more points to pass {n}": ["{n}-നെ മറികടക്കാൻ {p} പോയിന്റ് കൂടി", "{n} से आगे निकलने के लिए {p} अंक और", "{n} ಅವರನ್ನು ದಾಟಲು ಇನ್ನೂ {p} ಅಂಕ"],
+    "You are on top this week! 👑": ["ഈ ആഴ്ച നിങ്ങളാണ് മുന്നിൽ! 👑", "इस हफ़्ते आप सबसे आगे हैं! 👑", "ಈ ವಾರ ನೀವೇ ಮುಂದೆ! 👑"],
+    "Leaderboard": ["ലീഡർബോർഡ്", "लीडरबोर्ड", "ಲೀಡರ್‌ಬೋರ್ಡ್"],
+    "This week": ["ഈ ആഴ്ച", "इस हफ़्ते", "ಈ ವಾರ"],
+    "All time": ["ആകെ", "अब तक", "ಒಟ್ಟು"],
+    "See all": ["എല്ലാം കാണുക", "सब देखें", "ಎಲ್ಲಾ ನೋಡಿ"],
+    "Streaks need the new Apps Script (Streaks.gs). Ask the admin to update it.": ["സ്ട്രീക്കിന് പുതിയ Apps Script (Streaks.gs) വേണം. അഡ്മിനോട് പറയൂ.", "स्ट्रीक के लिए नया Apps Script (Streaks.gs) चाहिए। एडमिन से कहें।", "ಸ್ಟ್ರೀಕ್‌ಗೆ ಹೊಸ Apps Script (Streaks.gs) ಬೇಕು. ಅಡ್ಮಿನ್‌ಗೆ ಹೇಳಿ."],
+    "Please wait a moment and try again.": ["അൽപ്പം കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കൂ.", "थोड़ा रुककर फिर कोशिश करें।", "ಸ್ವಲ್ಪ ಕಾಯ್ದು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."],
+    "Streak & leaderboard": ["സ്ട്രീക്കും ലീഡർബോർഡും", "स्ट्रीक और लीडरबोर्ड", "ಸ್ಟ್ರೀಕ್ ಮತ್ತು ಲೀಡರ್‌ಬೋರ್ಡ್"],
+    "My points": ["എന്റെ പോയിന്റ്", "मेरे अंक", "ನನ್ನ ಅಂಕ"],
+    "How to earn": ["എങ്ങനെ നേടാം", "कैसे पाएँ", "ಗಳಿಸುವುದು ಹೇಗೆ"],
+    "Last week's winner": ["കഴിഞ്ഞ ആഴ്ചയിലെ വിജയി", "पिछले हफ़्ते के विजेता", "ಕಳೆದ ವಾರದ ವಿಜೇತರು"],
+    "No points yet this week. Be the first!": ["ഈ ആഴ്ച ആരും പോയിന്റ് നേടിയിട്ടില്ല. ആദ്യം നിങ്ങളാകൂ!", "इस हफ़्ते अभी कोई अंक नहीं। पहले आप बनें!", "ಈ ವಾರ ಇನ್ನೂ ಅಂಕಗಳಿಲ್ಲ. ಮೊದಲಿಗರಾಗಿ!"],
+    "A new race starts every Monday, so everyone has a chance.": ["എല്ലാ തിങ്കളാഴ്ചയും പുതുതായി തുടങ്ങും, എല്ലാവർക്കും അവസരമുണ്ട്.", "हर सोमवार नई शुरुआत होती है, इसलिए सबके पास मौका है।", "ಪ್ರತಿ ಸೋಮವಾರ ಹೊಸದಾಗಿ ಶುರುವಾಗುತ್ತದೆ, ಎಲ್ಲರಿಗೂ ಅವಕಾಶವಿದೆ."],
+    "Opening every day": ["ദിവസവും തുറന്നതിന്", "रोज़ खोलना", "ಪ್ರತಿದಿನ ತೆರೆದಿದ್ದಕ್ಕೆ"],
+    "Days in a row": ["തുടർച്ചയായ ദിവസങ്ങൾ", "लगातार दिन", "ಸತತ ದಿನಗಳು"],
+    "Time spent": ["ചെലവഴിച്ച സമയം", "बिताया समय", "ಕಳೆದ ಸಮಯ"],
+    "Chatting": ["ചാറ്റ്", "चैट", "ಚಾಟ್"],
+    "Family Business orders": ["കുടുംബ ബിസിനസ് ഓർഡറുകൾ", "पारिवारिक बिज़नेस के ऑर्डर", "ಕುಟುಂಬ ವ್ಯಾಪಾರದ ಆರ್ಡರ್‌ಗಳು"],
+    "Missing members added": ["വിട്ടുപോയവരെ ചേർത്തത്", "छूटे सदस्य जोड़े", "ಸೇರಿಸಿದ ಸದಸ್ಯರು"],
+    "Husband's / wife's family added": ["ഭർത്താവിന്റെ / ഭാര്യയുടെ കുടുംബത്തെ ചേർത്തത്", "पति / पत्नी का परिवार जोड़ा", "ಗಂಡ / ಹೆಂಡತಿಯ ಕುಟುಂಬ ಸೇರಿಸಿದ್ದು"],
+    "Details filled": ["പൂരിപ്പിച്ച വിവരങ്ങൾ", "भरी गई जानकारी", "ತುಂಬಿದ ವಿವರಗಳು"],
+    "Memories shared": ["പങ്കിട്ട ഓർമ്മകൾ", "साझा की यादें", "ಹಂಚಿದ ನೆನಪುಗಳು"],
+    "Today's 3 steps": ["ഇന്നത്തെ 3 കാര്യങ്ങൾ", "आज के 3 काम", "ಇಂದಿನ 3 ಕೆಲಸಗಳು"],
+    "Best": ["ഏറ്റവും കൂടുതൽ", "सबसे ज़्यादा", "ಅತ್ಯುತ್ತಮ"],
+    "{d} more days to the {n}-day bonus: +{p}": ["{n} ദിവസത്തെ ബോണസിന് {d} ദിവസം കൂടി: +{p}", "{n} दिन के बोनस में {d} दिन बाकी: +{p}", "{n} ದಿನದ ಬೋನಸ್‌ಗೆ ಇನ್ನೂ {d} ದಿನ: +{p}"],
+    "{n} points on the way, after approval": ["അംഗീകരിച്ചാൽ {n} പോയിന്റ് കിട്ടും", "मंज़ूरी के बाद {n} अंक मिलेंगे", "ಅನುಮೋದನೆಯ ನಂತರ {n} ಅಂಕ ಸಿಗುತ್ತದೆ"],
+    "Share my streak": ["എന്റെ സ്ട്രീക്ക് പങ്കിടൂ", "मेरी स्ट्रीक शेयर करें", "ನನ್ನ ಸ್ಟ್ರೀಕ್ ಹಂಚಿ"],
+    "Open RootMap every day": ["ദിവസവും RootMap തുറക്കൂ", "रोज़ RootMap खोलें", "ಪ್ರತಿದಿನ RootMap ತೆರೆಯಿರಿ"],
+    "More for each day in a row": ["തുടർച്ചയായ ഓരോ ദിവസത്തിനും കൂടുതൽ", "लगातार हर दिन पर और ज़्यादा", "ಸತತ ಪ್ರತಿ ದಿನಕ್ಕೂ ಹೆಚ್ಚು"],
+    "Add a missing family member": ["വിട്ടുപോയ ഒരു കുടുംബാംഗത്തെ ചേർക്കൂ", "छूटे हुए परिवार के सदस्य को जोड़ें", "ಬಿಟ್ಟುಹೋದ ಕುಟುಂಬ ಸದಸ್ಯರನ್ನು ಸೇರಿಸಿ"],
+    "After the admin approves": ["അഡ്മിൻ അംഗീകരിച്ച ശേഷം", "एडमिन की मंज़ूरी के बाद", "ಅಡ್ಮಿನ್ ಅನುಮೋದಿಸಿದ ನಂತರ"],
+    "Add the family of {n}": ["{n}-ന്റെ കുടുംബത്തെ ചേർക്കൂ", "{n} के परिवार को जोड़ें", "{n} ಅವರ ಕುಟುಂಬವನ್ನು ಸೇರಿಸಿ"],
+    "Add your husband's / wife's family": ["ഭർത്താവിന്റെ / ഭാര്യയുടെ കുടുംബത്തെ ചേർക്കൂ", "पति / पत्नी के परिवार को जोड़ें", "ಗಂಡ / ಹೆಂಡತಿಯ ಕುಟುಂಬವನ್ನು ಸೇರಿಸಿ"],
+    "Order from a family business": ["കുടുംബ ബിസിനസിൽ നിന്ന് ഓർഡർ ചെയ്യൂ", "पारिवारिक बिज़नेस से ऑर्डर करें", "ಕುಟುಂಬ ವ್ಯಾಪಾರದಿಂದ ಆರ್ಡರ್ ಮಾಡಿ"],
+    "After the shop confirms the order": ["കട ഓർഡർ ഉറപ്പിച്ച ശേഷം", "दुकान के ऑर्डर पक्का करने के बाद", "ಅಂಗಡಿ ಆರ್ಡರ್ ಖಚಿತಪಡಿಸಿದ ನಂತರ"],
+    "Chat with a relative": ["ഒരു ബന്ധുവുമായി ചാറ്റ് ചെയ്യൂ", "किसी रिश्तेदार से चैट करें", "ಸಂಬಂಧಿಕರೊಂದಿಗೆ ಚಾಟ್ ಮಾಡಿ"],
+    "For each relative, up to 5 a day": ["ഓരോ ബന്ധുവിനും, ദിവസം 5 പേർ വരെ", "हर रिश्तेदार पर, दिन में 5 तक", "ಪ್ರತಿ ಸಂಬಂಧಿಕರಿಗೆ, ದಿನಕ್ಕೆ 5 ರವರೆಗೆ"],
+    "Up to 2 a day": ["ദിവസം 2 വരെ", "दिन में 2 तक", "ದಿನಕ್ಕೆ 2 ರವರೆಗೆ"],
+    "Fill a missing detail": ["വിട്ടുപോയ ഒരു വിവരം പൂരിപ്പിക്കൂ", "छूटी हुई जानकारी भरें", "ಬಿಟ್ಟುಹೋದ ವಿವರ ತುಂಬಿ"],
+    "Write a comment": ["ഒരു കമന്റ് എഴുതൂ", "कमेंट लिखें", "ಕಾಮೆಂಟ್ ಬರೆಯಿರಿ"],
+    "Up to 5 a day": ["ദിവസം 5 വരെ", "दिन में 5 तक", "ದಿನಕ್ಕೆ 5 ರವರೆಗೆ"],
+    "Spend time here": ["ഇവിടെ സമയം ചെലവഴിക്കൂ", "यहाँ समय बिताएँ", "ಇಲ್ಲಿ ಸಮಯ ಕಳೆಯಿರಿ"],
+    "For every 5 minutes, up to 25 minutes a day": ["ഓരോ 5 മിനിറ്റിനും, ദിവസം 25 മിനിറ്റ് വരെ", "हर 5 मिनट पर, दिन में 25 मिनट तक", "ಪ್ರತಿ 5 ನಿಮಿಷಕ್ಕೆ, ದಿನಕ್ಕೆ 25 ನಿಮಿಷದವರೆಗೆ"],
+    "Finish today's 3 steps": ["ഇന്നത്തെ 3 കാര്യങ്ങൾ പൂർത്തിയാക്കൂ", "आज के 3 काम पूरे करें", "ಇಂದಿನ 3 ಕೆಲಸಗಳನ್ನು ಮುಗಿಸಿ"],
+    "Shown on Home every day": ["ദിവസവും ഹോമിൽ കാണാം", "रोज़ होम पर दिखते हैं", "ಪ್ರತಿದಿನ ಹೋಮ್‌ನಲ್ಲಿ ಕಾಣುತ್ತದೆ"],
+    "Missed one day? Your streak is safe once a week.": ["ഒരു ദിവസം വിട്ടുപോയോ? ആഴ്ചയിൽ ഒരിക്കൽ സ്ട്രീക്ക് മുറിയില്ല.", "एक दिन छूट गया? हफ़्ते में एक बार स्ट्रीक नहीं टूटती।", "ಒಂದು ದಿನ ತಪ್ಪಿತೇ? ವಾರಕ್ಕೊಮ್ಮೆ ಸ್ಟ್ರೀಕ್ ಮುರಿಯುವುದಿಲ್ಲ."],
+    "Points are for fun and family pride. They are not money.": ["പോയിന്റുകൾ സന്തോഷത്തിനും കുടുംബാഭിമാനത്തിനും മാത്രം. ഇത് പണമല്ല.", "अंक मज़े और परिवार के गर्व के लिए हैं। ये पैसे नहीं हैं।", "ಅಂಕಗಳು ಸಂತೋಷ ಮತ್ತು ಕುಟುಂಬದ ಹೆಮ್ಮೆಗಾಗಿ. ಇವು ಹಣವಲ್ಲ."],
+    "{n} days in a row! +{p} bonus 🎉": ["തുടർച്ചയായി {n} ദിവസം! +{p} ബോണസ് 🎉", "लगातार {n} दिन! +{p} बोनस 🎉", "ಸತತ {n} ದಿನ! +{p} ಬೋನಸ್ 🎉"],
+    "Day {n}! Welcome back": ["ദിവസം {n}! വീണ്ടും സ്വാഗതം", "दिन {n}! फिर से स्वागत है", "ದಿನ {n}! ಮತ್ತೆ ಸ್ವಾಗತ"],
+    "Welcome! Your streak starts today": ["സ്വാഗതം! നിങ്ങളുടെ സ്ട്രീക്ക് ഇന്ന് തുടങ്ങുന്നു", "स्वागत है! आपकी स्ट्रीक आज से शुरू", "ಸ್ವಾಗತ! ನಿಮ್ಮ ಸ್ಟ್ರೀಕ್ ಇಂದು ಆರಂಭ"],
+    "+{n} points today": ["ഇന്ന് +{n} പോയിന്റ്", "आज +{n} अंक", "ಇಂದು +{n} ಅಂಕ"],
+    "+{n} since your last visit": ["കഴിഞ്ഞ തവണയ്ക്ക് ശേഷം +{n}", "पिछली बार के बाद +{n}", "ಕಳೆದ ಭೇಟಿಯ ನಂತರ +{n}"],
+    "Come back tomorrow to keep it going": ["തുടരാൻ നാളെയും വരൂ", "जारी रखने के लिए कल भी आएँ", "ಮುಂದುವರಿಸಲು ನಾಳೆಯೂ ಬನ್ನಿ"],
+    "Come back tomorrow for day 2": ["രണ്ടാം ദിവസത്തിനായി നാളെ വരൂ", "दूसरे दिन के लिए कल आएँ", "ಎರಡನೇ ದಿನಕ್ಕಾಗಿ ನಾಳೆ ಬನ್ನಿ"],
+    "{m} Number {n} this week": ["{m} ഈ ആഴ്ച {n}-ാം സ്ഥാനം", "{m} इस हफ़्ते नंबर {n}", "{m} ಈ ವಾರ {n}ನೇ ಸ್ಥಾನ"],
+    "This week's topper": ["ഈ ആഴ്ചയിലെ ടോപ്പർ", "इस हफ़्ते के टॉपर", "ಈ ವಾರದ ಟಾಪರ್"],
+    "Longest streak": ["ഏറ്റവും നീണ്ട സ്ട്രീക്ക്", "सबसे लंबी स्ट्रीक", "ಅತಿ ಉದ್ದದ ಸ್ಟ್ರೀಕ್"],
+    "{n} days in a row": ["തുടർച്ചയായി {n} ദിവസം", "लगातार {n} दिन", "ಸತತ {n} ದಿನ"],
+    "Added the most family": ["ഏറ്റവും കൂടുതൽ കുടുംബാംഗങ്ങളെ ചേർത്തു", "सबसे ज़्यादा परिवार जोड़ा", "ಅತಿ ಹೆಚ್ಚು ಕುಟುಂಬ ಸೇರಿಸಿದವರು"],
+    "Family topper": ["കുടുംബത്തിലെ ടോപ്പർ", "परिवार के टॉपर", "ಕುಟುಂಬದ ಟಾಪರ್"],
+    "It is you!": ["അത് നിങ്ങളാണ്!", "वह आप हैं!", "ಅದು ನೀವೇ!"],
+    "Cheer": ["അഭിനന്ദിക്കൂ", "बधाई दें", "ಅಭಿನಂದಿಸಿ"],
+    "Earn {n} points": ["{n} പോയിന്റ് നേടൂ", "{n} अंक पाएँ", "{n} ಅಂಕ ಗಳಿಸಿ"],
+    "Do it": ["ചെയ്യൂ", "करें", "ಮಾಡಿ"],
+    "How?": ["എങ്ങനെ?", "कैसे?", "ಹೇಗೆ?"],
+    "See": ["കാണുക", "देखें", "ನೋಡಿ"],
+    "Saved ✓": ["സേവ് ചെയ്തു ✓", "सेव हो गया ✓", "ಉಳಿಸಲಾಗಿದೆ ✓"],
+    "Congratulations! You are a family topper! 👏🏆": ["അഭിനന്ദനങ്ങൾ! നിങ്ങൾ കുടുംബത്തിലെ ടോപ്പറാണ്! 👏🏆", "बधाई हो! आप परिवार के टॉपर हैं! 👏🏆", "ಅಭಿನಂದನೆಗಳು! ನೀವು ಕುಟುಂಬದ ಟಾಪರ್! 👏🏆"],
+    "Happy birthday! 🎂🎉": ["ജന്മദിനാശംസകൾ! 🎂🎉", "जन्मदिन मुबारक हो! 🎂🎉", "ಹುಟ್ಟುಹಬ್ಬದ ಶುಭಾಶಯಗಳು! 🎂🎉"]
+  };
+})();
