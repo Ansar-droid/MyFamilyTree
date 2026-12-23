@@ -140,7 +140,7 @@
     else h += '<button type="button" class="rp-sw' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" data-rp="' + (on ? 'off' : 'on') + '"><span><b>' + esc(tr(on ? 'Reminders are on' : 'Reminders are off')) + '</b><small>' + esc(tr(on ? 'Tap to turn off' : !me ? 'Log in first, then turn on' : 'Tap to turn on')) + '</small></span><i></i></button>';
     h += '<div class="error small" id="rpErr"></div><div class="rp-list"><b>' + esc(tr('We remind you only about')) + '</b><div>🔥 ' + esc(tr('Your streak, in the evening, if you have not come yet')) + '</div><div>💬 ' + esc(tr('A message you have not read')) + '</div><div>🎂 ' + esc(tr('A birthday in your close family')) + '</div><div>👋 ' + esc(tr('New relatives in the family')) + '</div><div>📸 ' + esc(tr('New family memories')) + '</div><div>📊 ' + esc(tr('New family polls')) + '</div><div>📢 ' + esc(tr('News from the admin')) + '</div></div>' +
       '<p class="small muted">🌙 ' + esc(tf('Streak, message and birthday reminders: {n} a day at most, never at night. Family news comes at once, at any hour. Your messages are never shown on the lock screen.', { n: most() })) + '</p>' + (on ? '<button type="button" class="btn light" data-rp="test">🔔 ' + esc(tr('Send me a test reminder')) + '</button>' : '') + '</div>';
-    B().openSheet(h);
+    if (B().navAs) B().navAs('push', function () { open(); }); B().openSheet(h);
     if (w === 'ok' && !on) info().catch(function (e) { var x = $('#rpErr'); if (x && ST.off) x.textContent = e.message; });
   }
   function test(b) {
