@@ -1326,6 +1326,30 @@ body.ftp-on .chatfab { display: none; }
 #sheet:not(.hidden):has(form, textarea, .chatform) ~ .rk-pop { display: none; }
 @media (max-width: 760px) { .bottomnav button { font-size: 11.5px; } }
 @media (max-width: 360px) { .fab, .st-fab { width: 50px; height: 50px; font-size: 26px; } .wa-share span, .rms-duo { display: none; } }
+/* RM_AUDIT: small mic once the page is scrolled, whole top bar for visitors, pop-ups wait during typing, no cut words, readable tree */
+.st-fab { transition: width .2s, height .2s, left .2s, border-radius .2s; }
+@media (max-width: 760px) { body.mic-min .st-fab { left: 0; width: 34px; height: 46px; border-radius: 0 23px 23px 0; } body.mic-min .st-fab svg { width: 19px; height: 19px; } }
+.topbar .me > .postchip { min-width: 38px; flex-shrink: 0; }
+@media (max-width: 420px) { .topbar:has(#topBack:not(.hidden)) #refreshBtn { display: none; } .topbar .me > .mechip:not(.anon) { min-width: 38px; flex-shrink: 0; } }
+@media (max-width: 420px) { .topbar .me:has(.mechip.anon) #refreshBtn { display: none; } .topbar .me > .mechip.anon { padding: 4px 9px; gap: 0; max-width: 38vw; font-size: 0; flex-shrink: 0; min-height: 36px; } .mechip.anon span { white-space: normal; font-size: 12px; line-height: 1.15; text-align: center; max-width: 74px; } }
+@media (max-width: 340px) { .topbar .title > span:first-child { display: none; } .topbar:has(#topBack:not(.hidden)) .title { display: none; } .topbar .me { margin-left: auto; } .topbar .me { gap: 4px; } .topbar .me > .mechip.anon { padding: 3px 6px; } .mechip.anon span { font-size: 11px; max-width: 62px; } }
+body.typing-now .rk-pop:not(:has(:focus)), body.typing-now .chatpop:not(:has(:focus)), body.typing-now .jn-nudge:not(:has(:focus)), body.typing-now #spBanner:not(:has(:focus)), body.typing-now #rpAsk:not(:has(:focus)) { visibility: hidden; pointer-events: none; }
+.relto { margin: 8px 0; padding: 9px 12px; border-radius: 12px; background: #eef5ff; color: #1f3a5f; font-size: 15px; text-align: left; }
+.nfocus .relto { background: rgba(255,255,255,.75); }
+.relto-p { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 5px; font-size: 14px; }
+.relto-p em { font-style: normal; } .relto-p i { font-style: normal; font-weight: 700; }
+.relto-p .rt { background: #fff; border: 1px solid #d6e4f5; border-radius: 999px; padding: 2px 9px; }
+.net-tog { display: flex; align-items: center; gap: 10px; width: 100%; margin: 12px auto; padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px; background: #fff; color: inherit; font: inherit; font-weight: 700; font-size: 16px; text-align: left; cursor: pointer; }
+.net-tog > span { flex: 1; min-width: 0; } .net-tog small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); } .net-tog > b { color: var(--brand-2); font-size: 14px; max-width: 40%; text-align: right; }
+.only-off { display: none !important; }
+.wr-list { display: grid; gap: 8px; margin: 10px 0; }
+.wr { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.wr > i { font-style: normal; font-size: 24px; flex: 0 0 auto; } .wr > span { flex: 1; min-width: 0; } .wr b { display: block; font-size: 16px; } .wr small { display: block; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+.mf-card small { hyphens: auto; overflow-wrap: anywhere; }
+.pcard .pc-meta { white-space: normal; } .pcard .pc-btn { white-space: normal; line-height: 1.15; }
+.ftp-face span.no-tr, .ftp-face > span:last-child { white-space: normal; overflow-wrap: anywhere; line-height: 1.15; text-align: center; }
+.ft-card .nm { font-size: 14.5px; } .ft-card .yr { font-size: 12.5px; }
+.link.small { padding-top: 6px; padding-bottom: 6px; }
 /* "Bigger text" (More): for elders. The top and bottom bars keep their size, so nothing is cut off there. */
 html.big-text { -webkit-text-size-adjust: 130%; text-size-adjust: 130%; }
 html.big-text .topbar, html.big-text .bottomnav { -webkit-text-size-adjust: 104%; text-size-adjust: 104%; }
@@ -1601,7 +1625,14 @@ html.big-text .rms-duo { display: none; }
   function configured() { return CFG.API_URL && /^https?:\/\//.test(CFG.API_URL) && !/PASTE_/.test(CFG.API_URL); }
   function myIds() { try { return JSON.parse(localStorage.getItem(MYIDS_KEY) || '[]'); } catch (e) { return []; } }
   function rememberId(id) { var l = myIds(); l.unshift(id); localStorage.setItem(MYIDS_KEY, JSON.stringify(l.slice(0, 200))); }
-  function savedSubmitter() { try { return JSON.parse(localStorage.getItem(SUBMITTER_KEY) || '{}'); } catch (e) { return {}; } }
+  function savedSubmitter0() { try { return JSON.parse(localStorage.getItem(SUBMITTER_KEY) || '{}') || {}; } catch (e) { return {}; } }
+  /** Name and phone of the one who sends. A member who is logged in is never asked for a name we already know. RM_AUDIT */
+  function savedSubmitter() {
+    var s = savedSubmitter0(), m = !s.name || !s.phone ? member() : null, p = m && S.byId && S.byId[m.id]; if (!p) return s;
+    if (!s.name) s.name = p.name;
+    if (!s.phone) { var ph = p.phone || localStorage.getItem(PW_HINT_KEY) || ''; if (ph) s.phone = ph; }
+    return s;
+  }
 
   /* "Bigger text" on phones, kept on this phone (RM_UX) */
   var BIG_KEY = 'ft_big_v1';
@@ -1610,11 +1641,19 @@ html.big-text .rms-duo { display: none; }
   /** One pop-up at a time, and never over the opening animation, the family player, a game or a form (RM_UX).
    *  A real message may take the place of the helper's greeting; an open chat window does not hold messages back. */
   function popBusy(isChat) {
+    if (typingNow()) return true; // RM_AUDIT: pop-ups wait while somebody searches or types
     if ((window.RMHome && window.RMHome.busy()) || FTP.open) return true;
     var box = $('#chatPop');
     if (box && !box.classList.contains('hidden') && !(isChat && /^(chat|bot)$/.test(box.getAttribute('data-kind') || ''))) return true;
     return !$('#sheet').classList.contains('hidden') && !(S.chatWith && $('#chatList'));
   }
+  /** Somebody is typing: a text box is in use and was touched in the last 20 seconds, or was left a moment ago (they look at what they found). RM_AUDIT */
+  var TYPE = { at: 0, end: 0, was: false };
+  function typeBox(e) { return !!(e && /^(INPUT|TEXTAREA)$/.test(e.tagName) && !/^(radio|checkbox|range|file|button|submit)$/.test(e.type)); }
+  function typingNow() { return typeBox(document.activeElement) ? Date.now() - TYPE.at < 20000 : Date.now() < TYPE.end; }
+  function typePaint() { document.body.classList.toggle('typing-now', typingNow()); }
+  ['focusin', 'input'].forEach(function (n) { document.addEventListener(n, function (e) { if (typeBox(e.target)) { TYPE.at = Date.now(); TYPE.was = true; typePaint(); } }, true); });
+  setInterval(function () { if (TYPE.was && !typeBox(document.activeElement)) { TYPE.was = false; TYPE.end = Date.now() + 5000; } if (document.body) typePaint(); }, 500);
   function popMark(kind) { var x = $('.rk-pop [data-rk-x]'); if (x) x.click(); var box = $('#chatPop'); box.setAttribute('data-kind', kind); box.classList.toggle('wa-pop', kind === 'bot'); }
   /** Going on to something else is the same as Later: the unread badge stays on Chat. */
   function popAside() { var box = $('#chatPop'); if (box && /^(chat|bot)$/.test(box.getAttribute('data-kind') || '')) show(box, false); }
@@ -2190,7 +2229,7 @@ html.big-text .rms-duo { display: none; }
       chart.updateMainId(S.mainId);
       chart.updateTree({ initial: true });
       // On phones a big family "fit to screen" becomes too small to read: zoom to a readable size around the selected person
-      if (cont.clientWidth < 760) chart.updateTree({ tree_position: 'main_to_middle', scale: 0.6, transition_time: 0 });
+      if (cont.clientWidth < 760) chart.updateTree({ tree_position: 'main_to_middle', scale: 0.9, transition_time: 0 });
       S.chart = chart;
     } catch (e) {
       console.error(e);
@@ -2198,15 +2237,20 @@ html.big-text .rms-duo { display: none; }
     }
   }
 
+  /** The family page opens right at the person; parents and grandparents are just above. RM_AUDIT */
+  function navToPerson() {
+    var go = function () { var f = $('#FamilyNav'), n = f && $('.nfocus', f); if (n) f.scrollTop += n.getBoundingClientRect().top - f.getBoundingClientRect().top - 10; };
+    go(); setTimeout(go, 120);
+  }
   function focusTree(id) {
     if (!S.byId[id]) return;
     S.mainId = id;
     switchTab('tree');
-    if (S.view === 'family') { renderFamilyNav(); var fn = $('#FamilyNav'); if (fn) fn.scrollTop = 0; return; }
+    if (S.view === 'family') { if (id === meId()) S.netOpen = true; renderFamilyNav(); navToPerson(); return; }
     if (S.chartDirty) { S.chartDirty = false; renderChart(false); return; }
     if (S.chart) {
       S.chart.updateMainId(id);
-      S.chart.updateTree($('#FamilyChart').clientWidth < 760 ? { tree_position: 'main_to_middle', scale: 0.6 } : {});
+      S.chart.updateTree($('#FamilyChart').clientWidth < 760 ? { tree_position: 'main_to_middle', scale: 0.9 } : {});
     } else renderTree(false);
   }
 
@@ -2214,6 +2258,30 @@ html.big-text .rms-duo { display: none; }
   /**
    * opts: { placeholder, includePending, value, exclude: [ids], suggest: fn -> [{id, why}], onChange(id) }
    */
+  /** People whose name sounds like what was typed (every word must fit), not those already found. RM_AUDIT */
+  var SOUND_OF = {};
+  function soundWords(p) {
+    var t = p.name + ' ' + (p.name_en || '') + ' ' + (p.alt_name || '') + ' ' + famOf(p.id), c = SOUND_OF[p.id];
+    if (!c || c.t !== t) c = SOUND_OF[p.id] = { t: t, w: t.split(/[^A-Za-z\u0900-\u0D7F\u200c\u200d]+/).filter(String).map(ezSound).filter(String) };
+    return c.w;
+  }
+  function soundHits(q, pool, have, excl) {
+    var bone = function (w) { return w.charAt(0) + w.slice(1).replace(/a/g, ''); };
+    var toks = String(q).trim().split(/\s+/).map(ezSound).filter(function (t) { return t.length > 2; }); if (!toks.length) return [];
+    var out = [];
+    pool.forEach(function (p) {
+      if (isPh(p) || have.indexOf(p) !== -1 || (excl || []).indexOf(p.id) !== -1) return;
+      var ws = soundWords(p), n = 0;
+      var ok = toks.every(function (t) {
+        if (ws.some(function (w) { return w === t; })) { n += 3; return true; }
+        if (ws.some(function (w) { return w.indexOf(t) === 0; })) { n += 2; return true; }
+        if (bone(t).length > 2 && ws.some(function (w) { return bone(w) === bone(t); })) { n += 1; return true; }
+        return false;
+      });
+      if (ok) out.push({ p: p, n: n });
+    });
+    return out.sort(function (a, b) { return b.n - a.n; }).map(function (x) { return x.p; });
+  }
   function personPicker(host, opts) {
     opts = opts || {};
     var state = { value: opts.value || '' };
@@ -2267,7 +2335,9 @@ html.big-text .rms-duo { display: none; }
         if (!tokens.length) return false;
         var hay = norm(p.name + ' ' + (p.alt_name || '') + ' ' + (p.place || '') + ' ' + famOf(p.id));
         return tokens.every(function (t) { return hay.indexOf(t) !== -1; });
-      }).slice(0, 30);
+      });
+      if (tokens.length && hits.length < 6) hits = hits.concat(soundHits(q, pool, hits, excl)); // RM_AUDIT: Rafeek = Rafeeq, also in Malayalam, Hindi and Kannada letters
+      hits = hits.slice(0, 30);
       if (hits.length) {
         if (sugg.length) html += '<li class="group">Matches</li>';
         hits.forEach(function (p) { html += item(p.id); });
@@ -2406,6 +2476,7 @@ html.big-text .rms-duo { display: none; }
     if (p.email) kv.push(['Email', '<a href="mailto:' + esc(p.email) + '">' + esc(p.email) + '</a>', true]);
     if (p.notes) kv.push(['Notes', p.notes]);
     if (kv.length) html += '<div class="kv">' + kv.map(function (r) { return '<div class="k">' + esc(r[0]) + '</div><div>' + (r[2] ? r[1] : esc(r[1])) + '</div>'; }).join('') + '</div>';
+    html += relToHtml(id); // RM_AUDIT
     html += socialRow(id);
     if (window.RMStreak) html += window.RMStreak.profile(id); // RM_STREAK_PROFILE
     if (window.RMStory && window.RMStory.profile) html += window.RMStory.profile(id); // RM_STORY_PROFILE
@@ -2503,7 +2574,7 @@ html.big-text .rms-duo { display: none; }
       if (act === 'mchat') openMemorialChat(id);
       if (act === 'mcoff') mcSetOff(id, (S.data.memorialOff || []).indexOf(id) === -1, function () { openPerson(id); });
       if (act === 'play') { closeSheet(); openFamilyPlayer(id); }
-      if (act === 'edit') openForm('edit', { person: p });
+      if (act === 'edit') openWrong(p); // RM_AUDIT
       if (act === 'photo') changePhoto(p);
       if (act === 'addsibling') addSibling(p);
       if (act === 'addspouse') openMarriageForm(p);
@@ -2756,6 +2827,43 @@ html.big-text .rms-duo { display: none; }
   }
 
   /* ------------------------------ add / edit form ------------------------------ */
+  /** "What is wrong?": one tap, then only that box of the form. RM_AUDIT */
+  function openWrong(p) {
+    var o = storedView(p), par = function (id) { return id && S.byId[id] && !isPh(S.byId[id]) ? S.byId[id].name : ''; };
+    var alive = o.death_date || o.is_living === 'NO' ? trText('Passed away') : o.is_living === 'YES' ? trText('Yes, living') : trText('Not sure');
+    var sp = (S.unionsOf[p.id] || []).map(function (x) { return par(x.spouseId); }).filter(String).join(', ');
+    var l = [['name', '✍️', 'Name', o.name], ['photo', '📷', 'Photo', null], ['birth', '🎂', 'Date of birth', o.birth_date ? dayText(o.birth_date) : ''], ['alive', '🙂', 'Living or passed away', alive],
+      ['place', '📍', 'Place', o.place], ['parents', '👨‍👩‍👦', 'Father or mother', [par(o.father_id), par(o.mother_id)].filter(String).join(' & ')], ['spouse', '💍', 'Husband or wife', sp],
+      ['family', '🏠', 'Family name', o.family_name], ['gender', '🚻', 'Male or female', o.gender ? trText(o.gender === 'female' ? 'Female' : 'Male') : ''], ['contact', '📞', 'Phone, email or Instagram', null], ['notes', '📝', 'Note', o.notes]];
+    navAs('w' + p.id, function () { openWrong(S.byId[p.id] || p); });
+    openSheet('<h2 style="margin:0 36px 4px 0">What is wrong?</h2><p class="muted small"><b class="no-tr">' + esc(p.name) + '</b> · <span>Tap the one thing to correct.</span></p><div class="wr-list">' + l.map(function (x) {
+      return '<button type="button" class="wr" data-wr="' + x[0] + '"><i>' + x[1] + '</i><span><b>' + x[2] + '</b>' + (x[3] === null ? '' : x[3] ? '<small class="no-tr">' + esc(String(x[3]).slice(0, 80)) + '</small>' : '<small>not recorded</small>') + '</span><b>›</b></button>'; }).join('') +
+      '<button type="button" class="wr" data-wr="all"><i>📋</i><span><b>Everything in one form</b></span><b>›</b></button></div>');
+    $('#sheetContent').onclick = function (e) {
+      var b = e.target.closest('[data-wr]'); if (!b) return; var k = b.getAttribute('data-wr');
+      if (k === 'photo') changePhoto(p); else if (k === 'spouse') openMarriageForm(p); else openForm('edit', k === 'all' ? { person: p } : { person: p, only: k });
+    };
+  }
+  /** Shows only one part of the long form; everything else stays as it is and is sent unchanged. */
+  function formOnly(form, only) {
+    var names = { name: ['name', 'alt_name'], birth: ['birth_date'], alive: ['is_living'], place: ['place'], family: ['family_name'], gender: ['gender'], contact: ['phone', 'email', 'instagram'], notes: ['notes'] }[only] || [];
+    var keep = [$('#dupBox'), $('#formErr'), $('.actions', form)], lab = function (el) { keep.push(el); if (el.previousElementSibling && el.previousElementSibling.tagName === 'LABEL') keep.push(el.previousElementSibling); };
+    if (only === 'parents') { lab($('#fatherHost')); lab($('#motherHost')); }
+    if (only === 'alive') keep.push($('#deathRow'));
+    if (only === 'family') { lab(form.family_name.closest('div')); keep.push($('#famQuick')); }
+    if (only === 'gender') lab($('.radio-row', form));
+    else names.forEach(function (n) { if (n !== 'family_name') lab(form[n]); });
+    ['sub_name', 'sub_phone'].forEach(function (n) { if (!form[n].value) lab(form[n]); });
+    var hide = function (box) { Array.prototype.forEach.call(box.children, function (c) {
+      if (keep.indexOf(c) !== -1) return;
+      if (keep.some(function (k) { return k && c.contains(k); })) { if (c.tagName === 'DETAILS') c.open = true; hide(c); } else c.classList.add('only-off'); }); };
+    hide(form);
+    var all = document.createElement('button'); all.type = 'button'; all.className = 'link small'; all.textContent = trText('Everything in one form');
+    all.onclick = function () { Array.prototype.forEach.call(form.querySelectorAll('.only-off'), function (x) { x.classList.remove('only-off'); }); all.remove(); };
+    form.appendChild(all);
+    form.addEventListener('submit', function () { if (!form.name.value.trim() || !form.querySelector('[name=gender]:checked')) all.click(); }); // something needed is in a hidden box
+    var f = form[names[0]]; if (f && f.focus) f.focus();
+  }
   function openForm(mode, opts) {
     opts = opts || {};
     var isEdit = mode === 'edit';
@@ -2936,6 +3044,7 @@ html.big-text .rms-duo { display: none; }
       if (o) { if (confirm('Leave this form and open ' + o.textContent + '?')) openPerson(o.getAttribute('data-open')); }
     };
 
+    if (opts.only) formOnly(form, opts.only); // RM_AUDIT
     form.onsubmit = function (e) {
       e.preventDefault();
       var err = $('#formErr'); err.textContent = '';
@@ -3046,7 +3155,7 @@ html.big-text .rms-duo { display: none; }
   var QA_DATE_RE = /^\d{4}([-/.]\d{1,2}([-/.]\d{1,2})?)?$|^(abt|about|c\.?|circa|before|after)?\s*\d{4}$/i;
   function nameSpan(id) { return '<b class="no-tr">' + esc(personName(id) || pname(id)) + '</b>'; }
   function qaWho() {
-    if (S.me && S.me.isAdmin) { var a = savedSubmitter(); return { name: a.name || 'Admin', phone: a.phone || '-' }; }
+    if (S.me && S.me.isAdmin) { var a = savedSubmitter0(); return { name: a.name || 'Admin', phone: a.phone || '-' }; }
     var s = savedSubmitter(); return { name: s.name || '', phone: s.phone || '' };
   }
 
@@ -3235,8 +3344,8 @@ html.big-text .rms-duo { display: none; }
         spouses.map(function (s) { return '<button type="button" class="qa-pchip' + (st[otherKey] === s ? ' on' : '') + '" data-qa-other="' + esc(s) + '">💍 ' + nameSpan(s) + '</button>'; }).join('') +
         '<button type="button" class="qa-pchip' + (st.otherPicked && !st[otherKey] ? ' on' : '') + '" data-qa-other="">Not known</button></div>' : '') +
       (admin ? '' : askWho
-        ? '<div class="qa-who"><div class="small"><b>About you</b> <span class="muted">(asked only once)</span></div><div class="grid2">' +
-          '<div><label>Your name *</label><input name="sub_name" autocomplete="name" value="' + esc(who.name) + '"></div>' +
+        ? '<div class="qa-who"><div class="small"><b>About you</b> <span class="muted">(asked only once)</span></div><div class="' + (who.name && member() ? '' : 'grid2') + '">' +
+          '<div' + (who.name && member() ? ' class="hidden"' : '') + '><label>Your name *</label><input name="sub_name" autocomplete="name" value="' + esc(who.name) + '"></div>' +
           '<div><label>Your phone *</label><input name="sub_phone" type="tel" autocomplete="tel" value="' + esc(who.phone) + '"></div></div></div>'
         : '<div class="qa-who small muted"><span>Sending as</span> <b class="no-tr">' + esc(who.name) + '</b> · <button type="button" class="link small" data-qa-chwho>Change</button></div>') +
       '<div id="formErr" class="error small"></div>' +
@@ -6152,7 +6261,10 @@ html.big-text .rms-duo { display: none; }
     else if (k === 'close') closeSheet();
   }
   /** Always-visible 🎙️ button (bottom left), on every tab. */
+  function micSize() { var m = S.tab ? navScroll(S.tab).some(function (e) { return e.scrollTop > 40; }) : false; document.body.classList.toggle('mic-min', m); } // RM_AUDIT
+  document.addEventListener('scroll', function (e) { if (e.target && e.target.closest && !e.target.closest('#sheet')) micSize(); }, true);
   function stFabPaint() {
+    micSize();
     var b = $('#stFab');
     if (!b) {
       b = document.createElement('button'); b.id = 'stFab'; b.type = 'button'; b.className = 'st-fab';
@@ -8214,6 +8326,7 @@ html.big-text .rms-duo { display: none; }
       var hay = norm(p.name + ' ' + (p.alt_name || '') + ' ' + (p.place || '') + ' ' + famOf(p.id));
       return q.every(function (t) { return hay.indexOf(t) !== -1; });
     }).sort(function (a, b) { return a.name.localeCompare(b.name); });
+    if (q.length && list.length < 6) list = list.concat(soundHits($('#peopleSearch').value, S.data.people, list).filter(function (p) { return !(f === 'noparents' && (p.father_id || p.mother_id)) && !(f === 'living' && isDeceased(p)) && !(f === 'deceased' && !isDeceased(p)); })); // RM_AUDIT
     $('#peopleCount').textContent = list.length + ' of ' + S.data.people.length + ' people';
     $('#peopleList').innerHTML = list.length ? list.slice(0, S.peopleLimit).map(function (p) { return '<li style="display:contents">' + netCard(p.id, { open: true }) + '</li>'; }).join('') : '<li class="empty" style="grid-column:1/-1">No one found.</li>';
     var grow = !q.length && f === 'all' ? growSuggestions(6) : [];
@@ -10600,6 +10713,16 @@ html.big-text .rms-duo { display: none; }
    ["No problem. {a} will send you a link on WhatsApp. Tap it and you are in. No password needed.", "സാരമില്ല. {a} വാട്ട്‌സ്ആപ്പിൽ ഒരു ലിങ്ക് അയക്കും. അത് അമർത്തിയാൽ മതി. പാസ്‌വേഡ് വേണ്ട.", "कोई बात नहीं। {a} आपको WhatsApp पर एक लिंक भेजेंगे। उसे दबाएँ, बस। पासवर्ड की ज़रूरत नहीं।", "ಪರವಾಗಿಲ್ಲ. {a} ನಿಮಗೆ WhatsApp ನಲ್ಲಿ ಲಿಂಕ್ ಕಳುಹಿಸುತ್ತಾರೆ. ಅದನ್ನು ಒತ್ತಿದರೆ ಸಾಕು. ಪಾಸ್‌ವರ್ಡ್ ಬೇಡ."],
    ["{a} will send you a link on WhatsApp. Tap the link and you are in.", "{a} വാട്ട്‌സ്ആപ്പിൽ ഒരു ലിങ്ക് അയക്കും. ആ ലിങ്ക് അമർത്തിയാൽ മതി.", "{a} आपको WhatsApp पर एक लिंक भेजेंगे। लिंक दबाते ही आप अंदर होंगे।", "{a} ನಿಮಗೆ WhatsApp ನಲ್ಲಿ ಲಿಂಕ್ ಕಳುಹಿಸುತ್ತಾರೆ. ಆ ಲಿಂಕ್ ಒತ್ತಿದರೆ ಸಾಕು."]
   ].forEach(function (r) { I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
+  [["How you are related", "നിങ്ങളുമായുള്ള ബന്ധം", "आपसे रिश्ता", "ನಿಮ್ಮೊಂದಿಗಿನ ಸಂಬಂಧ"], ["My family cards", "എന്റെ കുടുംബ കാർഡുകൾ", "मेरे परिवार के कार्ड", "ನನ್ನ ಕುಟುಂಬದ ಕಾರ್ಡ್‌ಗಳು"],
+   ["Grandparents, parents, brothers and sisters, children", "മുത്തശ്ശീമുത്തശ്ശന്മാർ, മാതാപിതാക്കൾ, സഹോദരങ്ങൾ, മക്കൾ", "दादा-दादी, माता-पिता, भाई-बहन, बच्चे", "ಅಜ್ಜ-ಅಜ್ಜಿ, ತಂದೆ-ತಾಯಿ, ಸಹೋದರ-ಸಹೋದರಿಯರು, ಮಕ್ಕಳು"],
+   ["Show more ⌄", "കൂടുതൽ കാണിക്കുക ⌄", "और दिखाएँ ⌄", "ಇನ್ನಷ್ಟು ತೋರಿಸಿ ⌄"], ["Show less ⌃", "ചുരുക്കുക ⌃", "कम दिखाएँ ⌃", "ಕಡಿಮೆ ತೋರಿಸಿ ⌃"],
+   ["What is wrong?", "എന്താണ് തെറ്റ്?", "क्या ग़लत है?", "ಏನು ತಪ್ಪಾಗಿದೆ?"], ["Tap the one thing to correct.", "തിരുത്തേണ്ട കാര്യത്തിൽ തൊടൂ.", "जो ठीक करना है उसे छुएँ।", "ಸರಿಪಡಿಸಬೇಕಾದುದನ್ನು ತಟ್ಟಿ."],
+   ["Living or passed away", "ജീവിച്ചിരിപ്പുണ്ടോ, മരിച്ചോ", "जीवित या स्वर्गवासी", "ಜೀವಂತ ಅಥವಾ ನಿಧನ"], ["Father or mother", "പിതാവ് അല്ലെങ്കിൽ മാതാവ്", "पिता या माता", "ತಂದೆ ಅಥವಾ ತಾಯಿ"],
+   ["Husband or wife", "ഭർത്താവ് അല്ലെങ്കിൽ ഭാര്യ", "पति या पत्नी", "ಗಂಡ ಅಥವಾ ಹೆಂಡತಿ"], ["Male or female", "പുരുഷനോ സ്ത്രീയോ", "पुरुष या महिला", "ಪುರುಷ ಅಥವಾ ಮಹಿಳೆ"],
+   ["Phone, email or Instagram", "ഫോൺ, ഇമെയിൽ, ഇൻസ്റ്റാഗ്രാം", "फ़ोन, ईमेल या इंस्टाग्राम", "ಫೋನ್, ಇಮೇಲ್ ಅಥವಾ ಇನ್‌ಸ್ಟಾಗ್ರಾಮ್"], ["Note", "കുറിപ്പ്", "नोट", "ಟಿಪ್ಪಣಿ"],
+   ["Everything in one form", "എല്ലാം ഒരു ഫോമിൽ", "सब कुछ एक फ़ॉर्म में", "ಎಲ್ಲವೂ ಒಂದೇ ಫಾರ್ಮ್‌ನಲ್ಲಿ"], ["Passed away", "മരിച്ചു", "स्वर्गवासी", "ನಿಧನರಾದರು"], ["Yes, living", "ജീവിച്ചിരിക്കുന്നു", "जीवित हैं", "ಜೀವಂತವಾಗಿದ್ದಾರೆ"], ["Not sure", "ഉറപ്പില്ല", "पक्का नहीं", "ಖಚಿತವಿಲ್ಲ"],
+   ["Date of birth", "ജനനത്തീയതി", "जन्म तिथि", "ಹುಟ್ಟಿದ ದಿನಾಂಕ"], ["Place", "സ്ഥലം", "जगह", "ಸ್ಥಳ"], ["not recorded", "രേഖപ്പെടുത്തിയിട്ടില്ല", "दर्ज नहीं", "ದಾಖಲಾಗಿಲ್ಲ"], ["Male", "പുരുഷൻ", "पुरुष", "ಪುರುಷ"], ["Female", "സ്ത്രീ", "महिला", "ಮಹಿಳೆ"]
+  ].forEach(function (r) { if (!I18N_WORDS[r[0]] || !I18N_WORDS[r[0]][2]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; }); // RM_AUDIT
   /* mobile number + password login (Dec 21) */
   [["Log in", "ലോഗിൻ ചെയ്യുക", "लॉग इन करें", "ಲಾಗಿನ್ ಮಾಡಿ"], ["Use your mobile number and password. It works on any phone or computer.", "നിങ്ങളുടെ മൊബൈൽ നമ്പറും പാസ്‌വേഡും ഉപയോഗിക്കുക. ഏത് ഫോണിലും കമ്പ്യൂട്ടറിലും പ്രവർത്തിക്കും.", "अपना मोबाइल नंबर और पासवर्ड इस्तेमाल करें। यह किसी भी फ़ोन या कंप्यूटर पर चलता है।", "ನಿಮ್ಮ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್ ಬಳಸಿ. ಯಾವುದೇ ಫೋನ್ ಅಥವಾ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿ ಕೆಲಸ ಮಾಡುತ್ತದೆ."], ["Mobile number", "മൊബൈൽ നമ്പർ", "मोबाइल नंबर", "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ"], ["Your mobile number", "നിങ്ങളുടെ മൊബൈൽ നമ്പർ", "आपका मोबाइल नंबर", "ನಿಮ್ಮ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ"], ["Password", "പാസ്‌വേഡ്", "पासवर्ड", "ಪಾಸ್‌ವರ್ಡ್"], ["Show password", "പാസ്‌വേഡ് കാണിക്കുക", "पासवर्ड दिखाएँ", "ಪಾಸ್‌ವರ್ಡ್ ತೋರಿಸಿ"], ["Forgot password?", "പാസ്‌വേഡ് മറന്നോ?", "पासवर्ड भूल गए?", "ಪಾಸ್‌ವರ್ಡ್ ಮರೆತಿರಾ?"], ["I have a reset code", "എന്റെ കയ്യിൽ റീസെറ്റ് കോഡ് ഉണ്ട്", "मेरे पास रीसेट कोड है", "ನನ್ನ ಬಳಿ ರೀಸೆಟ್ ಕೋಡ್ ಇದೆ"], ["New here?", "ആദ്യമായാണോ?", "नए हैं?", "ಹೊಸಬರೇ?"], ["Find my name and make a password", "എന്റെ പേര് കണ്ടെത്തി പാസ്‌വേഡ് ഉണ്ടാക്കുക", "मेरा नाम खोजें और पासवर्ड बनाएँ", "ನನ್ನ ಹೆಸರು ಹುಡುಕಿ ಪಾಸ್‌ವರ್ಡ್ ಮಾಡಿ"], ["Find my name", "എന്റെ പേര് കണ്ടെത്തുക", "मेरा नाम खोजें", "ನನ್ನ ಹೆಸರು ಹುಡುಕಿ"], ["Please type your full mobile number (10 digits, with country code if outside India).", "മുഴുവൻ മൊബൈൽ നമ്പർ ടൈപ്പ് ചെയ്യുക (10 അക്കം, ഇന്ത്യക്ക് പുറത്താണെങ്കിൽ കൺട്രി കോഡ് കൂടി).", "पूरा मोबाइल नंबर लिखें (10 अंक, भारत के बाहर हों तो कंट्री कोड के साथ)।", "ಪೂರ್ಣ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಟೈಪ್ ಮಾಡಿ (10 ಅಂಕಿ, ಭಾರತದ ಹೊರಗಿದ್ದರೆ ಕಂಟ್ರಿ ಕೋಡ್ ಜೊತೆ)."], ["Type your password.", "പാസ്‌വേഡ് ടൈപ്പ് ചെയ്യുക.", "अपना पासवर्ड लिखें।", "ನಿಮ್ಮ ಪಾಸ್‌ವರ್ಡ್ ಟೈಪ್ ಮಾಡಿ."], ["Type your mobile number and your password.", "നിങ്ങളുടെ മൊബൈൽ നമ്പറും പാസ്‌വേഡും ടൈപ്പ് ചെയ്യുക.", "अपना मोबाइल नंबर और पासवर्ड लिखें।", "ನಿಮ್ಮ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್ ಟೈಪ್ ಮಾಡಿ."], ["Use your reset code", "റീസെറ്റ് കോഡ് ഉപയോഗിക്കുക", "अपना रीसेट कोड इस्तेमाल करें", "ರೀಸೆಟ್ ಕೋಡ್ ಬಳಸಿ"], ["Type your mobile number, the 6-digit code from the admin, and a new password.", "മൊബൈൽ നമ്പർ, അഡ്മിൻ തന്ന 6 അക്ക കോഡ്, പുതിയ പാസ്‌വേഡ് എന്നിവ ടൈപ്പ് ചെയ്യുക.", "अपना मोबाइल नंबर, एडमिन से मिला 6 अंकों का कोड और नया पासवर्ड लिखें।", "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ, ಅಡ್ಮಿನ್ ಕೊಟ್ಟ 6 ಅಂಕಿಯ ಕೋಡ್ ಮತ್ತು ಹೊಸ ಪಾಸ್‌ವರ್ಡ್ ಟೈಪ್ ಮಾಡಿ."], ["Forgot your password?", "പാസ്‌വേഡ് മറന്നോ?", "पासवर्ड भूल गए?", "ಪಾಸ್‌ವರ್ಡ್ ಮರೆತಿರಾ?"], ["No problem. The admin will send you a 6-digit reset code on WhatsApp.", "കുഴപ്പമില്ല. അഡ്മിൻ വാട്ട്‌സ്ആപ്പിൽ 6 അക്ക റീസെറ്റ് കോഡ് അയച്ചുതരും.", "कोई बात नहीं। एडमिन आपको WhatsApp पर 6 अंकों का रीसेट कोड भेजेंगे।", "ಪರವಾಗಿಲ್ಲ. ಅಡ್ಮಿನ್ ವಾಟ್ಸ್‌ಆ್ಯಪ್‌ನಲ್ಲಿ 6 ಅಂಕಿಯ ರೀಸೆಟ್ ಕೋಡ್ ಕಳುಹಿಸುತ್ತಾರೆ."], ["Reset code", "റീസെറ്റ് കോഡ്", "रीसेट कोड", "ರೀಸೆಟ್ ಕೋಡ್"], ["6-digit code", "6 അക്ക കോഡ്", "6 अंकों का कोड", "6 ಅಂಕಿಯ ಕೋಡ್"], ["New password", "പുതിയ പാസ്‌വേഡ്", "नया पासवर्ड", "ಹೊಸ ಪಾಸ್‌ವರ್ಡ್"], ["Current password", "ഇപ്പോഴത്തെ പാസ്‌വേഡ്", "मौजूदा पासवर्ड", "ಈಗಿನ ಪಾಸ್‌ವರ್ಡ್"], ["Make a password", "ഒരു പാസ്‌വേഡ് ഉണ്ടാക്കുക", "पासवर्ड बनाएँ", "ಪಾಸ್‌ವರ್ಡ್ ಮಾಡಿ"], ["at least 6 letters or numbers", "കുറഞ്ഞത് 6 അക്ഷരങ്ങളോ അക്കങ്ങളോ", "कम से कम 6 अक्षर या अंक", "ಕನಿಷ್ಠ 6 ಅಕ್ಷರ ಅಥವಾ ಅಂಕಿ"], ["Save and log in", "സേവ് ചെയ്ത് ലോഗിൻ ചെയ്യുക", "सेव करें और लॉग इन करें", "ಉಳಿಸಿ ಮತ್ತು ಲಾಗಿನ್ ಮಾಡಿ"], ["I do not have a code", "എന്റെ കയ്യിൽ കോഡ് ഇല്ല", "मेरे पास कोड नहीं है", "ನನ್ನ ಬಳಿ ಕೋಡ್ ಇಲ್ಲ"], ["Ask the admin for a code", "അഡ്മിനോട് കോഡ് ചോദിക്കുക", "एडमिन से कोड माँगें", "ಅಡ್ಮಿನ್‌ರಿಂದ ಕೋಡ್ ಕೇಳಿ"], ["I already have a code", "എന്റെ കയ്യിൽ കോഡ് ഉണ്ട്", "मेरे पास कोड है", "ನನ್ನ ಬಳಿ ಕೋಡ್ ಇದೆ"], ["Back to log in", "ലോഗിനിലേക്ക് മടങ്ങുക", "लॉग इन पर वापस", "ಲಾಗಿನ್‌ಗೆ ಹಿಂತಿರುಗಿ"], ["Please write your name.", "നിങ്ങളുടെ പേര് എഴുതുക.", "अपना नाम लिखें।", "ನಿಮ್ಮ ಹೆಸರು ಬರೆಯಿರಿ."], ["Sent to the admin", "അഡ്മിന് അയച്ചു", "एडमिन को भेज दिया", "ಅಡ್ಮಿನ್‌ಗೆ ಕಳುಹಿಸಲಾಗಿದೆ"], ["{a} will send you a 6-digit code on WhatsApp. Then open this page again and tap \"I have a reset code\".", "{a} വാട്ട്‌സ്ആപ്പിൽ 6 അക്ക കോഡ് അയച്ചുതരും. എന്നിട്ട് ഈ പേജ് വീണ്ടും തുറന്ന് \"എന്റെ കയ്യിൽ റീസെറ്റ് കോഡ് ഉണ്ട്\" ടാപ്പ് ചെയ്യുക.", "{a} आपको WhatsApp पर 6 अंकों का कोड भेजेंगे। फिर यह पेज दोबारा खोलें और \"मेरे पास रीसेट कोड है\" दबाएँ।", "{a} ವಾಟ್ಸ್‌ಆ್ಯಪ್‌ನಲ್ಲಿ 6 ಅಂಕಿಯ ಕೋಡ್ ಕಳುಹಿಸುತ್ತಾರೆ. ನಂತರ ಈ ಪುಟ ಮತ್ತೆ ತೆರೆದು \"ನನ್ನ ಬಳಿ ರೀಸೆಟ್ ಕೋಡ್ ಇದೆ\" ಒತ್ತಿ."], ["Look around for now", "ഇപ്പോൾ ചുറ്റും നോക്കാം", "अभी के लिए देखें", "ಸದ್ಯಕ್ಕೆ ನೋಡುತ್ತಿರಿ"], ["New password saved ✓", "പുതിയ പാസ്‌വേഡ് സേവ് ചെയ്തു ✓", "नया पासवर्ड सेव हो गया ✓", "ಹೊಸ ಪಾಸ್‌ವರ್ಡ್ ಉಳಿಸಲಾಗಿದೆ ✓"], ["Mobile login", "മൊബൈൽ ലോഗിൻ", "मोबाइल लॉग इन", "ಮೊಬೈಲ್ ಲಾಗಿನ್"], ["Mobile login & password", "മൊബൈൽ ലോഗിൻ & പാസ്‌വേഡ്", "मोबाइल लॉग इन और पासवर्ड", "ಮೊಬೈಲ್ ಲಾಗಿನ್ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್"], ["Your login number", "നിങ്ങളുടെ ലോഗിൻ നമ്പർ", "आपका लॉग इन नंबर", "ನಿಮ್ಮ ಲಾಗಿನ್ ಸಂಖ್ಯೆ"], ["Make a password, then you can open RootMap on any phone with your mobile number and this password.", "ഒരു പാസ്‌വേഡ് ഉണ്ടാക്കൂ. പിന്നെ മൊബൈൽ നമ്പറും ഈ പാസ്‌വേഡും കൊണ്ട് ഏത് ഫോണിലും RootMap തുറക്കാം.", "पासवर्ड बनाएँ, फिर मोबाइल नंबर और इस पासवर्ड से किसी भी फ़ोन पर RootMap खोल सकते हैं।", "ಪಾಸ್‌ವರ್ಡ್ ಮಾಡಿ, ನಂತರ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಈ ಪಾಸ್‌ವರ್ಡ್‌ನಿಂದ ಯಾವುದೇ ಫೋನ್‌ನಲ್ಲಿ RootMap ತೆರೆಯಬಹುದು."], ["Forgot your current password?", "ഇപ്പോഴത്തെ പാസ്‌വേഡ് മറന്നോ?", "मौजूदा पासवर्ड भूल गए?", "ಈಗಿನ ಪಾಸ್‌ವರ್ಡ್ ಮರೆತಿರಾ?"], ["Your number is private. Only the family admin can see it.", "നിങ്ങളുടെ നമ്പർ സ്വകാര്യമാണ്. കുടുംബ അഡ്മിന് മാത്രമേ കാണാൻ കഴിയൂ.", "आपका नंबर निजी है। सिर्फ़ परिवार के एडमिन देख सकते हैं।", "ನಿಮ್ಮ ಸಂಖ್ಯೆ ಖಾಸಗಿ. ಕುಟುಂಬದ ಅಡ್ಮಿನ್ ಮಾತ್ರ ನೋಡಬಹುದು."], ["Type your current password.", "ഇപ്പോഴത്തെ പാസ്‌വേഡ് ടൈപ്പ് ചെയ്യുക.", "मौजूदा पासवर्ड लिखें।", "ಈಗಿನ ಪಾಸ್‌ವರ್ಡ್ ಟೈಪ್ ಮಾಡಿ."], ["Saved ✓ Now you can log in on any phone with", "സേവ് ചെയ്തു ✓ ഇനി ഏത് ഫോണിലും ലോഗിൻ ചെയ്യാം:", "सेव हो गया ✓ अब किसी भी फ़ोन पर लॉग इन करें:", "ಉಳಿಸಲಾಗಿದೆ ✓ ಈಗ ಯಾವುದೇ ಫೋನ್‌ನಲ್ಲಿ ಲಾಗಿನ್ ಮಾಡಿ:"], ["Open RootMap on any phone", "ഏത് ഫോണിലും RootMap തുറക്കാം", "किसी भी फ़ोन पर RootMap खोलें", "ಯಾವುದೇ ಫೋನ್‌ನಲ್ಲಿ RootMap ತೆರೆಯಿರಿ"], ["Welcome back", "തിരികെ സ്വാഗതം", "फिर से स्वागत है", "ಮತ್ತೆ ಸ್ವಾಗತ"], ["This phone is now linked to", "ഈ ഫോൺ ഇപ്പോൾ ബന്ധിപ്പിച്ചിരിക്കുന്നത്:", "यह फ़ोन अब इनसे जुड़ा है:", "ಈ ಫೋನ್ ಈಗ ಇವರಿಗೆ ಜೋಡಿಸಲಾಗಿದೆ:"], ["Log in with mobile number & password", "മൊബൈൽ നമ്പറും പാസ്‌വേഡും കൊണ്ട് ലോഗിൻ", "मोबाइल नंबर और पासवर्ड से लॉग इन", "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್‌ನಿಂದ ಲಾಗಿನ್"], ["Log in with mobile number", "മൊബൈൽ നമ്പർ കൊണ്ട് ലോഗിൻ", "मोबाइल नंबर से लॉग इन", "ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯಿಂದ ಲಾಗಿನ್"], ["or", "അല്ലെങ്കിൽ", "या", "ಅಥವಾ"], ["Your mobile number & password", "നിങ്ങളുടെ മൊബൈൽ നമ്പറും പാസ്‌വേഡും", "आपका मोबाइल नंबर और पासवर्ड", "ನಿಮ್ಮ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್"], ["Your mobile number and password", "നിങ്ങളുടെ മൊബൈൽ നമ്പറും പാസ്‌വേഡും", "आपका मोबाइल नंबर और पासवर्ड", "ನಿಮ್ಮ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್"], ["With your mobile number and this password you can open RootMap on any phone.", "മൊബൈൽ നമ്പറും ഈ പാസ്‌വേഡും കൊണ്ട് ഏത് ഫോണിലും RootMap തുറക്കാം.", "मोबाइल नंबर और इस पासवर्ड से आप किसी भी फ़ोन पर RootMap खोल सकते हैं।", "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಈ ಪಾಸ್‌ವರ್ಡ್‌ನಿಂದ ಯಾವುದೇ ಫೋನ್‌ನಲ್ಲಿ RootMap ತೆರೆಯಬಹುದು."], ["Make a password. With your mobile number and this password you can open RootMap on any phone.", "ഒരു പാസ്‌വേഡ് ഉണ്ടാക്കൂ. മൊബൈൽ നമ്പറും ഈ പാസ്‌വേഡും കൊണ്ട് ഏത് ഫോണിലും RootMap തുറക്കാം.", "पासवर्ड बनाएँ। मोबाइल नंबर और इस पासवर्ड से आप किसी भी फ़ोन पर RootMap खोल सकते हैं।", "ಪಾಸ್‌ವರ್ಡ್ ಮಾಡಿ. ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಈ ಪಾಸ್‌ವರ್ಡ್‌ನಿಂದ ಯಾವುದೇ ಫೋನ್‌ನಲ್ಲಿ RootMap ತೆರೆಯಬಹುದು."], ["Skip (this phone only)", "ഒഴിവാക്കുക (ഈ ഫോണിൽ മാത്രം)", "छोड़ें (सिर्फ़ इस फ़ोन पर)", "ಬಿಡಿ (ಈ ಫೋನ್‌ನಲ್ಲಿ ಮಾತ್ರ)"], ["Already joined? Log in", "നേരത്തെ ചേർന്നതാണോ? ലോഗിൻ ചെയ്യുക", "पहले से जुड़े हैं? लॉग इन करें", "ಈಗಾಗಲೇ ಸೇರಿದ್ದೀರಾ? ಲಾಗಿನ್ ಮಾಡಿ"], ["New here? Find my name", "ആദ്യമായാണോ? എന്റെ പേര് കണ്ടെത്തുക", "नए हैं? मेरा नाम खोजें", "ಹೊಸಬರೇ? ನನ್ನ ಹೆಸರು ಹುಡುಕಿ"], ["Log in, or pick your name once. Then relatives can see you are here, follow you and message you, and you get news about your family.", "ലോഗിൻ ചെയ്യുക, അല്ലെങ്കിൽ ഒരിക്കൽ നിങ്ങളുടെ പേര് തിരഞ്ഞെടുക്കുക. പിന്നെ ബന്ധുക്കൾക്ക് നിങ്ങൾ ഇവിടെയുണ്ടെന്ന് കാണാം, ഫോളോ ചെയ്യാം, മെസേജ് അയക്കാം; കുടുംബ വാർത്തകൾ നിങ്ങൾക്ക് ലഭിക്കും.", "लॉग इन करें, या एक बार अपना नाम चुनें। फिर रिश्तेदार देख सकते हैं कि आप यहाँ हैं, आपको फ़ॉलो और मैसेज कर सकते हैं, और आपको परिवार की खबरें मिलेंगी।", "ಲಾಗಿನ್ ಮಾಡಿ, ಅಥವಾ ಒಮ್ಮೆ ನಿಮ್ಮ ಹೆಸರು ಆಯ್ಕೆಮಾಡಿ. ನಂತರ ಸಂಬಂಧಿಕರು ನೀವು ಇಲ್ಲಿದ್ದೀರೆಂದು ನೋಡಬಹುದು, ಫಾಲೋ ಮತ್ತು ಮೆಸೇಜ್ ಮಾಡಬಹುದು, ನಿಮಗೆ ಕುಟುಂಬದ ಸುದ್ದಿ ಸಿಗುತ್ತದೆ."], ["Logging in…", "ലോഗിൻ ചെയ്യുന്നു…", "लॉग इन हो रहा है…", "ಲಾಗಿನ್ ಆಗುತ್ತಿದೆ…"], ["The password needs at least 6 letters or numbers.", "പാസ്‌വേഡിന് കുറഞ്ഞത് 6 അക്ഷരങ്ങളോ അക്കങ്ങളോ വേണം.", "पासवर्ड में कम से कम 6 अक्षर या अंक चाहिए।", "ಪಾಸ್‌ವರ್ಡ್‌ಗೆ ಕನಿಷ್ಠ 6 ಅಕ್ಷರ ಅಥವಾ ಅಂಕಿ ಬೇಕು."], ["That password is too easy to guess. Add a few more letters or numbers.", "ആ പാസ്‌വേഡ് ഊഹിക്കാൻ വളരെ എളുപ്പമാണ്. കുറച്ച് അക്ഷരങ്ങളോ അക്കങ്ങളോ കൂടി ചേർക്കുക.", "यह पासवर्ड बहुत आसान है। कुछ और अक्षर या अंक जोड़ें।", "ಆ ಪಾಸ್‌ವರ್ಡ್ ಊಹಿಸಲು ತುಂಬಾ ಸುಲಭ. ಇನ್ನಷ್ಟು ಅಕ್ಷರ ಅಥವಾ ಅಂಕಿ ಸೇರಿಸಿ."], ["Do not use your phone number as the password.", "ഫോൺ നമ്പർ പാസ്‌വേഡ് ആയി ഉപയോഗിക്കരുത്.", "फ़ोन नंबर को पासवर्ड न बनाएँ।", "ಫೋನ್ ಸಂಖ್ಯೆಯನ್ನು ಪಾಸ್‌ವರ್ಡ್ ಆಗಿ ಬಳಸಬೇಡಿ."], ["Please choose a different password.", "ദയവായി മറ്റൊരു പാസ്‌വേഡ് തിരഞ്ഞെടുക്കുക.", "कृपया कोई दूसरा पासवर्ड चुनें।", "ದಯವಿಟ್ಟು ಬೇರೆ ಪಾಸ್‌ವರ್ಡ್ ಆಯ್ಕೆಮಾಡಿ."], ["This number has no password yet. Tap \"New here? Find my name\" to make one.", "ഈ നമ്പറിന് ഇതുവരെ പാസ്‌വേഡ് ഇല്ല. ഒന്ന് ഉണ്ടാക്കാൻ \"ആദ്യമായാണോ? എന്റെ പേര് കണ്ടെത്തുക\" ടാപ്പ് ചെയ്യുക.", "इस नंबर का अभी पासवर्ड नहीं है। बनाने के लिए \"नए हैं? मेरा नाम खोजें\" दबाएँ।", "ಈ ಸಂಖ್ಯೆಗೆ ಇನ್ನೂ ಪಾಸ್‌ವರ್ಡ್ ಇಲ್ಲ. ಮಾಡಲು \"ಹೊಸಬರೇ? ನನ್ನ ಹೆಸರು ಹುಡುಕಿ\" ಒತ್ತಿ."], ["Too many wrong passwords for this number. Wait 15 minutes, or ask the admin for a reset code.", "ഈ നമ്പറിന് വളരെയധികം തെറ്റായ പാസ്‌വേഡുകൾ. 15 മിനിറ്റ് കാത്തിരിക്കുക, അല്ലെങ്കിൽ അഡ്മിനോട് റീസെറ്റ് കോഡ് ചോദിക്കുക.", "इस नंबर पर बहुत बार गलत पासवर्ड। 15 मिनट रुकें, या एडमिन से रीसेट कोड माँगें।", "ಈ ಸಂಖ್ಯೆಗೆ ತುಂಬಾ ತಪ್ಪು ಪಾಸ್‌ವರ್ಡ್‌ಗಳು. 15 ನಿಮಿಷ ಕಾಯಿರಿ, ಅಥವಾ ಅಡ್ಮಿನ್‌ರಿಂದ ರೀಸೆಟ್ ಕೋಡ್ ಕೇಳಿ."], ["That reset code is wrong or has expired. Ask the admin for a new one.", "ആ റീസെറ്റ് കോഡ് തെറ്റാണ് അല്ലെങ്കിൽ കാലാവധി കഴിഞ്ഞു. അഡ്മിനോട് പുതിയത് ചോദിക്കുക.", "यह रीसेट कोड गलत है या उसकी मियाद खत्म हो गई। एडमिन से नया माँगें।", "ಆ ರೀಸೆಟ್ ಕೋಡ್ ತಪ್ಪು ಅಥವಾ ಅವಧಿ ಮುಗಿದಿದೆ. ಅಡ್ಮಿನ್‌ರಿಂದ ಹೊಸದು ಕೇಳಿ."], ["Wrong password.", "തെറ്റായ പാസ്‌വേഡ്.", "गलत पासवर्ड।", "ತಪ್ಪು ಪಾಸ್‌ವರ್ಡ್."], ["Now make a password 🔑 With your mobile number and this password you can open {b} on any phone.", "ഇനി ഒരു പാസ്‌വേഡ് ഉണ്ടാക്കൂ 🔑 മൊബൈൽ നമ്പറും ഈ പാസ്‌വേഡും കൊണ്ട് ഏത് ഫോണിലും {b} തുറക്കാം.", "अब एक पासवर्ड बनाइए 🔑 मोबाइल नंबर और इस पासवर्ड से आप किसी भी फ़ोन पर {b} खोल सकते हैं।", "ಈಗ ಒಂದು ಪಾಸ್‌ವರ್ಡ್ ಮಾಡಿ 🔑 ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಈ ಪಾಸ್‌ವರ್ಡ್‌ನಿಂದ ಯಾವುದೇ ಫೋನ್‌ನಲ್ಲಿ {b} ತೆರೆಯಬಹುದು."], ["At least 6 letters or numbers. Do not share it with anyone.", "കുറഞ്ഞത് 6 അക്ഷരങ്ങളോ അക്കങ്ങളോ. ആരുമായും പങ്കിടരുത്.", "कम से कम 6 अक्षर या अंक। किसी को न बताएँ।", "ಕನಿಷ್ಠ 6 ಅಕ್ಷರ ಅಥವಾ ಅಂಕಿ. ಯಾರಿಗೂ ಹೇಳಬೇಡಿ."], ["🔑 I already joined: log in", "🔑 ഞാൻ നേരത്തെ ചേർന്നു: ലോഗിൻ", "🔑 मैं पहले से जुड़ा हूँ: लॉग इन", "🔑 ನಾನು ಈಗಾಗಲೇ ಸೇರಿದ್ದೇನೆ: ಲಾಗಿನ್"], ["🔑 Your login: your mobile number and the password you just made.", "🔑 നിങ്ങളുടെ ലോഗിൻ: മൊബൈൽ നമ്പറും ഇപ്പോൾ ഉണ്ടാക്കിയ പാസ്‌വേഡും.", "🔑 आपका लॉग इन: आपका मोबाइल नंबर और अभी बनाया पासवर्ड।", "🔑 ನಿಮ್ಮ ಲಾಗಿನ್: ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಈಗ ಮಾಡಿದ ಪಾಸ್‌ವರ್ಡ್."], ["Members with a password", "പാസ്‌വേഡ് ഉള്ള അംഗങ്ങൾ", "पासवर्ड वाले सदस्य", "ಪಾಸ್‌ವರ್ಡ್ ಇರುವ ಸದಸ್ಯರು"], ["Ask the admin for a reset code", "അഡ്മിനോട് റീസെറ്റ് കോഡ് ചോദിക്കുക", "एडमिन से रीसेट कोड माँगें", "ಅಡ್ಮಿನ್‌ರಿಂದ ರೀಸೆಟ್ ಕೋಡ್ ಕೇಳಿ"], ["I have a password", "എനിക്ക് പാസ്‌വേഡ് ഉണ്ട്", "मेरे पास पासवर्ड है", "ನನ್ನ ಬಳಿ ಪಾಸ್‌ವರ್ಡ್ ಇದೆ"], ["This name joined on another phone before passwords were added. To use it on this phone too:", "പാസ്‌വേഡ് വരുന്നതിന് മുമ്പ് ഈ പേര് മറ്റൊരു ഫോണിൽ ചേർന്നതാണ്. ഈ ഫോണിലും ഉപയോഗിക്കാൻ:", "यह नाम पासवर्ड आने से पहले किसी दूसरे फ़ोन पर जुड़ा था। इस फ़ोन पर भी इस्तेमाल करने के लिए:", "ಪಾಸ್‌ವರ್ಡ್ ಬರುವ ಮೊದಲು ಈ ಹೆಸರು ಬೇರೆ ಫೋನ್‌ನಲ್ಲಿ ಸೇರಿತ್ತು. ಈ ಫೋನ್‌ನಲ್ಲೂ ಬಳಸಲು:"]].forEach(function (r) { I18N_WORDS[r[0]] = r.slice(1); });
   [["Welcome to RootMap", "RootMap-ലേക്ക് സ്വാഗതം", "RootMap में आपका स्वागत है", "RootMap ಗೆ ಸ್ವಾಗತ"], ["You stay logged in on this phone. Your phone can also remember the password for next time.", "ഈ ഫോണിൽ നിങ്ങൾ ലോഗിൻ ആയി തുടരും. അടുത്ത തവണയ്ക്കായി ഫോണിന് പാസ്‌വേഡ് ഓർത്തുവെക്കാനും കഴിയും.", "आप इस फ़ोन पर लॉग इन रहेंगे। आपका फ़ोन अगली बार के लिए पासवर्ड भी याद रख सकता है।", "ಈ ಫೋನ್‌ನಲ್ಲಿ ನೀವು ಲಾಗಿನ್ ಆಗಿಯೇ ಇರುತ್ತೀರಿ. ಮುಂದಿನ ಬಾರಿಗೆ ಫೋನ್ ಪಾಸ್‌ವರ್ಡ್ ನೆನಪಿಟ್ಟುಕೊಳ್ಳಬಹುದು."], ["Logged in again ✓", "വീണ്ടും ലോഗിൻ ആയി ✓", "फिर से लॉग इन हो गया ✓", "ಮತ್ತೆ ಲಾಗಿನ್ ಆಯಿತು ✓"], ["Please log in again. Your phone may remember the password: tap the password box.", "ദയവായി വീണ്ടും ലോഗിൻ ചെയ്യുക. ഫോൺ പാസ്‌വേഡ് ഓർത്തുവെച്ചിട്ടുണ്ടാകാം: പാസ്‌വേഡ് ബോക്സിൽ തൊടുക.", "कृपया फिर से लॉग इन करें। आपके फ़ोन को पासवर्ड याद हो सकता है: पासवर्ड बॉक्स पर टैप करें।", "ದಯವಿಟ್ಟು ಮತ್ತೆ ಲಾಗಿನ್ ಮಾಡಿ. ಫೋನ್ ಪಾಸ್‌ವರ್ಡ್ ನೆನಪಿಟ್ಟಿರಬಹುದು: ಪಾಸ್‌ವರ್ಡ್ ಬಾಕ್ಸ್ ಒತ್ತಿ."], ["Log out / switch person", "ലോഗ് ഔട്ട് / ആളെ മാറ്റുക", "लॉग आउट / व्यक्ति बदलें", "ಲಾಗ್ ಔಟ್ / ವ್ಯಕ್ತಿ ಬದಲಿಸಿ"], ["Tap again to log out", "ലോഗ് ഔട്ട് ചെയ്യാൻ വീണ്ടും തൊടുക", "लॉग आउट के लिए फिर टैप करें", "ಲಾಗ್ ಔಟ್ ಮಾಡಲು ಮತ್ತೆ ಒತ್ತಿ"], ["Tap to log in or find your name", "ലോഗിൻ ചെയ്യാനോ പേര് കണ്ടെത്താനോ തൊടുക", "लॉग इन करने या अपना नाम खोजने के लिए टैप करें", "ಲಾಗಿನ್ ಮಾಡಲು ಅಥವಾ ಹೆಸರು ಹುಡುಕಲು ಒತ್ತಿ"], ["This phone is no longer linked to your name. Please log in again.", "ഈ ഫോൺ ഇപ്പോൾ നിങ്ങളുടെ പേരുമായി ബന്ധിപ്പിച്ചിട്ടില്ല. ദയവായി വീണ്ടും ലോഗിൻ ചെയ്യുക.", "यह फ़ोन अब आपके नाम से जुड़ा नहीं है। कृपया फिर से लॉग इन करें।", "ಈ ಫೋನ್ ಈಗ ನಿಮ್ಮ ಹೆಸರಿಗೆ ಜೋಡಿಸಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಲಾಗಿನ್ ಮಾಡಿ."]].forEach(function (r) { I18N_WORDS[r[0]] = r.slice(1); }); // Dec 21 pm: login first
@@ -11869,6 +11992,31 @@ html.big-text .rms-duo { display: none; }
     parentsOf(me).forEach(function (par) { parentsOf(par).forEach(function (g) { parentsOf(g).forEach(function (gg) { add(gg, relWord(gg, 'Great-grandfather', 'Great-grandmother'), 3); }); }); });
     return out;
   }
+  /** How `me` and `id` are related: { rel: 'Uncle', path: [{id, w: 'Father'}, {id, w: 'Brother'}] }, or null. RM_AUDIT */
+  function relTo(id) {
+    var me = meId(); if (!me || me === id || !S.byId[me] || !S.byId[id]) return null;
+    var from = {}, q = [me], i = 0; from[me] = { p: '', w: '', d: 0 };
+    while (i < q.length && !from[id]) {
+      var x = q[i++], px = S.byId[x], d = from[x].d + 1; if (d > 12) break;
+      var add = function (y, w) { if (y && S.byId[y] && !from[y]) { from[y] = { p: x, w: w, d: d }; q.push(y); } };
+      add(px.father_id, 'Father'); add(px.mother_id, 'Mother');
+      var sb = siblingsOf(px);
+      sb.full.forEach(function (s) { add(s, relWord(s, 'Brother', 'Sister')); });
+      sb.half.forEach(function (h) { add(h.id, relWord(h.id, 'Half-brother', 'Half-sister')); });
+      (S.unionsOf[x] || []).forEach(function (u) { add(u.spouseId, relWord(u.spouseId, 'Husband', 'Wife')); });
+      kidsOf(x).forEach(function (c) { add(c, relWord(c, 'Son', 'Daughter')); });
+    }
+    if (!from[id]) return null;
+    var path = []; for (var k = id; k !== me; k = from[k].p) path.unshift({ id: k, w: from[k].w });
+    var c = connectedOf(me).filter(function (y) { return y.id === id; })[0];
+    return { rel: c ? c.rel : '', path: path };
+  }
+  function relToHtml(id) {
+    var r = relTo(id); if (!r) return '';
+    return '<div class="relto"><div class="relto-h">🔗 <span>How you are related</span>' + (r.rel ? ': <b>' + esc(trText(r.rel)) + '</b>' : '') + '</div>' +
+      (r.path.length > 1 ? '<div class="relto-p"><span class="rt">' + esc(trText('You')) + '</span>' + r.path.map(function (s) {
+        return '<i>›</i><span class="rt"><em>' + esc(trText(s.w)) + '</em> ' + (isPh(S.byId[s.id]) ? '' : '<b class="no-tr">' + esc(firstName(s.id)) + '</b>') + '</span>'; }).join('') + '</div>' : '') + '</div>';
+  }
   function mfMissing(id) { var p = S.byId[id]; if (!p) return 0; if (isPh(p)) return 1; var c = completeness(p); return c.miss.length + (c.noFather ? 1 : 0) + (c.noMother ? 1 : 0); }
   function mfCard(id, rel, i) {
     var p = S.byId[id], ph = isPh(p), c = ph ? { pct: 0 } : completeness(p), n = mfMissing(id), sent = mfSent()[id];
@@ -12471,6 +12619,9 @@ html.big-text .rms-duo { display: none; }
     var trail = S.navTrail.slice(0, -1);
     if (trail.length) html += '<div class="trail"><span class="muted small">Recently viewed</span>' + trail.reverse().map(function (t) { return '<button type="button" class="pchip no-tr" data-nav="' + esc(t) + '">‹ ' + esc(S.byId[t].name) + '</button>'; }).join('') + '</div>';
 
+    // Home: the big family cards (the same people as in "Your family") open with one tap, so Home stays short. RM_AUDIT
+    var fold = !!window.RMHome && !trail.length && id === meId();
+    if (fold) html += '<button type="button" class="net-tog" data-net aria-expanded="' + !!S.netOpen + '"><span>🌳 <span>My family cards</span><small>Grandparents, parents, brothers and sisters, children</small></span><b>' + (S.netOpen ? 'Show less ⌃' : 'Show more ⌄') + '</b></button><div class="net-box' + (S.netOpen ? '' : ' hidden') + '">';
     // grandparents
     var gps = [];
     parentsOf(id).forEach(function (par) { parentsOf(par).forEach(function (g) { if (gps.indexOf(g) === -1) gps.push(g); }); });
@@ -12499,7 +12650,7 @@ html.big-text .rms-duo { display: none; }
           '<div class="fmeta">' + esc(lifeText(p)) + (S.gen[id] ? ' · ' + esc(trText('Generation ' + S.gen[id])) : '') + '</div>' +
           (p.place ? '<div class="fmeta no-tr">📍 ' + esc(p.place) + '</div>' : '') +
         '</div></div>' +
-      '<div class="fstats3">' + stat('👶', kids.length, 'Children') + stat('💍', unions.length, 'Marriages') + stat('📷', memN, 'Memories') + '</div>' +
+      relToHtml(id) + '<div class="fstats3">' + stat('👶', kids.length, 'Children') + stat('💍', unions.length, 'Marriages') + stat('📷', memN, 'Memories') + '</div>' +
       (spIds.length ? '<div class="fsec"><div class="fsl">💍 <span>' + (spIds.length > 1 ? 'Spouses' : 'Spouse') + '</span></div><div class="frel">' + spIds.map(chip).join('') + '</div></div>' : '') +
       (kids.length ? '<div class="fsec"><div class="fsl">👶 <span>Children</span> <span class="cnt no-tr">' + kids.length + '</span></div><div class="frel">' + kids.slice(0, 12).map(chip).join('') + (kids.length > 12 ? '<span class="muted small no-tr">+' + (kids.length - 12) + '</span>' : '') + '</div></div>' : '') +
       socialRow(id) + completeBox(id, 'data-nav-act') +
@@ -12531,7 +12682,7 @@ html.big-text .rms-duo { display: none; }
         others.map(function (c) { return netCard(c); }).join('') + addCard('＋ Add child', 'addchild', ' data-sp=""') + '</div></div>';
     }
     html += '<div class="nsec"><div class="ngrid one">' + addCard('＋ Add marriage', 'addspouse') + '</div></div>';
-    html += '<p class="muted small center">Tap a person to move through the family.</p>';
+    html += '<p class="muted small center">Tap a person to move through the family.</p>' + (fold ? '</div>' : '');
     host.innerHTML = html;
   }
 
@@ -12549,7 +12700,8 @@ html.big-text .rms-duo { display: none; }
     var hs = e.target.closest('[data-help-skip]');
     if (hs) { S.skipAsk = S.skipAsk || {}; S.skipAsk[hs.getAttribute('data-help-skip')] = 1; renderFamilyNav(); return; }
     var n = e.target.closest('[data-nav]');
-    if (n) { navFam(n.getAttribute('data-nav')); S.mainId = n.getAttribute('data-nav'); renderFamilyNav(); $('#FamilyNav').scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    if (n) { navFam(n.getAttribute('data-nav')); S.mainId = n.getAttribute('data-nav'); if (S.mainId === meId()) S.netOpen = true; renderFamilyNav(); navToPerson(); return; }
+    if (e.target.closest('[data-net]')) { S.netOpen = !S.netOpen; renderFamilyNav(); if (S.netOpen) navToPerson(); return; } // RM_AUDIT
     var a = e.target.closest('[data-nav-act]'); if (!a) return;
     var act = a.getAttribute('data-nav-act'), id = S.mainId, p = S.byId[id];
     if (act === 'home') { S.mainId = defaultRoot(); S.navTrail = []; NAV.fam = []; navSync(); setTimeout(navPaint, 0); renderFamilyNav(); $('#FamilyNav').scrollTo({ top: 0 }); }
@@ -12722,13 +12874,13 @@ html.big-text .rms-duo { display: none; }
 
   </script>
   <script src="chatfiles.js?v=20261223" defer></script><!-- RM_CHATFILE_JS -->
-  <script src="shop.js?v=20261223m" defer></script><!-- RM_SHOP_JS -->
-  <script src="rewards.js?v=20261223n" defer></script><!-- RM_SPIN_JS -->
-  <script src="streaks.js?v=20261223r" defer></script><!-- RM_STREAK_JS -->
+  <script src="shop.js?v=20261223s" defer></script><!-- RM_SHOP_JS -->
+  <script src="rewards.js?v=20261223s" defer></script><!-- RM_SPIN_JS -->
+  <script src="streaks.js?v=20261223s" defer></script><!-- RM_STREAK_JS -->
   <script src="push.js?v=20261223m" defer></script><!-- RM_PUSH_JS -->
   <script src="game.js?v=20261223m" defer></script><!-- RM_GAME_JS -->
-  <script src="polls.js?v=20261223m" defer></script><!-- RM_POLL_JS -->
-  <script src="home.js?v=20261223r" defer></script><!-- RM_HOME_JS -->
+  <script src="polls.js?v=20261223s" defer></script><!-- RM_POLL_JS -->
+  <script src="home.js?v=20261223s" defer></script><!-- RM_HOME_JS -->
   <script src="story.js?v=20261223m" defer></script><!-- RM_STORY_JS -->
 </body>
 </html>
