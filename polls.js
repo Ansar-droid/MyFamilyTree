@@ -3,7 +3,7 @@
  * window.RMPoll = { homeHtml, open, create } · anything with data-poll="all|new|see|vote|…" · without Polls.gs nothing is shown. */
 (function () {
   'use strict';
-  var P = { list: null, me: '', old: false, busy: false, at: 0, chain: {}, seq: {}, sheet: '', want: '' };
+  var P = { list: null, me: '', old: false, busy: '', at: 0, chain: {}, seq: {}, sheet: '', want: '' };
   function B() { return window.RM_BRIDGE; }
   function $(s, el) { return (el || document).querySelector(s); }
   function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
@@ -15,18 +15,19 @@
   function first(id) { var p = person(id); return p ? p.name.split(/\s+/)[0] : ''; }
   function byId(id) { return (P.list || []).filter(function (x) { return x.id === id; })[0]; }
   function closed(p) { return !!p.closed || (!!p.ends && Date.parse(p.ends) <= Date.now()); }
-  function mayChange(p) { return p.by === B().meId() || B().isAdmin(); }
+  function mayChange(p) { return !!B().meId() && p.by === B().meId() || B().isAdmin(); }
   function oldText(e) { return /Unknown action/.test(e.message) ? tr('Polls need the new Apps Script (Polls.gs). Ask the admin to update it.') : e.message.replace(/^NOT_MEMBER: /, ''); }
 
   /* ------------------------------ data ------------------------------ */
   function load() {
-    var me = B().meId(); if (!me || P.busy) return Promise.resolve();
-    P.busy = true; P.at = Date.now(); if (P.me !== me) { P.me = me; P.list = null; }
+    var me = B().meId() || ''; if (P.busy === me + '|') return P.run; // a visitor (no name yet) gets the open polls for everyone
+    P.busy = me + '|'; P.at = Date.now(); if (P.me !== me) { P.me = me; P.list = null; }
     var seq = JSON.stringify(P.seq);
-    return api('pollList').then(function (l) {
-      P.old = false; if (P.me !== B().meId() || seq !== JSON.stringify(P.seq)) return; // someone voted meanwhile: their own answer is newer
+    var run = P.run = api('pollList').then(function (l) {
+      P.old = false; if (me !== (B().meId() || '') || P.me !== me || seq !== JSON.stringify(P.seq)) return; // someone voted meanwhile: their own answer is newer
       P.list = l; paint();
-    }).catch(function (e) { if (/Unknown action/.test(e.message)) P.old = true; throw e; }).then(function () { P.busy = false; }, function (e) { P.busy = false; throw e; });
+    }).catch(function (e) { if (/Unknown action/.test(e.message)) P.old = true; throw e; }).then(function () { if (P.run === run) P.busy = ''; }, function (e) { if (P.run === run) P.busy = ''; throw e; });
+    return run;
   }
   function put(p) { P.list = P.list || []; var i = P.list.map(function (x) { return x.id; }).indexOf(p.id); if (i === -1) P.list.unshift(p); else P.list[i] = p; }
 
@@ -48,18 +49,23 @@
       }).join('') + '</div>' +
       '<div class="pl-ft"><span>' + esc(tf(p.voters === 1 ? '1 person voted' : '{n} people voted', { n: p.voters }) + ' · ' + ends(p)) + '</span>' + (big ? '' : '<button type="button" class="link small" data-poll="see">' + esc(tr('See votes')) + '</button>') + '</div></div>';
   }
-  /** Home: questions waiting for this person first, two at most; otherwise a small invitation to ask. */
+  function ready() { return P.list && P.me === (B().meId() || ''); }
+  function head() { return '<div class="mstrip-h no-tr"><b>📊 ' + esc(tr('Family polls')) + '</b><button type="button" class="link small" data-poll="all">' + esc(tr('See all')) + '</button></div>'; }
+  /** The very top of Home: open polls this person has not answered, two at most. The one just answered stays, so the result can be seen. */
+  function topList() { return !ready() ? [] : P.list.filter(function (p) { return !closed(p) && (!p.mine.length || p.id === P.keep); }).sort(function (a, b) { return (b.id === P.keep) - (a.id === P.keep); }).slice(0, 2); }
+  function topInner() { var l = topList(); return l.length ? head() + l.map(function (p) { return card(p); }).join('') : ''; }
+  function topHtml() { css(); return '<div id="plTop">' + topInner() + '</div>'; }
+  /** Further down: an open poll that was answered before; without any open poll, a small invitation to ask. */
   function homeInner() {
-    if (P.me !== B().meId() || !P.list) return '';
-    var open = P.list.filter(function (p) { return !closed(p); }), todo = open.filter(function (p) { return !p.mine.length; }), show = todo.concat(open.filter(function (p) { return p.mine.length; })).slice(0, todo.length > 1 ? 2 : 1);
-    if (P.keep) { var k = byId(P.keep); if (k && show.indexOf(k) === -1) show.unshift(k); show = show.slice(0, 2); } // the one just answered stays, so the result can be seen
-    if (!show.length) return '<div class="pl-ask no-tr"><span class="pl-ico">📊</span><div><b>' + esc(tr('Ask your family')) + '</b><small>' + esc(tr('Where to meet? What to cook? Let everyone vote.')) + '</small></div><button type="button" class="btn small ok" data-poll="new">' + esc(tr('Create a poll')) + '</button></div>';
-    return '<div class="mstrip-h no-tr"><b>📊 ' + esc(tr('Family polls')) + '</b><button type="button" class="link small" data-poll="all">' + esc(tr('See all')) + '</button></div>' + show.map(function (p) { return card(p); }).join('');
+    if (!ready()) return '';
+    var top = topList(), open = P.list.filter(function (p) { return !closed(p); }), l = open.filter(function (p) { return p.mine.length && top.indexOf(p) === -1; }).slice(0, 1);
+    if (l.length) return (top.length ? '' : head()) + card(l[0]);
+    return open.length ? '' : '<div class="pl-ask no-tr"><span class="pl-ico">📊</span><div><b>' + esc(tr('Ask your family')) + '</b><small>' + esc(tr('Where to meet? What to cook? Let everyone vote.')) + '</small></div><button type="button" class="btn small ok" data-poll="new">' + esc(tr('Create a poll')) + '</button></div>';
   }
   function homeHtml() { css(); return '<div id="plHome">' + homeInner() + '</div>'; }
   /** Draw again only the polls on screen, never the whole page. */
   function paint() {
-    var h = $('#plHome'); if (h) { var n = homeInner(); if (h._h !== n) { keepFocus(h, function () { h.innerHTML = n; }); h._h = n; } }
+    [['#plTop', topInner], ['#plHome', homeInner]].forEach(function (x) { var h = $(x[0]); if (!h) return; var n = x[1](); if (h._h !== n) { keepFocus(h, function () { h.innerHTML = n; }); h._h = n; } });
     var l = $('#plList'); if (l) { keepFocus(l, function () { l.innerHTML = listInner(); }); }
     var d = $('#plOne'); if (d) { var p = byId(d.getAttribute('data-id')); if (p) keepFocus(d, function () { d.innerHTML = oneInner(p); }); }
   }
@@ -71,6 +77,16 @@
   /* ------------------------------ voting ------------------------------ */
   function vote(id, i) {
     var p = byId(id), me = B().meId(); if (!p || closed(p)) return;
+    if (!me) { // the tap is remembered: after the log-in it becomes their vote
+      member(function () {
+        load().then(function () {
+          var q = byId(id); if (!q) return; P.keep = id;
+          if (q.mine.length) { paint(); B().toast(tr('You have already voted. Tap another answer to change it.')); } else { vote(id, i); B().toast(tr('Your vote is saved ✓')); }
+          var h = $('#plTop'); if (h && h.scrollIntoView) h.scrollIntoView({ block: 'center' });
+        }).catch(function (e) { B().toast(oldText(e), true); });
+      });
+      return;
+    }
     var was = JSON.stringify(p), on = p.mine.indexOf(i) !== -1, next = p.multi ? (on ? p.mine.filter(function (x) { return x !== i; }) : p.mine.concat([i])) : on ? [] : [i];
     p.mine.forEach(function (x) { p.n[x]--; if (p.who) p.who[x] = p.who[x].filter(function (y) { return y !== me; }); });
     next.forEach(function (x) { p.n[x]++; if (p.who) p.who[x].push(me); });
@@ -88,17 +104,21 @@
     return (o.length ? o.map(function (p) { return card(p); }).join('') : '<div class="empty small">' + esc(tr('No open polls. Ask your family something.')) + '</div>') +
       (c.length ? '<details' + (P.past ? ' open' : '') + '><summary class="small muted">' + esc(tr('Closed polls')) + ' (' + c.length + ')</summary>' + c.map(function (p) { return card(p); }).join('') + '</details>' : '');
   }
-  function member(fn) { B().ensureMember(function () { fn(); }, 'Log in once, so the family knows who is voting.'); }
+  /** Logged in: go on. Otherwise the log-in screen (mobile number and password; "New here?" leads to joining), then go on. */
+  function member(fn) {
+    if (B().meId() || !B().openLogin) B().ensureMember(function () { fn(); }, 'Log in once, so the family knows who is voting.');
+    else B().openLogin({ then: function () { fn(); }, msg: tr('Log in once, so the family knows who is voting.') });
+  }
   function open() {
-    member(function () {
-      css(); B().openSheet('<div class="no-tr"><h2 style="margin:0 36px 8px 0">📊 ' + esc(tr('Family polls')) + '</h2><button type="button" class="btn ok qa-main" style="margin:0 0 12px" data-poll="new">＋ ' + esc(tr('Create a poll')) + '</button><div id="plList">' + listInner() + '</div><div class="error small" id="plErr"></div></div>');
+    css(); (function () {
+      B().openSheet('<div class="no-tr"><h2 style="margin:0 36px 8px 0">📊 ' + esc(tr('Family polls')) + '</h2><button type="button" class="btn ok qa-main" style="margin:0 0 12px" data-poll="new">＋ ' + esc(tr('Create a poll')) + '</button><div id="plList">' + listInner() + '</div><div class="error small" id="plErr"></div></div>');
       load().catch(function (e) { var x = $('#plErr'), l = $('#plList'); if (x) x.textContent = oldText(e); if (l && !P.list) l.innerHTML = ''; });
-    });
+    })();
   }
   function oneInner(p) {
     var names = p.who ? p.o.map(function (o, i) {
       return p.who[i].length ? '<div class="pl-w"><b>' + esc(o) + '</b><div class="chips">' + p.who[i].map(function (id) { return '<span class="pchip">' + esc(person(id) ? person(id).name : '…') + '</span>'; }).join(' ') + '</div></div>' : '';
-    }).join('') : '<p class="small muted">🙈 ' + esc(tr('The names of the voters are hidden in this poll.')) + '</p>';
+    }).join('') : p.guest ? '<p class="small muted">🔑 ' + esc(tr('Tap an answer to log in and vote. Then you also see who voted.')) + '</p>' : '<p class="small muted">🙈 ' + esc(tr('The names of the voters are hidden in this poll.')) + '</p>';
     var b = function (k, ico, t, x) { return '<button type="button" class="btn light" data-poll="' + k + '"' + (x || '') + '>' + ico + ' ' + esc(tr(t)) + '</button>'; };
     return card(p, true) + names + '<div class="pl-acts" data-poll-card="' + esc(p.id) + '">' + (p.aud === 'all' && !closed(p) ? b('wa', '📲', 'Share on WhatsApp') : '') +
       (mayChange(p) ? (closed(p) ? b('reopen', '↩', 'Open again') : b('close', '🏁', 'Close the poll')) + b('del', '🗑️', 'Remove') : '') + b('all', '📊', 'All polls') + '</div>';
@@ -162,18 +182,18 @@
     else if (k === 'close') state(id, 'closed'); else if (k === 'reopen') state(id, 'open');
     else if (k === 'del' && B().confirmInline(t, tr('Tap again to remove'))) state(id, 'deleted');
   }, true);
-  /** #poll=Q… from a notification or WhatsApp. Waits until the page is ready and the person is logged in. */
-  function link() { var m = location.hash.match(/^#poll=(Q[\w-]+)/); if (!m) return; P.want = m[1]; P.wantAt = Date.now(); history.replaceState(null, '', location.pathname + location.search); tick(); }
+  /** #poll=Q… from a notification or WhatsApp. Waits until the page is ready; a visitor sees the poll too. */
+  function link() { var m = location.hash.match(/^#poll=(Q[\w-]+)/); if (!m) return; P.want = m[1]; window.RM_POLL_LINK = true; P.wantAt = Date.now(); history.replaceState(null, '', location.pathname + location.search); tick(); }
   function tick() {
     var b = B(); if (!b || !b.ready()) return;
     if (!P.words) { P.words = true; b.addWords(WORDS); }
-    var me = b.meId(); if (!me) { P.list = null; P.me = ''; return; }
+    var me = b.meId() || '';
     if (P.want) {
       if (Date.now() - P.wantAt > 10 * 6e4) { P.want = ''; return; }
       if (P.busy || b.playing()) return;
       var id = P.want; P.want = ''; load().then(function () { see(id); }, function (e) { b.toast(oldText(e), true); }); return;
     }
-    if (document.hidden || P.busy || Date.now() - P.at < (P.me !== me ? 5000 : P.old ? 36e5 : 12e4)) return;
+    if (document.hidden || P.busy || Date.now() - P.at < (P.me !== me ? 0 : P.old ? 36e5 : P.list ? 12e4 : 8000)) return;
     load().catch(function () { /* next time */ });
   }
   window.addEventListener('hashchange', link); link();
@@ -205,6 +225,8 @@
     '1 person voted': ['ഒരാൾ വോട്ട് ചെയ്തു', '1 व्यक्ति ने वोट दिया', '1 ವ್ಯಕ್ತಿ ಮತ ಹಾಕಿದ್ದಾರೆ'], '{n} people voted': ['{n} പേർ വോട്ട് ചെയ്തു', '{n} लोगों ने वोट दिया', '{n} ಜನ ಮತ ಹಾಕಿದ್ದಾರೆ'], 'See votes': ['വോട്ടുകൾ കാണൂ', 'वोट देखें', 'ಮತಗಳನ್ನು ನೋಡಿ'],
     'No open polls. Ask your family something.': ['ഇപ്പോൾ വോട്ടെടുപ്പില്ല. കുടുംബത്തോട് എന്തെങ്കിലും ചോദിക്കൂ.', 'अभी कोई खुला पोल नहीं। परिवार से कुछ पूछें।', 'ತೆರೆದ ಮತದಾನವಿಲ್ಲ. ಕುಟುಂಬವನ್ನು ಏನಾದರೂ ಕೇಳಿ.'], 'Closed polls': ['അവസാനിച്ചവ', 'बंद पोल', 'ಮುಗಿದ ಮತದಾನಗಳು'],
     'Log in once, so the family knows who is voting.': ['ഒരു തവണ ലോഗിൻ ചെയ്യൂ, ആരാണ് വോട്ട് ചെയ്യുന്നതെന്ന് കുടുംബം അറിയട്ടെ.', 'एक बार लॉग इन करें, ताकि परिवार जाने कि कौन वोट कर रहा है।', 'ಒಮ್ಮೆ ಲಾಗಿನ್ ಆಗಿ, ಯಾರು ಮತ ಹಾಕುತ್ತಿದ್ದಾರೆಂದು ಕುಟುಂಬಕ್ಕೆ ತಿಳಿಯಲಿ.'],
+    'Tap an answer to log in and vote. Then you also see who voted.': ['ലോഗിൻ ചെയ്ത് വോട്ട് ചെയ്യാൻ ഒരു ഉത്തരം തൊടൂ. ആരൊക്കെ വോട്ട് ചെയ്തെന്നും അപ്പോൾ കാണാം.', 'लॉग इन करके वोट देने के लिए एक जवाब पर टैप करें। फिर आप देख सकेंगे कि किसने वोट दिया।', 'ಲಾಗಿನ್ ಆಗಿ ಮತ ಹಾಕಲು ಒಂದು ಉತ್ತರ ಒತ್ತಿ. ಆಗ ಯಾರು ಮತ ಹಾಕಿದರೆಂದೂ ಕಾಣುತ್ತದೆ.'],
+    'Your vote is saved ✓': ['നിങ്ങളുടെ വോട്ട് സേവ് ചെയ്തു ✓', 'आपका वोट सेव हो गया ✓', 'ನಿಮ್ಮ ಮತ ಉಳಿಸಲಾಗಿದೆ ✓'], 'You have already voted. Tap another answer to change it.': ['നിങ്ങൾ വോട്ട് ചെയ്തു കഴിഞ്ഞു. മാറ്റാൻ മറ്റൊരു ഉത്തരം തൊടൂ.', 'आप वोट दे चुके हैं। बदलने के लिए दूसरे जवाब पर टैप करें।', 'ನೀವು ಈಗಾಗಲೇ ಮತ ಹಾಕಿದ್ದೀರಿ. ಬದಲಿಸಲು ಬೇರೆ ಉತ್ತರ ಒತ್ತಿ.'],
     'The names of the voters are hidden in this poll.': ['ഈ വോട്ടെടുപ്പിൽ പേരുകൾ കാണിക്കില്ല.', 'इस पोल में वोट देने वालों के नाम छिपे हैं।', 'ಈ ಮತದಾನದಲ್ಲಿ ಹೆಸರುಗಳನ್ನು ತೋರಿಸುವುದಿಲ್ಲ.'],
     'Share on WhatsApp': ['WhatsApp-ൽ പങ്കിടൂ', 'WhatsApp पर भेजें', 'WhatsApp ನಲ್ಲಿ ಹಂಚಿ'], 'Open again': ['വീണ്ടും തുറക്കൂ', 'फिर से खोलें', 'ಮತ್ತೆ ತೆರೆಯಿರಿ'], 'Close the poll': ['വോട്ടെടുപ്പ് അവസാനിപ്പിക്കൂ', 'पोल बंद करें', 'ಮತದಾನ ಮುಗಿಸಿ'],
     'Remove': ['നീക്കം ചെയ്യൂ', 'हटाएँ', 'ತೆಗೆಯಿರಿ'], 'Removed.': ['നീക്കം ചെയ്തു.', 'हटा दिया।', 'ತೆಗೆಯಲಾಗಿದೆ.'], 'Tap again to remove': ['നീക്കാൻ വീണ്ടും തൊടൂ', 'हटाने के लिए फिर टैप करें', 'ತೆಗೆಯಲು ಮತ್ತೆ ಒತ್ತಿ'],
@@ -218,5 +240,5 @@
     'Your family can vote now ✓': ['ഇനി കുടുംബത്തിന് വോട്ട് ചെയ്യാം ✓', 'अब परिवार वोट कर सकता है ✓', 'ಈಗ ಕುಟುಂಬ ಮತ ಹಾಕಬಹುದು ✓'], 'Tap to vote': ['വോട്ട് ചെയ്യാൻ തൊടൂ', 'वोट देने के लिए टैप करें', 'ಮತ ಹಾಕಲು ಒತ್ತಿ'],
     'Polls need the new Apps Script (Polls.gs). Ask the admin to update it.': ['വോട്ടെടുപ്പിന് പുതിയ Apps Script (Polls.gs) വേണം. അഡ്മിനോട് പറയൂ.', 'पोल के लिए नया Apps Script (Polls.gs) चाहिए। एडमिन से कहें।', 'ಮತದಾನಕ್ಕೆ ಹೊಸ Apps Script (Polls.gs) ಬೇಕು. ಅಡ್ಮಿನ್‌ಗೆ ಹೇಳಿ.']
   };
-  window.RMPoll = { homeHtml: homeHtml, open: open, create: create };
+  window.RMPoll = { topHtml: topHtml, homeHtml: homeHtml, open: open, create: create };
 })();
