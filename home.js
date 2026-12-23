@@ -35,7 +35,7 @@
     var part = function (f) { try { return f() || ''; } catch (e) { console.warn('home card: ' + e.message); return ''; } };
     var b = B();
     return '<div class="welcome hm-home">' + [
-      b.broadcastHtml, b.ftpPlayCardHtml, family, function () { return strip(true); }, whatsNew, function () { return window.RMPoll ? window.RMPoll.homeHtml() : ''; }, /* RM_POLL_HOME */
+      b.broadcastHtml, function () { return window.RMPoll && window.RMPoll.topHtml ? window.RMPoll.topHtml() : ''; }, /* RM_POLL_TOP: questions waiting for an answer */ b.ftpPlayCardHtml, family, function () { return strip(true); }, whatsNew, function () { return window.RMPoll ? window.RMPoll.homeHtml() : ''; }, /* RM_POLL_HOME */
       memories, dates, missing, online, remember, story,
       function () { return window.RMStreak ? window.RMStreak.homeTop() + window.RMStreak.homeBoard() : ''; },
       game, function () { return window.RMSpin ? window.RMSpin.homeHtml() : ''; }, playOther,
