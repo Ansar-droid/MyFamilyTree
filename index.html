@@ -15,6 +15,7 @@
   <meta property="og:site_name" content="RootMap">
   <meta name="application-name" content="RootMap">
   <meta name="apple-mobile-web-app-title" content="RootMap">
+  <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><!-- RM_PUSH_HEAD: needed for reminders on iPhone -->
   <meta property="og:description" content="See where you fit, add your family in a few taps, and share old photos and memories. No login needed.">
   <meta property="og:url" content="https://ansar-droid.github.io/MyFamilyTree/">
   <meta property="og:image" content="https://ansar-droid.github.io/MyFamilyTree/og-image.png">
@@ -1262,6 +1263,35 @@ body.ftp-on .chatfab { display: none; }
 /* the Home shortcut row scrolls sideways: show that there is more */
 #peopleFilter { min-width: 118px; flex: 0 0 auto; }
 .quick { -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); padding-right: 24px; }
+/* ---- RM_UX: user test before deployment (Dec 23) ---- */
+.av img { border-radius: 50%; }
+.more-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 132px), 1fr)); }
+.more-t > span:not(.qa-ico), .qa-choice > span:not(.qa-ico) { min-width: 0; overflow-wrap: anywhere; line-height: 1.25; }
+.chatform textarea::placeholder, .picker input::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm-fam .mf-hd { min-height: 38px; align-items: center; align-content: center; }
+.mf-guide { margin-right: 6px; } .mf-gchat { margin-left: 0; }
+.mf-card small { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.2; }
+/* small links and chips: easier to hit with a thumb */
+.mstrip-h .link, .mf-more, .jn-alt .link, .event .link, .hc-acts + .link { display: inline-block; padding: 8px 5px; margin: -6px -5px; }
+.mf-more { display: block; margin: 2px auto 0; }
+.pchip, .tchip { min-height: 34px; } .btn.small { min-height: 36px; }
+.ct .ctx { min-width: 32px; min-height: 36px; margin-right: -4px; }
+.chathead .link { min-width: 40px; min-height: 40px; }
+[data-sp-hhide], [data-sp-bx] { min-width: 38px; min-height: 38px; }
+.chatpop .cpx { top: 0; right: 0; width: 42px; height: 42px; z-index: 1; }
+/* the last lines of a page can always be scrolled clear of the two floating buttons */
+.tab:not(#tab-tree) { padding-bottom: 84px; }
+/* a chat or a form is open: the small streak card must not sit on the writing box */
+#sheet:not(.hidden):has(form, textarea, .chatform) ~ .rk-pop { display: none; }
+@media (max-width: 760px) { .bottomnav button { font-size: 11.5px; } }
+@media (max-width: 360px) { .fab, .st-fab { width: 50px; height: 50px; font-size: 26px; } .wa-share span, .rms-duo { display: none; } }
+/* "Bigger text" (More): for elders. The top and bottom bars keep their size, so nothing is cut off there. */
+html.big-text { -webkit-text-size-adjust: 130%; text-size-adjust: 130%; }
+html.big-text .topbar, html.big-text .bottomnav { -webkit-text-size-adjust: 104%; text-size-adjust: 104%; }
+html.big-text .rms-duo { display: none; }
+@media (max-width: 400px) { html.big-text .more-grid { grid-template-columns: 1fr; } }
+@media (max-width: 400px) { html:not(.big-text) .more-grid { gap: 8px; } html:not(.big-text) .more-grid .more-t { padding: 8px 9px; gap: 8px; font-size: 14.5px; } }
+@media (max-width: 370px) { html:not([lang=en]) .more-grid { grid-template-columns: 1fr; } } /* long Malayalam / Kannada words stay whole */
 </style>
 </head>
 <body>
@@ -1507,6 +1537,8 @@ body.ftp-on .chatfab { display: none; }
   function norm(s) { return String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, ''); }
   function show(el, on) { if (typeof el === 'string') el = $(el); if (el) el.classList.toggle('hidden', !on); }
   function fmtDate(iso) { if (!iso) return ''; var d = new Date(iso); return isNaN(d) ? iso : d.toLocaleDateString(LANG === 'ml' ? 'ml-IN' : LANG === 'hi' ? 'hi-IN' : LANG === 'kn' ? 'kn-IN' : undefined, { day: 'numeric', month: 'short', year: 'numeric' }); }
+  /** 1960-04-12 reads as 12 Apr 1960; a year alone stays a year. */
+  function dayText(d) { return /^\d{4}-\d\d-\d\d$/.test(d || '') ? fmtDate(d + 'T12:00:00') : d || ''; }
   function toast(msg, bad) {
     var t = $('#toast'); t.style.top = $('#sheet') && !$('#sheet').classList.contains('hidden') ? '14px' : ''; t.style.bottom = t.style.top ? 'auto' : ''; t.textContent = msg; t.classList.toggle('bad', !!bad); show(t, true);
     clearTimeout(toast._t); toast._t = setTimeout(function () { show(t, false); }, bad ? 6000 : 3500);
@@ -1526,8 +1558,27 @@ body.ftp-on .chatfab { display: none; }
   function rememberId(id) { var l = myIds(); l.unshift(id); localStorage.setItem(MYIDS_KEY, JSON.stringify(l.slice(0, 200))); }
   function savedSubmitter() { try { return JSON.parse(localStorage.getItem(SUBMITTER_KEY) || '{}'); } catch (e) { return {}; } }
 
+  /* "Bigger text" on phones, kept on this phone (RM_UX) */
+  var BIG_KEY = 'ft_big_v1';
+  function bigPaint() { try { document.documentElement.classList.toggle('big-text', localStorage.getItem(BIG_KEY) === '1'); } catch (e) { /* private mode */ } }
+  bigPaint();
+  /** One pop-up at a time, and never over the opening animation, the family player, a game or a form (RM_UX).
+   *  A real message may take the place of the helper's greeting; an open chat window does not hold messages back. */
+  function popBusy(isChat) {
+    if ((window.RMHome && window.RMHome.busy()) || FTP.open) return true;
+    var box = $('#chatPop');
+    if (box && !box.classList.contains('hidden') && !(isChat && /^(chat|bot)$/.test(box.getAttribute('data-kind') || ''))) return true;
+    return !$('#sheet').classList.contains('hidden') && !(S.chatWith && $('#chatList'));
+  }
+  function popMark(kind) { var x = $('.rk-pop [data-rk-x]'); if (x) x.click(); var box = $('#chatPop'); box.setAttribute('data-kind', kind); box.classList.toggle('wa-pop', kind === 'bot'); }
+  /** Going on to something else is the same as Later: the unread badge stays on Chat. */
+  function popAside() { var box = $('#chatPop'); if (box && /^(chat|bot)$/.test(box.getAttribute('data-kind') || '')) show(box, false); }
+  var POP_WAIT = {};
+  function popLater(key, fn) { if (POP_WAIT[key]) return; POP_WAIT[key] = 1; setTimeout(function () { delete POP_WAIT[key]; fn(); }, 2000); }
+
   function api(action, args) {
     var body = Object.assign({ action: action, adminCode: S.adminCode || '' }, args || {});
+    if (window.RMStreak) { try { window.RMStreak.sign(body); } catch (eK) { /* never break saving */ } } // RM_STREAK_SIGN
     var retryErr = function (msg) { var e = new Error(msg); e.retry = true; return e; };
     return fetch(CFG.API_URL, {
       method: 'POST', redirect: 'follow',
@@ -1553,6 +1604,7 @@ body.ftp-on .chatfab { display: none; }
         throw err;
       }
       if (action === 'submitRequest' && window.RMSpin) { try { window.RMSpin.onApi(body, j.data); } catch (eS) { /* never break saving */ } } // RM_SPIN_API
+      if (window.RMStreak) { try { window.RMStreak.onApi(body, j.data); } catch (eK2) { /* never break saving */ } } // RM_STREAK_API
       return j.data;
     });
   }
@@ -1923,9 +1975,10 @@ body.ftp-on .chatfab { display: none; }
       S.loadedOnce = true;
       if (!S.hashDone) handleHash();
       if ((hashParams().p || location.hash.match(/^#m=/)) && !member() && hashParams().me !== '1' && hashParams().play !== '1') S.welcomeAfterShare = true; // came from a WhatsApp link: ask who they are once they close it
-      if (S.loginFromHash) { /* #login link: the log-in screen is already open */ }
+      if (window.RM_GAME_LINK || /[#&]game=/.test(location.hash)) { S.welcomeAfterShare = false; } // RM_GAME_LINK_FIRST: game.js opens the game
+      else if (S.loginFromHash) { /* #login link: the log-in screen is already open */ }
       else if (!LANG && !hashParams().p && !location.hash.match(/^#m=/)) openLangSheet(true);
-      else if (!member() && !(d.me && d.me.isAdmin) && !hashParams().p && !location.hash.match(/^#m=/) && d.people.length) loginFirst(); // log-in screen first (Dec 21)
+      else if (!member() && !(d.me && d.me.isAdmin) && !hashParams().p && !location.hash.match(/^#m=/) && !/#story\b|[?&]go=story\b/.test(location.href) /* RM_STORY_LINK */ && d.people.length) loginFirst(); // log-in screen first (Dec 21)
       else if (!member() && !hashParams().p && !location.hash.match(/^#m=/) && d.people.length && botOn()) setTimeout(botPop, 1500);
       else if (!member() && !hashParams().p && !location.hash.match(/^#m=/) && d.people.length &&
         Date.now() - parseInt(localStorage.getItem(WELCOME_LATER_KEY) || '0', 10) > 864e5) openWelcome();
@@ -1946,9 +1999,9 @@ body.ftp-on .chatfab { display: none; }
     openSheet('<h2 style="margin:0 36px 10px 0">☰ <span>More</span></h2><div class="qa-grid more-grid">' +
       tile('data-mt="stats"', '📊', 'Dashboard') + tile('data-mt="live"', '🟢', 'Active now', b('#liveBadge')) + tile('data-mt="mine"', '📝', 'My submissions', b('#mineBadge')) +
       (admin ? tile('data-mt="admin"', '✅', 'Admin', b('#adminBadge')) : '') +
-      tile('data-mo="play"', '▶', 'Play family tree') + (stOn() ? tile('data-mo="story"', '🎙️', 'Tell a story') : '') +
-      tile('data-mo="events"', '📅', 'Events') + tile('data-shop-open', '🛍️', 'Family Business') /* RM_SHOP_MORE */ + tile('data-spin-open', '🍀', 'Try your luck') /* RM_SPIN_MORE */ + (botOn() ? tile('data-mo="bot"', '👋', 'Help me fill my details') : '') + tile('data-mo="ask"', '🤖', 'Ask about the family') +
-      tile('data-mo="lang"', '🌐', 'Language') + tile('data-mo="refresh"', '⟳', 'Refresh') + '</div>');
+      tile('data-game-open', '🎮', 'Know Your Family') /* RM_GAME_MORE */ + tile('data-mo="play"', '▶', 'Play family tree') + (stOn() ? tile('data-mo="story"', '🎙️', 'Tell a story') : '') +
+      tile('data-mo="events"', '📅', 'Events') + tile('data-shop-open', '🛍️', 'Family Business') /* RM_SHOP_MORE */ + tile('data-spin-open', '🍀', 'Try your luck') /* RM_SPIN_MORE */ + (window.RMStreak && window.RMStreak.live() ? tile('data-streak-open', '🔥', 'Streak & leaderboard') : '') /* RM_STREAK_MORE */ + (window.RMPush ? tile('data-push-open', '⏰', 'Phone reminders') : '') /* RM_PUSH_MORE */ + (botOn() ? tile('data-mo="bot"', '👋', 'Help me fill my details') : '') + tile('data-mo="ask"', '🤖', 'Ask about the family') +
+      tile('data-mo="big"', '🔎', document.documentElement.classList.contains('big-text') ? 'Normal text size' : 'Bigger text') /* RM_UX */ + tile('data-mo="lang"', '🌐', 'Language') + tile('data-mo="refresh"', '⟳', 'Refresh') + '</div>');
     $('#sheetContent').onclick = function (e) {
       var t = e.target.closest('[data-mt]'); if (t) { closeSheet(); switchTab(t.getAttribute('data-mt')); return; }
       var o = e.target.closest('[data-mo]'); if (!o) return;
@@ -1958,6 +2011,7 @@ body.ftp-on .chatfab { display: none; }
       else if (k === 'events') openEvents();
       else if (k === 'ask') openChat();
       else if (k === 'bot') openBot(true);
+      else if (k === 'big') { try { localStorage.setItem(BIG_KEY, localStorage.getItem(BIG_KEY) === '1' ? '0' : '1'); } catch (e2) { /* private mode */ } bigPaint(); openMoreSheet(); }
       else if (k === 'lang') { closeSheet(); $('#langBtn').click(); }
       else if (k === 'refresh') { closeSheet(); $('#refreshBtn').click(); }
     };
@@ -2186,7 +2240,7 @@ body.ftp-on .chatfab { display: none; }
   /* ------------------------------ sheet (modal) ------------------------------ */
   function runSheetHook() { if (S.sheetHook) { var h = S.sheetHook; S.sheetHook = null; h(); } } // quick add: send unsent details when the sheet is closed or replaced
   function openSheet(html) {
-    runSheetHook(); $('#sheet').classList.remove('wa-mode');
+    runSheetHook(); $('#sheet').classList.remove('wa-mode'); popAside();
     $('#sheetContent').innerHTML = html;
     show('#sheet', true);
     $('.sheet-body').scrollTop = 0;
@@ -2216,14 +2270,16 @@ body.ftp-on .chatfab { display: none; }
       '<div class="muted small">' + esc(lifeText(p)) + (S.gen[id] ? ' · Generation ' + S.gen[id] : '') + '</div>' + famChip(id) + '</div></div>';
 
     var kv = [];
-    if (p.birth_date) kv.push(['Born', p.birth_date]);
-    if (isDeceased(p)) kv.push(['Died', p.death_date || 'Yes (date unknown)']);
+    if (p.birth_date) kv.push(['Born', dayText(p.birth_date)]);
+    if (isDeceased(p)) kv.push(['Died', dayText(p.death_date) || 'Yes (date unknown)']);
     if (p.place) kv.push(['Place', p.place]);
     if (p.phone) kv.push(['Phone', '<a href="tel:' + esc(p.phone.replace(/[^\d+]/g, '')) + '">' + esc(p.phone) + '</a>' + (S.me && S.me.isAdmin && p.phone_public !== 'YES' ? ' <span class="tag">🔒 <span>private</span></span>' : ''), true]);
     if (p.email) kv.push(['Email', '<a href="mailto:' + esc(p.email) + '">' + esc(p.email) + '</a>', true]);
     if (p.notes) kv.push(['Notes', p.notes]);
     if (kv.length) html += '<div class="kv">' + kv.map(function (r) { return '<div class="k">' + esc(r[0]) + '</div><div>' + (r[2] ? r[1] : esc(r[1])) + '</div>'; }).join('') + '</div>';
     html += socialRow(id);
+    if (window.RMStreak) html += window.RMStreak.profile(id); // RM_STREAK_PROFILE
+    if (window.RMStory && window.RMStory.profile) html += window.RMStory.profile(id); // RM_STORY_PROFILE
     html += completeBox(id, 'data-act');
 
     // Parents
@@ -3459,7 +3515,7 @@ body.ftp-on .chatfab { display: none; }
     var p = S.byId[id]; if (!p) return '';
     var c = completeness(p);
     if (c.pct >= 100) return '<div class="cbox full"><div class="cbar"><i style="width:100%"></i></div><div class="small"><b>✓ <span>Profile complete</span></b></div></div>';
-    var chips = c.miss.map(function (k) { return '<button type="button" class="cchip" ' + actAttr + '="complete" data-k="' + k + '">＋ ' + MISS_LABEL[k] + '</button>'; });
+    var chips = c.miss.map(function (k) { return '<button type="button" class="cchip" ' + actAttr + '="complete" data-k="' + k + '">＋ ' + esc(trText(MISS_LABEL[k])) + '</button>'; });
     if (c.noFather) chips.push('<button type="button" class="cchip" ' + actAttr + '="' + (actAttr === 'data-act' ? 'addparent" data-g="male' : 'addfather') + '">＋ Father</button>');
     if (c.noMother) chips.push('<button type="button" class="cchip" ' + actAttr + '="' + (actAttr === 'data-act' ? 'addparent" data-g="female' : 'addmother') + '">＋ Mother</button>');
     return '<div class="cbox"><div class="chead"><b>' + esc('Profile ' + c.pct + '% complete') + '</b>' +
@@ -3526,7 +3582,7 @@ body.ftp-on .chatfab { display: none; }
     var q = { living: p.gender === 'female' ? 'Is she alive?' : 'Is he alive?', birth: p.gender === 'female' ? 'When was she born?' : 'When was he born?',
       photo: 'Do you have a photo?', place: p.gender === 'female' ? 'Where does she live (or where did she live)?' : 'Where does he live (or where did he live)?' }[k];
     return '<div class="helpcard"><div class="hc-top"><span class="hc-ico">🧩</span><div><div class="small muted">Can you help?</div>' +
-      '<div class="hc-q"><b class="no-tr">' + esc(p.name) + '</b>' + (relDesc(p) ? ' <span class="muted small no-tr">(' + esc(relDesc(p)) + ')</span>' : '') + '</div><div>' + q + '</div></div></div>' +
+      '<div class="hc-q"><b class="no-tr">' + esc(p.name) + '</b>' + (relDesc(p) ? ' <span class="muted small no-tr">(' + esc(trText(p.gender === 'female' ? 'daughter of' : 'son of') + ' ' + (S.byId[p.father_id] || S.byId[p.mother_id]).name) + ')</span>' : '') + '</div><div>' + q + '</div></div></div>' +
       '<div class="hc-acts"><button type="button" class="btn small ok" data-help-yes="' + esc(id) + '" data-k="' + k + '">I know ›</button>' +
       '<button type="button" class="btn small light wa" data-help-wa="' + esc(id) + '">📲 <span>Ask on WhatsApp</span></button>' +
       '<button type="button" class="btn small ghost" data-help-skip="' + esc(id) + '" aria-label="Another" title="Another">↻</button></div></div>';
@@ -3654,7 +3710,7 @@ body.ftp-on .chatfab { display: none; }
       '<div class="small muted"><span>' + esc((goal - n) + ' more to reach ' + goal) + '</span> 🎯</div></div>' +
       '<div class="cbar"><i style="width:' + Math.max(4, Math.round((n - prevGoal) * 100 / Math.max(1, goal - prevGoal))) + '%"></i></div>';
     var top = (S.data.topContributors || []).slice(0, 3);
-    if (top.length) html += '<div class="ptop"><span class="small muted">🏆 <span>Top helpers</span></span> ' + top.map(function (t, i) { return '<span class="tchip no-tr">' + ['🥇', '🥈', '🥉'][i] + ' ' + esc(t.name) + ' <b>' + t.count + '</b></span>'; }).join('') + '</div>';
+    if (top.length && !(window.RMStreak && window.RMStreak.live())) /* RM_STREAK_TOP: the leaderboard replaces this line */ html += '<div class="ptop"><span class="small muted">🏆 <span>Top helpers</span></span> ' + top.map(function (t, i) { return '<span class="tchip no-tr">' + ['🥇', '🥈', '🥉'][i] + ' ' + esc(t.name) + ' <b>' + t.count + '</b></span>'; }).join('') + '</div>';
     return html + '</div>';
   }
   function openNewPeople() {
@@ -3671,6 +3727,7 @@ body.ftp-on .chatfab { display: none; }
   function member() { try { var m = JSON.parse(localStorage.getItem(MEMBER_KEY) || '{}'); return m && m.id && m.secret ? m : null; } catch (e) { return null; } }
   function setMember(m) {
     var old = member(); if (m) localStorage.setItem(MEMBER_KEY, JSON.stringify(m)); else localStorage.removeItem(MEMBER_KEY);
+    if (window.RMHome && m && m.id && (!old || old.id !== m.id)) window.RMHome.loggedIn(); // RM_HOME_LOGIN
     if (m && m.id && (!old || old.id !== m.id) && typeof BOT !== 'undefined' && !$('.wa-chat')) { // a new person on this phone: their own chat, now
       BOT.popped = false; BOT.log = []; BOT.ask = null; BOT.d = {}; BOT.force = true; setTimeout(botPop, 2500);
     }
@@ -4549,7 +4606,7 @@ body.ftp-on .chatfab { display: none; }
   function openFamilyPlayer(me) {
     me = me || meId();
     if (!me || !S.byId[me]) { openWelcome(); return; }
-    var built = ftpBuild(me);
+    var built = ftpBuild(me); popAside();
     FTP.open = true; FTP.me = me; FTP.nodes = built.nodes; FTP.links = built.links; FTP.steps = built.steps; FTP.i = -1; FTP.token++;
     var ov = $('#ftp');
     if (!ov) { ov = document.createElement('div'); ov.id = 'ftp'; ov.className = 'ftp'; document.body.appendChild(ov); }
@@ -4813,19 +4870,41 @@ body.ftp-on .chatfab { display: none; }
     return new Blob([h.buffer, pcm], { type: 'audio/wav' });
   }
   function aiStop() { AIV.n++; if (AIV.audio) { try { AIV.audio.pause(); } catch (e) { /* gone */ } AIV.audio = null; } try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* no voice */ } }
-  /** Speak with the Gemini voice. Resolves when it starts playing; rejects if it cannot (the caller then uses the phone voice). */
+  /** RM_VOICE_FAST (Dec 23, Ansar: "chat voice is getting delayed"). Long replies are asked in two pieces at the same time: the first
+   *  sentence is a small clip and starts as soon as it is there, the rest follows it. Clips already heard are kept and start at once. */
+  function aiCut(t) {
+    t = String(t || '').replace(/\s+/g, ' ').trim(); if (t.length < 90) return [t];
+    var re = /[.!?।…]+\s+|,\s+/g, m, cut = 0;
+    while ((m = re.exec(t))) { var at = m.index + m[0].length; if (at < 25 || t.length - at < 20) continue; if (at > 120) break; if (m[0][0] === ',' && at < 60) continue; cut = at; break; }
+    return cut ? [t.slice(0, cut).trim(), t.slice(cut)] : [t];
+  }
+  function aiClip(text, o) {
+    var k = [o.style || LANG || 'en', o.gender || '', o.elder ? 1 : 0, text].join('|'), C = AIV.clips = AIV.clips || {}, order = AIV.order = AIV.order || [];
+    if (C[k]) return C[k];
+    var p = C[k] = api('ttsSay', { text: text, style: o.style || LANG || 'en', gender: o.gender || '', elder: !!o.elder }).then(function (r) {
+      if (!r || !r.ok || !r.audio) throw new Error('no voice');
+      var m = String(r.mime || ''), rate = +((m.match(/rate=(\d+)/) || [])[1] || 24000), u = aiB64(r.audio);
+      return URL.createObjectURL(/wav/i.test(m) ? new Blob([u], { type: 'audio/wav' }) : aiPcmWav(u, rate));
+    });
+    order.push(k); p.catch(function () { delete C[k]; });
+    if (order.length > 24) { var old = order.shift(); if (C[old] && old !== k) { C[old].then(function (u) { setTimeout(function () { URL.revokeObjectURL(u); }, 60000); }, function () { /* no clip */ }); delete C[old]; } }
+    return p;
+  }
+  /** Speak with the Gemini voice. Resolves when it starts playing; rejects if it cannot (the caller then uses the phone voice).
+   *  o.rest(text) = the second piece did not come: say it another way. */
   function aiSpeak(text, o) {
-    o = o || {}; aiStop(); var n = AIV.n;
-    return Promise.race([api('ttsSay', { text: text, style: o.style || LANG || 'en', gender: o.gender || '', elder: !!o.elder }), new Promise(function (r, j) { setTimeout(function () { j(new Error('slow')); }, 9000); })])
-      .then(function (r) {
-        if (!r || !r.ok || !r.audio) { AIV.fail++; throw new Error('no voice'); }
-        AIV.fail = 0;
-        if (n !== AIV.n) return true; // something newer is being said
-        var m = String(r.mime || ''), rate = +((m.match(/rate=(\d+)/) || [])[1] || 24000);
-        var src = /wav/i.test(m) ? 'data:audio/wav;base64,' + r.audio : URL.createObjectURL(aiPcmWav(aiB64(r.audio), rate));
-        var a = new Audio(src); AIV.audio = a; if (o.rate) a.playbackRate = o.rate;
-        return a.play().then(function () { return true; });
-      }, function (e) { if (e.message === 'slow') AIV.fail++; throw e; });
+    o = o || {}; aiStop(); var n = AIV.n, parts = aiCut(text);
+    var clips = parts.map(function (t) { var c = aiClip(t, o); c.catch(function () { /* handled below */ }); return c; });
+    var play = function (src) { var au = new Audio(src); AIV.audio = au; if (o.rate) au.playbackRate = o.rate; return { au: au, on: au.play() }; };
+    return Promise.race([clips[0], new Promise(function (r, j) { setTimeout(function () { j(new Error('slow')); }, 9000); })]).then(function (src) {
+      AIV.fail = 0;
+      if (n !== AIV.n) return true; // something newer is being said
+      var a = play(src);
+      if (parts[1]) a.au.onended = function () {
+        clips[1].then(function (s2) { if (n === AIV.n) return play(s2).on; }).catch(function () { if (n === AIV.n && o.rest) o.rest(parts[1]); });
+      };
+      return a.on.then(function () { return true; });
+    }, function (e) { if (e.message === 'slow' || e.message === 'no voice') AIV.fail++; if (n !== AIV.n) return true; throw e; });
   }
   /** Does this phone have its own voice for the language? (Without one, the phone reads Malayalam wrongly, so stay silent.) */
   function phoneHasVoice(lc) {
@@ -4889,7 +4968,7 @@ body.ftp-on .chatfab { display: none; }
   /** The pop-up, like a real chat message. Guests: on every visit until they find their name. Members: once a day, only if something is missing. */
   function botPop() {
     if (!botOn() || BOT.popped) return false;
-    if (FTP.open || !$('#sheet').classList.contains('hidden')) { setTimeout(botPop, 2500); return false; } // wait until the screen is free
+    if (popBusy() /* RM_HOME_BOT */ || $('.rk-pop') || $('.jn-nudge.in')) { setTimeout(botPop, 2500); return false; } // wait until the screen is free
     var host = botHost(), me = meId(), mem = member() && S.byId[me];
     if (me && me === host) return false;
     if (S.me && S.me.isAdmin && !mem) return false; // the admin sees it only when using the site as another family member
@@ -4900,7 +4979,7 @@ body.ftp-on .chatfab { display: none; }
     } else if (Date.now() - parseInt(localStorage.getItem(BOT_LATER_KEY) || '0', 10) < 4 * 36e5) return false;
     BOT.force = false;
     BOT.popped = true;
-    var hp = S.byId[host], box = $('#chatPop'); box.classList.add('wa-pop');
+    var hp = S.byId[host], box = $('#chatPop'); popMark('bot');
     box.innerHTML = '<button type="button" class="cpx" data-bp="later" aria-label="Close">×</button>' +
       '<div class="cph"><span class="av on">' + (hp ? avatarInner(hp) : '🌳') + '</span><div class="cpt">💬 <b class="no-tr">' + esc(botHostName()) + '</b> <span>wants to chat with you</span>' +
       '<div class="small muted">' + (hp ? '<span>Family admin</span>' : '') + '</div></div></div>' +
@@ -4991,8 +5070,8 @@ body.ftp-on .chatfab { display: none; }
   function botVoice(t) {
     if (!t || !jnVoiceOn()) return;
     var st = botStyle() || (LANG in LANG_IDX ? LANG : 'en'), host = S.byId[botHost()];
-    var phone = function () { var lc = { manglish: 'en', hinglish: 'en' }[st] || st; if (botSpeakOk() && jnCanSpeak() && phoneHasVoice(lc)) jnSay([{ raw: t }]); };
-    if (aiVoiceOn()) aiSpeak(t, { style: st, gender: host ? host.gender : 'male' }).catch(phone); else phone();
+    var phone = function (rest) { var lc = { manglish: 'en', hinglish: 'en' }[st] || st; if (botSpeakOk() && jnCanSpeak() && phoneHasVoice(lc)) jnSay([{ raw: typeof rest === 'string' ? rest : t }]); };
+    if (aiVoiceOn()) aiSpeak(t, { style: st, gender: host ? host.gender : 'male', rest: phone }).catch(phone); else phone(); // RM_VOICE_BOT
   }
   function botTyping(on) {
     var st = $('#botSt'); if (st) st.textContent = bt(on ? 'typing…' : 'Family helper');
@@ -5023,10 +5102,11 @@ body.ftp-on .chatfab { display: none; }
     BOT.ask = null; BOT.busy = true;
     var act = $('#botAct'); if (act) act.innerHTML = ''; var f = $('#botForm'); if (f) f.classList.add('hidden');
     var lines = (a.say || []).filter(Boolean), i = 0, spoken = [];
+    var early = $('#botLog') ? a.speak || lines.filter(function (x) { return typeof x === 'string'; }).join(' ') : ''; if (early) botVoice(early); // RM_VOICE_EARLY
     var next = function () {
       if (!$('#botLog')) { BOT.busy = false; BOT.ask = a; return; }
       var ty = $('#botTyping'); if (ty) ty.remove();
-      if (i >= lines.length) { var st0 = $('#botSt'); if (st0) st0.textContent = bt('Family helper'); BOT.busy = false; BOT.ask = a; botPaintAsk(); if (spoken.length) botVoice(a.speak || spoken.join(' ')); return; }
+      if (i >= lines.length) { var st0 = $('#botSt'); if (st0) st0.textContent = bt('Family helper'); BOT.busy = false; BOT.ask = a; botPaintAsk(); if (spoken.length && !early) botVoice(a.speak || spoken.join(' ')); /* RM_VOICE_LATE */ return; }
       var ln = lines[i++];
       if (typeof ln === 'object') botPush({ card: ln.card }); else { botPush({ text: ln }); spoken.push(ln); }
       if (i < lines.length) { $('#botLog').insertAdjacentHTML('beforeend', '<div class="wa-in typing" id="botTyping"><i></i><i></i><i></i></div>'); botScroll(); }
@@ -5539,7 +5619,7 @@ body.ftp-on .chatfab { display: none; }
     JN_NUDGE.on = true; void bar.offsetWidth; bar.classList.add('in');
     if (jnVoiceOn()) jnSay(['Who are you?', 'Tap to log in or find your name']);
   }
-  setInterval(function () { try { jnNudgeTick(); stFabPaint(); document.body.classList.toggle('nudge-on', !!JN_NUDGE.on); } catch (e) { /* page still starting */ } }, 1000);
+  setInterval(function () { try { jnNudgeTick(); stFabPaint(); document.body.classList.toggle('nudge-on', !!(JN_NUDGE.on || PW_NUDGE.on)); /* RM_STORY_FAB */ } catch (e) { /* page still starting */ } }, 1000);
 
   /* ------------------------------ 🎙️ Tell a story (voice notes for the admin, Dec 18) ------------------------------
    * For people who cannot type: press the big button and speak about yourself or a relative. The voice note goes to a
@@ -5549,6 +5629,7 @@ body.ftp-on .chatfab { display: none; }
   function stOn() { return !(S.data && S.data.voiceStories === false); }
   /** Home card, easy to find: one big red mic for people who cannot type. */
   function stCardHtml() {
+    if (window.RMStory) return window.RMStory.cardHtml(); // RM_STORY_CARD
     if (!stOn()) return '';
     return '<div class="st-card"><div class="ftp-card-t"><b>🎙️ <span>Tell a story about your family</span></b>' +
       '<small><span>Can\'t type? Just speak. Tell us about your family or someone who is missing. Our admin will listen and add them.</span></small></div>' +
@@ -5564,6 +5645,7 @@ body.ftp-on .chatfab { display: none; }
   function stStopStream() { if (ST.stream) { ST.stream.getTracks().forEach(function (t) { t.stop(); }); ST.stream = null; } clearInterval(ST.timer); }
   function stReset() { stStopStream(); if (ST.url) URL.revokeObjectURL(ST.url); ST.rec = null; ST.chunks = []; ST.blob = null; ST.url = ''; ST.secs = 0; }
   function openStoryRecorder(aboutId) {
+    if (window.RMStory) { window.RMStory.open(aboutId); return; } // RM_STORY_OPEN
     stReset(); ST.about = S.byId[aboutId] ? aboutId : '';
     var a = S.byId[ST.about], me = meId(), sub = savedSubmitter();
     var needWho = !me && !(S.me && S.me.isAdmin);
@@ -5687,7 +5769,7 @@ body.ftp-on .chatfab { display: none; }
       b.onclick = function () { openStoryRecorder(''); };
       document.body.appendChild(b);
     }
-    show(b, !!(S.data && stOn()));
+    show(b, !!(S.data && stOn() && S.tab !== 'admin')); // not over the admin's buttons
   }
   /* ---- admin: voice story settings (Admin › Tools) ---- */
   function renderStorySettings() {
@@ -5760,14 +5842,14 @@ body.ftp-on .chatfab { display: none; }
       if (!S.stories.length) { host.innerHTML = ''; return; }
       var open = S.storiesAll ? S.stories : S.stories.filter(function (x) { return x.status !== 'done'; }).slice(0, 30);
       host.innerHTML = '<div class="panel st-admin"><h3>🎙️ <span>Voice stories</span>' + (nw ? ' <span class="badge">' + nw + '</span>' : '') + '</h3>' +
-        '<p class="muted small">Recorded by relatives who find typing hard. Only you can listen (private Drive folder "Family Tree Voice Stories").</p>' +
+        '<p class="muted small">The files stay in your private Drive folder. The family hears a story only after the speaker agrees and you allow it.</p>' + /* RM_STORY_ADMTXT */
         (open.length ? open.map(function (x) {
           var fromP = S.byId[x.from_id], ab = S.byId[x.about_id];
           return '<div class="st-row ' + esc(x.status) + '" data-sid="' + esc(x.id) + '">' +
             '<div class="st-row-h"><b class="no-tr">' + (fromP ? esc(fromP.name) : esc(x.from_name || '?')) + '</b>' +
               (x.from_phone ? ' · <a class="no-tr" href="tel:' + esc(String(x.from_phone).replace(/[^\d+]/g, '')) + '">📞 ' + esc(x.from_phone) + '</a>' : '') +
               '<span class="small muted"> · ' + esc(fmtDate(x.created_at)) + (x.seconds ? ' · ' + stClock(x.seconds) : '') + '</span></div>' +
-            (ab ? '<div class="small">🗣️ <span>About</span> <button type="button" class="link no-tr" data-open="' + esc(ab.id) + '">' + esc(ab.name) + '</button></div>' : '') +
+            (ab ? '<div class="small">🗣️ <span>About</span> <button type="button" class="link no-tr" data-open="' + esc(ab.id) + '">' + esc(ab.name) + '</button></div>' : '') + (window.RMStory ? window.RMStory.adminRow(x) : '') /* RM_STORY_ADMIN */ +
             '<div class="st-row-a"><button type="button" class="btn small ok" data-st-play="' + esc(x.id) + '">▶ <span>Listen</span></button>' +
               (x.status !== 'done' ? '<button type="button" class="btn small light" data-st-set="done">✓ <span>Added to the tree</span></button>' : '<span class="small muted">✓ <span>Done</span></span>') +
               (x.url ? '<a class="small" href="' + esc(x.url) + '" target="_blank" rel="noopener">Drive</a>' : '') + '</div><div class="st-play"></div></div>';
@@ -5932,6 +6014,7 @@ body.ftp-on .chatfab { display: none; }
   function nameColor(id) { var h = 0; String(id).split('').forEach(function (ch) { h = (h * 31 + ch.charCodeAt(0)) >>> 0; }); return NAME_COLORS[h % NAME_COLORS.length]; }
   function firstName(id) { var p = S.byId[id]; return p ? p.name.split(/\s+/)[0] : '?'; }
 
+  function attLine(t) { return window.RMChatFiles ? window.RMChatFiles.line(t) : t; } // RM_CHATFILE_LINE
   function openChatWith(id) {
     S.chatWith = id; var cp = $('#chatPop'); if (cp) show(cp, false);
     var isG = isGroupId(id);
@@ -5959,7 +6042,7 @@ body.ftp-on .chatfab { display: none; }
         (isG && gNotJoined(g).length ? '<button type="button" class="btn small light wa" data-chat-ginv style="margin:6px 0">📲 <span>Invite on WhatsApp:</span> <span class="no-tr">' + esc(gNotJoined(g).map(firstName).slice(0, 4).join(', ') + (gNotJoined(g).length > 4 ? ' +' + (gNotJoined(g).length - 4) : '')) + '</span></button>' : '') +
         '<div id="chatList" class="chatlist"></div><div id="chatTyping" class="typing" aria-live="polite"></div>' +
         '<form id="chatForm" class="chatform">' + (window.SpeechRecognition || window.webkitSpeechRecognition ? '<button type="button" class="btn light ch-mic" data-ch-mic aria-label="Speak your message">🎤</button>' : '') +
-        '<textarea id="chatIn" rows="1" placeholder="Write a message…" maxlength="1000"></textarea><button class="btn ok" type="submit" aria-label="Send">➤</button></form>');
+        (window.RMChatFiles ? window.RMChatFiles.button() : '') + /* RM_CHATFILE_BTN */ '<textarea id="chatIn" rows="1" placeholder="Write a message…" maxlength="1000"></textarea><button class="btn ok" type="submit" aria-label="Send">➤</button></form>');
       var ctOn = $('#ctBar .ct.on'); if (ctOn && ctOn.scrollIntoView) ctOn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       var list = $('#chatList'), stop = false, ckey = 'ft_chat_v1_' + m.id + '_' + id;
       function nearBottom() { return list.scrollHeight - list.scrollTop - list.clientHeight < 80; }
@@ -5972,14 +6055,16 @@ body.ftp-on .chatfab { display: none; }
           prevFrom = x.from;
           var tick = x.failed ? ' <button type="button" class="link small fail" data-retry="' + esc(x.cid || '') + '">⚠ <span>Not sent. Tap to try again</span></button>'
             : x.pending ? ' ⏳' : mine && !isG ? (x.read ? ' <span class="rd">✓✓</span>' : ' ✓') : mine ? ' ✓' : '';
-          return '<div class="bub ' + (mine ? 'me' : 'them') + (x.pending ? ' pend' : '') + '">' + who + '<div class="t no-tr">' + esc(x.text) + '</div><div class="tm">' + esc(fmtDate(x.at)) + ' ' + esc(new Date(x.at).toTimeString().slice(0, 5)) + tick + '</div></div>';
+          return '<div class="bub ' + (mine ? 'me' : 'them') + (x.pending ? ' pend' : '') + '">' + who + (x.att && window.RMChatFiles ? window.RMChatFiles.bubble(x) : '<div class="t no-tr">' + esc(x.text) + '</div>') /* RM_CHATFILE_BUBBLE */ + '<div class="tm">' + esc(fmtDate(x.at)) + ' ' + esc(new Date(x.at).toTimeString().slice(0, 5)) + tick + '</div></div>';
         }).join('') : '<div class="muted small center" style="padding:20px 0">Say hello 👋</div>';
+        if (window.RMChatFiles) window.RMChatFiles.paint(list, m); // RM_CHATFILE_PAINT
         if (stick) list.scrollTop = list.scrollHeight;
         if (isG) { var l = lastAt(); if (l) { gReadSet(id, l); renderBell(); } }
       }
       // Past chats are kept on this phone: the chat opens at once, then only new messages are fetched.
       var msgs = [];
       try { msgs = JSON.parse(localStorage.getItem(ckey) || '[]'); } catch (e) { msgs = []; }
+      if (window.RMChatFiles) msgs = msgs.concat(window.RMChatFiles.waiting(m.id, id).filter(function (x) { return !x.id; })); // RM_CHATFILE_WAIT: files still being sent
       if (msgs.length) draw(msgs, true); else list.innerHTML = '<div class="spin"></div>';
       function save() { try { localStorage.setItem(ckey, JSON.stringify(msgs.filter(function (x) { return !x.pending && !x.failed; }).slice(-200))); } catch (e) { /* full */ } }
       function lastAt() { for (var i = msgs.length - 1; i >= 0; i--) if (!msgs[i].pending && !msgs[i].failed && msgs[i].id) return msgs[i].at; return ''; }
@@ -5995,8 +6080,8 @@ body.ftp-on .chatfab { display: none; }
         (arr || []).forEach(function (x) {
           if (msgs.some(function (y) { return y.id === x.id; })) return;
           var temp = x.cid ? msgs.filter(function (y) { return y.cid === x.cid && !y.id; })[0] : null;
-          if (temp) { temp.id = x.id; temp.at = x.at; temp.pending = false; temp.failed = false; }
-          else { msgs.push({ id: x.id, at: x.at, from: x.from, text: x.text, read: !!x.read || x.from !== m.id }); if (x.from !== m.id) theirs = true; }
+          if (temp) { temp.id = x.id; temp.at = x.at; temp.pending = false; temp.failed = false; if (x.att) temp.att = x.att; /* RM_CHATFILE_MERGE */ }
+          else { msgs.push({ id: x.id, at: x.at, from: x.from, text: x.text, att: x.att || undefined, /* RM_CHATFILE_ATT */ read: !!x.read || x.from !== m.id }); if (x.from !== m.id) theirs = true; }
           added = true;
         });
         if (added) { sortMsgs(); markReadMine(); save(); draw(msgs); }
@@ -6097,6 +6182,15 @@ body.ftp-on .chatfab { display: none; }
           temp.pending = false; temp.failed = true; draw(msgs); toast(er.message, true);
         });
       }
+      if (window.RMChatFiles) window.RMChatFiles.attach({ id: id, me: m, list: list, input: inp, group: isG, name: isG ? g.name : p.name, count: isG ? (g.members || []).length - 1 : 1, // RM_CHATFILE_ATTACH
+        push: function (temp) { msgs.push(temp); lastAct = Date.now(); draw(msgs, true); },
+        drop: function (temp) { var i = msgs.indexOf(temp); if (i !== -1) msgs.splice(i, 1); draw(msgs); },
+        changed: function (temp, sent) {
+          var dup = sent && msgs.filter(function (y) { return y.id && y.id === temp.id && y !== temp; })[0]; if (dup) msgs.splice(msgs.indexOf(dup), 1);
+          sortMsgs(); save(); draw(msgs);
+          if (sent && isG && groupById(id)) groupUpsert({ id: id, at: temp.at, last: temp.text, lastFrom: m.id });
+        },
+        out: function () { stop = true; groupDrop(id); closeSheet(); } });
       $('#chatForm').onsubmit = function (e) {
         e.preventDefault();
         var text = inp.value.trim(); if (!text) return;
@@ -6108,7 +6202,7 @@ body.ftp-on .chatfab { display: none; }
       };
       $('#sheetContent').onclick = function (e) {
         var rt = e.target.closest('[data-retry]');
-        if (rt) { var tm = msgs.filter(function (x) { return x.failed && x.cid === rt.getAttribute('data-retry'); })[0]; if (tm) { draw(msgs); trySend(tm, 0); draw(msgs); } return; }
+        if (rt) { var tm = msgs.filter(function (x) { return x.failed && x.cid === rt.getAttribute('data-retry'); })[0]; if (tm && tm.att && window.RMChatFiles) { window.RMChatFiles.retry(tm); return; } /* RM_CHATFILE_RETRY */ if (tm) { draw(msgs); trySend(tm, 0); draw(msgs); } return; }
         var cx = e.target.closest('[data-ct-x]');
         if (cx) { var xid = cx.getAttribute('data-ct-x'); ctDrop(xid); if (xid !== id) { ctPaint(); return; } stop = true; var nx = ctTabs()[0]; if (nx) openChatWith(nx); else openChatHub(); return; }
         var ct = e.target.closest('[data-ct]'); if (ct) { if (ct.getAttribute('data-ct') !== id) { stop = true; openChatWith(ct.getAttribute('data-ct')); } return; }
@@ -6474,7 +6568,7 @@ body.ftp-on .chatfab { display: none; }
   }
   function mcSpeak(text) {
     if (!jnVoiceOn() || !text) return;
-    if (aiVoiceOn()) { var pp = S.byId[MC.id] || {}; aiSpeak(text, { style: MC.style, gender: pp.gender, elder: true }).catch(function () { mcSpeakPhone(text); }); return; }
+    if (aiVoiceOn()) { var pp = S.byId[MC.id] || {}; aiSpeak(text, { style: MC.style, gender: pp.gender, elder: true, rest: mcSpeakPhone /* RM_VOICE_MC */ }).catch(function () { mcSpeakPhone(text); }); return; }
     mcSpeakPhone(text);
   }
   function mcSpeakPhone(text) {
@@ -6808,9 +6902,10 @@ body.ftp-on .chatfab { display: none; }
   function chDictate(inp, btn) { chDictateLang(inp, btn, JN_LOCALE[LANG] || 'en-IN'); }
   function chDictateLang(inp, btn, lang) {
     var R = window.SpeechRecognition || window.webkitSpeechRecognition; if (!R || btn.classList.contains('on')) return;
-    var r = new R(); r.lang = lang || 'en-IN'; r.interimResults = false;
+    var r = new R(); r.lang = lang || 'en-IN'; r.interimResults = true; // RM_VOICE_MIC
+    var before = inp.value ? inp.value.replace(/\s*$/, ' ') : '';
     btn.classList.add('on');
-    r.onresult = function (e) { var t = e.results && e.results[0] && e.results[0][0] ? e.results[0][0].transcript : ''; if (t) { inp.value = (inp.value ? inp.value.replace(/\s*$/, ' ') : '') + t; inp.focus(); } };
+    r.onresult = function (e) { var t = [].map.call(e.results || [], function (x) { return x[0] ? x[0].transcript : ''; }).join(''), end = e.results && e.results[0] && e.results[0].isFinal; if (t && inp.isConnected) { inp.value = before + t; if (end) { inp.focus(); inp.dispatchEvent(new Event('input')); } } };
     r.onerror = function (e) { toast(e.error === 'not-allowed' ? 'Allow the microphone to speak your message.' : 'Did not hear anything. Try again.', true); };
     r.onend = function () { btn.classList.remove('on'); };
     try { r.start(); } catch (e) { btn.classList.remove('on'); }
@@ -6963,9 +7058,11 @@ body.ftp-on .chatfab { display: none; }
   function broadcastPop(b) {
     if (!b || !b.id) return;
     var seen = lsJson(BC_SEEN_KEY, {}); if (seen[b.id]) return;
+    if (popBusy()) { popLater('b' + b.id, function () { broadcastPop(b); }); return; } // RM_UX
     seen[b.id] = 1; lsSet(BC_SEEN_KEY, seen);
     if (S.data && !(S.data.broadcasts || []).some(function (x) { return x.id === b.id; })) { S.data.broadcasts = [b].concat(S.data.broadcasts || []); if (S.tab === 'tree' && S.view === 'family') renderFamilyNav(); }
     var box = $('#chatPop'); if (!box) return;
+    popMark('news');
     box.innerHTML = '<button type="button" class="cpx" data-cp="close" aria-label="Close">×</button><div class="cpt">📢 <b>Message from the admin</b></div>' +
       '<div class="cpq no-tr" style="white-space:pre-wrap">' + esc(b.text) + '</div><div class="cpb"><button type="button" class="btn ok" data-cp="close"><span>OK</span></button></div>';
     show(box, true); chime();
@@ -7157,12 +7254,13 @@ body.ftp-on .chatfab { display: none; }
   function eventPop(ev) {
     if (!ev || !ev.id) return;
     var seen = lsJson(EV_SEEN_KEY, {}); if (seen[ev.id]) return;
+    if (popBusy()) { popLater('e' + ev.id, function () { eventPop(ev); }); return; } // RM_UX
     seen[ev.id] = 1; lsSet(EV_SEEN_KEY, seen);
     var m = member(); if (m && ev.by === m.id) return;
     loadEvents().then(function () {
       var e = evById(ev.id); if (!e) return;
       var box = $('#chatPop'); if (!box) return;
-      var host = S.byId[e.created_by];
+      var host = S.byId[e.created_by]; popMark('event');
       box.innerHTML = '<button type="button" class="cpx" data-cp="close" aria-label="Close">×</button><div class="cpt">📅 ' + (host ? '<b class="no-tr">' + esc(host.name) + '</b> <span>added an event</span>' : '<span>New family event</span>') + '</div>' +
         '<div class="cpq"><b class="no-tr">' + esc(e.title) + '</b><div class="small muted">' + esc(evWhen(e)) + (e.place ? ' · 📍 ' + esc(e.place) : '') + '</div></div>' +
         '<div class="cpb"><button type="button" class="btn ok" data-cp="open">📅 <span>Open</span></button><button type="button" class="btn light" data-cp="close"><span>Later</span></button></div>';
@@ -7273,17 +7371,18 @@ body.ftp-on .chatfab { display: none; }
       return n.unread && S.byId[n.who] && (!shown[key(n)] || shown[key(n)] < n.at) && !(S.chatWith === room && $('#chatList'));
     }).sort(function (a, b) { return a.at < b.at ? 1 : -1; });
     if (!fresh.length) return;
+    if (popBusy(true)) { popLater('chat', chatPopCheck); return; } // RM_UX: shown as soon as the screen is free
     var n = fresh[0], p = S.byId[n.who];
     fresh.forEach(function (x) { shown[key(x)] = x.at; });
     try { localStorage.setItem(CHATPOP_KEY, JSON.stringify(shown)); } catch (e) { /* full */ }
-    var box = $('#chatPop');
+    var box = $('#chatPop'); popMark('chat');
     var title = n.type === 'gadded' ? '👨‍👩‍👧 <b class="no-tr">' + esc(p.name) + '</b> <span>added you to the family group</span> <b class="no-tr">' + esc(n.gname || '') + '</b>'
       : n.type === 'gmessage' ? '💬 <b class="no-tr">' + esc(p.name) + '</b> <span>in</span> <b class="no-tr">' + esc((n.gemoji ? n.gemoji + ' ' : '') + (n.gname || '')) + '</b>'
       : '💬 <b class="no-tr">' + esc(p.name) + '</b> <span>wants to chat with you</span>';
     box.innerHTML = '<button type="button" class="cpx" data-cp="close" aria-label="Close">×</button>' +
       '<div class="cph"><span class="av on">' + avatarInner(p) + '</span><div class="cpt">' + title +
       '<div class="small muted no-tr">' + esc(whoDesc(p)) + '</div></div></div>' +
-      (n.text ? '<div class="cpq no-tr">' + esc(n.text) + '</div>' : '') +
+      (n.text ? '<div class="cpq no-tr">' + esc(attLine(n.text)) /* RM_CHATFILE_POP */ + '</div>' : '') +
       '<div class="cpb"><button type="button" class="btn ok" data-cp="reply">💬 <span>' + (n.type === 'gadded' ? 'Open group' : 'Reply') + '</span></button><button type="button" class="btn light" data-cp="close"><span>Later</span></button></div>' +
       (fresh.length > 1 ? '<div class="small center" style="margin-top:8px"><button type="button" class="link" data-cp="all">+' + (fresh.length - 1) + ' <span>more chats</span></button></div>' : '');
     show(box, true);
@@ -7302,13 +7401,13 @@ body.ftp-on .chatfab { display: none; }
     var nm = function (id, fb) { return '<b class="no-tr">' + esc(S.byId[id] ? S.byId[id].name : (fb || '?')) + '</b>'; };
     switch (n.type) {
       case 'follow': return ['👥', nm(n.who) + ' <span>started following you</span>'];
-      case 'message': return ['💬', nm(n.who) + ' <span>sent you a message</span>', n.text];
+      case 'message': return ['💬', nm(n.who) + ' <span>sent you a message</span>', attLine(n.text)]; // RM_CHATFILE_NOTE
       case 'tag': return ['🏷️', nm(n.who, n.name) + ' <span>tagged you in a memory</span>', n.text];
       case 'about': return ['💐', nm(n.who, n.name) + ' <span>wrote about you</span>', n.text];
       case 'comment': return ['💭', nm(n.who, n.name) + ' <span>commented on your memory</span>', n.text];
       case 'followed': return ['📸', nm(n.who, n.name) + ' <span>shared a new memory</span>' + (n.about && S.byId[n.about] ? ' · ' + nm(n.about) : ''), n.text];
       case 'relative': return ['🌳', nm(n.person) + ' <span>' + (n.rel === 'spouse' ? 'was added as your spouse' : 'was added as your child') + '</span>'];
-      case 'gmessage': return ['💬', nm(n.who) + ' <span>in</span> <b class="no-tr">' + esc(n.gname || '') + '</b>', n.text];
+      case 'gmessage': return ['💬', nm(n.who) + ' <span>in</span> <b class="no-tr">' + esc(n.gname || '') + '</b>', attLine(n.text)]; // RM_CHATFILE_GNOTE
       case 'gadded': return [esc(n.gemoji || '👨‍👩‍👧'), nm(n.who) + ' <span>added you to the family group</span> <b class="no-tr">' + esc(n.gname || '') + '</b>'];
     }
     return ['🔔', ''];
@@ -7349,12 +7448,12 @@ body.ftp-on .chatfab { display: none; }
             if (c.group) {
               var g = { id: c.other, at: c.at, lastFrom: c.lastFrom }, un = groupUnread(g);
               return '<li class="' + (un ? 'new' : '') + '"><button type="button" data-chat="' + esc(c.other) + '"><span class="av gav">' + esc(c.emoji || '👨‍👩‍👧') + '</span><span class="nb"><b class="no-tr">' + esc(c.name) + '</b>' +
-                '<span class="nq no-tr">' + (c.last ? esc((c.lastFrom === m.id ? '✓ ' : c.lastFrom && S.byId[c.lastFrom] ? firstName(c.lastFrom) + ': ' : '') + c.last) : '') + '</span>' +
+                '<span class="nq no-tr">' + (c.last ? esc((c.lastFrom === m.id ? '✓ ' : c.lastFrom && S.byId[c.lastFrom] ? firstName(c.lastFrom) + ': ' : '') + attLine(c.last) /* RM_CHATFILE_GLAST */) : '') + '</span>' +
                 '<span class="small muted">🔒 <span class="no-tr">' + (c.members || []).length + '</span> <span>members</span>' + (c.at ? ' · ' + esc(fmtDate(c.at)) : '') + '</span></span>' + (un ? '<b class="badge">•</b>' : '') + '</button></li>';
             }
             var p = S.byId[c.other];
             return '<li class="' + (c.unread ? 'new' : '') + '"><button type="button" data-chat="' + esc(c.other) + '"><span class="av">' + avatarInner(p) + '</span><span class="nb"><b class="no-tr">' + esc(p.name) + '</b>' +
-              '<span class="nq no-tr">' + (c.mine ? '✓ ' : '') + esc(c.last) + '</span><span class="small muted">' + esc(fmtDate(c.at)) + '</span></span>' + (c.unread ? '<b class="badge">' + c.unread + '</b>' : '') + '</button></li>';
+              '<span class="nq no-tr">' + (c.mine ? '✓ ' : '') + esc(attLine(c.last)) /* RM_CHATFILE_LAST */ + '</span><span class="small muted">' + esc(fmtDate(c.at)) + '</span></span>' + (c.unread ? '<b class="badge">' + c.unread + '</b>' : '') + '</button></li>';
           });
           var fol = followingOf(m.id).filter(function (x) { return !list.some(function (c) { return c.other === x; }); }).slice(0, 8);
           var tabs = ctTabs();
@@ -7454,7 +7553,7 @@ body.ftp-on .chatfab { display: none; }
     var m = member(), p = m && S.byId[m.id], admin = S.me && S.me.isAdmin;
     if (p) {
       b.className = 'chip mechip no-tr';
-      b.innerHTML = '<span class="mav' + '">' + avatarInner(p) + '</span><span class="mnm">' + esc(p.name.split(/\s+/)[0]) + '</span>' + (admin ? '<span class="key" title="Admin">🔑</span>' : '');
+      b.innerHTML = '<span class="mav' + '">' + avatarInner(p) + '</span><span class="mnm">' + esc(p.name.split(/\s+/)[0]) + '</span>' + (window.RMStreak ? window.RMStreak.chip(p.id) : '') /* RM_STREAK_CHIP */ + (admin ? '<span class="key" title="Admin">🔑</span>' : '');
       b.setAttribute('aria-label', p.name);
     } else {
       b.className = 'chip mechip anon';
@@ -7472,6 +7571,7 @@ body.ftp-on .chatfab { display: none; }
         '<div class="acct-btns"><button type="button" class="btn" data-acc="profile">👤 <span>My profile</span></button>' +
         '<button type="button" class="btn light" data-acc="pw">🔐 <span>Mobile login & password</span></button>' +
         '<button type="button" class="btn light" data-acc="inbox">🔔 <span>Notifications</span></button>' +
+        (window.RMPush ? '<button type="button" class="btn light" data-push-open>⏰ <span>Phone reminders</span></button>' : '') + // RM_PUSH_ACCOUNT
         '<button type="button" class="btn light" data-acc="family">👪 <span>My family</span></button>' +
         '<button type="button" class="btn light" data-acc="groups">👨‍👩‍👧 <span>Family groups</span></button>' +
         '<button type="button" class="btn light" data-acc="events">📅 <span>Events</span></button>' +
@@ -7499,7 +7599,7 @@ body.ftp-on .chatfab { display: none; }
       if (k === 'admin') adminSheet();
       if (k === 'switch') {
         if (!confirmInline(b, trText('Tap again to log out'))) return;
-        setMember(null); localStorage.removeItem(ME_KEY); localStorage.removeItem(LOGIN_AT_KEY); credForget();
+        setMember(null); localStorage.removeItem(ME_KEY); localStorage.removeItem(LOGIN_AT_KEY); credForget(); if (window.RMChatFiles) window.RMChatFiles.forget(); /* RM_CHATFILE_OUT */
         S.act.online = S.act.online.filter(function (x) { return x !== p.id; });
         renderMeChip(); renderBell(); RELOGIN.offered = true; openLogin({ noCred: true });
       }
@@ -8222,6 +8322,8 @@ body.ftp-on .chatfab { display: none; }
     };
     renderPwAdmin();
     if (window.RMSpin) window.RMSpin.adminTools(); // RM_SPIN_ADMIN
+    if (window.RMStreak) window.RMStreak.adminTools(); // RM_STREAK_ADMIN
+    if (window.RMPush) window.RMPush.adminTools(); // RM_PUSH_ADMIN
     mergeKeep = personPicker($('#mergeKeepHost'), { placeholder: 'Person to keep…' });
     mergeDup = personPicker($('#mergeDupHost'), { placeholder: 'Duplicate to remove…' });
     unionPerson = personPicker($('#unionPersonHost'), { placeholder: 'Pick a person…', onChange: renderUnionEditor });
@@ -9465,6 +9567,7 @@ body.ftp-on .chatfab { display: none; }
   var SCRIPT_RX = { ml: /[\u0D00-\u0D7F]/, hi: /[\u0900-\u097F]/, kn: /[\u0C80-\u0CFF]/ };
   var NO_TR = 'script,style,textarea,.mem-cap,.mem-quote,.qt,.cmt .t,#familyName,.no-tr';
 
+  I18N_WORDS['Bigger text'] = ['വലിയ അക്ഷരങ്ങൾ', 'बड़े अक्षर', 'ದೊಡ್ಡ ಅಕ್ಷರಗಳು']; I18N_WORDS['Normal text size'] = ['സാധാരണ അക്ഷരങ്ങൾ', 'सामान्य अक्षर', 'ಸಾಮಾನ್ಯ ಅಕ್ಷರಗಳು']; // RM_UX
   I18N_WORDS['A Journey to the Roots'] = ['വേരുകളിലേക്കുള്ള ഒരു യാത്ര', 'जड़ों की ओर एक यात्रा', 'ಬೇರುಗಳತ್ತ ಒಂದು ಪಯಣ'];
   // Dec 18: "Your family" on Home + brothers/sisters without parents (Claude's translations, not native-checked)
   [['Your family, on one screen', 'നിങ്ങളുടെ കുടുംബം, ഒരു സ്ക്രീനിൽ', 'आपका परिवार, एक ही स्क्रीन पर', 'ನಿಮ್ಮ ಕುಟುಂಬ, ಒಂದೇ ಪರದೆಯಲ್ಲಿ'],
@@ -10514,7 +10617,7 @@ body.ftp-on .chatfab { display: none; }
   /** "Who are you?" box: pick your name from the tree, or add yourself (that goes to the admin like any new person). */
   function whoBox(host, opts) {
     var me = mePerson();
-    var cur = me.id && (S.byId[me.id] || S.pendingById[me.id]) ? me.id : '';
+    var cur = me.id && (S.byId[me.id] || S.pendingById[me.id]) ? me.id : member() && S.byId[member().id] ? member().id : '';
     host.innerHTML = '<div class="who-pick"></div>' +
       '<button type="button" class="link small" data-add-me style="margin-top:6px">My name is not in the list: add me</button>';
     var pk = personPicker($('.who-pick', host), {
@@ -11296,6 +11399,7 @@ body.ftp-on .chatfab { display: none; }
     var shown = filt === 'miss' ? needs : all;
     var extra = shown.filter(function (x) { return x.tier === 3; });
     if (!S.mfMore && extra.length > 4 && shown.length > 16) shown = shown.filter(function (x) { return x.tier !== 3; });
+    if (!S.mfMore && shown.length > 16) shown = shown.slice(0, 15); // a grandparent with 40 relatives still reaches the memories below
     var hidden = (filt === 'miss' ? needs : all).length - shown.length;
     var i = 0, cards = shown.map(function (x) { return mfCard(x.id, x.rel, i++); });
     // gaps: one tap to add the missing relatives (brother / sister never needs the parents)
@@ -11317,7 +11421,7 @@ body.ftp-on .chatfab { display: none; }
       '<div class="mf-seg"><button type="button" data-mf-f="all" class="' + (filt === 'all' ? 'on' : '') + '">All</button><button type="button" data-mf-f="miss" class="' + (filt === 'miss' ? 'on' : '') + '">❗ <span>Needs info</span> <span class="no-tr">' + needs.length + '</span></button></div>' +
       '<div class="mf-grid">' + cards.join('') + adds.join('') + '</div>' +
       (hidden > 0 ? '<button type="button" class="link small mf-more" data-mf-more>' + esc(trText('Show more relatives')) + ' (<span class="no-tr">' + hidden + '</span>)</button>' : '') +
-      (S.mfMore && extra.length > 4 ? '<button type="button" class="link small mf-more" data-mf-less>' + esc(trText('Show fewer')) + '</button>' : '') +
+      (S.mfMore && (extra.length > 4 || shown.length > 16) ? '<button type="button" class="link small mf-more" data-mf-less>' + esc(trText('Show fewer')) + '</button>' : '') +
       (filt === 'miss' && !needs.length ? '<p class="small center">🎉 <span>Everyone here is complete!</span></p>' : '') +
       '</div>';
     // animations run only on first show / join / filter change (a short window), not on every background save
@@ -11828,6 +11932,7 @@ body.ftp-on .chatfab { display: none; }
   }
 
   function welcomeHtml() {
+    if (window.RMHome) { try { return window.RMHome.html(); } catch (eH) { console.warn(eH); } } // RM_HOME_WELCOME: home.js
     var me = mePerson();
     var html = '<div class="welcome">';
     html += '<div class="quick">' +
@@ -11840,7 +11945,7 @@ body.ftp-on .chatfab { display: none; }
       '<button type="button" class="qbtn wa" data-nav-act="invite">📲 <span>Invite</span></button>' +
       '<span class="qstat no-tr">👥 ' + S.data.people.length + '</span></div>';
     if (S.navTrail.length <= 1) { // only on the first screen, so moving around stays compact
-      html += broadcastHtml() + myFamilyHtml() + ftpPlayCardHtml() + stCardHtml() + pulseHtml() + eventsHomeHtml() + (window.RMSpin ? window.RMSpin.homeHtml() : '') /* RM_SPIN_HOME */ + (window.RMShop ? window.RMShop.homeHtml() : '') /* RM_SHOP_HOME */ + helpCardHtml() + newsCardHtml();
+      html += broadcastHtml() + (window.RMStreak ? window.RMStreak.homeTop() : '') /* RM_STREAK_HOME */ + myFamilyHtml() + (window.RMStreak ? window.RMStreak.homeBoard() : '') + ftpPlayCardHtml() + stCardHtml() + pulseHtml() + eventsHomeHtml() + (window.RMSpin ? window.RMSpin.homeHtml() : '') /* RM_SPIN_HOME */ + (window.RMShop ? window.RMShop.homeHtml() : '') /* RM_SHOP_HOME */ + helpCardHtml() + newsCardHtml();
       var ev = upcomingEvents();
       if (ev.length) {
         html += '<div class="events">' + ev.map(function (x) {
@@ -12097,6 +12202,15 @@ body.ftp-on .chatfab { display: none; }
     addWords: function (w) { Object.keys(w).forEach(function (k) { if (!I18N_WORDS[k]) I18N_WORDS[k] = w[k]; }); } }; // RM_SHOP_BRIDGE
   Object.assign(window.RM_BRIDGE, { rememberId: rememberId, qaWho: qaWho, reload: function () { return load(); }, isAdmin: function () { return !!(S.me && S.me.isAdmin); },
     saveWho: function (w) { if (!(S.me && S.me.isAdmin)) localStorage.setItem(SUBMITTER_KEY, JSON.stringify({ name: w.name, phone: w.phone })); } }); // RM_SPIN_BRIDGE
+  Object.assign(window.RM_BRIDGE, { openChatWith: openChatWith, openMfSheet: openMfSheet, openMemoryForm: openMemoryForm, avatarInner: avatarInner, hasJoined: hasJoined, isDeceased: isDeceased, isPh: isPh,
+    completeness: completeness, upcomingEvents: upcomingEvents, siblingsOf: function (id) { return siblingsOf(S.byId[id]); }, playing: function () { return !!FTP.open; }, renderMeChip: renderMeChip }); // RM_STREAK_BRIDGE
+  Object.assign(window.RM_BRIDGE, { say: jnSay, voiceOn: function () { return jnCanSpeak() && jnVoiceOn(); }, canSpeak: jnCanSpeak }); // RM_GAME_BRIDGE
+  Object.assign(window.RM_BRIDGE, { broadcastHtml: broadcastHtml, myFamilyHtml: myFamilyHtml, ftpPlayCardHtml: ftpPlayCardHtml, stCardHtml: stCardHtml, pulseHtml: pulseHtml, eventsHomeHtml: eventsHomeHtml, helpCardHtml: helpCardHtml,
+    newsCardHtml: newsCardHtml, memTileInner: memTileInner, mfMissing: mfMissing, mcOn: mcOn, openMemorialChat: openMemorialChat, openFamilyPlayer: openFamilyPlayer, lifeText: lifeText, dayLabel: dayLabel, defaultRoot: defaultRoot }); // RM_HOME_BRIDGE
+  Object.assign(window.RM_BRIDGE, { findPeople: jnFind, canSpeak: jnCanSpeak, voiceOn: jnVoiceOn, say: jnSay, speak: function (p) { jnSpeak(p, true); }, toggleVoice: jnSpkClick,
+    hush: function () { jnSay._pending = null; if (window.speechSynthesis) try { speechSynthesis.cancel(); } catch (e) { /* none */ } } }); // RM_STORY_BRIDGE
+  Object.assign(window.RM_BRIDGE, { socialApi: socialApi, prepareVideo: prepareVideo, fmtDate: fmtDate, newId: obNewId }); // RM_CHATFILE_BRIDGE
+  Object.assign(window.RM_BRIDGE, { popBusy: typeof popBusy === 'function' ? popBusy : function () { return false; } }); // RM_PUSH_BRIDGE
   // exposed for automated tests only
   window.__ft = { toGedcom: toGedcom, siblingsOf: function (id) { return siblingsOf(S.byId[id]); }, state: S, openMemoryForm: openMemoryForm, openMemory: openMemory, ask: function (q) { return answerQuestion(q).html; } };
 
@@ -12104,7 +12218,13 @@ body.ftp-on .chatfab { display: none; }
 })();
 
   </script>
+  <script src="chatfiles.js?v=20261223" defer></script><!-- RM_CHATFILE_JS -->
   <script src="shop.js?v=20261221" defer></script><!-- RM_SHOP_JS -->
   <script src="rewards.js?v=20261221" defer></script><!-- RM_SPIN_JS -->
+  <script src="streaks.js?v=20261223" defer></script><!-- RM_STREAK_JS -->
+  <script src="push.js?v=20261223" defer></script><!-- RM_PUSH_JS -->
+  <script src="game.js?v=20261223" defer></script><!-- RM_GAME_JS -->
+  <script src="home.js?v=20261223" defer></script><!-- RM_HOME_JS -->
+  <script src="story.js?v=20261223b" defer></script><!-- RM_STORY_JS -->
 </body>
 </html>
