@@ -1,6 +1,5 @@
 /* RootMap · Spin the wheel: "Add your family & try your luck" · Dec 21
- * Add a missing family member -> one spin. Every 3rd spin of the family wins ₹1, every 6th ₹2, 9th ₹5, 15th ₹7, 20th ₹10,
- * until the ₹200 budget is used (Dec 23). The winner types a UPI ID once; the admin checks the new
+ * Add a missing family member -> one spin. Some spins win money, until the budget is used. The winner types a UPI ID once; the admin checks the new
  * member and pays (Admin › Tools › Lucky wheel rewards).
  * The SERVER picks the result; this wheel only shows it. Slices of type "show" are drawn but never land.
  * Loaded after index.html's main script; talks to it through window.RM_BRIDGE. Backend: backend/Rewards.gs.
@@ -45,15 +44,10 @@
       return '<li class="' + (i + 1 === on ? 'on' : i + 1 < on ? 'done' : '') + '"><span class="sp-n">' + (i + 1 < on ? '✓' : i + 1) + '</span><span class="sp-ic">' + x[0] + '</span><span class="sp-tx"><b>' + esc(tr(x[1])) + '</b>' + (compact ? '' : '<small>' + esc(tr(x[2])) + '</small>') + '</span></li>';
     }).join('') + '</ol>';
   }
-  /** Which spins of the family win: 3rd ₹1, 6th ₹2... and the next one (nothing with an older Rewards.gs, or when the budget is used up). */
+  /** The amounts that can be won (nothing with an older Rewards.gs, or when the budget is used up). Which spin wins is not told (Ansar, Dec 23). */
   function prizeHtml() {
-    var c = SP.cfg; if (!c || !c.prizes || !(c.left > 0)) return '';
-    return '<div class="sp-prizes no-tr"><b>🎁 ' + esc(tr('Every spin of the family counts')) + '</b><span class="sp-coins">' + c.prizes.map(function (x) { return '<span><small>' + esc(nth(x[0])) + '</small><i>' + rupee(x[1]) + '</i></span>'; }).join('') + '</span>' + nextHtml() + '</div>';
-  }
-  function nth(n) { return B().lang && B().lang() !== 'en' ? tr('{n}th').replace('{n}', n) : n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'); }
-  function nextHtml() {
-    var c = SP.cfg, d = c && c.next ? c.next[0] - c.last : 0; if (!(d > 0)) return '';
-    return '<span class="sp-next">' + esc(d === 1 ? tr('The very next spin wins {a}!').replace('{a}', rupee(c.next[1])) : tr('{d} more spins to the next prize: {a}').replace('{d}', d).replace('{a}', rupee(c.next[1]))) + '</span>';
+    var c = SP.cfg; if (!c || !c.wins || !(c.left > 0)) return '';
+    return '<div class="sp-prizes no-tr"><b>🎁 ' + esc(tr('You can win')) + '</b><span class="sp-coins">' + c.wins.map(function (n) { return '<i>' + rupee(n) + '</i>'; }).join('') + '</span><small>' + esc(tr('Not every spin wins money, but every new member gives you points.')) + '</small></div>';
   }
   function live() { return !!(SP.cfg && SP.cfg.on && !SP.old); }
   function budgetLeft() { return SP.cfg ? SP.cfg.left : 0; }
@@ -269,7 +263,7 @@
     paintOther();
     setTimeout(function () { if (f.isConnected && !st.rel) { var b = $('.sp-rels'); if (b) b.scrollIntoView({ block: 'nearest' }); } }, 80);
   }
-  function ruleText() { return SP.cfg && SP.cfg.prizes ? tr('The admin checks every new member before sending a reward.') : tr('One reward per mobile number. The admin checks every new member before sending a reward.'); }
+  function ruleText() { return SP.cfg && SP.cfg.wins ? tr('The admin checks every new member before sending a reward.') : tr('One reward per mobile number. The admin checks every new member before sending a reward.'); }
   function debounce(fn, ms) { var t; return function () { var a = arguments; clearTimeout(t); t = setTimeout(function () { fn.apply(null, a); }, ms); }; }
 
   /* ------------------------------ the wheel ------------------------------ */
@@ -303,7 +297,7 @@
          : '<p class="small muted">' + esc(tr('Add a missing family member to unlock your spin.')) + '</p>') +
       '<div class="sp-stage"><div class="sp-pointer"></div><div class="sp-rot" id="spRot" style="transform:rotate(' + SP.rot + 'deg)">' + wheelSvg() + '</div></div>' +
       (SP.cfg.funNote ? '<div class="small muted sp-rules">' + esc(funNote()) + '</div>' : '') +
-      (SP.cfg.prizes ? prizeHtml() : '<div class="small muted sp-rules">' + esc(tr('one reward per mobile')) + '</div>') +
+      (SP.cfg.wins ? prizeHtml() : '<div class="small muted sp-rules">' + esc(tr('one reward per mobile')) + '</div>') +
       '<div class="small muted sp-rules" id="spLeft">' + (left > 0 ? rupee(left) + ' ' + esc(tr('left')) : esc(tr('All rewards are given out now. Thank you for adding the family!'))) + '</div>' +
       '<div id="spOut"></div>' +
       (c ? '<button type="button" class="btn ok sp-go" id="spGo" data-sp-go="' + esc(c.rid) + '">🍀 <span>SPIN</span></button>'
@@ -312,7 +306,7 @@
   }
   function funNote() {
     var shows = slices().filter(function (s) { return s[1] === 'show'; }).map(function (s) { return s[0]; });
-    return shows.length ? shows.join(', ') + ' ' + tr('are shown for fun. The prize is') + ' ' + (SP.cfg.prizes ? SP.cfg.prizes.map(function (x) { return x[1]; }) : [SP.cfg.amount]).map(rupee).join(', ') + '.' : '';
+    return shows.length ? shows.join(', ') + ' ' + tr('are shown for fun. The prize is') + ' ' + (SP.cfg.wins || [SP.cfg.amount]).map(rupee).join(', ') + '.' : '';
   }
   function curAngle(el) {
     var m = getComputedStyle(el).transform;
@@ -370,14 +364,13 @@
       confetti();
       lsSet(K.wins, [{ id: d.spin.id, amount: d.spin.amount, status: 'won', upi: d.spin.upi || '' }].concat(lsGet(K.wins, [])));
       out.innerHTML = '<div class="sp-win"><div class="sp-big">🎉 ' + esc(tr('You received')) + ' ' + rupee(d.spin.amount) + '!</div>' +
-        (d.spin.seq ? '<div class="sp-lucky no-tr">⭐ ' + esc(tr('Lucky spin number {n}!').replace('{n}', d.spin.seq)) + '</div>' : '') +
         (d.spin.upi ? '<div class="small no-tr">💸 ' + esc(tr('We will send it to {u} after the admin checks the new member.').replace('{u}', d.spin.upi)) + '</div><button type="button" class="link small" data-sp-upi="' + esc(d.spin.id) + '">' + esc(tr('Change UPI ID')) + '</button>'
           : '<div class="small">' + esc(tr('Type your UPI ID. The admin will check the new member and send the money.')) + '</div>' +
           '<form id="spUpiF" class="sp-upi"><input name="upi" placeholder="name@okaxis" autocapitalize="off" autocomplete="off" spellcheck="false"><button class="btn ok" type="submit">' + esc(tr('Send')) + '</button></form><div id="spUpiErr" class="error small"></div>') +
         '<div class="small" style="margin-top:6px">' + esc(d.canWinAgain ? tr('To get more, please keep adding missing members.') : tr('Please keep adding missing members. Every new member makes our family tree stronger.')) + '</div></div>';
     } else {
       out.innerHTML = '<div class="sp-lose"><div class="sp-big">⭐ ' + esc(tr('Well done! You earn points')) + '</div><div class="small">' +
-        esc(budgetLeft() <= 0 ? tr('All rewards are given out now. Thank you for adding the family!') : tr('No money on this spin. You get points when the admin approves the new member.')) + '</div>' + (d.next ? '<div class="no-tr">' + nextHtml() + '</div>' : '') + '</div>';
+        esc(budgetLeft() <= 0 ? tr('All rewards are given out now. Thank you for adding the family!') : tr('No money on this spin. You get points when the admin approves the new member.') + ' ' + tr('Add one more and try again!')) + '</div></div>';
     }
     out.innerHTML += '<div class="sp-acts">' + (more ? '<button type="button" class="btn ok" data-spin-open>🍀 <span>Spin again</span> <b class="no-tr">×' + more + '</b></button>' : '') +
       '<button type="button" class="btn ' + (more ? 'light' : 'ok') + '" data-sp-add>＋ <span>Add another member</span></button>' +
@@ -463,7 +456,7 @@
     host.className = 'small';
     host.innerHTML = '<div class="sp-astats"><div><b>' + rupee(d.budget - d.left) + '</b><span>of ' + rupee(d.budget) + ' given</span></div><div><b>' + rupee(d.paid) + '</b><span>paid</span></div>' +
       '<div><b>' + d.spins + '</b><span>spins</span></div><div><b>#' + (d.next ? d.next[0] : d.nextWinAt || '-') + '</b><span>' + 'next win' + (d.next ? ' ' + rupee(d.next[1]) : '') + ' (now #' + d.lastSeq + ')</span></div></div>' +
-      (d.prizes ? (d.left < 30 ? '<div class="warnbox small">⚠️ <span>Only a little money is left on the wheel:</span> <b>' + rupee(d.left) + '</b>. <span>Raise the budget to keep the prizes going.</span></div>' : '') +
+      (d.prizes ? '<p class="muted no-tr">🔒 ' + esc(tr('Only you see this rule:')) + ' ' + d.prizes.map(function (x) { return x[0] + ' → ' + rupee(x[1]); }).join(' · ') + '</p>' + (d.left < 30 ? '<div class="warnbox small">⚠️ <span>Only a little money is left on the wheel:</span> <b>' + rupee(d.left) + '</b>. <span>Raise the budget to keep the prizes going.</span></div>' : '') +
         '<form id="spAdF" class="sp-adf"><label><span>Total budget (₹)</span><input name="budget" type="number" inputmode="numeric" min="0" max="1000000" value="' + esc(d.budget) + '"></label><button class="btn ok small" type="submit">Save</button></form><div id="spAdE" class="error small"></div>' : '') +
       '<p class="muted">' + esc(tr('Pay only after you approve the new member (Admin › Queue). Rules and slices: Settings tab, SPIN_* rows.')) + (d.on ? '' : ' <b>SPIN = NO</b>') + '</p>' +
       (d.prizes && ppl.length ? '<b>💸 <span>To pay, one line per person</span></b><ul class="plist">' + ppl.map(person).join('') + '</ul>' : '') +
@@ -544,8 +537,7 @@
       '.sp-arow.due{border-left:4px solid #f08c00;padding-left:8px}.sp-abtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}',
       '.sp-tag{display:inline-block;font-size:11px;border-radius:999px;padding:0 7px;background:#fff3bf;color:#7a5b00}.sp-tag.ok{background:#d3f9d8;color:#2b8a3e}.sp-tag.bad{background:#ffe3e3;color:#c92a2a}',
       '.sp-warn{color:#c92a2a}',
-      '.sp-prizes{display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff9db;border:1px solid #ffe066;border-radius:12px;padding:9px 8px;margin:8px 0;font-size:14px;line-height:1.35;color:#5c4400;text-align:center}.sp-coins{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}.sp-coins>span{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:40px}.sp-coins small{font-size:12.5px;color:#5c4400}.sp-coins i{font-style:normal;font-weight:800;font-size:15px;background:#b84300;color:#fff;border-radius:999px;padding:2px 8px}.sp-next{display:block;font-weight:700;color:#2b6a3a}.sp-lose .sp-next{margin-top:6px;font-size:16px}',
-      '.sp-lucky{font-weight:800;font-size:16px;color:#b84300;margin:2px 0 4px}',
+      '.sp-prizes{display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff9db;border:1px solid #ffe066;border-radius:12px;padding:9px 8px;margin:8px 0;font-size:14px;line-height:1.35;color:#5c4400;text-align:center}.sp-coins{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.sp-coins i{font-style:normal;font-weight:800;font-size:15px;background:#b84300;color:#fff;border-radius:999px;padding:2px 10px}.sp-prizes small{font-size:12.5px}',
       '.sp-adf{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:8px 0;color:var(--text)}.sp-adf label{flex:1 1 130px;margin:0}.sp-adf input,.sp-adf select{width:100%}',
       '@media (prefers-reduced-motion:reduce){.sp-hspin,.sp-bwheel{animation:none}}'
     ].join('\n');
@@ -610,15 +602,13 @@
     'SPIN': ['കറക്കൂ', 'घुमाएँ', 'ತಿರುಗಿಸಿ'],
     'Spinning…': ['കറങ്ങുന്നു…', 'घूम रहा है…', 'ತಿರುಗುತ್ತಿದೆ…'],
     'You unlocked a spin!': ['നിങ്ങൾക്ക് ഒരു കറക്കം കിട്ടി!', 'आपको एक स्पिन मिला!', 'ನಿಮಗೆ ಒಂದು ಸುತ್ತು ಸಿಕ್ಕಿತು!'],
-    'Every spin of the family counts': ['കുടുംബത്തിന്റെ ഓരോ കറക്കവും എണ്ണും', 'परिवार का हर स्पिन गिना जाता है', 'ಕುಟುಂಬದ ಪ್ರತಿ ಸುತ್ತೂ ಲೆಕ್ಕಕ್ಕೆ ಬರುತ್ತದೆ'],
-    '{n}th': ['{n}-ാം', '{n}वाँ', '{n}ನೇ'],
-    'The very next spin wins {a}!': ['അടുത്ത കറക്കത്തിന് {a} കിട്ടും!', 'अगले ही स्पिन पर {a} मिलेंगे!', 'ಮುಂದಿನ ಸುತ್ತಿಗೇ {a} ಸಿಗುತ್ತದೆ!'],
-    '{d} more spins to the next prize: {a}': ['അടുത്ത സമ്മാനത്തിന് {d} കറക്കം കൂടി: {a}', 'अगले इनाम तक {d} स्पिन और: {a}', 'ಮುಂದಿನ ಬಹುಮಾನಕ್ಕೆ ಇನ್ನೂ {d} ಸುತ್ತು: {a}'],
+    'You can win': ['നിങ്ങൾക്ക് നേടാം', 'आप जीत सकते हैं', 'ನೀವು ಗೆಲ್ಲಬಹುದು'],
+    'Not every spin wins money, but every new member gives you points.': ['എല്ലാ കറക്കത്തിനും പണം കിട്ടില്ല, പക്ഷേ ഓരോ പുതിയ അംഗത്തിനും പോയിന്റ് കിട്ടും.', 'हर स्पिन पर पैसे नहीं मिलते, पर हर नए सदस्य पर अंक मिलते हैं।', 'ಪ್ರತಿ ಸುತ್ತಿಗೂ ಹಣ ಸಿಗುವುದಿಲ್ಲ, ಆದರೆ ಪ್ರತಿ ಹೊಸ ಸದಸ್ಯರಿಗೆ ಅಂಕ ಸಿಗುತ್ತದೆ.'],
+    'Add one more and try again!': ['ഒരാളെ കൂടി ചേർത്ത് വീണ്ടും ശ്രമിക്കൂ!', 'एक और जोड़ें और फिर कोशिश करें!', 'ಇನ್ನೊಬ್ಬರನ್ನು ಸೇರಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ!'],
     'Well done! You earn points': ['നന്നായി! നിങ്ങൾക്ക് പോയിന്റ് കിട്ടും', 'शाबाश! आपको अंक मिलेंगे', 'ಚೆನ್ನಾಗಿದೆ! ನಿಮಗೆ ಅಂಕ ಸಿಗುತ್ತದೆ'],
     'No money on this spin. You get points when the admin approves the new member.': ['ഈ കറക്കത്തിന് പണമില്ല. പുതിയ അംഗത്തെ അഡ്മിൻ അംഗീകരിക്കുമ്പോൾ നിങ്ങൾക്ക് പോയിന്റ് കിട്ടും.', 'इस स्पिन पर पैसे नहीं। एडमिन नए सदस्य को मंज़ूर करेंगे तब आपको अंक मिलेंगे।', 'ಈ ಸುತ್ತಿಗೆ ಹಣ ಇಲ್ಲ. ಅಡ್ಮಿನ್ ಹೊಸ ಸದಸ್ಯರನ್ನು ಅನುಮೋದಿಸಿದಾಗ ನಿಮಗೆ ಅಂಕ ಸಿಗುತ್ತದೆ.'],
     '⭐ Points': ['⭐ പോയിന്റ്', '⭐ अंक', '⭐ ಅಂಕ'],
     'Add 1 more': ['ഒരാളെ കൂടി ചേർക്കൂ', 'एक और जोड़ें', 'ಇನ್ನೊಬ್ಬರನ್ನು ಸೇರಿಸಿ'],
-    'Lucky spin number {n}!': ['ഭാഗ്യ കറക്കം നമ്പർ {n}!', 'लकी स्पिन नंबर {n}!', 'ಅದೃಷ್ಟದ ಸುತ್ತು ಸಂಖ್ಯೆ {n}!'],
     'We will send it to {u} after the admin checks the new member.': ['അഡ്മിൻ പുതിയ അംഗത്തെ പരിശോധിച്ച ശേഷം {u}-ലേക്ക് അയയ്ക്കും.', 'एडमिन नए सदस्य की जाँच के बाद {u} पर भेजेंगे।', 'ಅಡ್ಮಿನ್ ಹೊಸ ಸದಸ್ಯರನ್ನು ಪರಿಶೀಲಿಸಿದ ನಂತರ {u} ಗೆ ಕಳುಹಿಸುತ್ತಾರೆ.'],
     'Change UPI ID': ['UPI ID മാറ്റുക', 'UPI ID बदलें', 'UPI ID ಬದಲಿಸಿ'],
     'The admin checks every new member before sending a reward.': ['സമ്മാനം അയയ്ക്കുന്നതിന് മുമ്പ് അഡ്മിൻ ഓരോ പുതിയ അംഗത്തെയും പരിശോധിക്കും.', 'इनाम भेजने से पहले एडमिन हर नए सदस्य की जाँच करते हैं।', 'ಬಹುಮಾನ ಕಳುಹಿಸುವ ಮೊದಲು ಅಡ್ಮಿನ್ ಪ್ರತಿ ಹೊಸ ಸದಸ್ಯರನ್ನು ಪರಿಶೀಲಿಸುತ್ತಾರೆ.'],
