@@ -489,7 +489,7 @@
   }
   function openList(who) {
     B().ensureMember(function () { // only relatives with a login can listen
-      B().openSheet('<div class="rms" id="rmsL"><div class="rms-main"><div class="rms-hd"><span class="rms-duo">🎧</span><h2>' + esc(tr('Family stories')) + '</h2></div><div id="rmsLs"></div></div></div>');
+      if (B().navAs) B().navAs('stories', function () { openList(who); }); B().openSheet('<div class="rms" id="rmsL"><div class="rms-main"><div class="rms-hd"><span class="rms-duo">🎧</span><h2>' + esc(tr('Family stories')) + '</h2></div><div id="rmsLs"></div></div></div>');
       L.open = true; L.token++; L.who = who || ''; L.cur = L.err = L.load = '';
       $('#sheet').classList.add('rms-on'); document.body.classList.add('rms-open');
       S().sheetHook = function () { L.open = false; L.token++; stopAudio(); L.got = {}; $('#sheet').classList.remove('rms-on'); document.body.classList.remove('rms-open'); };
