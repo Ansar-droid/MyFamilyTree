@@ -243,19 +243,20 @@
     }).join('') + '</div>';
   }
   /** Plays the scenes one after another. Tap = next, Skip = straight to Home. */
-  function play() {
+  /** brief = only the greeting (first open of the day, after a login); the small guide cards of streaks.js follow at once and offer the rest. */
+  function play(brief) {
     if (H.on || !B() || !B().ready()) return false;
     css(); H.want = 0;
-    var me = B().meId() || '-', seen = lsGet(K.seen, {}), before = seen[me] || {}, t0 = Date.now();
+    var me = B().meId() || '-', seen = lsGet(K.seen, {}), before = seen[me] || {}, t0 = Date.now(), prev = before.day === india() && before.p ? before.p : before.t;
     var d = document.createElement('div'), i = -1, timer = 0, list = null, back = document.activeElement;
     d.className = 'hm-intro'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', tr('What is new in the family'));
     d.innerHTML = '<div class="hm-prog"></div><button type="button" class="hm-skip">' + esc(tr('Skip')) + ' ›</button><div class="hm-scene" aria-live="polite"></div><div class="hm-tap small">' + esc(tr('Tap for next')) + '</div>';
     document.body.appendChild(d); H.on = d;
     function build() { // decided after the fresh list has arrived, so the newest people are in it
       list = []; var n = null, t = null;
-      try { n = news(before.t); } catch (e) { console.warn(e); } try { t = toppers(); } catch (e2) { console.warn(e2); }
+      try { n = news(prev); } catch (e) { console.warn(e); } try { t = toppers(); } catch (e2) { console.warn(e2); }
       if (n) list.push([sceneNew(n), 3800]); if (t) list.push([sceneTop(t), 3800]);
-      seen = lsGet(K.seen, {}); seen[me] = { t: t0, day: india() }; lsSet(K.seen, seen);
+      seen = lsGet(K.seen, {}); seen[me] = { t: t0, day: india(), p: prev }; lsSet(K.seen, seen);
       $('.hm-prog', d).innerHTML = [0].concat(list).map(function () { return '<i></i>'; }).join('');
       $('.hm-prog', d).firstChild.className = 'done';
     }
@@ -265,6 +266,7 @@
     }
     function next() {
       if (H.on !== d) return;
+      if (!list && brief) { end(); return; }
       if (!list) { // the greeting covers the loading time, 5 seconds at most
         if (!S().loadedOnce && Date.now() - t0 < 5000) { clearTimeout(timer); timer = setTimeout(next, 250); return; }
         build();
@@ -276,7 +278,7 @@
     function end() {
       if (H.on !== d) return;
       clearTimeout(timer); document.removeEventListener('keydown', key, true); H.on = null;
-      if (!list) { seen = lsGet(K.seen, {}); seen[me] = { t: t0, day: india() }; lsSet(K.seen, seen); }
+      if (!list) { seen = lsGet(K.seen, {}); seen[me] = { t: t0, day: india(), p: prev }; lsSet(K.seen, seen); }
       d.classList.add('out'); setTimeout(function () { d.remove(); }, 380);
       var f = $('#FamilyNav'), m = $('#myFam');
       if (f) { f.classList.add('hm-reveal'); setTimeout(function () { f.classList.remove('hm-reveal'); }, 1100); }
@@ -287,7 +289,8 @@
     document.addEventListener('keydown', key, true);
     d.addEventListener('click', function (e) { e.stopPropagation(); if (e.target.closest('.hm-skip')) end(); else if (list || Date.now() - t0 > 600) next(); });
     $('.hm-skip', d).focus({ preventScroll: true });
-    draw(sceneHello(), 2000);
+    if (brief) $('.hm-tap', d).textContent = '';
+    draw(sceneHello(), brief ? 1500 : 2000);
     return true;
   }
   /** Someone just logged in on this phone: play as soon as the login screens are closed. */
@@ -296,8 +299,10 @@
     if (!H.want) return;
     if (Date.now() > H.want) { H.want = 0; return; }
     if (!B().ready() || !B().member() || S().tab !== 'tree' || document.hidden || vis('#sheet') || vis('#loading') || vis('#chatPop') || H.film()) return;
-    play();
+    play(!!(window.RMStreak && window.RMStreak.guides && window.RMStreak.guides()));
   }
+  /** What is new since the last visit, for the guide card: { ppl, mem } or null. */
+  function fresh() { var b = lsGet(K.seen, {})[B().meId() || '-'] || {}, n = b.p ? news(b.p) : null; return n && n.when === 'Since your last visit' ? { ppl: n.ppl.length, mem: n.mem.length } : null; }
   function boot() {
     var b = B(); if (!b) return;
     H.film = b.playing || function () { return false; };
@@ -306,7 +311,7 @@
     if (m && !CAME_FOR && (lsGet(K.seen, {})[m.id] || {}).day !== india()) { H.want = Date.now() + 120000; tick(); }
     setInterval(tick, 400);
   }
-  window.RMHome = { html: html, play: play, loggedIn: loggedIn, busy: function () { return !!H.on || H.want > Date.now(); } };
+  window.RMHome = { html: html, play: play, fresh: fresh, loggedIn: loggedIn, busy: function () { return !!H.on || H.want > Date.now(); } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { boot(); }); else setTimeout(boot, 0);
 
   /* ------------------------------ look ------------------------------ */
