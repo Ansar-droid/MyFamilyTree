@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var B = function () { return window.RM_BRIDGE; };
-  var K = { fam: 'rm_home_fam_v1', still: 'rm_home_still_v1', seen: 'rm_home_seen_v1', hush: 'rm_home_hush_v1' };
+  var K = { tip: 'rm_home_tip_v1', fam: 'rm_home_fam_v1', still: 'rm_home_still_v1', seen: 'rm_home_seen_v1', hush: 'rm_home_hush_v1' };
   var H = { on: null, want: 0, pos: 0, holdTo: 0, hover: false, raf: 0, last: 0 };
   var CAME_FOR = /[#&?]\w/.test(location.hash); // opened from a link to a person, a game, a memory…: go straight there, no animation
 
@@ -82,7 +82,7 @@
   function card(cls, ico, title, text, btns) {
     return '<div class="hm-card ' + cls + '">' + ico + '<div class="hm-g"><b class="no-tr">' + esc(title) + '</b>' + (text ? '<small class="no-tr">' + esc(text) + '</small>' : '') + '<div class="hm-btns">' + btns + '</div></div></div>';
   }
-  function whatsNew() { return '<button type="button" class="hm-new" data-hm="intro">✨ <span>What is new in the family</span> <i>▶</i></button>'; }
+  function whatsNew() { return '<button type="button" class="hm-new" data-hm="intro">✨ <span>What is new in the family<small>🎁 Rewards and recognition</small></span> <i>▶</i></button>'; }
 
   function memories() {
     var l = (S().memories || []).slice(0, 10);
@@ -242,6 +242,41 @@
       return '<div class="p' + (i + 1) + '"><span class="hm-lift">' + (x.id ? av(x.id) : '<span class="hm-av">' + esc(x.n.charAt(0)) + '</span>') + '<b>' + esc(x.n) + '</b><small>' + esc(x.s) + '</small></span><span class="hm-bar"><i>' + ['🥇', '🥈', '🥉'][i] + '</i></span></div>';
     }).join('') + '</div>';
   }
+  /** Rewards (Ansar, Dec 23): real money that relatives got: wheel, stories, topper of the week. The amounts are what they really won. */
+  function won() {
+    var lk = window.RMSpin && window.RMSpin.luck && window.RMSpin.luck(); if (!lk) return [];
+    var l = (lk.recent || []).map(function (x) { return { id: P(x.id) ? x.id : '', n: P(x.id) ? first(x.id) : x.n, a: x.a, at: String(x.at || ''), i: '🍀' }; })
+      .concat((lk.stories || []).filter(function (x) { return P(x.id); }).map(function (x) { return { id: x.id, n: first(x.id), a: x.a, at: String(x.at || ''), i: x.k === 'top' ? '👑' : '🎙️' }; }));
+    return l.sort(function (a, b) { return a.at < b.at ? 1 : -1; }).slice(0, 6);
+  }
+  function sceneWon(l) {
+    return '<h2>🎁 <span>' + esc(tr('Rewards in our family')) + '</span></h2><div class="hm-faces no-tr">' + l.map(function (x, i) {
+      return '<span style="--i:' + i + '"><span class="hm-won">' + (x.id ? av(x.id) : '<span class="hm-av">' + esc(String(x.n).charAt(0)) + '</span>') + '<i>' + x.i + '</i></span><small>' + esc(x.n) + '</small><b>₹' + Number(x.a).toLocaleString('en-IN') + '</b></span>';
+    }).join('') + '</div><p>' + esc(tr('Congratulations! You can be the next one.')) + '</p>';
+  }
+  /** Recognition: who did what for the family, and what I did myself. */
+  function thanks() {
+    var d = lsGet('rm_streak_v1', null), me = B().meId(), out = [], nf = function (n) { return Number(n).toLocaleString('en-IN'); }; if (!d || !d.on) return out;
+    var best = function (l, min) { return (l || []).filter(function (x) { return P(x[0]) && !B().isDeceased(P(x[0])) && x[1] >= min; })[0]; };
+    var a = best(d.adders, 2), z = best(d.streaks, 3), lk = window.RMSpin && window.RMSpin.luck && window.RMSpin.luck(), st = ((lk && lk.stories) || []).filter(function (x) { return x.k !== 'top' && P(x.id); })[0];
+    if (a) out.push([a[0], '🌳', tr('Added the most family'), tf('{n} members added', { n: nf(a[1]) })]);
+    if (st) out.push([st.id, '🎙️', tr('Saved a family story'), P(st.by) && st.by !== st.id ? tf('With {n}', { n: first(st.by) }) : '']);
+    if (z) out.push([z[0], '🔥', tr('Longest streak'), tf('{n} days in a row', { n: nf(z[1]) })]);
+    if (me && d.me && d.me.id === me && d.me.t > 0) out.push([me, '⭐', tr('You'), nf(d.me.t) + ' ' + tr('points') + (d.me.rw ? ' · ' + tf('Number {n} this week', { n: d.me.rw }) : '')]);
+    return out;
+  }
+  function sceneThanks(l) {
+    return '<h2>👏 <span>' + esc(tr('Thank you for building our family')) + '</span></h2><div class="hm-thx no-tr">' + l.map(function (x, i) {
+      return '<div style="--i:' + i + '">' + av(x[0]) + '<span><small>' + x[1] + ' ' + esc(x[2]) + '</small><b>' + esc(first(x[0])) + '</b>' + (x[3] ? '<small>' + esc(x[3]) + '</small>' : '') + '</span></div>'; }).join('') + '</div>';
+  }
+  /** "Do you know?": another feature each time; the list is in streaks.js. */
+  function tip() {
+    var l = window.RMStreak && window.RMStreak.tips ? window.RMStreak.tips() : []; if (!l.length) return null;
+    var n = lsGet(K.tip, 0); lsSet(K.tip, (n + 1) % 5040); return l[n % l.length];
+  }
+  function sceneTip(x) {
+    return '<h2>💡 <span>' + esc(tr('Do you know?')) + '</span></h2><div class="hm-tip no-tr"><i>' + x.ic + '</i><b>' + esc(x.q) + '</b><p>' + esc(x.s) + '</p><button type="button" class="hm-do" data-hm-do ' + x.a + '>' + esc(x.btn) + '</button></div>';
+  }
   /** Plays the scenes one after another. Tap = next, Skip = straight to Home. */
   /** brief = only the greeting (first open of the day, after a login); the small guide cards of streaks.js follow at once and offer the rest. */
   function play(brief) {
@@ -256,6 +291,7 @@
       list = []; var n = null, t = null;
       try { n = news(prev); } catch (e) { console.warn(e); } try { t = toppers(); } catch (e2) { console.warn(e2); }
       if (n) list.push([sceneNew(n), 3800]); if (t) list.push([sceneTop(t), 3800]);
+      try { var w = won(), th = thanks(), tp = tip(); if (w.length) list.push([sceneWon(w), 4500]); if (th.length) list.push([sceneThanks(th), 5000]); if (tp) list.push([sceneTip(tp), 8000]); } catch (e3) { console.warn(e3); }
       seen = lsGet(K.seen, {}); seen[me] = { t: t0, day: india(), p: prev }; lsSet(K.seen, seen);
       $('.hm-prog', d).innerHTML = [0].concat(list).map(function () { return '<i></i>'; }).join('');
       $('.hm-prog', d).firstChild.className = 'done';
@@ -287,7 +323,9 @@
     }
     function key(e) { if (e.key === 'Escape') { e.stopPropagation(); end(); } else if (e.key === 'Tab') { e.preventDefault(); $('.hm-skip', d).focus(); } }
     document.addEventListener('keydown', key, true);
-    d.addEventListener('click', function (e) { e.stopPropagation(); if (e.target.closest('.hm-skip')) end(); else if (list || Date.now() - t0 > 600) next(); });
+    d.addEventListener('click', function (e) { e.stopPropagation(); var go = e.target.closest('[data-hm-do]');
+      if (go) { end(); var b = go.cloneNode(false); b.removeAttribute('class'); b.hidden = true; document.body.appendChild(b); b.click(); b.remove(); return; } // the page's own handlers open it
+      if (e.target.closest('.hm-skip')) end(); else if (list || Date.now() - t0 > 600) next(); });
     $('.hm-skip', d).focus({ preventScroll: true });
     if (brief) $('.hm-tap', d).textContent = '';
     draw(sceneHello(), brief ? 1500 : 2000);
@@ -333,7 +371,7 @@
       '.hm-strip{flex:1 1 auto;min-width:0;display:flex;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 26px),transparent)}.hm-strip::-webkit-scrollbar{display:none}',
       '.hm-set{flex:0 0 auto;min-width:100%;display:flex;gap:8px;justify-content:space-between;padding:2px 8px 2px 0;box-sizing:border-box}.hm-set:first-child{padding-left:8px}.hm-set .qbtn{flex:0 0 auto;min-height:44px;font-size:15px;padding:7px 15px}',
       '.hm-pause{flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--muted);font-size:11px;cursor:pointer}',
-      '.hm-new{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:0 0 4px;padding:8px 14px;border:0;border-radius:12px;background:#fff6dd;color:#6b4a00;font:inherit;font-weight:600;text-align:left;cursor:pointer}.hm-new span{flex:1}.hm-new i{font-style:normal}',
+      '.hm-new{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:0 0 4px;padding:8px 14px;border:0;border-radius:12px;background:#fff6dd;color:#6b4a00;font:inherit;font-weight:600;text-align:left;cursor:pointer}.hm-new span{flex:1}.hm-new small{display:block;font-weight:500;font-size:13px}.hm-new i{font-style:normal}',
       '.hm-mems{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}.hm-mem{flex:0 0 auto;width:132px;border:0;background:none;padding:0;font:inherit;text-align:left;cursor:pointer;scroll-snap-align:start;color:inherit}',
       '.hm-mem .hm-pic{display:flex;align-items:center;justify-content:center;position:relative;width:132px;height:132px;border-radius:14px;overflow:hidden;background:#eef2f7}.hm-mem small{display:block;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}.hm-mem.add .hm-pic{font-size:34px;border:2px dashed #b9c8da;background:#f7fafd;box-sizing:border-box}',
       '.hm-card{position:relative;display:flex;gap:12px;align-items:flex-start;margin:10px 0;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.hm-card b{font-size:17px;line-height:1.25;overflow-wrap:anywhere}.hm-card small{display:block;color:var(--muted);font-size:14px;margin-top:2px}.hm-card p{margin:6px 0 0;font-size:15px}',
@@ -353,7 +391,10 @@
       '.hm-faces{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px;justify-items:center;max-width:340px;margin:0 auto}.hm-faces>span{animation:hmPop .45s both cubic-bezier(.3,1.5,.5,1);animation-delay:calc(var(--i)*.14s + .2s);max-width:100px}.hm-faces small{display:block;margin-top:4px;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hm-intro .hm-av{width:72px;height:72px;font-size:28px;border:3px solid rgba(255,255,255,.85);box-sizing:border-box}',
       '.hm-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}.hm-chip{padding:8px 14px;border-radius:20px;background:rgba(255,255,255,.16);font-size:16px}',
       '.hm-pod{display:flex;justify-content:center;align-items:flex-end;gap:10px}.hm-pod>div{flex:1 1 0;max-width:130px;min-width:0}.hm-lift{display:block;animation:hmUp .5s both .6s}.hm-pod b{display:block;font-size:18px;overflow:hidden;text-overflow:ellipsis}.hm-pod small{display:block;font-size:15px;margin-bottom:8px}.hm-bar{display:flex;justify-content:center;padding-top:8px;box-sizing:border-box;border-radius:12px 12px 0 0;background:rgba(255,255,255,.2);transform-origin:bottom;animation:hmRise .6s both .2s cubic-bezier(.2,.8,.3,1)}.hm-bar i{font-style:normal;font-size:32px}.hm-pod .p1 .hm-bar{height:130px;background:rgba(255,209,102,.45)}.hm-pod .p2 .hm-bar{height:92px}.hm-pod .p3 .hm-bar{height:64px}',
-      '@media(max-height:560px){.hm-svg{width:120px}.hm-intro .hm-av{width:52px;height:52px}.hm-pod .p1 .hm-bar{height:80px}.hm-pod .p2 .hm-bar{height:60px}.hm-pod .p3 .hm-bar{height:48px}.hm-faces{grid-template-columns:repeat(6,1fr);max-width:none}}',
+      '.hm-won{position:relative;display:inline-block}.hm-won>i{position:absolute;right:-6px;bottom:-2px;font-style:normal;font-size:20px;background:#fff;border-radius:50%;width:28px;height:28px;line-height:28px}.hm-faces b{display:block;font-size:20px;color:#ffd43b}',
+      '.hm-thx{display:flex;flex-direction:column;gap:10px;max-width:350px;margin:0 auto}.hm-thx>div{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 14px;border-radius:16px;background:rgba(255,255,255,.14);animation:hmUp .45s both;animation-delay:calc(var(--i)*.18s)}.hm-thx span span,.hm-thx>div>span:last-child{min-width:0;overflow-wrap:anywhere}.hm-thx b{display:block;font-size:20px;line-height:1.2}.hm-thx small{display:block;font-size:14px}',
+      '.hm-tip{max-width:350px;margin:0 auto}.hm-tip>i{display:block;font-style:normal;font-size:64px;line-height:1.1;margin-bottom:10px}.hm-tip>b{display:block;font-size:24px;line-height:1.3}.hm-tip p{font-size:17px;margin:10px 0 18px}.hm-do{min-height:54px;padding:0 34px;border:0;border-radius:27px;background:#ffd43b;color:#1f3a5f;font:inherit;font-size:19px;font-weight:700;cursor:pointer}',
+      '@media(max-height:560px){.hm-svg{width:120px}.hm-intro .hm-av{width:52px;height:52px}.hm-pod .p1 .hm-bar{height:80px}.hm-pod .p2 .hm-bar{height:60px}.hm-pod .p3 .hm-bar{height:48px}.hm-faces{grid-template-columns:repeat(auto-fit,minmax(56px,1fr));max-width:none}}',
       '@media(prefers-reduced-motion:reduce){.hm-intro *,.hm-reveal *{animation-name:hmIn!important;animation-delay:0s!important}.hm-svg path{animation:none!important}.hm-prog i.now::after{animation-name:hmFill!important}.hm-intro.out{transform:none}}'
     ].join('\n');
     document.head.appendChild(s);
@@ -366,6 +407,14 @@
     'Home': ['ഹോം', 'होम', 'ಮುಖಪುಟ'],
     'Move the buttons': ['ബട്ടണുകൾ നീക്കുക', 'बटन चलाएँ', 'ಬಟನ್‌ಗಳನ್ನು ಚಲಿಸಿ'],
     'Stop the moving buttons': ['ബട്ടണുകൾ നിർത്തുക', 'चलते बटन रोकें', 'ಚಲಿಸುವ ಬಟನ್‌ಗಳನ್ನು ನಿಲ್ಲಿಸಿ'],
+    '🎁 Rewards and recognition': ['🎁 സമ്മാനങ്ങളും അംഗീകാരവും', '🎁 इनाम और सम्मान', '🎁 ಬಹುಮಾನ ಮತ್ತು ಗೌರವ'],
+    'Rewards in our family': ['നമ്മുടെ കുടുംബത്തിലെ സമ്മാനങ്ങൾ', 'हमारे परिवार के इनाम', 'ನಮ್ಮ ಕುಟುಂಬದ ಬಹುಮಾನಗಳು'],
+    'Congratulations! You can be the next one.': ['അഭിനന്ദനങ്ങൾ! അടുത്തത് നിങ്ങളാകാം.', 'बधाई हो! अगली बारी आपकी हो सकती है।', 'ಅಭಿನಂದನೆಗಳು! ಮುಂದಿನವರು ನೀವಾಗಬಹುದು.'],
+    'Thank you for building our family': ['കുടുംബത്തെ ഒന്നിപ്പിച്ചതിന് നന്ദി', 'हमारे परिवार को जोड़ने के लिए धन्यवाद', 'ನಮ್ಮ ಕುಟುಂಬವನ್ನು ಕಟ್ಟಿದ್ದಕ್ಕೆ ಧನ್ಯವಾದ'],
+    'Saved a family story': ['ഒരു കുടുംബ കഥ സൂക്ഷിച്ചു', 'एक पारिवारिक कहानी सहेजी', 'ಒಂದು ಕುಟುಂಬದ ಕಥೆ ಉಳಿಸಿದರು'],
+    'With {n}': ['{n}-നൊപ്പം', '{n} के साथ', '{n} ಅವರೊಂದಿಗೆ'],
+    'You': ['നിങ്ങൾ', 'आप', 'ನೀವು'],
+    'Number {n} this week': ['ഈ ആഴ്ച {n}-ാം സ്ഥാനം', 'इस हफ़्ते नंबर {n}', 'ಈ ವಾರ {n}ನೇ ಸ್ಥಾನ'],
     'What is new in the family': ['കുടുംബത്തിലെ പുതിയ വിശേഷങ്ങൾ', 'परिवार में नया क्या है', 'ಕುಟುಂಬದಲ್ಲಿ ಹೊಸದೇನು'],
     'Family memories': ['കുടുംബ ഓർമ്മകൾ', 'परिवार की यादें', 'ಕುಟುಂಬದ ನೆನಪುಗಳು'],
     'Share a memory': ['ഒരു ഓർമ്മ പങ്കുവെക്കൂ', 'एक याद साझा करें', 'ಒಂದು ನೆನಪು ಹಂಚಿಕೊಳ್ಳಿ'],
