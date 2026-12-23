@@ -865,12 +865,12 @@
 /* ------------------------------ Cards between the posts · Dec 23 (Ansar) ------------------------------
  * While someone scrolls Memories, People, the Home / family page or the chat list, now and then a card with a relative's photo:
  * a real ₹ winner, a story reward, the topper of the week, who is online, who added the most. Only true things, from the Spins and
- * Story Cards tabs, the leaderboard and the online list; no card when there is nothing to tell. ✕ = no more today.
+ * Story Cards tabs, the leaderboard and the online list; no card when there is nothing to tell. ✕ = this card not again today.
  * The lists are drawn by index.html; this only puts cards between their rows, so index.html needs no change. */
 (function () {
   'use strict';
   var B = function () { return window.RM_BRIDGE; };
-  var KX = 'rm_feed_hide_v1', KT = 'rm_feed_turn_v1', turn = 0, seen = [];
+  var KX = 'rm_feed_hide_v2', KT = 'rm_feed_turn_v1', turn = 0, seen = [];
   function $(q, el) { return (el || document).querySelector(q); }
   function S() { return B().S; }
   function P(id) { return id && S().byId ? S().byId[id] : null; }
@@ -901,7 +901,8 @@
       if (x.k === 'top') return { k: 'week' + x.id + x.at, c: 'top', id: x.id, ic: '👑', h: tf('Topper of the week'), t: x.id === me ? tf('You won {a}!', { a: rs(x.a) }) : tf('{n} won {a}!', { n: first(x.id), a: rs(x.a) }), s: tf('for the most points in a week'),
         q: x.id === me ? '' : tf('Want to be the next one?'), b: x.id === me ? '' : tf('Tap here to know how'), a: 'data-rk-tab="how"' };
       var o = { k: 'story' + x.id, c: 'story', id: x.id, ic: '🎙️', h: tf('A family story was saved'), t: x.id === me ? tf('You won {a}!', { a: rs(x.a) }) : tf('{n} won {a}!', { n: first(x.id), a: rs(x.a) }), s: P(x.by) && x.by !== x.id ? tf('for getting {n} to tell a story', { n: first(x.by) }) : tf('for recording a family story') };
-      if (x.id !== me && sp && sp.s === 'start') { o.q = lk.card ? tf('Get {a} for a genuine story. Try yours!', { a: rs(lk.card) }) : tf('Ask your father or mother. Try yours!'); o.b = '🎙️ ' + tf('Try yours'); o.a = sp.a; }
+      if (x.id !== me && (!sp || sp.s === 'start')) { // visitors too; no amount while it is not known yet if this person can still get one
+        o.q = lk.card && (!me || sp) ? tf('Get {a} for a genuine story. Try yours!', { a: rs(lk.card) }) : tf('Ask your father or mother. Try yours!'); o.b = '🎙️ ' + tf('Try yours'); o.a = 'data-sc-rec'; }
       return o;
     });
   }
@@ -925,19 +926,30 @@
     return (S().act.online || []).filter(function (x) { return x !== me && alive(x); }).sort(function (a, b) { return (rank[a] || 9999) - (rank[b] || 9999); })
       .map(function (x) { return { k: 'on' + x, c: 'on', id: x, ic: '', h: tf('Online now'), t: tf('{n} is online now', { n: first(x) }), s: '', q: tf('Want to chat?'), b: '💬 ' + tf('Chat'), a: 'data-rk-chat="' + esc(x) + '"' }; });
   }
+  /** Parts of RootMap worth trying; the ones this person has not opened yet come first. */
+  function features() {
+    var d = board(), me = B().meId(), got = d && d.me && d.me.id === me && d.me.tried || [];
+    var l = [['play', '▶️', 'Watch your family tree play', 'See how everyone is connected, one by one', '▶ ', 'Play', 'data-rk-go="play"', 1], ['game', '🎮', 'How well do you know your family?', '7 picture questions. Invite someone to play with you', '🎮 ', 'Play', 'data-game-open', window.RMGame],
+      ['polls', '📊', 'Ask the whole family', 'Make a poll: where to meet, what to cook, which date', '📊 ', 'Family polls', 'data-poll="all"', window.RMPoll], ['chats', '💬', 'One chat for your whole family', 'Make a family group and talk together', '💬 ', 'Open chats', 'data-rk-go="chats"', 1],
+      ['shops', '🛍️', 'Family Business', 'Buy from your own relatives, or show your shop here', '🛍️ ', 'See the shops', 'data-shop-open', window.RMShop], ['events', '📅', 'A wedding or a gathering?', 'Tell everyone the date and see who is coming', '📅 ', 'Events', 'data-ev-all', 1],
+      ['ask', '🤖', 'Ask anything about the family', 'For example: who is the brother of my grandfather?', '🤖 ', 'Ask now', 'data-rk-go="ask"', 1], ['remind', '⏰', 'Never miss family news', 'Get birthdays, messages and news on this phone', '🔔 ', 'Turn on', 'data-push-open', window.RMPush]].filter(function (x) { return x[7]; });
+    l = spun(l); l = l.filter(function (x) { return got.indexOf(x[0]) === -1; }).concat(l.filter(function (x) { return got.indexOf(x[0]) !== -1; }));
+    return l.map(function (x) { return { k: 'feat-' + x[0], c: 'feat', id: '', ic: '', face: x[1], h: tf('Try this in RootMap'), t: tf(x[2]), s: tf(x[3]), b: x[4] + tf(x[5]), a: x[6] }; });
+  }
+  function hidden() { var h = lsGet(KX, {}); return h.day === today() ? h.k || [] : []; } // closed with ✕ today
   /** The order for one screen: a different kind each time, never the same card twice. */
   function plan(place) {
-    var src = { win: wins(), top: toppers(), on: online(), story: stories(), add: helpers() };
-    var turnOf = { mem: ['win', 'top', 'story', 'on', 'win', 'add'], people: ['win', 'on', 'top', 'story', 'win', 'add'], tree: ['win', 'top', 'story', 'add'], chat: ['win', 'on', 'top'] }[place], out = [], any = true;
-    while (any && out.length < 12) { any = false; turnOf.forEach(function (k) { var x = src[k].shift(); if (x) { out.push(x); any = true; } }); }
+    var src = { win: wins(), top: toppers(), on: online(), story: stories(), add: helpers(), feat: features() };
+    var turnOf = { mem: ['win', 'feat', 'top', 'story', 'feat', 'on', 'win', 'add'], people: ['win', 'on', 'feat', 'top', 'story', 'win', 'add'], tree: ['feat', 'win', 'add', 'story'], browse: ['win', 'top', 'story', 'add'], strip: ['win', 'top', 'story'], chat: ['win', 'on', 'top'] }[place], out = [], any = true, no = hidden();
+    while (any && out.length < 12) { any = false; turnOf.forEach(function (k) { var x = src[k].shift(); if (x) { if (no.indexOf(x.k) === -1) out.push(x); any = true; } }); }
     return out;
   }
 
   function cardHtml(o) {
-    var p = P(o.id), face = p ? B().avatarInner(p) : esc((o.t || '?').charAt(0).toUpperCase());
+    var p = P(o.id), face = o.face ? o.face : p ? B().avatarInner(p) : esc((o.t || '?').charAt(0).toUpperCase());
     if (!p && o.c === 'win') face = '🎉'; // a winner whose number is not linked to anyone in the tree
     return '<button type="button" class="rf-x" data-rf-x aria-label="' + esc(tf('Hide')) + '">✕</button><div class="rf-row">' +
-      '<' + (p ? 'button type="button" data-rk-open="' + esc(o.id) + '" aria-label="' + esc(p.name) + '"' : 'span') + ' class="rf-ph"><span class="rf-av">' + face + '</span>' + (o.ic ? '<i>' + o.ic + '</i>' : '<i class="rf-dot"></i>') + '</' + (p ? 'button' : 'span') + '>' +
+      '<' + (p ? 'button type="button" data-rk-open="' + esc(o.id) + '" aria-label="' + esc(p.name) + '"' : 'span') + ' class="rf-ph"><span class="rf-av">' + face + '</span>' + (o.ic ? '<i>' + o.ic + '</i>' : o.c === 'on' ? '<i class="rf-dot"></i>' : '') + '</' + (p ? 'button' : 'span') + '>' +
       '<div class="rf-g"><small class="rf-h">' + esc(o.h) + '</small><b>' + esc(o.t) + '</b>' + (o.s ? '<span>' + esc(o.s) + '</span>' : '') + (o.q ? '<em>' + esc(o.q) + '</em>' : '') + '</div></div>' +
       (o.b ? '<button type="button" class="btn rf-b" ' + o.a + '>' + esc(o.b) + '</button>' : '');
   }
@@ -948,30 +960,48 @@
   /* ---- where: after which rows ---- */
   /** spots = the elements a card comes after. late = the list was already on the screen: only below what is visible, so nothing jumps. */
   function put(place, host, spots, tag, late) {
-    if (!host || $('.rf', host) || lsGet(KX, '') === today()) return;
+    if (!host || $('.rf', host)) return;
     if (!spots.length) return;
-    var l = plan(place), i = 0;
+    var l = plan(place), i = 0, h0 = host.getClientRects().length; // h0: the list can be seen
     spots.forEach(function (el) {
-      if (i >= l.length || (late && el.getBoundingClientRect().bottom < innerHeight)) return;
+      if (i >= l.length || (late && h0 && el.getBoundingClientRect().bottom < innerHeight * 0.6)) return;
       el.parentNode.insertBefore(make(l[i++], tag), el.nextSibling);
     });
     if (i) css();
   }
   function nth(list, from, step, max) { var out = []; for (var i = from; i <= list.length && out.length < max; i += step) out.push(list[i - 1]); return out; }
   var AT = {
-    mem: function (late) { var h = $('#memFeed'); if (h) put('mem', h, nth(Array.prototype.filter.call(h.children, function (x) { return !x.matches('.fc,.empty,.rf'); }), 2, 5, 8), '', late); },
+    mem: function (late) { var h = $('#memFeed'); if (!h) return;
+      var posts = Array.prototype.filter.call(h.children, function (x) { return !x.matches('.fc,.empty,.rf'); }), at = [], i = 0; // after the first post, then after every 4th; not right before a "help complete the tree" card
+      while (i < posts.length && at.length < 12) { var n = posts[i].nextElementSibling; if (n && n.matches('.fc') && i + 1 < posts.length) i++; at.push(posts[i]); i += 4; }
+      put('mem', h, at, '', late);
+    },
     people: function (late) {
       var h = $('#peopleList'), q = $('#peopleSearch'), f = $('#peopleFilter'); if (!h || (q && q.value.trim()) || (f && f.value !== 'all')) return;
       var cols = Math.max(1, getComputedStyle(h).gridTemplateColumns.split(' ').length), rows = Array.prototype.filter.call(h.children, function (x) { return !x.matches('.empty,.rf'); });
       put('people', h, nth(rows, cols * 3, cols * 6, 6), 'li', late);
     },
     tree: function (late) {
+      strip();
       var h = $('#FamilyNav'), home = h && $('.hm-home', h); if (!h) return;
       if (home) { var a = $('.hm-mems', home), kids = Array.prototype.slice.call(home.children), i = kids.indexOf(a), b = kids[i + 5]; if (i !== -1) put('tree', h, b ? [a, b] : [a], '', late); return; }
-      put('tree', h, Array.prototype.slice.call(h.querySelectorAll('.nsec')).slice(2, 3), '', late);
+      put('browse', h, Array.prototype.slice.call(h.querySelectorAll('.nsec')).slice(2, 3), '', late);
     },
     chat: function () { var h = $('#ibBody'), u = h && $('.gh-hero', h) && h.querySelector('.nlist'); if (!u) return; var n = u.children.length, end = h.lastElementChild; put('chat', h, n > 11 ? nth(u.children, 3, 8, 3) : n > 5 ? [u.children[2], u.children[n - 1]] : end !== u ? [u, end] : [u], n > 5 ? 'li' : ''); }
   };
+  /** Small tiles inside the row of memories on Home. */
+  function strip() {
+    var h = $('#FamilyNav .hm-mems'); if (!h || $('.rf-tile', h)) return;
+    var l = plan('strip'), pics = Array.prototype.filter.call(h.children, function (x) { return !x.matches('.add'); }), i = 0;
+    [1, 3, 6].forEach(function (n) {
+      var el = pics[n - 1], o = l[i]; if (!el || !o) return; i++;
+      var p = P(o.id), b = document.createElement('button'); b.type = 'button'; b.className = 'hm-mem rf-tile no-tr rf-' + o.c; b.setAttribute('data-rf', o.k); 
+      b.innerHTML = '<span class="hm-pic"><span class="rf-av">' + (p ? B().avatarInner(p) : '🎉') + '</span><b>' + esc(o.c === 'top' && o.k.indexOf('top') === 0 ? '👑 ' + (first(o.id)) : o.t) + '</b></span><small>' + esc(o.b || o.h) + '</small>';
+      if (o.a) { var m = o.a.match(/^([\w-]+)(?:="([^"]*)")?/); b.setAttribute(m[1], m[2] || ''); } else b.setAttribute('data-rk-open', o.id);
+      h.insertBefore(b, el.nextSibling);
+    });
+    if (i) css();
+  }
   function safe(k, late) { try { if (B() && B().ready()) AT[k](late); } catch (e) { console.warn('feed card: ' + e.message); } }
   function watch(sel, k) {
     var h = $(sel); if (!h || seen.indexOf(h) !== -1) return; seen.push(h);
@@ -984,15 +1014,16 @@
     watch('#memFeed', 'mem'); watch('#peopleList', 'people'); watch('#FamilyNav', 'tree');
     var sc = $('#sheetContent'); if (sc) new MutationObserver(function () { seen = seen.filter(function (x) { return x.isConnected; }); watch('#ibBody', 'chat'); }).observe(sc, { childList: true });
     ['mem', 'people', 'tree'].forEach(function (k) { safe(k, true); });
-    var left = 20, iv = setInterval(function () { // the winners and the leaderboard arrive a little after the first screen
-      ['mem', 'people', 'tree'].forEach(function (k) { safe(k, true); }); if (--left <= 0) clearInterval(iv);
-    }, 1500);
+    setInterval(function () { // the winners and the leaderboard arrive after the first screen, on a slow phone much later
+      if (!document.hidden) ['mem', 'people', 'tree'].forEach(function (k) { safe(k, true); });
+    }, 2000);
   }
   document.addEventListener('click', function (e) {
     if (!e.target || !e.target.closest || !e.target.closest('[data-rf-x]')) return;
-    e.preventDefault(); e.stopPropagation(); lsSet(KX, today());
-    Array.prototype.forEach.call(document.querySelectorAll('.rf'), function (x) { x.remove(); });
-    B().toast(tf('OK, no more of these cards today.'));
+    e.preventDefault(); e.stopPropagation();
+    var k = e.target.closest('.rf').getAttribute('data-rf'); lsSet(KX, { day: today(), k: hidden().concat(k) });
+    Array.prototype.forEach.call(document.querySelectorAll('.rf,.rf-tile'), function (x) { if (x.getAttribute('data-rf') === k) x.remove(); });
+    B().toast(tf('OK, this card is hidden for today.'));
   }, true);
 
   function css() {
@@ -1001,7 +1032,8 @@
     st.textContent = [
       '.rf{position:relative;box-sizing:border-box;list-style:none;border-radius:18px;padding:16px 14px 14px;margin:12px 0;color:#fff;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.16);background:#14532d}',
       '.rf:before{content:"";position:absolute;right:-46px;top:-46px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.09);pointer-events:none}.rf:after{content:"";position:absolute;left:-30px;bottom:-60px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.07);pointer-events:none}',
-      '.rf-win{background:linear-gradient(135deg,#14532d,#1f7a43)}.rf-top{background:linear-gradient(135deg,#7a3b00,#b85c00)}.rf-on{background:linear-gradient(135deg,#1f3a5f,#2f5c94)}.rf-story{background:linear-gradient(135deg,#5b2166,#8a3a7c)}.rf-add{background:linear-gradient(135deg,#0b4f51,#14777a)}',
+      '.rf-win{background:linear-gradient(135deg,#14532d,#1f7a43)}.rf-top{background:linear-gradient(135deg,#7a3b00,#b85c00)}.rf-on{background:linear-gradient(135deg,#1f3a5f,#2f5c94)}.rf-story{background:linear-gradient(135deg,#5b2166,#8a3a7c)}.rf-add{background:linear-gradient(135deg,#0b4f51,#14777a)}.rf-feat{background:linear-gradient(135deg,#3b2f8f,#5f4bc4)}',
+      '.rf-tile.hm-mem .hm-pic{flex-direction:column;gap:7px;color:#fff;background:inherit;padding:6px;box-sizing:border-box}.rf-tile .rf-av{width:62px;height:62px;font-size:26px;box-shadow:0 0 0 3px #ffd43b}.rf-tile .hm-pic b{font-size:14.5px;line-height:1.2;text-align:center;max-width:100%;overflow-wrap:anywhere;max-height:2.4em;overflow:hidden}.rf-tile.hm-mem{background:none}.rf-tile.rf-win .hm-pic{background:linear-gradient(135deg,#14532d,#1f7a43)}.rf-tile.rf-top .hm-pic{background:linear-gradient(135deg,#7a3b00,#b85c00)}.rf-tile.rf-story .hm-pic{background:linear-gradient(135deg,#5b2166,#8a3a7c)}.rf-tile small{font-weight:700;color:#1f7a43}',
       '#peopleList>.rf{grid-column:1/-1;margin:4px 0}.nlist>.rf{border-bottom:0}.nlist>li.rf>button.rf-b{display:block;width:100%}',
       '.rf-row{position:relative;z-index:1;display:flex;align-items:center;gap:14px}.rf-ph{position:relative;flex:none;border:0;background:none;padding:0;font:inherit;cursor:pointer}.rf-av{display:flex;align-items:center;justify-content:center;width:86px;height:86px;border-radius:50%;overflow:hidden;background:#fff;color:#1f3a5f;font-size:36px;font-weight:800;box-shadow:0 0 0 4px #ffd43b}.rf-av img{width:100%;height:100%;object-fit:cover}',
       '.rf-ph i{position:absolute;right:-6px;bottom:-4px;width:34px;height:34px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:19px;box-shadow:0 2px 6px rgba(0,0,0,.3)}.rf-on .rf-av{box-shadow:0 0 0 4px #51cf66}.rf-ph .rf-dot{width:22px;height:22px;right:2px;bottom:2px;background:#40c057;border:3px solid #fff;box-sizing:border-box}',
@@ -1016,6 +1048,27 @@
 
   /* words in Malayalam, Hindi, Kannada (written by Claude, not checked by a native speaker); the others are in the lists above and in home.js */
   var WORDS = {
+    'Try this in RootMap': ['RootMap-ൽ ഇത് പരീക്ഷിക്കൂ', 'RootMap में यह आज़माएँ', 'RootMap ನಲ್ಲಿ ಇದನ್ನು ಪ್ರಯತ್ನಿಸಿ'],
+    'Watch your family tree play': ['നിങ്ങളുടെ കുടുംബവൃക്ഷം കാണൂ', 'अपना परिवार वृक्ष चलता हुआ देखें', 'ನಿಮ್ಮ ಕುಟುಂಬ ವೃಕ್ಷ ನೋಡಿ'],
+    'See how everyone is connected, one by one': ['എല്ലാവരും എങ്ങനെ ബന്ധപ്പെട്ടിരിക്കുന്നു എന്ന് ഓരോരുത്തരായി കാണൂ', 'सब कैसे जुड़े हैं, एक-एक करके देखें', 'ಎಲ್ಲರೂ ಹೇಗೆ ಸಂಬಂಧಿಸಿದ್ದಾರೆ ಎಂದು ಒಬ್ಬೊಬ್ಬರಾಗಿ ನೋಡಿ'],
+    'Play': ['കളിക്കൂ', 'चलाएँ', 'ಆಡಿ'],
+    'How well do you know your family?': ['നിങ്ങളുടെ കുടുംബത്തെ എത്ര അറിയാം?', 'आप अपने परिवार को कितना जानते हैं?', 'ನಿಮ್ಮ ಕುಟುಂಬ ನಿಮಗೆ ಎಷ್ಟು ಗೊತ್ತು?'],
+    '7 picture questions. Invite someone to play with you': ['7 ചിത്ര ചോദ്യങ്ങൾ. ഒരാളെ കൂടെ കളിക്കാൻ വിളിക്കൂ', '7 तस्वीर वाले सवाल। किसी को साथ खेलने बुलाएँ', '7 ಚಿತ್ರ ಪ್ರಶ್ನೆಗಳು. ಜೊತೆಗೆ ಆಡಲು ಯಾರನ್ನಾದರೂ ಕರೆಯಿರಿ'],
+    'Ask the whole family': ['കുടുംബത്തോട് മുഴുവൻ ചോദിക്കൂ', 'पूरे परिवार से पूछें', 'ಇಡೀ ಕುಟುಂಬವನ್ನು ಕೇಳಿ'],
+    'Make a poll: where to meet, what to cook, which date': ['ഒരു പോൾ ഉണ്ടാക്കൂ: എവിടെ കാണാം, എന്ത് പാചകം ചെയ്യാം, ഏത് ദിവസം', 'पोल बनाएँ: कहाँ मिलें, क्या पकाएँ, कौन सी तारीख', 'ಪೋಲ್ ಮಾಡಿ: ಎಲ್ಲಿ ಭೇಟಿ, ಏನು ಅಡುಗೆ, ಯಾವ ದಿನ'],
+    'One chat for your whole family': ['കുടുംബത്തിന് മുഴുവൻ ഒരു ചാറ്റ്', 'पूरे परिवार के लिए एक चैट', 'ಇಡೀ ಕುಟುಂಬಕ್ಕೆ ಒಂದು ಚಾಟ್'],
+    'Make a family group and talk together': ['ഒരു കുടുംബ ഗ്രൂപ്പ് ഉണ്ടാക്കി ഒരുമിച്ച് സംസാരിക്കൂ', 'परिवार का ग्रुप बनाएँ और साथ बात करें', 'ಕುಟುಂಬದ ಗುಂಪು ಮಾಡಿ ಒಟ್ಟಿಗೆ ಮಾತನಾಡಿ'],
+    'Open chats': ['ചാറ്റുകൾ തുറക്കൂ', 'चैट खोलें', 'ಚಾಟ್\u200cಗಳನ್ನು ತೆರೆಯಿರಿ'],
+    'Buy from your own relatives, or show your shop here': ['ബന്ധുക്കളിൽ നിന്ന് വാങ്ങൂ, അല്ലെങ്കിൽ നിങ്ങളുടെ കട കാണിക്കൂ', 'अपने रिश्तेदारों से खरीदें, या अपनी दुकान यहाँ दिखाएँ', 'ನಿಮ್ಮ ಸಂಬಂಧಿಕರಿಂದ ಖರೀದಿಸಿ, ಅಥವಾ ನಿಮ್ಮ ಅಂಗಡಿ ತೋರಿಸಿ'],
+    'See the shops': ['കടകൾ കാണൂ', 'दुकानें देखें', 'ಅಂಗಡಿಗಳನ್ನು ನೋಡಿ'],
+    'A wedding or a gathering?': ['കല്യാണമോ ഒത്തുചേരലോ?', 'शादी या मिलन?', 'ಮದುವೆ ಅಥವಾ ಕೂಟವೇ?'],
+    'Tell everyone the date and see who is coming': ['എല്ലാവരോടും തീയതി പറയൂ, ആരൊക്കെ വരുന്നു എന്ന് കാണൂ', 'सबको तारीख बताएँ और देखें कौन आ रहा है', 'ಎಲ್ಲರಿಗೂ ದಿನಾಂಕ ತಿಳಿಸಿ, ಯಾರು ಬರುತ್ತಾರೆ ನೋಡಿ'],
+    'Ask anything about the family': ['കുടുംബത്തെക്കുറിച്ച് എന്തും ചോദിക്കൂ', 'परिवार के बारे में कुछ भी पूछें', 'ಕುಟುಂಬದ ಬಗ್ಗೆ ಏನು ಬೇಕಾದರೂ ಕೇಳಿ'],
+    'For example: who is the brother of my grandfather?': ['ഉദാഹരണം: എന്റെ മുത്തച്ഛന്റെ സഹോദരൻ ആരാണ്?', 'जैसे: मेरे दादा के भाई कौन हैं?', 'ಉದಾಹರಣೆ: ನನ್ನ ಅಜ್ಜನ ಸಹೋದರ ಯಾರು?'],
+    'Ask now': ['ഇപ്പോൾ ചോദിക്കൂ', 'अभी पूछें', 'ಈಗ ಕೇಳಿ'],
+    'Never miss family news': ['കുടുംബ വാർത്തകൾ നഷ്ടപ്പെടുത്തരുത്', 'परिवार की कोई ख़बर न छूटे', 'ಕುಟುಂಬದ ಸುದ್ದಿ ತಪ್ಪಿಸಿಕೊಳ್ಳಬೇಡಿ'],
+    'Get birthdays, messages and news on this phone': ['ജന്മദിനങ്ങളും സന്ദേശങ്ങളും വാർത്തകളും ഈ ഫോണിൽ', 'जन्मदिन, संदेश और ख़बरें इस फ़ोन पर पाएँ', 'ಹುಟ್ಟುಹಬ್ಬ, ಸಂದೇಶ, ಸುದ್ದಿ ಈ ಫೋನ್\u200cನಲ್ಲಿ'],
+    'Turn on': ['ഓൺ ചെയ്യൂ', 'चालू करें', 'ಆನ್ ಮಾಡಿ'],
     'A winner in our family': ['നമ്മുടെ കുടുംബത്തിലെ വിജയി', 'हमारे परिवार के विजेता', 'ನಮ್ಮ ಕುಟುಂಬದ ವಿಜೇತರು'],
     '{n} won {a}!': ['{n}-ന് {a} കിട്ടി!', '{n} ने {a} जीते!', '{n} ಅವರಿಗೆ {a} ಸಿಕ್ಕಿದೆ!'],
     'You won {a}!': ['നിങ്ങൾക്ക് {a} കിട്ടി!', 'आपने {a} जीते!', 'ನಿಮಗೆ {a} ಸಿಕ್ಕಿದೆ!'],
@@ -1034,6 +1087,6 @@
     'Want to be the next one?': ['അടുത്തത് നിങ്ങളാകണോ?', 'अगले टॉपर आप बनेंगे?', 'ಮುಂದಿನವರು ನೀವಾಗಬೇಕೇ?'],
     'Tap here to know how': ['എങ്ങനെയെന്ന് അറിയാൻ ഇവിടെ തൊടൂ', 'कैसे? जानने के लिए यहाँ छुएँ', 'ಹೇಗೆಂದು ತಿಳಿಯಲು ಇಲ್ಲಿ ಒತ್ತಿ'],
     'Who is still missing?': ['ഇനിയും ആരാണ് വിട്ടുപോയത്?', 'अभी कौन छूटा है?', 'ಇನ್ನೂ ಯಾರು ಬಿಟ್ಟುಹೋಗಿದ್ದಾರೆ?'],
-    'OK, no more of these cards today.': ['ശരി, ഇന്ന് ഇനി ഈ കാർഡുകൾ ഇല്ല.', 'ठीक है, आज ये कार्ड और नहीं दिखेंगे।', 'ಸರಿ, ಇಂದು ಈ ಕಾರ್ಡ್‌ಗಳು ಇನ್ನು ಬರುವುದಿಲ್ಲ.']
+    'OK, this card is hidden for today.': ['ശരി, ഇന്ന് ഇനി ഈ കാർഡ് ഇല്ല.', 'ठीक है, आज यह कार्ड नहीं दिखेगा।', 'ಸರಿ, ಇಂದು ಈ ಕಾರ್ಡ್ ಮತ್ತೆ ಬರುವುದಿಲ್ಲ.']
   };
 })();
