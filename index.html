@@ -1047,6 +1047,18 @@ a.btn { text-decoration: none; }
 .ez-msg { white-space: pre-wrap; overflow-wrap: anywhere; background: #e7f8ee; border-radius: 12px; padding: 10px 12px; font-size: 15px; line-height: 1.45; margin: 0 0 10px; }
 .pw-eye span { font-size: 15px; font-weight: 700; color: var(--brand); vertical-align: 3px; }
 .pw-wrap input { padding-right: 112px !important; }
+.ez-pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 8px 0 12px; }
+.ez-pick.one { grid-template-columns: 1fr; }
+.ez-pick > button { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; padding: 12px 8px; border: 2px solid var(--line); border-radius: 16px; background: #fff; font: inherit; color: var(--text); cursor: pointer; text-align: center; }
+.ez-pick b { font-size: 19px; line-height: 1.2; max-width: 100%; overflow-wrap: anywhere; }
+.ez-pick small { font-size: 15px; line-height: 1.3; color: #44505f; flex: 1; }
+.ez-pick .btn { width: 100%; min-height: 46px; display: flex; align-items: center; justify-content: center; gap: 5px; box-sizing: border-box; padding: 6px 4px; font-size: 15px; line-height: 1.2; }
+.ez-pick:not(.one) small { font-size: 14px; }
+.ez-pick.one .btn { min-height: 64px; font-size: 21px; }
+.ez .small { font-size: 16px; } .ez .link { min-height: 44px; }
+.ez-more { margin: 14px 0 0; font-size: 16px; } .ez-more summary { cursor: pointer; padding: 10px 0; color: var(--brand); text-align: center; }
+.ez .jn-search .jn-mic { width: 52px; height: 52px; }
+#lgS2 #lgPw, #ezPw, #jnPw { font-size: 30px; letter-spacing: 4px; }
 /* mobile number + password login (Dec 21) */
 .pw-wrap { position: relative; }
 .pw-wrap input { padding-right: 54px; }
@@ -1454,6 +1466,7 @@ html.big-text .rms-duo { display: none; }
             <div id="pwHelpHost"></div>
             <div class="picker-host" id="pwResetHost"></div>
             <div class="actions"><button class="btn small ok" id="pwEasyBtn" type="button">🔑 Send one-tap login</button><button class="btn small light" id="pwResetBtn" type="button">🔢 Make reset code</button></div>
+            <label class="jn-share"><input type="checkbox" id="pwEasy00"> <span>Easy password: 0000 is already typed until they choose their own</span></label>
             <label class="jn-share"><input type="checkbox" id="pwEasyFam"> <span>Close family can also send a one-tap login to each other</span></label>
             <p class="muted small" id="pwStat"></p>
           </div>
@@ -1619,6 +1632,10 @@ html.big-text .rms-duo { display: none; }
           // stored passcode is wrong or was changed: drop admin mode and continue as a normal visitor
           S.adminCode = null; localStorage.removeItem(ADMIN_KEY);
           setTimeout(load, 0);
+        }
+        if (/^WAIT_OK/.test(msg)) { // RM_EASY_WAITAPI: a second phone that came in with 0000
+          msg = trText(msg.replace(/^WAIT_OK:\s*/, ''));
+          if (/^(chat|inbox|sendMessage|group|chatFile|submitMemory|pwSet|pairCode)/.test(action)) setTimeout(easyWaitSheet, 60);
         }
         var err = new Error(msg.replace(/^ADMIN_\w+:\s*/, ''));
         if (j.code === 'RETRY' || /too many times|timed out|Lock|Service (invoked|unavailable|error)|try again|Exceeded maximum execution|Server error|temporarily/i.test(msg)) err.retry = true;
@@ -3798,21 +3815,27 @@ html.big-text .rms-duo { display: none; }
       else toast(pwErrText(e), true);
     }).finally(function () { busy(false); });
   }
+/* RM_EASY_PAIRSHEET */
+  /** The name is in use on another phone. One big button; the older ways are kept under "Other ways". */
   function pairSheet(id, msg, then, phone) {
-    openSheet('<h2 style="margin:0 36px 4px 0"><span>Is this you,</span> <span class="no-tr">' + esc(S.byId[id].name) + '</span>?</h2>' +
-      '<div class="warnbox">' + esc(msg) + '</div>' +
-      '<p class="small">This name joined on another phone before passwords were added. To use it on this phone too:</p>' +
-      '<button type="button" class="btn ok jn-big" id="pairHelp">🤝 <span>Send me the link</span></button><!-- RM_EASY_PAIR -->' +
-      '<div class="jn-alt"><button type="button" class="link small" id="pairCode">I have a reset code</button> · <button type="button" class="link small" id="pairLogin">I have a password</button></div>' +
-      '<div class="lg-or"><span>or</span></div>' +
+    openSheet('<div class="jn ez">' + jnHead('📱 <span>Your name is on another phone</span>') +
+      '<div class="jn-me">' + jnAv(id, 'lg') + '<b class="no-tr">' + esc(S.byId[id].name) + '</b></div>' +
+      (/wrong|expired/.test(msg) ? '<div class="warnbox">' + esc(msg) + '</div>' : '') +
+      '<p class="jn-sub">' + esc(trText('{a} can send you a link on WhatsApp. Tap it and you are in.').replace('{a}', botHostName())) + '</p>' +
+      '<button type="button" class="btn ok jn-big" id="pairHelp">📩 <span>Send me the link</span></button>' +
+      '<button type="button" class="btn light jn-mid" id="pairLogin">📱 <span>Log in with my mobile number</span></button>' +
+      '<button type="button" class="btn light jn-mid" id="pairNot">✗ <span>This is not me</span></button>' +
+      '<details class="ez-more"><summary>Other ways</summary><p><button type="button" class="link" id="pairCode">I have a reset code</button></p>' +
       '<p class="small">On your other phone, open <b>🔔</b> and tap <b>Link another phone</b>. Type the 6-digit code here:</p>' +
       '<input id="pairIn" class="qa-big" inputmode="numeric" maxlength="6" placeholder="6-digit code" autocomplete="one-time-code">' +
-      '<button type="button" class="btn light qa-main" id="pairGo">Link this phone</button>' +
-      '<p class="muted small">Not you? Close this and pick your own name.</p>');
+      '<button type="button" class="btn light jn-mid" id="pairGo">Link this phone</button></details></div>');
+    jnSpeak(['Your name is on another phone', 'Tap the green button to get a link.'], true);
     $('#pairLogin').onclick = function () { openLogin({ then: then, phone: phone }); };
+    $('#pairNot').onclick = function () { ezName(phone || '', then); };
     $('#pairHelp').onclick = function () { openPwHelp({ personId: id, name: S.byId[id].name, phone: phone, then: then }); };
     $('#pairCode').onclick = function () { openPwHelp({ personId: id, phone: phone, tab: 'code', then: then }); };
     $('#pairGo').onclick = function () { var c = $('#pairIn').value.replace(/\D/g, ''); if (c.length !== 6) { toast('Type the 6-digit code.', true); return; } claimAs(id, then, c); };
+    $('#sheetContent').onclick = function (e) { if (e.target.closest('[data-jn-say]')) jnSpkClick(); };
   }
   /* ------------------------------ 📱 mobile number + password login (Dec 21) ------------------------------
    * Ansar: "lets have a phone number based login, easy with a mobile and password".
@@ -3826,6 +3849,7 @@ html.big-text .rms-duo { display: none; }
   function phoneOkC(v) { var d = phoneDigits(v); return d.length >= 10 && d.length <= 15 && !/^(\d)\1+$/.test(d.slice(-10)); }
   function pwProblemC(pw, phone) {
     pw = String(pw || '');
+    if (pw === '0000' && S.data && S.data.easyPw) return ''; // RM_EASY_PWC
     if (pw.length < 6) return 'The password needs at least 6 letters or numbers.';
     if (PW_COMMON.indexOf(pw.toLowerCase()) !== -1 || /^(.)\1+$/.test(pw)) return 'That password is too easy to guess. Add a few more letters or numbers.';
     if (/^\d+$/.test(pw) && pw.length >= 6 && phoneDigits(phone).indexOf(pw) !== -1) return 'Do not use your phone number as the password.';
@@ -3867,7 +3891,7 @@ html.big-text .rms-duo { display: none; }
   function credOk() { return !!(window.PasswordCredential && navigator.credentials && window.isSecureContext); }
   function credStore(phone, password, name) {
     try {
-      if (!credOk() || !phone || !password) return;
+      if (!credOk() || !phone || !password || password === '0000' /* RM_EASY_CRED: phones warn about such passwords */) return;
       var d = phoneDigits(phone); if (d.length === 10) d = '91' + d;
       navigator.credentials.store(new PasswordCredential({ id: '+' + d, password: password, name: name || ('+' + d) })).catch(function () { /* the user said no */ });
     } catch (e) { /* not supported */ }
@@ -3924,37 +3948,37 @@ html.big-text .rms-duo { display: none; }
         '<div id="lgErr1" class="error"></div>' +
         '<button type="button" class="btn ok jn-big" data-lg-next><span>Next</span> ➜</button>' +
         '<div class="ez-or"></div>' +
-        '<button type="button" class="btn light jn-mid" data-lg-new>🙋 <span>I am new here</span></button>' +
+        '<button type="button" class="btn light jn-mid" data-lg-name>🙂 <span>No number? Use only my name</span></button>' +
         '<button type="button" class="btn light jn-mid" data-lg-forgot>🤝 <span>I cannot log in. Help me</span></button>' +
         (opts.first ? '<div class="jn-alt"><button type="button" class="link" data-lg-later>👀 <span>Just look around</span></button></div>' : '') + '</div>' +
-      '<div id="lgS2" class="hidden">' + jnHead('🔑 <span>Type your password</span>') +
+      '<div id="lgS2" class="hidden">' + jnHead('🔑 <span id="lgPwT">Type your password</span>') + '<p class="jn-sub hidden" id="lgEasy">0000 is already typed. Just tap the green button.</p>' +
         '<div class="ez-num"><b class="no-tr" id="lgNum"></b><button type="button" class="link" data-lg-change>Change number</button></div>' +
         pwField('lgPw', 'Password', 'current-password').replace('<input id="lgPw"', '<input id="lgPw" name="password"') +
         '<div id="lgErr" class="error"></div>' +
         '<button type="submit" class="btn ok jn-big" data-lg-go>🔓 <span>Log in</span></button>' +
-        '<button type="button" class="btn light jn-mid" data-lg-forgot>🤔 <span>I forgot my password</span></button></div>' +
+        '<button type="button" class="btn light jn-mid" data-lg-forgot>🤔 <span>I forgot my password</span></button>' +
+        '<div class="jn-alt"><button type="button" class="link" data-lg-other>👥 <span>Another person uses this number</span></button></div></div>' +
       '</form></div>');
+    EZB.fn = null;
     var ph = $('#lgPh'), pw = $('#lgPw'), err = $('#lgErr'), err1 = $('#lgErr1');
-    var step = function (n) {
+    var step = function (n, easy) {
       show('#lgS1', n === 1); show('#lgS2', n === 2); $('.sheet-body').scrollTop = 0;
-      if (n === 2) { $('#lgNum').textContent = ph.value.trim(); err.textContent = ''; pw.focus(); jnSpeak(['Type your password'], false); }
+      ezBackTo(n === 2 ? function () { openLogin(Object.assign({}, opts, { msg: '', noCred: true })); } : null);
+      if (n === 2) { $('#lgNum').textContent = ph.value.trim(); err.textContent = ''; if (!easy) pw.focus(); jnSpeak(easy ? ['Your password', '0000 is already typed. Just tap the green button.'] : ['Type your password'], false); }
     };
     if (!/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)) setTimeout(function () { if (ph.isConnected) ph.focus(); }, 80);
-    var isNew = function () { // no login on this number yet: find the name first, the number is kept
-      $('#sheetContent').querySelector('.jn').innerHTML = jnHead('🙋 <span>This number is new here</span>') +
-        '<div class="ez-num"><b class="no-tr">' + esc(ph.value.trim()) + '</b><button type="button" class="link" data-lg-change>Change number</button></div>' +
-        '<p class="jn-sub">Let us find your name in the family. It takes one minute.</p>' +
-        '<button type="button" class="btn ok jn-big" data-lg-new>🔎 <span>Find my name</span></button>' +
-        '<button type="button" class="btn light jn-mid" data-lg-forgot>🤝 <span>I cannot log in. Help me</span></button>';
-      jnSpeak(['This number is new here', 'Let us find your name in the family. It takes one minute.'], false);
+    var easyFill = function () { // Ansar: 0000 is already typed for everyone who did not choose an own password
+      pw.type = 'text'; pw.setAttribute('autocomplete', 'off'); pw.value = '0000'; show('#lgEasy', true); $('#lgPwT').textContent = trText('Your password');
+      var eye = $('[data-pw-eye="lgPw"]'); if (eye) eye.classList.add('hidden');
     };
+    var isNew = function () { ezName(ph.value.trim(), opts.then); };
     var next = function () {
       var v = ph.value.trim();
       if (!phoneOkC(v)) { err1.textContent = trText('Please type your full mobile number (10 digits, with country code if outside India).'); ph.focus(); return; }
       err1.textContent = ''; opts.phone = v;
       if (pw.value) { step(2); go(); return; } // the phone filled in both
       busy(true, 'One moment…');
-      api('easyPhone', { phone: v }).then(function (r) { if (!ph.isConnected) return; if (r.known) step(2); else isNew(); })
+      api('easyPhone', { phone: v }).then(function (r) { if (!ph.isConnected) return; if (!r.known) { isNew(); return; } if (r.easy) easyFill(); step(2, r.easy); })
         .catch(function () { if (ph.isConnected) step(2); }).finally(function () { busy(false); });
     };
     var go = function () {
@@ -3963,6 +3987,7 @@ html.big-text .rms-duo { display: none; }
       if (!p) { err.textContent = trText('Type your password.'); pw.focus(); return; }
       err.textContent = ''; busy(true, 'Logging in…');
       api('pwLogin', { phone: v, password: p, device: deviceId() }).then(function (r) {
+        if (r.choose) { ezPick(r.choose, function (id) { ezEnter(v, p, id, opts.then); }, function () { ezName(v, opts.then); }); return; } // a couple on one phone: tap your photo
         localStorage.setItem(PW_HINT_KEY, v); localStorage.removeItem(LOGIN_LATER_KEY);
         credStore(v, p, r.name);
         linkedAs(r.person_id, r, opts.then, 'login');
@@ -3982,11 +4007,8 @@ html.big-text .rms-duo { display: none; }
       if (t.closest('[data-lg-change]')) { openLogin(Object.assign({}, opts, { phone: opts.phone, msg: '', noCred: true })); $('#lgPh').select(); return; }
       if (t.closest('[data-lg-forgot]')) { openPwHelp({ phone: ph.value, then: opts.then }); return; }
       if (t.closest('[data-lg-later]')) { localStorage.setItem(LOGIN_LATER_KEY, String(Date.now())); closeSheet(); return; }
-      if (t.closest('[data-lg-new]')) {
-        if (phoneOkC(ph.value)) localStorage.setItem(SUBMITTER_KEY, JSON.stringify(Object.assign(savedSubmitter(), { phone: ph.value.trim() })));
-        localStorage.setItem(JN_INTRO_KEY, '1'); // straight to "Who are you?"; "What is RootMap?" is a link there
-        openWelcome(opts.then || null, '');
-      }
+      if (t.closest('[data-lg-name]')) { ezName('', opts.then); return; }
+      if (t.closest('[data-lg-other]')) { ezName(ph.value.trim(), opts.then); return; }
     };
     jnSpeak([opts.first ? 'Welcome to RootMap' : 'Log in', 'Type your mobile number', 'Then tap the green button.'], !!opts.first);
     if (!opts.noCred && !RELOGIN.offered) { // one tap: Chrome shows "Sign in as …" when this phone saved a password
@@ -3996,6 +4018,151 @@ html.big-text .rms-duo { display: none; }
         ph.value = c.id; pw.value = c.password; step(2); go();
       });
     }
+  }
+  function ezEnter(phone, pw, id, then) {
+    busy(true, 'Logging in…');
+    api('pwLogin', { phone: phone, password: pw, personId: id, device: deviceId() }).then(function (r) {
+      localStorage.setItem(PW_HINT_KEY, phone); localStorage.removeItem(LOGIN_LATER_KEY); linkedAs(r.person_id, r, then, 'login');
+    }).catch(function (e) { toast(pwErrText(e), true); }).finally(function () { busy(false); });
+  }
+  /** The phone's Back key goes one step back in the log-in screens instead of leaving RootMap. */
+  var EZB = { on: false, fn: null };
+  function ezBackTo(fn) { EZB.fn = fn; if (fn && !EZB.on) { try { history.pushState({ ez: 1 }, ''); EZB.on = true; } catch (e) { /* not possible */ } } }
+  window.addEventListener('popstate', function () { if (!EZB.on) return; EZB.on = false; var f = EZB.fn; EZB.fn = null; if (f && $('#sheetContent .ez')) f(); });
+  /** Names typed in Malayalam, Hindi or Kannada letters, or spelled another way (Subaida / Zubaida, Rafeeq / Rafik), compared by sound. */
+  var EZ_SOUND = 'k,kh,g,g,n,ch,ch,j,j,n,t,t,d,d,n,t,t,d,d,n,n,p,f,b,b,m,y,r,r,l,l,zh,v,sh,sh,s,h'.split(','); // the three scripts have the same order of letters
+  function ezLatin(w) {
+    return String(w).replace(/([\u0915-\u0939])\u093C?$/, '$1\u094D').replace(/[\u0900-\u0D7F]/g, function (ch) {
+      var c = ch.charCodeAt(0); if (c >= 0x0D7A) return ['n', 'n', 'r', 'l', 'l', 'k'][c - 0x0D7A];
+      var o = c - (c >= 0x0D00 ? 0x0D00 : c >= 0x0C80 ? 0x0C80 : 0x0900);
+      return o >= 0x15 && o <= 0x39 ? EZ_SOUND[o - 0x15] + '~' : o === 2 ? 'm' : o === 0x4D ? '!' : o === 0x3C || o === 0x3D ? '' : 'a';
+    }).replace(/~!/g, '').replace(/~a/g, 'a').replace(/~/g, 'a').replace(/!/g, '').replace(/[\u200c\u200d]/g, '');
+  }
+  function ezSound(w) { return jnPhon(ezLatin(w)).replace(/^([a-z])h/, '$1').replace(/z/g, 's').replace(/[qcx]/g, 'k').replace(/w/g, 'v').replace(/d/g, 't').replace(/a+/g, 'a').replace(/(.)\1+/g, '$1'); }
+  function ezFind(q) {
+    var alive = function (id) { return !isDeceased(S.byId[id]); }, ids = jnFind(q).filter(alive), toks = q.split(/\s+/).map(ezSound).filter(function (t) { return t.length > 1; });
+    if (ids.length > 1) { // "Riyas" means Riyas first, not Rasha; "None of these is me" still leads to everybody
+      var typed = norm(q).split(/\s+/).filter(String), same = ids.filter(function (id) { var p = S.byId[id], h = norm(p.name + ' ' + (p.alt_name || '') + ' ' + (p.name_en || '')).split(/[^a-z0-9\u0900-\u0D7F]+/); return typed.every(function (t) { return h.indexOf(t) !== -1; }); });
+      if (same.length) ids = same;
+    }
+    if (ids.length || !toks.length) return ids;
+    var bone = function (w) { return w.charAt(0) + w.slice(1).replace(/a/g, ''); }; // consonants only: अफ़सल / Afsal
+    var l = []; S.data.people.forEach(function (p) {
+      if (isPh(p) || isDeceased(p)) return;
+      var ws = (p.name + ' ' + (p.name_en || '') + ' ' + (p.alt_name || '')).split(/[^A-Za-z\u0900-\u0D7F\u200c\u200d]+/).filter(String).map(ezSound), n = 0;
+      toks.forEach(function (t) { if (ws.some(function (w) { return w === t; })) n += 2; else if (bone(t).length > 2 && ws.some(function (w) { return bone(w) === bone(t); })) n += 1.5; else if (t.length > 2 && ws.some(function (w) { return w.indexOf(t) === 0; })) n += 1; });
+      if (n) l.push({ id: p.id, n: n + (ws[0] && toks[0] === ws[0] ? 1 : 0) }); // "Shabana Riyas" still finds "Shabana Abusalih"
+    });
+    var top = l.reduce(function (m, x) { return Math.max(m, x.n); }, 0);
+    return l.filter(function (x) { return x.n === top; }).map(function (x) { return x.id; });
+  }
+  /** "Tap your photo": big photos with the name and "son of ..." to tell people with the same name apart. */
+  function ezPick(ids, onPick, onNone) {
+    var at = Date.now();
+    openSheet('<div class="jn ez">' + jnHead(ids.length > 1 ? '👇 <span>Tap your photo</span>' : '👋 <span>Is this you?</span>') +
+      '<div class="ez-pick' + (ids.length === 1 ? ' one' : '') + '">' + ids.map(function (id) {
+        var p = S.byId[id];
+        return '<button type="button" data-ez-id="' + esc(id) + '">' + jnAv(id, ids.length === 1 ? 'xl' : 'lg') + '<b class="no-tr">' + esc(p.name) + '</b><small class="no-tr">' + esc([whoDesc(p), p.place].filter(String).join(' · ')) + '</small><span class="btn ok">' + (ids.length > 1 ? '' : '✓ ') + '<span>This is me</span></span></button>';
+      }).join('') + '</div><button type="button" class="btn light jn-mid" data-ez-none>✗ <span>' + (ids.length > 1 ? 'None of these is me' : 'This is not me') + '</span></button></div>');
+    $('#sheetContent').onclick = function (e) {
+      var b = e.target.closest('[data-ez-id]');
+      if (e.target.closest('[data-jn-say]')) { jnSpkClick(); return; }
+      if (Date.now() - at < 700) return; // a double tap on the button before must not choose a person
+      if (b) { // several photos: show the chosen one large once more, a wrong tap would take somebody else's name
+        var id = b.getAttribute('data-ez-id');
+        if (ids.length > 1) ezPick([id], onPick, function () { ezPick(ids, onPick, onNone); }); else onPick(id);
+        return;
+      }
+      if (e.target.closest('[data-ez-none]')) onNone();
+    };
+    jnSpeak(ids.length > 1 ? ['Tap your photo'] : [{ raw: S.byId[ids[0]].name }, 'Is this you?'], true);
+  }
+  /** phone '' = only the name (Ansar, Dec 23: "if some doesn't have the number"): name > tap your photo. It stays on this phone.
+   *  A name that somebody already uses cannot be opened this way: that needs the number or a link from the admin.
+   *  First time: mobile number > your name > password, 0000 already typed > tap your photo. */
+  function ezName(phone, then) {
+    var easy = !!S.data.easyPw, sub = savedSubmitter(), name = JN.q || '';
+    JN.then = then || null; JN.why = ''; JN.trail = []; JN.invite = ''; JN.ans = []; localStorage.setItem(JN_INTRO_KEY, '1');
+    if (phone) localStorage.setItem(SUBMITTER_KEY, JSON.stringify(Object.assign(sub, { phone: phone })));
+    openSheet('<div class="jn ez"><div id="ezN1">' + jnHead('🙂 <span>What is your name?</span>') +
+        (phone ? '<div class="ez-num"><b class="no-tr">' + esc(phone) + '</b><button type="button" class="link" data-ez-num>Change number</button></div>' : '') +
+        '<div class="jn-search"><input id="ezNm" class="qa-big" autocomplete="name" placeholder="' + esc(trText('Your name')) + '" value="' + esc(name) + '">' +
+        (jnCanListen() ? '<button type="button" class="jn-mic" data-ez-mic aria-label="' + esc(trText('Say your name')) + '">🎤</button>' : '') + '</div><div id="ezNErr" class="error"></div>' +
+        '<button type="button" class="btn ok jn-big" data-ez-next><span>Next</span> ➜</button>' + (phone ? '' : '<div class="jn-alt"><button type="button" class="link" data-ez-num>📱 <span>Log in with my mobile number</span></button></div>') + '</div>' +
+      '<div id="ezN2" class="hidden">' + jnHead('🔑 <span>Your password</span>', easy ? '<span>0000 is already typed. Just tap the green button, or type your own.</span>' : '<span>6 numbers are enough. Choose something you will not forget.</span>') +
+        '<input id="ezPw" class="qa-big" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="' + (easy ? '0000' : '') + '"><div id="ezPErr" class="error"></div>' +
+        '<button type="button" class="btn ok jn-big" data-ez-go>🔓 <span>Log in</span></button>' +
+        '<div class="jn-alt"><button type="button" class="link" data-ez-back>‹ <span>Back</span></button></div></div></div>');
+    var step = function (n) { ezBackTo(n === 1 ? function () { openLogin({ phone: phone, then: then, noCred: true, first: !then }); } : function () { step(1); }); show('#ezN1', n === 1); show('#ezN2', n === 2); $('.sheet-body').scrollTop = 0;
+      if (!/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)) { var f = $(n === 1 ? '#ezNm' : '#ezPw'); f.focus(); if (n === 2) f.select(); }
+      jnSpeak(n === 1 ? ['What is your name?', 'Type or say your name.'] : easy ? ['Your password', '0000 is already typed. Just tap the green button, or type your own.'] : ['Make a password', '6 numbers are enough. Choose something you will not forget.'], true); };
+    var next = function () {
+      JN.q = $('#ezNm').value.trim();
+      if (JN.q.length < 2) { $('#ezNErr').textContent = trText('Please write your name.'); $('#ezNm').focus(); return; }
+      $('#ezNErr').textContent = ''; $('#ezNm').blur(); if (phone) step(2); else find('');
+    };
+    var go = function () {
+      var p = $('#ezPw').value.trim(), bad = pwProblemC(p, phone);
+      if (bad) { $('#ezPErr').textContent = trText(bad); return; }
+      find(p);
+    };
+    var find = function (p) {
+      JN.pw = p;
+      var ids = ezFind(JN.q);
+      var none = function () { jnFindScreen(); };
+      if (!ids.length) { none(); return; }
+      ezBackTo(function () { ezName(phone, then); });
+      ezPick(ids.slice(0, 12), function (id) { JN.id = id; JN.ans = []; JN.phone = phone ? { phone: phone, pub: false } : null; JN.cred = phone ? { phone: phone, password: p } : null;
+        if (phone) localStorage.setItem(SUBMITTER_KEY, JSON.stringify({ name: S.byId[id].name, phone: phone })); jnLink(); }, none);
+    };
+    step(1);
+    $('#ezNm').onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); next(); } };
+    $('#ezPw').onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } };
+    $('#sheetContent').onclick = function (e) {
+      var t = e.target, mb = t.closest('[data-ez-mic]');
+      if (t.closest('[data-jn-say]')) { jnSpkClick(); return; }
+      if (mb) { jnListen(function (txt) { if ($('#ezNm')) $('#ezNm').value = txt; }, mb); return; }
+      if (t.closest('[data-ez-num]')) { openLogin({ phone: phone, then: then, noCred: true }); return; }
+      if (t.closest('[data-ez-next]')) { next(); return; }
+      if (t.closest('[data-ez-back]')) { step(1); return; }
+      if (t.closest('[data-ez-go]')) go();
+    };
+  }
+  /** A second phone that came in with 0000: the family tree is open, the private things wait for a yes. */
+  function easyWaitSheet() {
+    var m = member(), p = m && S.byId[m.id]; if (!p) return;
+    openSheet('<div class="jn ez">' + jnHead('🔒 <span>Your chats are safe</span>', '<span>This is a new phone for you. To open chats and private things here, open RootMap on your other phone and tap Yes.</span>') +
+      '<button type="button" class="btn ok jn-big" data-ez-help>📩 <span>I do not have the other phone</span></button>' +
+      '<button type="button" class="btn light jn-mid" data-ez-ok><span>OK</span></button></div>');
+    $('#sheetContent').onclick = function (e) {
+      if (e.target.closest('[data-jn-say]')) { jnSpkClick(); return; }
+      if (e.target.closest('[data-ez-help]')) { openPwHelp({ personId: p.id, name: p.name }); return; }
+      if (e.target.closest('[data-ez-ok]')) closeSheet();
+    };
+  }
+  /** On the person's own phone: "somebody came in as you on another phone, was it you?" One question at a time, when nothing else is open. */
+  function easyAskLater(r) {
+    var l = (r && r.ask || []).slice(); if (!l.length) return;
+    var t = setInterval(function () {
+      if (!member()) { clearInterval(t); return; }
+      if (!$('#sheet').classList.contains('hidden') || FTP.open || document.hidden) return;
+      clearInterval(t); var x = l[0];
+      var say = function (yes) {
+        busy(true, 'Saving…');
+        socialApi('easyDevice', { id: x.id, ok: yes ? 1 : 0 }).then(function () {
+          closeSheet();
+          if (yes) { toast('Thank you. Your other phone is open now.'); easyAskLater({ ask: l.slice(1) }); } else { toast('That phone is logged out. Now choose your own password.'); openPwSet(true); }
+        }).catch(function (e) { toast(pwErrText(e), true); }).finally(function () { busy(false); });
+      };
+      openSheet('<div class="jn ez">' + jnHead('📱 <span>Did you open RootMap on another phone?</span>') +
+        '<p class="jn-sub">' + esc(trText('A phone logged in with your name')) + ': <b class="no-tr">' + esc(agoText(x.at)) + '</b></p>' +
+        '<div class="jn-yn"><button type="button" class="jn-yes" data-ez-dy>✓<span>Yes, it was me</span></button><button type="button" class="jn-no" data-ez-dn>✗<span>No, not me</span></button></div></div>');
+      $('#sheetContent').onclick = function (e) {
+        if (e.target.closest('[data-jn-say]')) { jnSpkClick(); return; }
+        if (e.target.closest('[data-ez-dy]')) say(true); else if (e.target.closest('[data-ez-dn]')) say(false);
+      };
+      jnSpeak(['Did you open RootMap on another phone?'], true);
+    }, 3000);
   }
   /** One-tap login link from WhatsApp (#in=KEY): their photo, "Is this you?", Yes. Nothing to type. */
   function easyOpen(token) {
@@ -4058,6 +4225,7 @@ html.big-text .rms-duo { display: none; }
         '<div id="rcErr" class="error small"></div><button type="button" class="btn ok jn-big" data-rc-go>✓ <span>Save and log in</span></button>' +
         '<div class="jn-alt"><button type="button" class="link small" data-rc-tab="ask">I do not have a code</button></div>'
       : '<label class="lg-l" for="rcPh">📞 <span>Your mobile number</span></label><input id="rcPh" class="qa-big" type="tel" inputmode="tel" autocomplete="tel" placeholder="' + esc(trText('Mobile number')) + '" value="' + esc(o.phone || pwHint()) + '">' +
+        '<p class="small muted" style="margin:4px 0 0">' + esc(trText('No number? Type the number of a relative near you. The link goes there.')) + '</p>' + /* RM_EASY_HELPNUM */
         '<label class="lg-l" for="rcNm">🙂 <span>Your name</span></label><input id="rcNm" class="qa-big" autocomplete="name" placeholder="' + esc(trText('Your name')) + '" value="' + esc(o.name || mePerson().name || savedSubmitter().name || '') + '">' +
         '<div id="rcErr" class="error small"></div><button type="button" class="btn ok jn-big" data-rc-ask>📩 <span>Send me the link</span><!-- RM_EASY_HELP2 --></button>' +
         '<div class="jn-alt"><button type="button" class="link small" data-rc-tab="code">I already have a code</button> · <button type="button" class="link small" data-rc-login>Back to log in</button></div>';
@@ -4099,16 +4267,18 @@ html.big-text .rms-duo { display: none; }
     };
   }
   /** 🔐 Account › Mobile login: set a password (first time) or change it (needs the current one). */
-  function openPwSet() {
+  function openPwSet(outOthers) { // RM_EASY_SET6: outOthers = log out every other phone too
+    outOthers = outOthers === true;
     var m = member(); if (!m || !S.byId[m.id]) { openLogin(); return; }
     busy(true, 'Opening…');
     socialApi('pwInfo', {}).then(function (inf) {
-      var has = !!inf.hasPassword;
+      var has = !!inf.hasPassword, ezp = has && inf.easy; // RM_EASY_SET1
       openSheet('<div class="jn lg">' + jnHead('🔐 <span>Mobile login</span>', has
           ? esc(trText('Your login number')) + ': <b class="no-tr">' + esc(inf.phone) + '</b>'
           : '<span>Make a password, then you can open RootMap on any phone with your mobile number and this password.</span>') +
         '<label class="lg-l" for="psPh">📞 <span>Mobile number</span></label><input id="psPh" class="qa-big" type="tel" inputmode="tel" autocomplete="tel" placeholder="' + esc(trText('Mobile number')) + '" value="' + esc(has ? '' : pwHint()) + '">' +
-        (has ? '<label class="lg-l" for="psOld">🔑 <span>Current password</span></label>' + pwField('psOld', 'Current password', 'current-password') : '') +
+        (ezp ? '<p class="jn-sub" style="margin-top:10px">🔑 ' + esc(trText('Your password now is 0000. Choose your own, with 6 or more letters or numbers.')) + '</p>' : '') + /* RM_EASY_SET2 */
+        (has && !ezp ? '<label class="lg-l" for="psOld">🔑 <span>Current password</span></label>' + pwField('psOld', 'Current password', 'current-password') : '') +
         '<label class="lg-l" for="psPw">🆕 <span>' + (has ? 'New password' : 'Make a password') + '</span> <small class="muted">(<span>at least 6 letters or numbers</span>)</small></label>' + pwField('psPw', has ? 'New password' : 'Make a password', 'new-password') +
         '<div id="psErr" class="error small"></div><button type="button" class="btn ok jn-big" data-ps-go>✓ <span>Save</span></button>' +
         (has ? '<div class="jn-alt"><button type="button" class="link small" data-ps-forgot>Forgot your current password?</button></div>' : '') +
@@ -4120,12 +4290,12 @@ html.big-text .rms-duo { display: none; }
         if (t.closest('[data-jn-say]')) { jnSpkClick(); return; }
         if (t.closest('[data-ps-forgot]')) { openPwHelp({ personId: m.id, name: S.byId[m.id].name }); return; }
         if (!t.closest('[data-ps-go]')) return;
-        var v = $('#psPh').value.trim(), np = $('#psPw').value, op = has ? $('#psOld').value : '';
+        var v = $('#psPh').value.trim(), np = $('#psPw').value, op = has && !ezp ? $('#psOld').value : ''; /* RM_EASY_SET3 */
         if (!phoneOkC(v)) { err.textContent = trText('Please type your full mobile number (10 digits, with country code if outside India).'); return; }
-        if (has && !op) { err.textContent = trText('Type your current password.'); return; }
+        if (has && !ezp && !op /* RM_EASY_SET4 */) { err.textContent = trText('Type your current password.'); return; }
         var bad = pwProblemC(np, v); if (bad) { err.textContent = trText(bad); return; }
         busy(true, 'Saving…');
-        socialApi('pwSet', { phone: v, password: np, oldPassword: op }).then(function (r) {
+        socialApi('pwSet', { phone: v, password: np, oldPassword: op, outOthers: outOthers ? 1 : 0 /* RM_EASY_SET5 */ }).then(function (r) {
           localStorage.setItem(PW_HINT_KEY, v); localStorage.setItem(PW_NUDGE_KEY + m.id, 'done'); credStore(v, np, S.byId[m.id] && S.byId[m.id].name);
           closeSheet(); toast(trText('Saved ✓ Now you can log in on any phone with') + ' ' + r.phone);
         }).catch(function (e2) { err.textContent = pwErrText(e2); }).finally(function () { busy(false); });
@@ -4140,7 +4310,7 @@ html.big-text .rms-duo { display: none; }
     var ok = !!(m && S.data && S.byId && S.byId[m.id] && !sheetOpen && !FTP.open && !JN_NUDGE.on && $('#chatPop').classList.contains('hidden'));
     if (m && S.data && S.byId && S.byId[m.id] && PW_NUDGE.checked !== m.id) { // once per visit: is this phone's key still good? (if not, socialApi logs back in)
       PW_NUDGE.checked = m.id;
-      socialApi('pwInfo', {}).then(function (r) { if (r.hasPassword) localStorage.setItem(PW_NUDGE_KEY + m.id, 'done'); else PW_NUDGE.need = true; }).catch(function () { /* older Apps Script */ });
+      socialApi('pwInfo', {}).then(function (r) { S.pwInfo = r; easyAskLater(r); /* RM_EASY_ASK */ if (r.hasPassword) localStorage.setItem(PW_NUDGE_KEY + m.id, 'done'); else PW_NUDGE.need = true; }).catch(function () { /* older Apps Script */ });
     }
     var st = m ? localStorage.getItem(PW_NUDGE_KEY + m.id) || '' : 'done';
     if (st === 'done' || (st && Date.now() - parseInt(st, 10) < 3 * 864e5)) ok = false;
@@ -4424,7 +4594,7 @@ html.big-text .rms-duo { display: none; }
   /** 5. Your phone: private unless you say so. Also used for every later change, so it is asked only once.
    *  Two small screens (Dec 23): first the number, then the password, which can wait. */
   function jnPhone() {
-    var sub = savedSubmitter(), known = phoneOkC(sub.phone);
+    var sub = savedSubmitter(), known = phoneOkC(sub.phone), easy = !!S.data.easyPw;
     if (S.me && S.me.isAdmin) { jnLink(); return; }
     openSheet('<div class="jn ez"><div id="jnP1">' + jnHead('📞 <span>Your mobile number</span>') +
       '<input id="jnPh" name="username" class="qa-big jn-phin" type="tel" inputmode="tel" autocomplete="username" placeholder="98765 43210" value="' + esc(sub.phone || '') + '">' +
@@ -4433,15 +4603,15 @@ html.big-text .rms-duo { display: none; }
       '<div id="jnPhErr1" class="error"></div>' +
       '<button type="button" class="btn ok jn-big" data-jn-num><span>Next</span> ➜</button>' +
       '<div class="jn-alt"><button type="button" class="link" data-jn-phskip>Skip (this phone only)</button></div></div>' +
-      '<div id="jnP2" class="hidden">' + jnHead('🔑 <span>Make a password</span>', '<span>6 numbers are enough. Choose something you will not forget.</span>') +
+      '<div id="jnP2" class="hidden">' + jnHead('🔑 <span>Your password</span>', easy ? '<span>0000 is already typed. Just tap the green button, or type your own.</span>' : '<span>6 numbers are enough. Choose something you will not forget.</span>') +
       '<div class="ez-num"><b class="no-tr" id="jnNum"></b><button type="button" class="link" data-jn-numback>Change number</button></div>' +
-      pwField('jnPw', 'Password', 'new-password') +
+      '<input id="jnPw" class="qa-big" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc(JN.pw || (easy ? '0000' : '')) + '">' +
       '<div id="jnPhErr" class="error"></div>' +
       '<button type="button" class="btn ok jn-big" data-jn-phone>✓ <span>Finish</span></button>' +
-      '<button type="button" class="btn light jn-mid" data-jn-pwlater><span>Do this later</span></button></div></div>');
+      '<button type="button" class="btn light jn-mid' + (easy ? ' hidden' : '') + '" data-jn-pwlater><span>Do this later</span></button></div></div>');
     var step = function (n) {
       show('#jnP1', n === 1); show('#jnP2', n === 2); $('.sheet-body').scrollTop = 0; $('#jnNum').textContent = $('#jnPh').value.trim();
-      jnSpeak(n === 1 ? ['Your mobile number', 'Only the family admin can see it.'] : ['Make a password', '6 numbers are enough. Choose something you will not forget.'], true);
+      jnSpeak(n === 1 ? ['Your mobile number', 'Only the family admin can see it.'] : easy ? ['Your password', '0000 is already typed. Just tap the green button, or type your own.'] : ['Make a password', '6 numbers are enough. Choose something you will not forget.'], true);
     };
     var num = function () {
       if (!phoneOkC($('#jnPh').value)) { $('#jnPhErr1').textContent = trText('Please type your full mobile number (10 digits, with country code if outside India).'); return; }
@@ -8488,6 +8658,9 @@ html.big-text .rms-duo { display: none; }
         api('adminPwHelpDismiss', { personId: it2.id, phone: it2.phone }).then(function () { S.data.pwHelp = list.filter(function (y) { return y !== it2; }); renderPwAdmin(); }).catch(function (e2) { toast(pwErrText(e2), true); });
       }
     };
+    $('#pwStat').textContent += ' · ' + trText('still with 0000') + ': ' + (S.data.memberEasy || 0); // RM_EASY_PW00
+    $('#pwEasy00').checked = S.data.easyPw !== false;
+    $('#pwEasy00').onchange = function () { var c = this; api('adminSetSetting', { key: 'EASY_PASSWORD', value: c.checked ? 'YES' : 'NO' }).then(function () { S.data.easyPw = c.checked; toast('Saved.'); }).catch(function (e) { c.checked = !c.checked; toast(pwErrText(e), true); }); };
     $('#pwEasyFam').checked = !!S.data.easyFamily; // RM_EASY_FAMSET
     $('#pwEasyFam').onchange = function () { var c = this; api('adminSetSetting', { key: 'EASY_LINK_FAMILY', value: c.checked ? 'YES' : 'NO' }).then(function () { S.data.easyFamily = c.checked; toast('Saved.'); }).catch(function (e) { c.checked = !c.checked; toast(pwErrText(e), true); }); };
     $('#pwEasyBtn').onclick = function () {
@@ -10294,6 +10467,30 @@ html.big-text .rms-duo { display: none; }
    ["Tries left:", "ബാക്കി ശ്രമങ്ങൾ:", "बाकी कोशिशें:", "ಉಳಿದ ಪ್ರಯತ್ನಗಳು:"],
    ["Wrong password.", "പാസ്‌വേഡ് തെറ്റാണ്.", "पासवर्ड गलत है।", "ಪಾಸ್‌ವರ್ಡ್ ತಪ್ಪಾಗಿದೆ."],
    ["Your current password is wrong.", "ഇപ്പോഴത്തെ പാസ്‌വേഡ് തെറ്റാണ്.", "आपका मौजूदा पासवर्ड गलत है।", "ನಿಮ್ಮ ಈಗಿನ ಪಾಸ್‌ವರ್ಡ್ ತಪ್ಪಾಗಿದೆ."],
+   ["Your password", "നിങ്ങളുടെ പാസ്‌വേഡ്", "आपका पासवर्ड", "ನಿಮ್ಮ ಪಾಸ್‌ವರ್ಡ್"],
+   ["0000 is already typed. Just tap the green button.", "0000 ടൈപ്പ് ചെയ്തിട്ടുണ്ട്. പച്ച ബട്ടൺ അമർത്തിയാൽ മതി.", "0000 पहले से लिखा है। बस हरा बटन दबाएँ।", "0000 ಈಗಾಗಲೇ ಟೈಪ್ ಆಗಿದೆ. ಹಸಿರು ಬಟನ್ ಒತ್ತಿದರೆ ಸಾಕು."],
+   ["0000 is already typed. Just tap the green button, or type your own.", "0000 ടൈപ്പ് ചെയ്തിട്ടുണ്ട്. പച്ച ബട്ടൺ അമർത്തിയാൽ മതി. വേണമെങ്കിൽ സ്വന്തം പാസ്‌വേഡ് ടൈപ്പ് ചെയ്യാം.", "0000 पहले से लिखा है। बस हरा बटन दबाएँ, या अपना पासवर्ड लिखें।", "0000 ಈಗಾಗಲೇ ಟೈಪ್ ಆಗಿದೆ. ಹಸಿರು ಬಟನ್ ಒತ್ತಿ, ಅಥವಾ ನಿಮ್ಮದೇ ಪಾಸ್‌ವರ್ಡ್ ಟೈಪ್ ಮಾಡಿ."],
+   ["Another person uses this number", "ഈ നമ്പർ മറ്റൊരാളും ഉപയോഗിക്കുന്നു", "यह नंबर कोई और भी इस्तेमाल करता है", "ಈ ಸಂಖ್ಯೆಯನ್ನು ಇನ್ನೊಬ್ಬರೂ ಬಳಸುತ್ತಾರೆ"],
+   ["What is your name?", "നിങ്ങളുടെ പേര് എന്താണ്?", "आपका नाम क्या है?", "ನಿಮ್ಮ ಹೆಸರೇನು?"],
+   ["Tap your photo", "നിങ്ങളുടെ ഫോട്ടോ അമർത്തുക", "अपनी फ़ोटो दबाएँ", "ನಿಮ್ಮ ಫೋಟೋ ಒತ್ತಿ"],
+   ["None of these is me", "ഇതിലൊന്നും ഞാനല്ല", "इनमें से कोई मैं नहीं", "ಇವುಗಳಲ್ಲಿ ಯಾರೂ ನಾನಲ್ಲ"],
+   ["Your password now is 0000. Choose your own, with 6 or more letters or numbers.", "ഇപ്പോൾ നിങ്ങളുടെ പാസ്‌വേഡ് 0000 ആണ്. 6 അക്ഷരങ്ങളോ അക്കങ്ങളോ ഉള്ള സ്വന്തം പാസ്‌വേഡ് തിരഞ്ഞെടുക്കുക.", "अभी आपका पासवर्ड 0000 है। 6 या ज़्यादा अक्षर या अंक वाला अपना पासवर्ड चुनें।", "ಈಗ ನಿಮ್ಮ ಪಾಸ್‌ವರ್ಡ್ 0000. 6 ಅಥವಾ ಹೆಚ್ಚು ಅಕ್ಷರ ಅಥವಾ ಅಂಕಿಗಳ ನಿಮ್ಮದೇ ಪಾಸ್‌ವರ್ಡ್ ಆರಿಸಿ."],
+   ["Your chats are safe", "നിങ്ങളുടെ ചാറ്റുകൾ സുരക്ഷിതമാണ്", "आपकी चैट सुरक्षित हैं", "ನಿಮ್ಮ ಚಾಟ್‌ಗಳು ಸುರಕ್ಷಿತವಾಗಿವೆ"],
+   ["This is a new phone for you. To open chats and private things here, open RootMap on your other phone and tap Yes.", "ഇത് നിങ്ങളുടെ പുതിയ ഫോണാണ്. ചാറ്റുകളും സ്വകാര്യ കാര്യങ്ങളും ഇവിടെ തുറക്കാൻ, മറ്റേ ഫോണിൽ RootMap തുറന്ന് അതെ അമർത്തുക.", "यह आपका नया फ़ोन है। यहाँ चैट और निजी चीज़ें खोलने के लिए दूसरे फ़ोन पर RootMap खोलें और हाँ दबाएँ।", "ಇದು ನಿಮ್ಮ ಹೊಸ ಫೋನ್. ಚಾಟ್ ಮತ್ತು ಖಾಸಗಿ ವಿಷಯಗಳನ್ನು ಇಲ್ಲಿ ತೆರೆಯಲು, ಇನ್ನೊಂದು ಫೋನ್‌ನಲ್ಲಿ RootMap ತೆರೆದು ಹೌದು ಒತ್ತಿ."],
+   ["This is a new phone for you. Say Yes on your other phone, or ask the admin for a link.", "ഇത് നിങ്ങളുടെ പുതിയ ഫോണാണ്. മറ്റേ ഫോണിൽ അതെ അമർത്തുക, അല്ലെങ്കിൽ അഡ്മിനോട് ലിങ്ക് ചോദിക്കുക.", "यह आपका नया फ़ोन है। दूसरे फ़ोन पर हाँ दबाएँ, या एडमिन से लिंक माँगें।", "ಇದು ನಿಮ್ಮ ಹೊಸ ಫೋನ್. ಇನ್ನೊಂದು ಫೋನ್‌ನಲ್ಲಿ ಹೌದು ಒತ್ತಿ, ಅಥವಾ ಅಡ್ಮಿನ್ ಬಳಿ ಲಿಂಕ್ ಕೇಳಿ."],
+   ["I do not have the other phone", "മറ്റേ ഫോൺ എന്റെ കയ്യിലില്ല", "मेरे पास दूसरा फ़ोन नहीं है", "ಇನ್ನೊಂದು ಫೋನ್ ನನ್ನ ಬಳಿ ಇಲ್ಲ"],
+   ["Did you open RootMap on another phone?", "മറ്റൊരു ഫോണിൽ നിങ്ങൾ RootMap തുറന്നോ?", "क्या आपने दूसरे फ़ोन पर RootMap खोला?", "ನೀವು ಇನ್ನೊಂದು ಫೋನ್‌ನಲ್ಲಿ RootMap ತೆರೆದಿರಾ?"],
+   ["A phone logged in with your name", "നിങ്ങളുടെ പേരിൽ ഒരു ഫോൺ ലോഗിൻ ചെയ്തു", "एक फ़ोन आपके नाम से लॉग इन हुआ", "ನಿಮ್ಮ ಹೆಸರಿನಲ್ಲಿ ಒಂದು ಫೋನ್ ಲಾಗಿನ್ ಆಗಿದೆ"],
+   ["Yes, it was me", "അതെ, ഞാനാണ്", "हाँ, मैं था", "ಹೌದು, ನಾನೇ"], ["No, not me", "അല്ല, ഞാനല്ല", "नहीं, मैं नहीं", "ಇಲ್ಲ, ನಾನಲ್ಲ"],
+   ["Thank you. Your other phone is open now.", "നന്ദി. നിങ്ങളുടെ മറ്റേ ഫോൺ ഇപ്പോൾ തുറന്നു.", "धन्यवाद। आपका दूसरा फ़ोन अब खुल गया है।", "ಧನ್ಯವಾದ. ನಿಮ್ಮ ಇನ್ನೊಂದು ಫೋನ್ ಈಗ ತೆರೆದಿದೆ."],
+   ["That phone is logged out. Now choose your own password.", "ആ ഫോൺ ലോഗൗട്ട് ചെയ്തു. ഇനി സ്വന്തം പാസ്‌വേഡ് തിരഞ്ഞെടുക്കുക.", "वह फ़ोन लॉग आउट हो गया। अब अपना पासवर्ड चुनें।", "ಆ ಫೋನ್ ಲಾಗೌಟ್ ಆಗಿದೆ. ಈಗ ನಿಮ್ಮದೇ ಪಾಸ್‌ವರ್ಡ್ ಆರಿಸಿ."],
+   ["The easy password 0000 is switched off. Ask the admin for a link.", "0000 എന്ന പാസ്‌വേഡ് ഇപ്പോൾ പ്രവർത്തിക്കില്ല. അഡ്മിനോട് ലിങ്ക് ചോദിക്കുക.", "0000 पासवर्ड बंद है। एडमिन से लिंक माँगें।", "0000 ಪಾಸ್‌ವರ್ಡ್ ಈಗ ಕೆಲಸ ಮಾಡುವುದಿಲ್ಲ. ಅಡ್ಮಿನ್ ಬಳಿ ಲಿಂಕ್ ಕೇಳಿ."],
+   ["No number? Use only my name", "നമ്പർ ഇല്ലേ? പേര് മാത്രം മതി", "नंबर नहीं? सिर्फ़ मेरा नाम", "ಸಂಖ್ಯೆ ಇಲ್ಲವೇ? ನನ್ನ ಹೆಸರು ಮಾತ್ರ"],
+   ["Your name is on another phone", "നിങ്ങളുടെ പേര് മറ്റൊരു ഫോണിലുണ്ട്", "आपका नाम दूसरे फ़ोन पर है", "ನಿಮ್ಮ ಹೆಸರು ಇನ್ನೊಂದು ಫೋನ್‌ನಲ್ಲಿದೆ"],
+   ["{a} can send you a link on WhatsApp. Tap it and you are in.", "{a} വാട്ട്‌സ്ആപ്പിൽ ഒരു ലിങ്ക് അയക്കും. അത് അമർത്തിയാൽ മതി.", "{a} आपको WhatsApp पर लिंक भेज सकते हैं। उसे दबाएँ, बस।", "{a} ನಿಮಗೆ WhatsApp ನಲ್ಲಿ ಲಿಂಕ್ ಕಳುಹಿಸಬಹುದು. ಅದನ್ನು ಒತ್ತಿದರೆ ಸಾಕು."],
+   ["Tap the green button to get a link.", "ലിങ്ക് കിട്ടാൻ പച്ച ബട്ടൺ അമർത്തുക.", "लिंक पाने के लिए हरा बटन दबाएँ।", "ಲಿಂಕ್ ಪಡೆಯಲು ಹಸಿರು ಬಟನ್ ಒತ್ತಿ."],
+   ["This is not me", "ഇത് ഞാനല്ല", "यह मैं नहीं हूँ", "ಇದು ನಾನಲ್ಲ"], ["Other ways", "മറ്റ് വഴികൾ", "दूसरे तरीके", "ಬೇರೆ ದಾರಿಗಳು"],
+   ["No number? Type the number of a relative near you. The link goes there.", "നമ്പർ ഇല്ലേ? അടുത്തുള്ള ബന്ധുവിന്റെ നമ്പർ ടൈപ്പ് ചെയ്യുക. ലിങ്ക് അവിടെ വരും.", "नंबर नहीं है? पास के किसी रिश्तेदार का नंबर लिखें। लिंक वहीं आएगा।", "ಸಂಖ್ಯೆ ಇಲ್ಲವೇ? ಹತ್ತಿರದ ಸಂಬಂಧಿಕರ ಸಂಖ್ಯೆ ಟೈಪ್ ಮಾಡಿ. ಲಿಂಕ್ ಅಲ್ಲಿಗೆ ಬರುತ್ತದೆ."],
    ["One moment…", "ഒരു നിമിഷം…", "एक पल…", "ಒಂದು ಕ್ಷಣ…"], ["Show", "കാണിക്കുക", "दिखाएँ", "ತೋರಿಸಿ"], ["Hide", "മറയ്ക്കുക", "छिपाएँ", "ಮರೆಮಾಡಿ"],
    ["This link was already used", "ഈ ലിങ്ക് നേരത്തെ ഉപയോഗിച്ചു", "यह लिंक पहले ही इस्तेमाल हो चुका है", "ಈ ಲಿಂಕ್ ಈಗಾಗಲೇ ಬಳಸಲಾಗಿದೆ"],
    ["This link is too old", "ഈ ലിങ്ക് പഴയതായി", "यह लिंक पुराना हो गया है", "ಈ ಲಿಂಕ್ ಹಳೆಯದಾಗಿದೆ"],
