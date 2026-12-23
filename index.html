@@ -634,6 +634,15 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
 .sheet.wa-mode .sheet-body { top: 0; max-height: none; height: 100vh; height: 100dvh; padding: 0; border-radius: 0; overflow: hidden; display: flex; flex-direction: column; background: #efeae2; }
 @media (min-width: 760px) { .sheet.wa-mode .sheet-body { top: 50%; width: 420px; height: min(760px, 92vh); height: min(760px, 92dvh); border-radius: 16px; } }
 .sheet.wa-mode .sheet-close { display: none; }
+/* RM_NAV: back to the screen before */
+.sheet-bar { position: sticky; top: -18px; height: 0; margin: -18px 0 18px; z-index: 6; } /* Back and ✕ stay in reach on long screens */
+.sheet-bar .sheet-close { top: 10px; box-shadow: 0 1px 5px rgba(15,23,42,.22); right: -6px; width: 40px; height: 40px; }
+.sheet.wa-mode .sheet-bar { display: none; }
+.sheet-back { position: absolute; top: 9px; box-shadow: 0 1px 5px rgba(15,23,42,.22); left: -4px; border: 0; background: #e6f0fb; color: #1f3a5f; min-height: 40px; padding: 0 16px 0 12px; border-radius: 20px; font-size: 16px; font-weight: 700; cursor: pointer; }
+.sheet.nav-on #sheetContent { padding-top: 42px; }
+.sheet.nav-on .rs-back, .sheet.nav-on [data-rs-back], .sheet.nav-on [data-gi-back], .sheet.nav-on [data-ga-back], .sheet.nav-on .chathead > [data-ev-all], .sheet.nav-on [data-ez-back] { display: none; }
+.topbar #topBack { font-size: 28px; line-height: 1; padding: 0 8px 4px; margin: -4px 2px -4px -6px; flex: 0 0 auto; min-width: 40px; min-height: 40px; }
+.topbar #topBack:not(.hidden) + .title > span:first-child { display: none; }
 .sheet.wa-mode #sheetContent { flex: 1; min-height: 0; display: flex; }
 .wa-chat { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; }
 .wa-hd { background: #008069; color: #fff; display: flex; align-items: center; gap: 8px; padding: calc(8px + env(safe-area-inset-top)) 10px 8px 2px; }
@@ -1351,6 +1360,7 @@ html.big-text .rms-duo { display: none; }
   <!-- Main app -->
   <section id="app" class="screen hidden">
     <header class="topbar">
+      <button type="button" id="topBack" class="icon-btn hidden" title="Back" aria-label="Back">‹</button>
       <div class="title"><span>🌳</span> <span id="familyName">RootMap</span></div>
       <div class="me">
         <button id="postBtn" class="chip postchip" aria-label="Post">＋ <span>Post</span></button>
@@ -1523,7 +1533,8 @@ html.big-text .rms-duo { display: none; }
   <div id="sheet" class="sheet hidden" role="dialog" aria-modal="true">
     <div class="sheet-backdrop" data-close></div>
     <div class="sheet-body">
-      <button class="sheet-close" data-close aria-label="Close">✕</button>
+      <div class="sheet-bar"><button type="button" class="sheet-back hidden" id="sheetBack">‹ <span>Back</span></button>
+      <button class="sheet-close" data-close aria-label="Close">✕</button></div>
       <div id="sheetContent"></div>
     </div>
   </div>
@@ -1783,7 +1794,7 @@ html.big-text .rms-duo { display: none; }
           '<button class="btn light" data-ob-drop="' + esc(x.op) + '">Discard</button></div></div>';
       }).join('') +
       '<div class="actions"><button class="btn" data-ob-all>Send all now</button></div>';
-    openSheet(html);
+    navAs('outbox', function () { openOutbox(); }); openSheet(html);
     $('#sheetContent').onclick = function (e) {
       var r = e.target.closest('[data-ob-retry]'), d = e.target.closest('[data-ob-drop]');
       if (r) { var it = OB.items.filter(function (x) { return x.op === r.getAttribute('data-ob-retry'); })[0]; if (it) { it.failed = false; it.tries = 0; obSave(); obKick(0); } closeSheet(); return; }
@@ -2035,7 +2046,7 @@ html.big-text .rms-duo { display: none; }
     var b = function (k) { var x = $(k); return x && !x.classList.contains('hidden') ? ' <b class="badge">' + esc(x.textContent) + '</b>' : ''; };
     var tile = function (attr, ico, label, extra) { return '<button type="button" class="qa-choice more-t" ' + attr + '><span class="qa-ico">' + ico + '</span><span>' + esc(trText(label)) + '</span>' + (extra || '') + '</button>'; };
     var admin = !!(S.me && S.me.isAdmin);
-    openSheet('<h2 style="margin:0 36px 10px 0">☰ <span>More</span></h2><div class="qa-grid more-grid">' +
+    navAs('more', function () { openMoreSheet(); }); openSheet('<h2 style="margin:0 36px 10px 0">☰ <span>More</span></h2><div class="qa-grid more-grid">' +
       tile('data-mt="stats"', '📊', 'Dashboard') + tile('data-mt="live"', '🟢', 'Active now', b('#liveBadge')) + tile('data-mt="mine"', '📝', 'My submissions', b('#mineBadge')) +
       (admin ? tile('data-mt="admin"', '✅', 'Admin', b('#adminBadge')) : '') +
       tile('data-game-open', '🎮', 'Know Your Family') /* RM_GAME_MORE */ + tile('data-mo="play"', '▶', 'Play family tree') + (stOn() ? tile('data-mo="story"', '🎙️', 'Tell a story') : '') +
@@ -2279,12 +2290,14 @@ html.big-text .rms-duo { display: none; }
   /* ------------------------------ sheet (modal) ------------------------------ */
   function runSheetHook() { if (S.sheetHook) { var h = S.sheetHook; S.sheetHook = null; h(); } } // quick add: send unsent details when the sheet is closed or replaced
   function openSheet(html) {
-    runSheetHook(); $('#sheet').classList.remove('wa-mode'); popAside();
+    runSheetHook(); navOpen(); $('#sheet').classList.remove('wa-mode'); popAside();
     $('#sheetContent').innerHTML = html;
     show('#sheet', true);
     $('.sheet-body').scrollTop = 0;
+    navPaint(); navSync();
   }
   function closeSheet() {
+    navClosed();
     if (typeof aiStop === 'function' && $('.wa-chat, #mcLog')) aiStop();
     runSheetHook(); show('#sheet', false); $('#sheet').classList.remove('wa-mode'); $('#sheetContent').innerHTML = ''; mfReplayIfMissed(); if (FTP.open) setTimeout(ftpRefresh, 80); // added someone from ▶ Play: draw them in if (/^#[pm]=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
     if (S.welcomeAfterShare && LANG && !member() && S.data && Date.now() - parseInt(localStorage.getItem(WELCOME_LATER_KEY) || '0', 10) > 864e5) {
@@ -2292,6 +2305,83 @@ html.big-text .rms-duo { display: none; }
       setTimeout(function () { if ($('#sheet').classList.contains('hidden') && !member()) openLogin({ first: true }); }, 350);
     }
   }
+
+  /* ------------------------------ going back (RM_NAV) ------------------------------
+     Back goes to the screen before, from the Back button, the phone's own back key and the browser's back arrow.
+     - A screen that can be opened again calls navAs(key, fn) right before openSheet. Forms do not: Back from a form goes to the screen it was opened from.
+     - One browser history entry per step (NAV.d entries), kept equal to navDepth() by navSync(). */
+  var NAV = { stack: [], cur: null, next: null, back: null, last: null, tabs: [], fam: [], y: {}, d: 0, busy: false, sid: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: 0 };
+  (function () {
+    var put = history.replaceState;
+    history.replaceState = function (s, t, u) { var o = Object.assign({}, s || {}, { rm: NAV.d, sid: NAV.sid }); return u === undefined ? put.call(history, o, t) : put.call(history, o, t, u); };
+    try { history.replaceState(null, ''); } catch (e) { /* opened from a file */ }
+  })();
+  function navSheetOn() { var s = $('#sheet'); return !!s && !s.classList.contains('hidden'); }
+  function navStep() { return EZB.fn && navSheetOn() && $('#sheetContent .ez') ? 1 : 0; } // the login has its own steps
+  function navOver() { return document.querySelectorAll('body > .ca-ov, body > .crop-ov'); }
+  function navDepth() { return NAV.tabs.length + NAV.fam.length + (FTP.open ? 1 : 0) + (navSheetOn() ? 1 + NAV.stack.length + navStep() : 0) + navOver().length; }
+  function navAs(key, fn) { NAV.next = { key: key, fn: fn }; }
+  function navOpen() {
+    var n = NAV.next, b = NAV.back, body = $('.sheet-body'); NAV.next = null; NAV.back = null;
+    if (b && Date.now() - b.t < 8000 && n && n.key === b.e.key) { // this is the screen we are going back to
+      NAV.cur = n; [0, 300].forEach(function (ms) { setTimeout(function () { if (NAV.cur === n) body.scrollTop = b.e.y || 0; }, ms); }); return;
+    }
+    if (!navSheetOn()) { var l = NAV.last, on = l && Date.now() - l.t < 60; NAV.stack = on ? l.stack : []; NAV.cur = on ? l.cur : null; } // closed and opened in one tap: still one way
+    if (NAV.cur && NAV.cur.key && !(n && n.key === NAV.cur.key)) { NAV.cur.y = body.scrollTop; NAV.stack.push(NAV.cur); NAV.stack = NAV.stack.slice(-20); }
+    if (n) NAV.stack.some(function (e, i) { if (e.key !== n.key) return false; NAV.stack.length = i; return true; }); // opened again from further on
+    NAV.cur = n || {};
+  }
+  function navClosed() { if (navSheetOn()) NAV.last = { stack: NAV.stack, cur: NAV.cur, t: Date.now() }; NAV.stack = []; NAV.cur = null; NAV.back = null; setTimeout(navPaint, 0); navSync(); }
+  function navPaint() {
+    var on = navSheetOn() && (NAV.stack.length > 0 || !!navStep()) && !$('#sheetContent [data-chat-back], #sheetContent .wa-chat'); // these two have their own arrow
+    show('#sheetBack', on); $('#sheet').classList.toggle('nav-on', on);
+    show('#topBack', NAV.tabs.length + (S.tab === 'tree' && S.view === 'family' ? NAV.fam.length : 0) > 0);
+  }
+  function navScroll(tab) { var t = $('#tab-' + tab), f = tab === 'tree' && $('#FamilyNav'); return [$('main'), t, f].filter(Boolean); }
+  /** People opened one after the other on the family page. */
+  function navFam(id) { if (S.mainId && S.byId[S.mainId] && id !== S.mainId) { NAV.fam.push({ id: S.mainId, y: navScroll('tree').map(function (e) { return e.scrollTop; }) }); NAV.fam = NAV.fam.slice(-20); } navSync(); setTimeout(navPaint, 0); }
+  function navTab(tab) {
+    var was = S.tab; if (!was || was === tab || NAV.popping) return;
+    NAV.y[was] = navScroll(was).map(function (e) { return e.scrollTop; });
+    var i = NAV.tabs.indexOf(tab); if (tab === 'tree') NAV.tabs = []; else if (i !== -1) NAV.tabs.length = i; else NAV.tabs.push(was);
+    $('main').scrollTop = 0;
+    navSync(); setTimeout(navPaint, 0);
+  }
+  function navPut(tab, y) { [0, 250].forEach(function (ms) { setTimeout(function () { if (S.tab === tab) navScroll(tab).forEach(function (e, i) { e.scrollTop = y && y[i] || 0; }); }, ms); }); }
+  function navBack() {
+    var o = navOver(), top = o[o.length - 1];
+    if (top) { if (top.close) top.close(); else top.querySelector('.crop-cancel').click(); }
+    else if (navStep()) { var f = EZB.fn; EZB.fn = null; f(); }
+    else if (navSheetOn()) {
+      var e = NAV.stack.pop();
+      if (!e) closeSheet();
+      else { ['onclick', 'oninput', 'onchange'].forEach(function (k) { $('#sheetContent')[k] = null; }); NAV.cur = {}; NAV.back = { e: e, t: Date.now() }; e.fn(); }
+    }
+    else if (FTP.open) closeFamilyPlayer();
+    else if (NAV.tabs.length) { var t = NAV.tabs.pop(); NAV.popping = true; try { switchTab(t); } finally { NAV.popping = false; } navPut(t, NAV.y[t]); }
+    else if (NAV.fam.length) { var p = NAV.fam.pop(); if (S.byId[p.id]) { S.mainId = p.id; renderFamilyNav(); navPut('tree', p.y); } }
+    navPaint(); navSync();
+  }
+  function navSync(ms) { clearTimeout(NAV.t); NAV.t = setTimeout(navNow, ms > 0 ? ms : 70); }
+  function navNow() {
+    if (NAV.busy) return;
+    var want = navDepth();
+    try {
+      while (NAV.d < want) { NAV.d++; history.pushState({ rm: NAV.d, sid: NAV.sid }, ''); }
+      if (NAV.d > want) { NAV.busy = true; NAV.url = location.href; history.go(want - NAV.d); setTimeout(function () { if (NAV.busy) { NAV.busy = false; NAV.d = want; } }, 1500); }
+    } catch (e) { NAV.busy = false; }
+  }
+  window.addEventListener('popstate', function (ev) {
+    var s = ev.state, mine = s && s.sid === NAV.sid;
+    if (NAV.busy) { // our own step back: keep the address of the screen that is open now
+      NAV.busy = false; if (mine) NAV.d = s.rm;
+      history.replaceState(null, '', navSheetOn() ? NAV.url : location.pathname + location.search); navSync(); return;
+    }
+    if (!mine) { NAV.d++; history.replaceState(null, ''); navSync(500); return; } // a link inside the page (#...): its own code opens it
+    if (s.rm > NAV.d) { NAV.busy = true; NAV.url = location.href; var up = s.rm; history.go(NAV.d - up); return; } // the forward arrow: stay here
+    var n = NAV.d - s.rm; NAV.d = s.rm; history.replaceState(null, '', location.pathname + location.search);
+    while (n-- > 0) navBack();
+  });
 
   /* ------------------------------ person details ------------------------------ */
   function personLink(id, extra) {
@@ -2391,7 +2481,7 @@ html.big-text .rms-duo { display: none; }
       '<button class="btn ghost" data-act="remove">Ask to remove</button>' +
       '</div>';
     html += '<p class="muted small">Last updated ' + esc(fmtDate(p.updated_at)) + ' · ID ' + esc(p.id) + '</p>';
-    openSheet(html);
+    navAs('p' + id, function () { openPerson(id); }); openSheet(html);
 
     var sc = $('#sheetContent');
     sc.onclick = function (e) {
@@ -3707,7 +3797,7 @@ html.big-text .rms-duo { display: none; }
     localStorage.setItem(NEWS_SEEN_KEY, d.items.length ? d.items[0].at : new Date().toISOString());
     function draw() {
       var list = d.items.map(function (it, i) { return [it, i]; }).filter(function (x) { return !topic || x[0].topic === topic; });
-      openSheet('<h2 style="margin:0 36px 4px 0">' + newsTitle() + '</h2><p class="muted small">Latest news about our places. Tap a headline to read it. Share it with the family or post it to Memories to talk about it.</p>' +
+      navAs('news', function () { openNewsSheet(); }); openSheet('<h2 style="margin:0 36px 4px 0">' + newsTitle() + '</h2><p class="muted small">Latest news about our places. Tap a headline to read it. Share it with the family or post it to Memories to talk about it.</p>' +
         (d.topics.length > 1 ? '<div class="qa-quick">' + ['', ].concat(d.topics).map(function (t) { return '<button type="button" class="qa-pchip' + (t === topic ? ' on' : '') + '" data-news-topic="' + esc(t) + '">' + (t ? '<span class="no-tr">' + esc(t) + '</span>' : '<span>All</span>') + '</button>'; }).join('') + '</div>' : '') +
         '<div class="nlist">' + list.map(function (x) {
           return '<div class="nrow">' + newsItemHtml(x[0], x[1], seen) + '<div class="nacts"><button type="button" class="btn small light wa" data-news-wa="' + x[1] + '">📲 <span>WhatsApp</span></button>' +
@@ -3755,7 +3845,7 @@ html.big-text .rms-duo { display: none; }
   }
   function openNewPeople() {
     var st = seenState(), list = st.prev ? newSince(st.prev.t).people : [];
-    openSheet('<h2 style="margin:0 36px 8px 0">New in the family tree</h2>' + (list.length ? '<ul class="plist">' + list.map(function (p) {
+    navAs('newp', function () { openNewPeople(); }); openSheet('<h2 style="margin:0 36px 8px 0">New in the family tree</h2>' + (list.length ? '<ul class="plist">' + list.map(function (p) {
       return '<li><button type="button" class="link no-tr" data-open="' + esc(p.id) + '">' + esc(p.name) + '</button> <span class="muted small no-tr">' + esc(relDesc(p)) + '</span></li>'; }).join('') + '</ul>' : '<p class="muted">Nothing new.</p>'));
     $('#sheetContent').onclick = function (e) { var o = e.target.closest('[data-open]'); if (o) openPerson(o.getAttribute('data-open')); };
   }
@@ -4026,9 +4116,8 @@ html.big-text .rms-duo { display: none; }
     }).catch(function (e) { toast(pwErrText(e), true); }).finally(function () { busy(false); });
   }
   /** The phone's Back key goes one step back in the log-in screens instead of leaving RootMap. */
-  var EZB = { on: false, fn: null };
-  function ezBackTo(fn) { EZB.fn = fn; if (fn && !EZB.on) { try { history.pushState({ ez: 1 }, ''); EZB.on = true; } catch (e) { /* not possible */ } } }
-  window.addEventListener('popstate', function () { if (!EZB.on) return; EZB.on = false; var f = EZB.fn; EZB.fn = null; if (f && $('#sheetContent .ez')) f(); });
+  var EZB = { fn: null };
+  function ezBackTo(fn) { EZB.fn = fn; setTimeout(navPaint, 0); navSync(); }
   /** Names typed in Malayalam, Hindi or Kannada letters, or spelled another way (Subaida / Zubaida, Rafeeq / Rafik), compared by sound. */
   var EZ_SOUND = 'k,kh,g,g,n,ch,ch,j,j,n,t,t,d,d,n,t,t,d,d,n,n,p,f,b,b,m,y,r,r,l,l,zh,v,sh,sh,s,h'.split(','); // the three scripts have the same order of letters
   function ezLatin(w) {
@@ -4909,7 +4998,7 @@ html.big-text .rms-duo { display: none; }
     me = me || meId();
     if (!me || !S.byId[me]) { openWelcome(); return; }
     var built = ftpBuild(me); popAside();
-    FTP.open = true; FTP.me = me; FTP.nodes = built.nodes; FTP.links = built.links; FTP.steps = built.steps; FTP.i = -1; FTP.token++;
+    FTP.open = true; navSync(); FTP.me = me; FTP.nodes = built.nodes; FTP.links = built.links; FTP.steps = built.steps; FTP.i = -1; FTP.token++;
     var ov = $('#ftp');
     if (!ov) { ov = document.createElement('div'); ov.id = 'ftp'; ov.className = 'ftp'; document.body.appendChild(ov); }
     var keys = Object.keys(FTP.nodes);
@@ -4976,7 +5065,7 @@ html.big-text .rms-duo { display: none; }
   }
   function closeFamilyPlayer() {
     if (FTP.hold) ftpCommit();
-    FTP.open = false; FTP.playing = false; FTP.token++; clearTimeout(FTP.timer);
+    FTP.open = false; navSync(); FTP.playing = false; FTP.token++; clearTimeout(FTP.timer);
     if (window.speechSynthesis) try { speechSynthesis.cancel(); } catch (e) { /* none */ }
     var ov = $('#ftp'); if (ov) { show(ov, false); ov.innerHTML = ''; }
     document.body.classList.remove('ftp-on');
@@ -5304,7 +5393,7 @@ html.big-text .rms-duo { display: none; }
   function openBot(restart) {
     if (restart) { BOT.log = []; BOT.ask = null; BOT.d = {}; }
     var hp = S.byId[botHost()], mic = jnCanListen();
-    openSheet('<div class="wa-chat"><header class="wa-hd"><button type="button" class="wa-back" data-close aria-label="Back">←</button>' + botAvHtml() +
+    navAs('bot', function () { openBot(); }); openSheet('<div class="wa-chat"><header class="wa-hd"><button type="button" class="wa-back" data-close aria-label="Back">←</button>' + botAvHtml() +
       '<div class="wa-ht"><b class="no-tr">' + esc(hp ? hp.name : botHostName()) + '</b><small id="botSt" class="no-tr">' + esc(bt('Family helper')) + '</small></div>' +
       '<button type="button" class="wa-snd" data-bot-snd aria-label="Voice">' + (jnVoiceOn() ? '🔊' : '🔇') + '</button>' +
       '<button type="button" class="wa-share" data-bot-share aria-label="Invite">📲 <span>Invite</span></button></header>' +
@@ -6251,7 +6340,7 @@ html.big-text .rms-duo { display: none; }
     });
   }
   function peopleListSheet(title, ids) {
-    openSheet('<h2 style="margin:0 36px 8px 0">' + esc(title) + '</h2>' + (ids.length ? '<ul class="people-list compact">' + ids.map(function (x) { return personRow(S.byId[x]); }).join('') + '</ul>' : '<p class="muted">No one yet.</p>'));
+    navAs('list' + title, function () { peopleListSheet(title, ids); }); openSheet('<h2 style="margin:0 36px 8px 0">' + esc(title) + '</h2>' + (ids.length ? '<ul class="people-list compact">' + ids.map(function (x) { return personRow(S.byId[x]); }).join('') + '</ul>' : '<p class="muted">No one yet.</p>'));
     $('#sheetContent').onclick = function (e) { var o = e.target.closest('[data-open]'); if (o) openPerson(o.getAttribute('data-open')); };
   }
   /** Clicks on follow / message / counts anywhere (profile sheet, family view). Returns true when handled. */
@@ -6338,7 +6427,7 @@ html.big-text .rms-duo { display: none; }
         : '<span class="av">' + avatarInner(p) + '</span><div><b class="no-tr">' + esc(p.name) + '</b>' +
           '<div class="small muted">' + (joined ? 'Private chat. Only you two can read it.' : 'Not on the portal yet. They will see your message when they join.') + '</div></div>';
       ctAdd(id); lsSet('ft_chatcur_v1', id);
-      openSheet('<div id="ctBar" class="ct-bar">' + ctHtml(id) + '</div><div id="ctNew" class="ct-new hidden"></div>' +
+      navAs('chat', function () { openChatWith(id); }); openSheet('<div id="ctBar" class="ct-bar">' + ctHtml(id) + '</div><div id="ctNew" class="ct-new hidden"></div>' +
         '<div class="chathead"><button type="button" class="link" data-chat-back>‹</button>' + head + '</div>' +
         (joined ? '' : '<button type="button" class="btn small light wa" data-chat-invite style="margin:6px 0">📲 <span>Invite them on WhatsApp</span></button>') +
         (isG && gNotJoined(g).length ? '<button type="button" class="btn small light wa" data-chat-ginv style="margin:6px 0">📲 <span>Invite on WhatsApp:</span> <span class="no-tr">' + esc(gNotJoined(g).map(firstName).slice(0, 4).join(', ') + (gNotJoined(g).length > 4 ? ' +' + (gNotJoined(g).length - 4) : '')) + '</span></button>' : '') +
@@ -6511,7 +6600,7 @@ html.big-text .rms-duo { display: none; }
         if (e.target.closest('[data-ct-new]')) { ctNewToggle(m); return; }
         var pk = e.target.closest('[data-ct-pick]'); if (pk) { stop = true; openChatWith(pk.getAttribute('data-ct-pick')); return; }
         if (e.target.closest('[data-ct-grp]')) { stop = true; openGroupCreate(); return; }
-        if (e.target.closest('[data-chat-back]')) { stop = true; lsSet('ft_chatcur_v1', ''); openInbox('chats', true); return; }
+        if (e.target.closest('[data-chat-back]')) { stop = true; lsSet('ft_chatcur_v1', ''); if (NAV.stack.length) navBack(); else openInbox('chats', true); return; }
         if (e.target.closest('[data-chat-info]')) { stop = true; openGroupInfo(id); return; }
         var mic = e.target.closest('[data-ch-mic]'); if (mic) { chDictate(inp, mic); return; }
         if (e.target.closest('[data-chat-ginv]')) { var nj = gNotJoined(g); waShare(inviteFill(GROUP_INV_TX[LANG] || GROUP_INV_TX.en, { m: S.byId[m.id] ? firstName(m.id) : '', g: g.name, b: brandName(S.data.familyName), u: nj.length === 1 ? siteUrl(nj[0]) + '&me=1' : siteUrl('') })); return; }
@@ -6953,7 +7042,7 @@ html.big-text .rms-duo { display: none; }
     MC.turn = !fresh && saved ? saved.turn || 0 : 0; MC.memI = 0;
     if (!MC.log.length) { var g = mcGreeting(); MC.log.push({ text: g.t, ask: g.ask || '', pf: g.pf || '' }); }
     var mic = window.SpeechRecognition || window.webkitSpeechRecognition ? '<button type="button" class="btn light ch-mic" data-mc-mic aria-label="Speak your message">🎤</button>' : '';
-    openSheet('<div class="mc-head"><span class="mc-av">' + avatarInner(p) + '</span><div><b class="no-tr">' + esc(p.name) + '</b>' +
+    navAs('mc' + id, function () { openMemorialChat(id); }); openSheet('<div class="mc-head"><span class="mc-av">' + avatarInner(p) + '</span><div><b class="no-tr">' + esc(p.name) + '</b>' +
       '<div class="small muted">🕯️ <span>In loving memory</span><span class="no-tr">' + esc(mcYears(p)) + '</span></div></div>' +
       '<button type="button" class="btn small light mc-new" data-mc-reset title="Start again">↺</button></div>' +
       '<div class="mc-note small">🕯️ <span>This is not really them. Replies come only from what the family wrote in the tree. If something is missing, you can help add it.</span> <span>What you say about yourself (work, place, family) is shared only with the family admin.</span></div>' +
@@ -7304,7 +7393,7 @@ html.big-text .rms-duo { display: none; }
             (admin && x !== m.id ? '<span class="gact">' + (groupIsAdmin(g, x) ? '' : '<button type="button" class="btn small light" data-gm-admin="' + esc(x) + '">⭐ <span>Make admin</span></button>') + '<button type="button" class="btn small light danger-txt" data-gm-rm="' + esc(x) + '">✕ <span>Remove</span></button></span>' : '') + '</li>';
         }).join('');
       }
-      openSheet('<div class="chathead"><button type="button" class="link" data-gi-back>‹</button><span class="av gav big">' + esc(g.emoji || '👨‍👩‍👧') + '</span><div><b class="no-tr" style="font-size:18px">' + esc(g.name) + '</b>' +
+      navAs('gi' + gid, function () { openGroupInfo(gid); }); openSheet('<div class="chathead"><button type="button" class="link" data-gi-back>‹</button><span class="av gav big">' + esc(g.emoji || '👨‍👩‍👧') + '</span><div><b class="no-tr" style="font-size:18px">' + esc(g.name) + '</b>' +
         '<div class="small muted"><span class="no-tr">' + (g.members || []).length + '</span> <span>members</span></div></div></div>' +
         '<div class="warnbox small">🔒 <span>Only members see this group in the portal. Treat it like a family WhatsApp group: do not share bank details, OTPs or passwords here.</span></div>' +
         (admin ? '<div id="gRen" class="gren"><input id="gNameEd" maxlength="60" value="' + esc(g.name) + '"><button type="button" class="btn small light" data-gi="rename">✎ <span>Rename</span></button></div>' : '') +
@@ -7460,7 +7549,7 @@ html.big-text .rms-duo { display: none; }
       (past.length ? '<details style="margin-top:10px"><summary class="small muted">Past and cancelled (<span class="no-tr">' + past.length + '</span>)</summary>' + past.map(function (e) { return eventCard(e); }).join('') + '</details>' : '');
   }
   function openEvents() {
-    openSheet('<h2 style="margin:0 36px 4px 0">📅 <span>Family events</span></h2>' +
+    navAs('events', function () { openEvents(); }); openSheet('<h2 style="margin:0 36px 4px 0">📅 <span>Family events</span></h2>' +
       '<button type="button" class="btn ok qa-main" data-ev-new>＋ <span>Add an event</span></button><div id="evList"><div class="spin"></div></div>');
     paintEventList(); loadEvents().then(paintEventList);
   }
@@ -7481,7 +7570,7 @@ html.big-text .rms-duo { display: none; }
     var e = evById(id); if (!e) { openEvents(); return; }
     var m = member(), canEdit = (m && m.id === e.created_by) || (S.me && S.me.isAdmin), r = e.rsvp || {};
     var names = function (k) { return (r[k] || []).filter(function (x) { return S.byId[x]; }).map(function (x) { return '<button type="button" class="pchip no-tr" data-open="' + esc(x) + '">' + esc(S.byId[x].name) + '</button>'; }).join(' '); };
-    openSheet('<div data-ev-detail="' + esc(id) + '"><div class="chathead"><button type="button" class="link" data-ev-all>‹</button><span class="av gav">📅</span><div><b class="no-tr" style="font-size:18px">' + (e.status === 'cancelled' ? '<s>' + esc(e.title) + '</s>' : esc(e.title)) + '</b>' +
+    navAs('ev' + id, function () { openEvent(id); }); openSheet('<div data-ev-detail="' + esc(id) + '"><div class="chathead"><button type="button" class="link" data-ev-all>‹</button><span class="av gav">📅</span><div><b class="no-tr" style="font-size:18px">' + (e.status === 'cancelled' ? '<s>' + esc(e.title) + '</s>' : esc(e.title)) + '</b>' +
       '<div class="small muted">' + esc(evWhen(e)) + evAudTag(e) + '</div></div></div>' +
       (e.place ? '<p>📍 <span class="no-tr">' + esc(e.place) + '</span> · <a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(e.place) + '" target="_blank" rel="noopener">Map</a></p>' : '') +
       (e.details ? '<div class="evdet no-tr">' + linkify(e.details) + '</div>' + trButton(e.details) : '') +
@@ -7729,7 +7818,7 @@ html.big-text .rms-duo { display: none; }
   function openInbox(tab, hub) {
     ensureMember(function (m) {
       var seen = notifSeen();
-      openSheet((hub ? '<h2 style="margin:0 36px 8px 0">💬 <span>Family chats</span></h2>' + (botOn() && meId() !== botHost() ? '<button type="button" class="bot-row" data-bot-open>' + botAvHtml() + '<span class="nb"><b>🤖 <span>Chat with Bot</span></b><small><span class="no-tr">' + esc(bt('{h}\'s family helper', { h: botHostName() })) + '</span> · <span>fill your details, find relatives</span></small></span><span class="bot-row-go">💬</span></button>' : '') : '<h2 style="margin:0 36px 8px 0">🔔 <span>Notifications</span></h2>') +
+      navAs('inbox', function () { openInbox(tab, hub); }); openSheet((hub ? '<h2 style="margin:0 36px 8px 0">💬 <span>Family chats</span></h2>' + (botOn() && meId() !== botHost() ? '<button type="button" class="bot-row" data-bot-open>' + botAvHtml() + '<span class="nb"><b>🤖 <span>Chat with Bot</span></b><small><span class="no-tr">' + esc(bt('{h}\'s family helper', { h: botHostName() })) + '</span> · <span>fill your details, find relatives</span></small></span><span class="bot-row-go">💬</span></button>' : '') : '<h2 style="margin:0 36px 8px 0">🔔 <span>Notifications</span></h2>') +
         '<div class="seg ibseg"><button type="button" data-ib="act" class="' + (tab !== 'chats' ? 'active' : '') + '">🔔 <span>Activity</span></button><button type="button" data-ib="chats" class="' + (tab === 'chats' ? 'active' : '') + '">💬 <span>Chats</span>' + (S.notifs.unreadMessages ? ' <b class="badge">' + S.notifs.unreadMessages + '</b>' : '') + '</button></div>' +
         '<div id="ibBody"><div class="spin"></div></div>' +
         '<div class="ibfoot"><span class="small muted"><span>Linked to</span> <b class="no-tr">' + esc(S.byId[m.id] ? S.byId[m.id].name : '') + '</b></span>' +
@@ -7867,7 +7956,7 @@ html.big-text .rms-duo { display: none; }
     var m = member(), p = m && S.byId[m.id], admin = S.me && S.me.isAdmin;
     var adminBtn = admin ? '<button type="button" class="btn light" data-acc="admin">🔑 <span>Admin mode on</span></button>' : adminDevice() ? '<button type="button" class="btn light" data-acc="admin">🔑 <span>Admin login</span></button>' : '';
     if (p) {
-      openSheet('<h2 style="margin:0 36px 8px 0">This phone is linked to</h2>' +
+      navAs('acc', function () { openAccount(); }); openSheet('<h2 style="margin:0 36px 8px 0">This phone is linked to</h2>' +
         '<div class="acct"><span class="av' + (isOnline(p.id) ? ' on' : '') + '">' + avatarInner(p) + '</span><div><b class="no-tr" style="font-size:18px">' + esc(p.name) + '</b>' +
         '<div class="small muted no-tr">' + esc(whoDesc(p)) + '</div><div class="small"><b class="no-tr">' + followersOf(p.id).length + '</b> <span>followers</span> · <b class="no-tr">' + followingOf(p.id).length + '</b> <span>following</span></div></div></div>' +
         '<div class="acct-btns"><button type="button" class="btn" data-acc="profile">👤 <span>My profile</span></button>' +
@@ -8282,7 +8371,7 @@ html.big-text .rms-duo { display: none; }
       '<div class="actions" style="margin-top:12px">' +
       (admin ? '<button type="button" class="btn fambtn ok small" data-fm="addmany">＋ <span>Add people to this family</span></button><button type="button" class="btn fambtn light small" data-fm="rename">✏️ <span>Rename / merge</span></button>' : '') +
       '<button type="button" class="btn fambtn light small wa" data-fm="wa">📲 <span>Share on WhatsApp</span></button></div>';
-    openSheet(html);
+    navAs('fam' + key, function () { openFamily(key); }); openSheet(html);
     $('#sheetContent').onclick = function (e) {
       var o = e.target.closest('[data-open]'); if (o) { openPerson(o.getAttribute('data-open')); return; }
       var fo = e.target.closest('[data-fam]'); if (fo) { openFamily(fo.getAttribute('data-fam')); return; }
@@ -11281,7 +11370,7 @@ html.big-text .rms-duo { display: none; }
       '<textarea id="cText" rows="2" maxlength="600" placeholder="Write a comment…"></textarea>' +
       '<div id="cErr" class="error small"></div>' +
       '<div class="actions" style="margin-top:6px"><button class="btn" id="cSend">Post comment</button></div></div>';
-    openSheet(html);
+    navAs('m' + id, function () { openMemory(id); }); openSheet(html);
     if (!/^#m=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search + '#m=' + encodeURIComponent(id));
 
     function renderWho() {
@@ -11679,7 +11768,7 @@ html.big-text .rms-duo { display: none; }
       ['{ex} के कितने बच्चे हैं?', '{ex} के पिता कौन हैं?', '{ex} की कितनी पत्नियाँ हैं?', '{ex} के कज़िन कौन हैं?'],
       ['{ex} ಅವರಿಗೆ ಎಷ್ಟು ಮಕ್ಕಳು?', '{ex} ಅವರ ತಂದೆ ಯಾರು?', '{ex} ಅವರಿಗೆ ಎಷ್ಟು ಹೆಂಡತಿಯರು?', '{ex} ಅವರ ಕಸಿನ್‌ಗಳು ಯಾರು?']];
     var sugg = SUGG[li()].map(function (t) { return t.replace('{ex}', ex); });
-    openSheet('<h2 style="margin:0 36px 4px 0">💬 Ask about the family</h2>' +
+    navAs('ask', function () { openChat(); }); openSheet('<h2 style="margin:0 36px 4px 0">💬 Ask about the family</h2>' +
       '<p class="muted small">Answers come from the family tree. Tap a name to open their profile.</p>' +
       '<div id="chatLog" class="chat-log"></div>' +
       '<div id="chatSugg" class="chips">' + sugg.map(function (s) { return '<button type="button" class="pchip no-tr" data-ask="' + esc(s) + '">' + esc(s) + '</button>'; }).join('') + '</div>' +
@@ -11843,7 +11932,7 @@ html.big-text .rms-duo { display: none; }
     if (ph) { namePlaceholder(p); return; }
     var c = completeness(p), sent = mfSent()[id];
     var btn = function (act, ico, label) { return '<button type="button" class="qa-choice" data-mfa="' + act + '"><span class="qa-ico">' + ico + '</span><span>' + label + '</span></button>'; };
-    openSheet('<div class="mf-sh"><span class="mf-av big">' + avatarInner(p) + '</span><div><h2 class="no-tr" style="margin:0 36px 2px 0">' + esc(p.name) + (dead ? ' †' : '') + '</h2>' +
+    navAs('mf' + id, function () { openMfSheet(id, rel); }); openSheet('<div class="mf-sh"><span class="mf-av big">' + avatarInner(p) + '</span><div><h2 class="no-tr" style="margin:0 36px 2px 0">' + esc(p.name) + (dead ? ' †' : '') + '</h2>' +
       '<div class="small muted">' + (rel ? '<span>' + esc(trText(rel)) + '</span> · ' : '') + '<span class="no-tr">' + esc([lifeText(p), whoDesc(p)].filter(String).join(' · ')) + '</span></div></div></div>' +
       (sent && (c.miss.length || c.noFather || c.noMother) ? '<div class="okbox small">⏳ <span>You already sent details for this person. They show once the admin approves them.</span></div>' : '') +
       completeBox(id, 'data-mfa') +
@@ -11873,7 +11962,7 @@ html.big-text .rms-duo { display: none; }
     else if (act === 'mchat') openMemorialChat(p.id);
     else if (act === 'play') { closeSheet(); openFamilyPlayer(p.id); }
     else if (act === 'open') openPerson(p.id);
-    else if (act === 'nav') { if (FTP.open) closeFamilyPlayer(); closeSheet(); if (S.tab !== 'tree') switchTab('tree'); if (S.view !== 'family') setView('family'); S.mainId = p.id; renderFamilyNav(); $('#FamilyNav').scrollTo({ top: 0, behavior: 'smooth' }); }
+    else if (act === 'nav') { if (FTP.open) closeFamilyPlayer(); closeSheet(); if (S.tab !== 'tree') switchTab('tree'); if (S.view !== 'family') setView('family'); navFam(p.id); S.mainId = p.id; renderFamilyNav(); $('#FamilyNav').scrollTo({ top: 0, behavior: 'smooth' }); }
   }
   function mfAnimate() { S.mfAnimUntil = Date.now() + 1800; }
   /** The first pop-up of a visit (language, admin message, welcome) can hide the card animation: play it once more when it closes. */
@@ -12460,10 +12549,10 @@ html.big-text .rms-duo { display: none; }
     var hs = e.target.closest('[data-help-skip]');
     if (hs) { S.skipAsk = S.skipAsk || {}; S.skipAsk[hs.getAttribute('data-help-skip')] = 1; renderFamilyNav(); return; }
     var n = e.target.closest('[data-nav]');
-    if (n) { S.mainId = n.getAttribute('data-nav'); renderFamilyNav(); $('#FamilyNav').scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    if (n) { navFam(n.getAttribute('data-nav')); S.mainId = n.getAttribute('data-nav'); renderFamilyNav(); $('#FamilyNav').scrollTo({ top: 0, behavior: 'smooth' }); return; }
     var a = e.target.closest('[data-nav-act]'); if (!a) return;
     var act = a.getAttribute('data-nav-act'), id = S.mainId, p = S.byId[id];
-    if (act === 'home') { S.mainId = defaultRoot(); S.navTrail = []; renderFamilyNav(); $('#FamilyNav').scrollTo({ top: 0 }); }
+    if (act === 'home') { S.mainId = defaultRoot(); S.navTrail = []; NAV.fam = []; navSync(); setTimeout(navPaint, 0); renderFamilyNav(); $('#FamilyNav').scrollTo({ top: 0 }); }
     if (act === 'chat') openChat();
     if (act === 'chats') openChatHub();
     if (act === 'play') openFamilyPlayer(meId() || '');
@@ -12485,13 +12574,14 @@ html.big-text .rms-duo { display: none; }
     if (act === 'whoami') {
       openSheet('<h2 style="margin:0 36px 4px 0">Who are you?</h2><p class="muted small">Pick your name once. The 🙋 Me button will then take you straight to your own family.</p><div id="meHost"></div>');
       whoBox($('#meHost'), {
-        onChange: function (v) { if (v && S.byId[v]) { closeSheet(); S.mainId = v; renderFamilyNav(); } },
+        onChange: function (v) { if (v && S.byId[v]) { closeSheet(); navFam(v); S.mainId = v; renderFamilyNav(); } },
         onAddMe: function () { addMeThen(function () { var m = mePerson(); if (S.byId[m.id]) S.mainId = m.id; renderFamilyNav(); }); }
       });
     }
   }
 
   function switchTab(tab) {
+    navTab(tab);
     S.tab = tab;
     $$('.bottomnav button[data-tab]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === tab); });
     $('#navMore').classList.toggle('active', ['stats', 'live', 'mine', 'admin'].indexOf(tab) !== -1);
@@ -12546,7 +12636,9 @@ html.big-text .rms-duo { display: none; }
     $('#zoomIn').onclick = function () { zoom(1.3); };
     $('#zoomOut').onclick = function () { zoom(1 / 1.3); };
     $('#zoomFit').onclick = function () { if (S.chart) S.chart.updateTree({ tree_position: 'fit' }); };
-    $('#sheet').addEventListener('click', function (e) { if (e.target.hasAttribute('data-close')) closeSheet(); });
+    $('#sheet').addEventListener('click', function (e) { if (e.target.classList.contains('wa-back') || e.target.closest('#sheetBack')) navBack(); else if (e.target.hasAttribute('data-close')) closeSheet(); });
+    $('#topBack').onclick = navBack;
+    new MutationObserver(function () { navSync(); }).observe(document.body, { childList: true }); // photo, file and crop windows
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('#sheet').classList.contains('hidden')) closeSheet(); });
     $('#peopleSearch').addEventListener('input', debounce(function () { S.peopleLimit = 100; renderPeople(); }, 200));
     $('#peopleFilter').onchange = function () { S.peopleLimit = 100; renderPeople(); };
@@ -12621,6 +12713,7 @@ html.big-text .rms-duo { display: none; }
   Object.assign(window.RM_BRIDGE, { socialApi: socialApi, prepareVideo: prepareVideo, fmtDate: fmtDate, newId: obNewId }); // RM_CHATFILE_BRIDGE
   Object.assign(window.RM_BRIDGE, { popBusy: typeof popBusy === 'function' ? popBusy : function () { return false; } }); // RM_PUSH_BRIDGE
   Object.assign(window.RM_BRIDGE, { groupsAll: groupsAll, siteUrl: siteUrl, openLogin: openLogin }); // RM_POLL_BRIDGE
+  Object.assign(window.RM_BRIDGE, { navAs: navAs, back: navBack }); // RM_NAV_BRIDGE
   // exposed for automated tests only
   window.__ft = { toGedcom: toGedcom, siblingsOf: function (id) { return siblingsOf(S.byId[id]); }, state: S, openMemoryForm: openMemoryForm, openMemory: openMemory, ask: function (q) { return answerQuestion(q).html; } };
 
@@ -12629,13 +12722,13 @@ html.big-text .rms-duo { display: none; }
 
   </script>
   <script src="chatfiles.js?v=20261223" defer></script><!-- RM_CHATFILE_JS -->
-  <script src="shop.js?v=20261223k" defer></script><!-- RM_SHOP_JS -->
-  <script src="rewards.js?v=20261223k" defer></script><!-- RM_SPIN_JS -->
-  <script src="streaks.js?v=20261223k" defer></script><!-- RM_STREAK_JS -->
-  <script src="push.js?v=20261223" defer></script><!-- RM_PUSH_JS -->
-  <script src="game.js?v=20261223" defer></script><!-- RM_GAME_JS -->
-  <script src="polls.js?v=20261223" defer></script><!-- RM_POLL_JS -->
-  <script src="home.js?v=20261223k" defer></script><!-- RM_HOME_JS -->
-  <script src="story.js?v=20261223b" defer></script><!-- RM_STORY_JS -->
+  <script src="shop.js?v=20261223m" defer></script><!-- RM_SHOP_JS -->
+  <script src="rewards.js?v=20261223n" defer></script><!-- RM_SPIN_JS -->
+  <script src="streaks.js?v=20261223m" defer></script><!-- RM_STREAK_JS -->
+  <script src="push.js?v=20261223m" defer></script><!-- RM_PUSH_JS -->
+  <script src="game.js?v=20261223m" defer></script><!-- RM_GAME_JS -->
+  <script src="polls.js?v=20261223m" defer></script><!-- RM_POLL_JS -->
+  <script src="home.js?v=20261223m" defer></script><!-- RM_HOME_JS -->
+  <script src="story.js?v=20261223m" defer></script><!-- RM_STORY_JS -->
 </body>
 </html>
