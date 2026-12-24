@@ -181,12 +181,14 @@
     e.preventDefault(); e.stopPropagation();
     var k = t.getAttribute('data-poll'), c = t.closest('[data-poll-card]'), id = c ? c.getAttribute('data-poll-card') : '', p = byId(id);
     if (k === 'all') open(); else if (k === 'new') create(); else if (k === 'see') see(id); else if (k === 'vote') vote(id, +t.getAttribute('data-i'));
-    else if (k === 'wa' && p) B().waShare('📊 ' + p.q + '\n' + p.o.map(function (o) { return '▫️ ' + o; }).join('\n') + '\n\n' + tr('Tap to vote') + ': ' + B().siteUrl() + '#poll=' + id);
+    else if (k === 'wa' && p) B().waShare('📊 ' + p.q + '\n' + p.o.map(function (o) { return '▫️ ' + o; }).join('\n') + '\n\n' + tr('Tap to vote') + ': ' + pollUrl(id));
     else if (k === 'close') state(id, 'closed'); else if (k === 'reopen') state(id, 'open');
     else if (k === 'del' && B().confirmInline(t, tr('Tap again to remove'))) state(id, 'deleted');
   }, true);
-  /** #poll=Q… from a notification or WhatsApp. Waits until the page is ready; a visitor sees the poll too. */
-  function link() { var m = location.hash.match(/^#poll=(Q[\w-]+)/); if (!m) return; P.want = m[1]; window.RM_POLL_LINK = true; P.wantAt = Date.now(); history.replaceState(null, '', location.pathname + location.search); tick(); }
+  /** The language comes after the poll (#poll=Q…&l=ml), so the link opens the poll in every language. */
+  function pollUrl(id) { var l = (B().siteUrl().split('#')[1] || '').match(/^l=\w+$/); return location.origin + location.pathname + '#poll=' + id + (l ? '&' + l[0] : ''); }
+  /** #poll=Q… from a notification or WhatsApp. Links shared before 24 Dec (#l=ml#poll=Q…) open too. Waits until the page is ready; a visitor sees the poll too. */
+  function link() { var m = location.hash.match(/[#&]poll=(Q[\w-]+)/); if (!m) return; P.want = m[1]; window.RM_POLL_LINK = true; P.wantAt = Date.now(); history.replaceState(null, '', location.pathname + location.search); tick(); }
   function tick() {
     var b = B(); if (!b || !b.ready()) return;
     if (!P.words) { P.words = true; b.addWords(WORDS); }
