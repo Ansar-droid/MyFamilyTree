@@ -327,15 +327,15 @@
   function sceneTip(x) {
     return '<h2>💡 <span>' + esc(tr('Do you know?')) + '</span></h2><div class="hm-tip no-tr"><i>' + x.ic + '</i><b>' + esc(x.q) + '</b><p>' + esc(x.s) + '</p><button type="button" class="hm-do" data-hm-do ' + x.a + '>' + esc(x.btn) + '</button></div>';
   }
-  /** Plays the scenes one after another. Tap = next, Skip = straight to Home. */
+  /** Plays the scenes one after another (RM_INTRO_TAPS). Tap right = next, tap left = the one before, hold = pause, Skip = straight to Home. */
   /** brief = only the greeting (first open of the day, after a login); the small guide cards of streaks.js follow at once and offer the rest. */
   function play(brief) {
     if (H.on || !B() || !B().ready()) return false;
     css(); H.want = 0;
     var me = B().meId() || '-', seen = lsGet(K.seen, {}), before = seen[me] || {}, t0 = Date.now(), prev = before.day === india() && before.p ? before.p : before.t;
-    var d = document.createElement('div'), i = -1, timer = 0, list = null, back = document.activeElement;
+    var d = document.createElement('div'), i = -1, timer = 0, list = null, back = document.activeElement, due = 0, left = 0, held = 0, wasHeld = 0;
     d.className = 'hm-intro'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', tr('What is new in the family'));
-    d.innerHTML = '<div class="hm-prog"></div><button type="button" class="hm-skip">' + esc(tr('Skip')) + ' ›</button><div class="hm-scene" aria-live="polite"></div><div class="hm-tap small">' + esc(tr('Tap for next')) + '</div>';
+    d.innerHTML = '<div class="hm-prog"></div><button type="button" class="hm-skip">' + esc(tr('Skip')) + ' ›</button><div class="hm-scene" aria-live="polite"></div><div class="hm-tap small">' + esc(tr('Left: back · Right: next · Hold: pause')) + '</div>';
     document.body.appendChild(d); H.on = d;
     function build() { // decided after the fresh list has arrived, so the newest people are in it
       list = []; var n = null, t = null;
@@ -348,22 +348,31 @@
     }
     function draw(h, ms) {
       var s = $('.hm-scene', d); s.innerHTML = '<div>' + h + '</div>';
-      clearTimeout(timer); if (ms) timer = setTimeout(next, ms);
+      wait(ms);
     }
+    function wait(ms) { clearTimeout(timer); due = Date.now() + ms; if (held) left = ms; else timer = setTimeout(next, ms); }
+    function hold() { if (held || H.on !== d) return; held = Date.now(); left = Math.max(300, due - held); clearTimeout(timer); d.classList.add('hold'); }
+    function release() { if (!held) return; wasHeld = Date.now() - held >= 300 ? Date.now() : 0; held = 0; d.classList.remove('hold'); if (H.on === d) wait(left); }
+    /** Shows scene i; the greeting is number -1. Bars before it are full, bars after it are empty. */
+    function show() {
+      var ms = i < 0 ? 2000 : list[i][1];
+      Array.prototype.forEach.call($('.hm-prog', d).children, function (b, n) { b.className = n <= i ? 'done' : ''; if (n === i + 1) { void b.offsetWidth; b.style.setProperty('--ms', ms + 'ms'); b.className = 'now'; } });
+      draw(i < 0 ? sceneHello() : list[i][0], ms);
+    }
+    function prevScene() { if (!list) return; i = Math.max(-1, i - 1); show(); }
     function next() {
       if (H.on !== d) return;
       if (!list && brief) { end(); return; }
       if (!list) { // the greeting covers the loading time, 5 seconds at most
-        if (!S().loadedOnce && Date.now() - t0 < 5000) { clearTimeout(timer); timer = setTimeout(next, 250); return; }
+        if (!S().loadedOnce && Date.now() - t0 < 5000) { wait(250); return; }
         build();
       }
       i++; if (i >= list.length) { end(); return; }
-      var bars = $('.hm-prog', d).children; bars[i + 1].style.setProperty('--ms', list[i][1] + 'ms'); if (bars[i]) bars[i].className = 'done'; bars[i + 1].className = 'now';
-      draw(list[i][0], list[i][1]);
+      show();
     }
     function end() {
       if (H.on !== d) return;
-      clearTimeout(timer); document.removeEventListener('keydown', key, true); H.on = null;
+      clearTimeout(timer); document.removeEventListener('keydown', key, true); ['pointerup', 'pointercancel'].forEach(function (n) { document.removeEventListener(n, release, true); }); H.on = null;
       if (!list) { seen = lsGet(K.seen, {}); seen[me] = { t: t0, day: india(), p: prev }; lsSet(K.seen, seen); }
       d.classList.add('out'); setTimeout(function () { d.remove(); }, 380);
       var f = $('#FamilyNav'), m = $('#myFam');
@@ -371,11 +380,15 @@
       if (m) { m.classList.remove('anim'); void m.offsetWidth; m.classList.add('anim'); }
       try { if (back && back.isConnected) back.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
     }
-    function key(e) { if (e.key === 'Escape') { e.stopPropagation(); end(); } else if (e.key === 'Tab') { e.preventDefault(); $('.hm-skip', d).focus(); } }
+    function key(e) { if (e.key === 'Escape') { e.stopPropagation(); end(); } else if (e.key === 'Tab') { e.preventDefault(); $('.hm-skip', d).focus(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); prevScene(); } else if (e.key === 'ArrowRight') { e.preventDefault(); next(); } }
     document.addEventListener('keydown', key, true);
-    d.addEventListener('click', function (e) { e.stopPropagation(); var go = e.target.closest('[data-hm-do]');
+    ['pointerup', 'pointercancel'].forEach(function (n) { document.addEventListener(n, release, true); });
+    d.addEventListener('pointerdown', function (e) { wasHeld = 0; if (e.isPrimary !== false && !e.button && !e.target.closest('.hm-skip')) hold(); });
+    d.addEventListener('contextmenu', function (e) { e.preventDefault(); }); // a long press must not open the phone's own menu
+    d.addEventListener('click', function (e) { e.stopPropagation(); if (wasHeld && Date.now() - wasHeld < 400) { wasHeld = 0; return; } var go = e.target.closest('[data-hm-do]');
       if (go) { end(); var b = go.cloneNode(false); b.removeAttribute('class'); b.hidden = true; document.body.appendChild(b); b.click(); b.remove(); return; } // the page's own handlers open it
-      if (e.target.closest('.hm-skip')) end(); else if (list || Date.now() - t0 > 600) next(); });
+      if (e.target.closest('.hm-skip')) end(); else if (list && e.clientX < window.innerWidth * 0.35) prevScene(); else if (list || Date.now() - t0 > 600) next(); });
     $('.hm-skip', d).focus({ preventScroll: true });
     if (brief) $('.hm-tap', d).textContent = '';
     draw(sceneHello(), brief ? 1500 : 2000);
@@ -435,6 +448,7 @@
       '.hm-x{position:absolute;top:4px;right:4px;width:40px;height:40px;border:0;background:none;color:#8b7d68;font-size:15px;cursor:pointer}',
       '.hm-reveal .welcome>*{animation:hmUp .45s both cubic-bezier(.2,.7,.3,1)}.hm-reveal .welcome>*:nth-child(2){animation-delay:.08s}.hm-reveal .welcome>*:nth-child(3){animation-delay:.16s}.hm-reveal .welcome>*:nth-child(n+4){animation-delay:.24s}',
       '@keyframes hmUp{from{opacity:0;transform:translateY(22px)}}@keyframes hmPop{from{opacity:0;transform:scale(.3)}}@keyframes hmDraw{from{stroke-dashoffset:1;opacity:0}15%{opacity:1}to{stroke-dashoffset:0}}@keyframes hmIn{from{opacity:0}}@keyframes hmFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}@keyframes hmRise{from{transform:scaleY(0)}}',
+      '.hm-intro{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}.hm-intro img{pointer-events:none;-webkit-user-drag:none}.hm-intro.hold .hm-prog i::after{animation-play-state:paused!important}.hm-intro.hold .hm-prog::after{content:"⏸";position:absolute;left:50%;top:16px;transform:translateX(-50%);font-size:22px;line-height:1}',
       '.hm-intro{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#1f3a5f,#245a55 70%,#2f6d5a);color:#fff;text-align:center;cursor:pointer;animation:hmIn .2s both;transition:opacity .35s,transform .35s;padding:70px 16px 60px;box-sizing:border-box;overflow:auto}.hm-intro.out{opacity:0;transform:scale(1.06);pointer-events:none}',
       '.hm-scene{width:100%;max-width:520px}.hm-scene>div>*{animation:hmUp .5s both}.hm-scene h2{margin:6px 0 14px;font-size:28px;line-height:1.25;color:#fff}.hm-scene p{margin:12px 0 0;font-size:18px}',
       '.hm-prog{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:16px;right:16px;display:flex;gap:6px}.hm-prog i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}.hm-prog i::after{content:"";display:block;height:100%;background:#fff;transform-origin:left;transform:scaleX(0)}.hm-prog i.done::after{transform:none}.hm-prog i.now::after{animation:hmFill var(--ms) linear both}',
@@ -507,6 +521,7 @@
     'Top helpers': ['കൂടുതൽ സഹായിച്ചവർ', 'सबसे ज़्यादा मदद करने वाले', 'ಹೆಚ್ಚು ಸಹಾಯ ಮಾಡಿದವರು'],
     'Skip': ['ഒഴിവാക്കൂ', 'छोड़ें', 'ಬಿಟ್ಟುಬಿಡಿ'],
     'Tap for next': ['അടുത്തതിന് തൊടൂ', 'आगे के लिए छुएँ', 'ಮುಂದಿನದಕ್ಕೆ ತಟ್ಟಿ'],
+    'Left: back · Right: next · Hold: pause': ['ഇടത്: മുമ്പത്തേത് · വലത്: അടുത്തത് · അമർത്തിപ്പിടിച്ചാൽ നിർത്താം', 'बाएँ: पिछला · दाएँ: अगला · दबाकर रखें: रोकें', 'ಎಡ: ಹಿಂದಿನದು · ಬಲ: ಮುಂದಿನದು · ಒತ್ತಿ ಹಿಡಿದರೆ ನಿಲ್ಲುತ್ತದೆ'],
     'Pick your own name once, so they can greet you.': ['നിങ്ങളുടെ പേര് ഒരിക്കൽ തിരഞ്ഞെടുക്കൂ.', 'एक बार अपना नाम चुनें।', 'ಒಮ್ಮೆ ನಿಮ್ಮ ಹೆಸರನ್ನು ಆರಿಸಿ.']
   };
   if (B()) B().addWords(WORDS);
