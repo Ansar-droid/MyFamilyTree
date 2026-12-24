@@ -185,6 +185,39 @@ legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
 .diff th { color: var(--muted); font-weight: 600; font-size: 12px; }
 .diff td.new { background: #f0faf4; }
 .diff td.old { color: var(--muted); }
+/* RM_ADM (24 Dec): the Admin panel = To do · Tools · History, one page open at a time */
+body.adm-on .fab { display: none; } /* it covered the admin's buttons; ＋ is in the top bar */
+.adm-w { max-width: 760px; margin: 0 auto; }
+.adm-sec { display: none; } .adm-sec.adm-show { display: block; }
+#adminSeg button b { background: #c92a2a; color: #fff; border-radius: 10px; padding: 1px 7px; font-size: 12.5px; margin-left: 5px; }
+.adm-hd { margin: 0 0 10px; } .adm-hd h2 { margin: 8px 0 2px; font-size: 21px; line-height: 1.25; } .adm-hd p { margin: 0; }
+.adm-back { border: 0; background: #e6f0fb; color: #1f3a5f; min-height: 42px; padding: 0 16px 0 12px; border-radius: 21px; font: inherit; font-weight: 700; cursor: pointer; }
+.adm-sum { margin: 4px 2px 10px; } .adm-sum h2 { margin: 0 0 2px; font-size: 21px; }
+.adm-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin: 0 0 14px; }
+.adm-gh { font-size: 14px; font-weight: 700; color: #475467; margin: 0 4px 6px; }
+.adm-r { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 9px 12px; border: 0; border-top: 1px solid var(--line); background: none; font: inherit; color: var(--text); text-align: left; cursor: pointer; }
+.adm-r:first-child { border-top: 0; } .adm-r:hover { background: #f8fafc; } .adm-r:focus-visible { outline: 3px solid var(--brand-2); outline-offset: -3px; }
+.adm-r i { font-style: normal; font-size: 24px; width: 30px; text-align: center; flex: none; }
+.adm-r > span { flex: 1; min-width: 0; display: flex; flex-direction: column; } .adm-r > span b { font-size: 16px; line-height: 1.25; overflow-wrap: anywhere; } .adm-r small { font-size: 13.5px; color: #5b6675; line-height: 1.3; overflow-wrap: anywhere; }
+.adm-r em { font-style: normal; font-weight: 700; flex: none; font-size: 13px; border-radius: 999px; padding: 3px 9px; background: #eef1f5; color: #475467; }
+.adm-r em.n { background: #c92a2a; color: #fff; font-size: 15px; min-width: 30px; text-align: center; } .adm-r em.on { background: #e3f5ea; color: #14663c; } .adm-r u { text-decoration: none; color: #98a2b3; font-size: 22px; flex: none; }
+.adm-done { text-align: center; padding: 22px 14px; } .adm-done div { font-size: 40px; }
+.adm-more { font-size: 14px; } .adm-more summary { cursor: pointer; padding: 10px 4px; min-height: 44px; font-weight: 600; color: var(--brand-2); }
+.adm-find { position: relative; margin: 0 0 12px; } .adm-find input { padding-left: 40px; min-height: 46px; font-size: 16px; } .adm-find span { position: absolute; left: 13px; top: 11px; }
+.adm-next { width: 100%; min-height: 50px; margin: 6px 0 16px; }
+@media (min-width: 900px) { #admToolList .adm-gs { columns: 2; column-gap: 16px; } .adm-g { break-inside: avoid; } #tab-admin .adm-w { max-width: 1000px; } #tab-admin .adm-w.one { max-width: 760px; } }
+#admin-tools > .panel > h3:first-child, #admin-tools [data-part] > h3:first-child, #admin-stories .st-admin > h3:first-child, #admin-profiles .st-admin > h3:first-child, #admin-memq > h3:first-child { display: none; } /* the page has its own title */
+#stCfg:not([data-show=""]) [data-part] { display: none; } #stCfg[data-show="story"] [data-part="story"], #stCfg[data-show="alerts"] [data-part="alerts"], #stCfg[data-show="mc"] [data-part="mc"], #stCfg[data-show="bot"] [data-part="bot"] { display: block; }
+/* one request: check · approve · ask · correct · reject */
+.rq-h { display: flex; gap: 8px; align-items: flex-start; justify-content: space-between; } .rq-h b { font-size: 17px; line-height: 1.3; overflow-wrap: anywhere; } .rq-h .status { flex: none; }
+.rq-ok { background: #e7f6ee; color: #14663c; border-radius: 10px; padding: 8px 12px; margin: 8px 0; font-size: 14px; font-weight: 600; }
+.rq-ask { background: #eef4ff; color: #1f3a5f; border-radius: 10px; padding: 8px 12px; margin: 8px 0; font-size: 14px; overflow-wrap: anywhere; }
+.rq-a { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; } .rq-a .btn { min-height: 48px; padding: 8px 6px; } .rq-a .go { grid-column: 1 / -1; font-size: 17px; }
+.rq-a .no { background: #fff; color: var(--bad); border: 1px solid #f3c3bd; }
+.rq-n summary { cursor: pointer; font-size: 14px; color: var(--brand-2); padding: 10px 0 6px; } .rq-n .qa-quick { margin: 0 0 8px; } .rq-n:not(.rej) .rq-why { display: none; }
+.rq-t { width: 100%; min-height: 230px; margin: 8px 0; font-size: 16px; line-height: 1.4; }
+.rq-f { padding: 8px 0; border-top: 1px solid var(--line); } .rq-f:first-of-type { border-top: 0; } .rq-f > label { margin: 0 0 4px; font-weight: 600; color: var(--text); font-size: 14px; } .rq-f small { display: block; color: #5b6675; margin-top: 3px; font-size: 13px; }
+.rq-foot { display: grid; gap: 8px; margin-top: 12px; } .rq-foot .btn { min-height: 48px; }
 
 /* "+ Add mother/father" placeholder in the tree */
 .f3 .card-inner.ft-card.ft-missing { background: #fff !important; border: 2px dashed #94a3b8; box-shadow: none; }
@@ -1504,62 +1537,72 @@ html.big-text .rms-duo { display: none; }
       </div>
 
       <!-- ADMIN -->
-      <div id="tab-admin" class="tab hidden">
+      <div id="tab-admin" class="tab hidden"><div class="adm-w" id="admWrap"><!-- RM_ADM_HTML -->
         <div class="seg" id="adminSeg">
-          <button data-a="queue" class="active">Pending</button>
-          <button data-a="tools">Tools</button>
-          <button data-a="history">History</button>
+          <button data-a="queue" class="active"><span>To do</span><b id="admSegN" class="hidden no-tr"></b></button>
+          <button data-a="tools"><span>Tools</span></button>
+          <button data-a="history"><span>History</span></button>
         </div>
-        <div id="admin-stories"></div>
-        <div id="admin-profiles"></div>
-        <div id="admin-memq"></div>
-        <div id="admin-queue"></div>
-        <div id="admin-tools" class="hidden">
-          <div class="panel">
-            <h3>📢 Broadcast to everyone</h3>
-            <p class="muted small">A message from you to the whole family: a pop-up on every open portal within seconds, and a card on the home screen.</p>
-            <button class="btn ok" id="bcOpen" type="button">📢 Write a broadcast</button>
-          </div>
-          <div class="panel" id="stCfg"></div>
-          <div class="panel">
-            <h3>🧑‍🤝‍🧑 New members: family check</h3>
+        <div id="admHead" class="adm-hd hidden"></div>
+        <div id="admTodo" class="adm-sec"></div>
+        <div id="admToolList" class="adm-sec">
+          <div class="adm-find"><span>🔎</span><input id="admFind" type="search" autocomplete="off" placeholder="Find a tool or setting" aria-label="Find a tool or setting"></div>
+          <div id="admGroups" class="adm-gs"></div>
+        </div>
+        <div id="admin-queue" class="adm-sec"></div>
+        <div id="admin-memq" class="adm-sec"></div>
+        <div id="admin-stories" class="adm-sec"></div>
+        <div id="admin-profiles" class="adm-sec"></div>
+        <div id="admin-tools">
+          <div class="panel adm-sec" id="stCfg" data-show=""></div>
+          <div class="panel adm-sec" id="idCheckPanel">
             <p class="muted small">When someone picks their name, they are shown photos of their recorded relatives. A ✗ means they said that relative is wrong: check that person, or unlink the phone if they picked the wrong name.</p>
             <div id="idCheckHost"></div>
           </div>
-          <div class="panel" id="pwPanel">
+          <div class="panel adm-sec" id="pwPanel">
             <h3>🔑 Login help <!-- RM_EASY_PANEL --><span class="cnt no-tr" id="pwHelpCnt"></span></h3>
-            <p class="muted small">The easiest way in for elders: pick the person and send them a one-tap login on WhatsApp. They tap the link, tap Yes, and stay logged in. No number, no password. It also works for people who have never joined. The link works once, for 7 days.</p>
+            <h3 style="margin-top:4px">Waiting for help</h3>
             <div id="pwHelpHost"></div>
+            <h3 style="margin-top:16px">Send a login to anyone</h3>
+            <p class="muted small">The easiest way in for elders: pick the person and send them a one-tap login on WhatsApp. They tap the link, tap Yes, and stay logged in. No number, no password. It also works for people who have never joined. The link works once, for 7 days.</p>
             <div class="picker-host" id="pwResetHost"></div>
             <div class="actions"><button class="btn small ok" id="pwEasyBtn" type="button">🔑 Send one-tap login</button><button class="btn small light" id="pwResetBtn" type="button">🔢 Make reset code</button></div>
+            <details class="adm-more" id="pwSet"><summary>⚙️ <span>Login settings</span></summary>
             <label class="jn-share"><input type="checkbox" id="pwEasy00"> <span>Easy password: 0000 is already typed until they choose their own</span></label>
             <label class="jn-share"><input type="checkbox" id="pwEasyFam"> <span>Close family can also send a one-tap login to each other</span></label>
             <label for="pwHelpWa"><!-- RM_HELP_WA --><span>Your WhatsApp number for login help</span></label>
             <div class="hl-num"><input id="pwHelpWa" type="tel" inputmode="tel" autocomplete="tel"><button class="btn small" id="pwHelpWaGo" type="button">Save</button></div>
             <p class="muted small">With a number, their message opens straight in your chat. Anyone who asks for help can then see this number. Empty: they choose you from their contacts.</p>
+            </details>
             <p class="muted small" id="pwStat"></p>
           </div>
-          <div class="panel">
-            <h3>Unlink a lost phone</h3>
+          <div class="panel adm-sec" id="unlinkPanel">
             <p class="muted small">Each person's name is linked to their phone(s) for follows and private chats. If someone lost their phone or picked the wrong name, unlink it: every phone is logged out and their password is removed. The next phone that picks the name gets it.</p>
             <div class="picker-host" id="unlinkHost"></div>
             <div class="actions"><button class="btn danger small" id="unlinkBtn" type="button">Unlink phone</button></div>
           </div>
-          <div class="panel">
-            <h3>Merge duplicates</h3>
+          <!-- rewards.js, streaks.js and push.js fill these by their id -->
+          <div class="panel adm-sec" id="spAdmin"></div>
+          <div class="panel adm-sec" id="scTop"></div>
+          <div class="panel adm-sec" id="rkPrizeAd"></div>
+          <div class="panel adm-sec" id="rkAdmin"></div>
+          <div class="panel adm-sec" id="rpAdmin"></div>
+          <div class="panel adm-sec" id="fixPanel">
+            <p class="muted small">Pick the person. Your changes are saved to the tree at once.</p>
+            <div class="picker-host" id="fixHost"></div>
+          </div>
+          <div class="panel adm-sec" id="mergePanel">
             <p class="muted small">Moves children and marriages from the duplicate to the person you keep, fills blank details, then removes the duplicate.</p>
             <label>Keep this person</label><div class="picker-host" id="mergeKeepHost"></div>
             <label>Duplicate to remove</label><div class="picker-host" id="mergeDupHost"></div>
             <button class="btn danger" id="mergeBtn">Merge</button>
           </div>
-          <div class="panel">
-            <h3>Edit marriages</h3>
+          <div class="panel adm-sec" id="unionPanel">
             <p class="muted small">Change a marriage's status or dates, or unlink a wrong marriage.</p>
             <div class="picker-host" id="unionPersonHost"></div>
             <div id="unionEditor"></div>
           </div>
-          <div class="panel">
-            <h3>Export / backup</h3>
+          <div class="panel adm-sec" id="exportPanel">
             <p class="muted small">GEDCOM files open in most family tree software (Gramps, MyHeritage, FamilySearch).</p>
             <div class="row">
               <button class="btn" id="exportCsv">People CSV</button>
@@ -1568,8 +1611,9 @@ html.big-text .rms-duo { display: none; }
             </div>
           </div>
         </div>
-        <div id="admin-history" class="hidden"><ul id="historyList" class="plain-list"></ul></div>
-      </div>
+        <div id="admin-history" class="adm-sec"><ul id="historyList" class="plain-list"></ul></div>
+        <div id="admNext"></div>
+      </div></div>
     </main>
 
     <button id="fab" class="fab" aria-label="Add a person">＋</button>
@@ -1729,6 +1773,7 @@ html.big-text .rms-duo { display: none; }
       }
       if (action === 'submitRequest' && window.RMSpin) { try { window.RMSpin.onApi(body, j.data); } catch (eS) { /* never break saving */ } } // RM_SPIN_API
       if (window.RMStreak) { try { window.RMStreak.onApi(body, j.data); } catch (eK2) { /* never break saving */ } } // RM_STREAK_API
+      if (S.adminCode && /^(spin|sponsor|push|streak)/.test(action)) { try { admSee(action, j.data); } catch (eA) { /* only the numbers */ } } // RM_ADM_API
       return j.data;
     });
   }
@@ -2088,7 +2133,8 @@ html.big-text .rms-duo { display: none; }
     $('#signinTitle').textContent = d.familyName;
     renderMeChip();
     show('#adminNav', d.me.isAdmin);
-    setBadge('#adminBadge', d.me.isAdmin ? d.pendingCount + (d.pendingMemoryCount || 0) + (d.newStoryCount || 0) + (d.newProfileCount || 0) : 0);
+    S.adminReqCount = null; admBadge(); // RM_ADM
+    if (d.me.isAdmin && !ADM.boot) { ADM.boot = true; setTimeout(admFetch, 9000); } // rewards and payments that wait
     setBadge('#mineBadge', d.myPendingCount);
 
     renderTree(!S.loadedOnce);
@@ -2426,7 +2472,7 @@ html.big-text .rms-duo { display: none; }
   function navSheetOn() { var s = $('#sheet'); return !!s && !s.classList.contains('hidden'); }
   function navStep() { return EZB.fn && navSheetOn() && $('#sheetContent .ez') ? 1 : 0; } // the login has its own steps
   function navOver() { return document.querySelectorAll('body > .ca-ov, body > .crop-ov, body > .sp-ov'); } // RM_SPIN2_NAV
-  function navDepth() { return NAV.tabs.length + NAV.fam.length + (FTP.open ? 1 : 0) + (navSheetOn() ? 1 + NAV.stack.length + navStep() : 0) + navOver().length; }
+  function navDepth() { return NAV.tabs.length + NAV.fam.length + (S.tab === 'admin' && ADM.page ? 1 : 0) /* RM_ADM_NAV */ + (FTP.open ? 1 : 0) + (navSheetOn() ? 1 + NAV.stack.length + navStep() : 0) + navOver().length; }
   function navAs(key, fn) { NAV.next = { key: key, fn: fn }; }
   function navOpen() {
     var n = NAV.next, b = NAV.back, body = $('.sheet-body'); NAV.next = null; NAV.back = null;
@@ -2442,7 +2488,7 @@ html.big-text .rms-duo { display: none; }
   function navPaint() {
     var on = navSheetOn() && (NAV.stack.length > 0 || !!navStep()) && !$('#sheetContent [data-chat-back], #sheetContent .wa-chat'); // these two have their own arrow
     show('#sheetBack', on); $('#sheet').classList.toggle('nav-on', on);
-    show('#topBack', NAV.tabs.length + (S.tab === 'tree' && S.view === 'family' ? NAV.fam.length : 0) > 0);
+    show('#topBack', NAV.tabs.length + (S.tab === 'tree' && S.view === 'family' ? NAV.fam.length : 0) + (S.tab === 'admin' && ADM.page ? 1 : 0) > 0);
   }
   function navScroll(tab) { var t = $('#tab-' + tab), f = tab === 'tree' && $('#FamilyNav'); return [$('main'), t, f].filter(Boolean); }
   /** People opened one after the other on the family page. */
@@ -2465,6 +2511,7 @@ html.big-text .rms-duo { display: none; }
       else { ['onclick', 'oninput', 'onchange'].forEach(function (k) { $('#sheetContent')[k] = null; }); NAV.cur = {}; NAV.back = { e: e, t: Date.now() }; e.fn(); }
     }
     else if (FTP.open) closeFamilyPlayer();
+    else if (S.tab === 'admin' && ADM.page) admBack(); // RM_ADM_NAV
     else if (NAV.tabs.length) { var t = NAV.tabs.pop(); NAV.popping = true; try { switchTab(t); } finally { NAV.popping = false; } navPut(t, NAV.y[t]); }
     else if (NAV.fam.length) { var p = NAV.fam.pop(); if (S.byId[p.id]) { S.mainId = p.id; renderFamilyNav(); navPut('tree', p.y); } }
     navPaint(); navSync();
@@ -6446,14 +6493,14 @@ html.big-text .rms-duo { display: none; }
     var paint = function (cfg) {
       var st = (cfg && cfg.settings) || { VOICE_STORIES: stOn() ? 'YES' : 'NO', NOTIFY_ADMIN_BY_EMAIL: 'YES', ADMIN_EMAIL: '' };
       var tg = function (key, label, sub) { return '<label class="st-tg"><input type="checkbox" data-st-cfg="' + key + '"' + (st[key] === 'YES' ? ' checked' : '') + '><span><b>' + label + '</b><small>' + sub + '</small></span></label>'; };
-      host.innerHTML = '<h3>🎙️ <span>Voice stories</span></h3>' +
+      host.innerHTML = '<div data-part="story"><h3>🎙️ <span>Voice stories</span></h3><h3>⚙️ <span>Settings</span></h3>' + /* RM_ADM_PARTS */
         (cfg ? '' : '<div class="warnbox small">Deploy the latest Apps Script (New version) to use voice stories.</div>') +
         tg('VOICE_STORIES', trText('Show "Tell a story" to everyone'), trText('Home card, profiles, "Who are you?" and the guide.')) +
-        tg('NOTIFY_ADMIN_BY_EMAIL', trText('Email me when something new arrives'), trText('New voice stories and new requests.')) +
-        '<label>Email for alerts</label><div class="st-mail"><input id="stMail" type="email" value="' + esc(st.ADMIN_EMAIL || '') + '" placeholder="you@gmail.com"><button type="button" class="btn small" data-st-mail>Save</button></div>' +
         '<div class="actions">' + (cfg && cfg.folderUrl ? '<a class="btn small light" href="' + esc(cfg.folderUrl) + '" target="_blank" rel="noopener">📁 <span>Open the Drive folder</span></a>' : '') +
         '<button type="button" class="btn small light" data-st-try>🎙️ <span>Try it yourself</span></button></div>' +
-        '<p class="muted small">Stories are listed under Pending › 🎙️ Voice stories. The Drive folder "Family Tree Voice Stories" is private: only you can open it.</p>' + mcAdminHtml() + botAdminHtml();
+        '<p class="muted small">New stories are listed above and under To do. The Drive folder "Family Tree Voice Stories" is private: only you can open it.</p></div><div data-part="alerts">' +
+        tg('NOTIFY_ADMIN_BY_EMAIL', trText('Email me when something new arrives'), trText('New voice stories and new requests.')) +
+        '<label>Email for alerts</label><div class="st-mail"><input id="stMail" type="email" value="' + esc(st.ADMIN_EMAIL || '') + '" placeholder="you@gmail.com"><button type="button" class="btn small" data-st-mail>Save</button></div>' + '</div><div data-part="mc">' + mcAdminHtml() + '</div><div data-part="bot">' + botAdminHtml() + '</div>';
       var hpk = $('#botHostPick');
       if (hpk) personPicker(hpk, { placeholder: 'Search your name…', value: botHost(), onChange: function (v) {
         if (!v) return;
@@ -6507,8 +6554,8 @@ html.big-text .rms-duo { display: none; }
       if (res && !Array.isArray(res)) S.storyCfg = res;
       S.stories = list;
       var nw = S.stories.filter(function (x) { return x.status === 'new'; }).length;
-      if (S.data) { S.data.newStoryCount = nw; setBadge('#adminBadge', (S.data.pendingCount || 0) + (S.data.pendingMemoryCount || 0) + nw + (S.data.newProfileCount || 0)); }
-      if (!S.stories.length) { host.innerHTML = ''; return; }
+      if (S.data) { S.data.newStoryCount = nw; admBadge(); }
+      if (!S.stories.length) { host.innerHTML = '<div class="empty">No voice stories yet.</div>'; return; }
       var open = S.storiesAll ? S.stories : S.stories.filter(function (x) { return x.status !== 'done'; }).slice(0, 30);
       host.innerHTML = '<div class="panel st-admin"><h3>🎙️ <span>Voice stories</span>' + (nw ? ' <span class="badge">' + nw + '</span>' : '') + '</h3>' +
         '<p class="muted small">The files stay in your private Drive folder. The family hears a story only after the speaker agrees and you allow it.</p>' + /* RM_STORY_ADMTXT */
@@ -6519,7 +6566,7 @@ html.big-text .rms-duo { display: none; }
               (x.from_phone ? ' · <a class="no-tr" href="tel:' + esc(String(x.from_phone).replace(/[^\d+]/g, '')) + '">📞 ' + esc(x.from_phone) + '</a>' : '') +
               '<span class="small muted"> · ' + esc(fmtDate(x.created_at)) + (x.seconds ? ' · ' + stClock(x.seconds) : '') + '</span></div>' +
             (ab ? '<div class="small">🗣️ <span>About</span> <button type="button" class="link no-tr" data-open="' + esc(ab.id) + '">' + esc(ab.name) + '</button></div>' : '') + (window.RMStory ? window.RMStory.adminRow(x) : '') /* RM_STORY_ADMIN */ +
-            '<div class="st-row-a"><button type="button" class="btn small ok" data-st-play="' + esc(x.id) + '">▶ <span>Listen</span></button>' +
+            '<div class="st-row-a"><button type="button" class="btn small ok" data-st-play="' + esc(x.id) + '">▶ <span>Listen</span></button><button type="button" class="btn small light" data-st-ask>💬 <span>Ask</span></button>' +
               (x.status !== 'done' ? '<button type="button" class="btn small light" data-st-set="done">✓ <span>Added to the tree</span></button>' : '<span class="small muted">✓ <span>Done</span></span>') +
               (x.url ? '<a class="small" href="' + esc(x.url) + '" target="_blank" rel="noopener">Drive</a>' : '') + '</div><div class="st-play"></div></div>';
         }).join('') : '<p class="small muted">All stories are done.</p>') +
@@ -6529,6 +6576,7 @@ html.big-text .rms-duo { display: none; }
         if (e.target.closest('[data-st-all]')) { S.storiesAll = !S.storiesAll; renderAdminStories(); return; }
         var row = e.target.closest('[data-sid]'); if (!row) return;
         var sid = row.getAttribute('data-sid'), x = S.stories.filter(function (y) { return y.id === sid; })[0];
+        if (e.target.closest('[data-st-ask]')) { if (x) admAsk({ name: personName(x.from_id, x.from_name), phone: x.from_phone, pid: x.from_id, about: S.byId[x.about_id] ? S.byId[x.about_id].name : '', qs: S.byId[x.about_id] ? ['story', 'rel', 'birth', 'photo'] : ['story'] }); return; }
         if (e.target.closest('[data-st-play]')) {
           var pl = $('.st-play', row); pl.innerHTML = '<span class="small muted">Loading…</span>';
           api('adminStoryAudio', { id: sid }).then(function (r) {
@@ -7489,20 +7537,21 @@ html.big-text .rms-duo { display: none; }
     api('adminProfileUpdates', {}).then(function (list) {
       list = Array.isArray(list) ? list : [];
       var nw = list.filter(function (x) { return x.status === 'new'; });
-      if (S.data) S.data.newProfileCount = nw.length;
-      if (!nw.length) { host.innerHTML = ''; return; }
+      if (S.data) { S.data.newProfileCount = nw.length; admBadge(); }
+      if (!nw.length) { host.innerHTML = ADM_NONE; return; }
       var by = {}; nw.forEach(function (x) { (by[x.person_id] = by[x.person_id] || []).push(x); });
       host.innerHTML = '<div class="panel st-admin"><h3>🧑 <span>About relatives (from the memorial chat)</span> <span class="badge">' + nw.length + '</span></h3>' +
         '<p class="muted small">' + esc(trText('What relatives said about themselves while chatting. Approve to keep it in the sheet tab "Visitor Profiles".')) + '</p>' +
         Object.keys(by).map(function (pid) {
           var p = S.byId[pid], rows = by[pid];
-          return '<div class="st-row"><div class="st-row-h"><b class="no-tr">' + esc(p ? p.name : rows[0].name) + '</b><button type="button" class="btn small ok" data-pf-all="' + esc(pid) + '">✓ <span>Approve all</span></button></div>' +
+          return '<div class="st-row"><div class="st-row-h"><b class="no-tr">' + esc(p ? p.name : rows[0].name) + '</b><button type="button" class="btn small light" data-pf-ask="' + esc(pid) + '">💬 <span>Ask</span></button><button type="button" class="btn small ok" data-pf-all="' + esc(pid) + '">✓ <span>Approve all</span></button></div>' +
             rows.map(function (x) {
               return '<div class="pf-row" data-pf="' + esc(x.id) + '"><span class="small"><b>' + esc(trText(x.field)) + ':</b> <span class="no-tr">' + esc(x.value) + '</span>' + (x.chat_with ? ' <span class="muted">· 🕯️ <span class="no-tr">' + esc(x.chat_with) + '</span></span>' : '') + '</span>' +
                 '<span><button type="button" class="btn small light" data-pf-ok>✓</button><button type="button" class="btn small light danger-txt" data-pf-no>✗</button></span></div>';
             }).join('') + '</div>';
         }).join('') + '</div>';
       host.onclick = function (e) {
+        var pa = e.target.closest('[data-pf-ask]'); if (pa) { var pq = S.byId[pa.getAttribute('data-pf-ask')] || {}; admAsk({ name: pq.name || by[pa.getAttribute('data-pf-ask')][0].name, pid: pq.id, about: '', qs: ['sure'] }); return; }
         var all = e.target.closest('[data-pf-all]'), r = e.target.closest('[data-pf]'), ids = [], ok = true;
         if (all) ids = by[all.getAttribute('data-pf-all')].map(function (x) { return x.id; });
         else if (r && e.target.closest('[data-pf-ok]')) ids = [r.getAttribute('data-pf')];
@@ -8918,99 +8967,338 @@ html.big-text .rms-duo { display: none; }
   /* ------------------------------ admin ------------------------------ */
   var FIELD_LABELS = { name: 'Name', alt_name: 'Other-script name', gender: 'Gender', birth_date: 'Born', is_living: 'Alive', death_date: 'Died', place: 'Place', father_id: 'Father', mother_id: 'Mother', father_type: 'Father type', mother_type: 'Mother type', phone: 'Phone', email: 'Email', photo_url: 'Photo', notes: 'Notes', spouse: 'Marriage', family_name: 'Family name', instagram: 'Instagram' };
 
+  /* ------------------------------ the Admin panel (RM_ADM, Dec 24) ------------------------------
+   * Ansar: "it looks cluttered, organise and structure it, make it easy for the admin".
+   * To do = only what waits for the admin, with counts. Tools = named rows in groups. A row opens ONE page (ADM.page); Back goes to the list.
+   * A page shows the sections (.adm-sec) in `s`; `r` fills them. The other files fill their own box by its id, as before.
+   * Counts of money and reminders are read from the answers of the calls themselves (admSee, called in api()). */
+  var ADM = { seg: 'queue', page: '', from: 0, at: 0, sum: null }, ADM_SUM = 'ft_admin_sum_v1';
+  var admSpin = function () { if (window.RMSpin) window.RMSpin.adminTools(); /* RM_SPIN_ADMIN */ }, admStreak = function () { if (window.RMStreak) window.RMStreak.adminTools(); /* RM_STREAK_ADMIN */ },
+    admPush = function () { if (window.RMPush) window.RMPush.adminTools(); /* RM_PUSH_ADMIN */ }, admCfg = function () { renderStorySettings(); };
+  /* k key · i icon · t name · d one line · w extra search words · s sections · r fill · part of #stCfg · go = opens its own window */
+  var ADM_PAGES = [
+    { k: 'changes', i: '🌳', t: 'New people and changes', d: 'Check, ask, correct, approve', s: ['admin-queue'], r: function () { renderAdminQueue(); } },
+    { k: 'mem', i: '📸', t: 'Memories to approve', d: 'Photos and words for the feed', s: ['admin-memq'], r: function () { renderMemoryQueue(); } },
+    { k: 'stories', i: '🎙️', t: 'Voice stories', d: 'Listen, reward, share · settings', w: 'audio recording drive folder tell a story scratch card genuine', s: ['admin-stories', 'stCfg'], part: 'story', r: function () { renderAdminStories(); admCfg(); } },
+    { k: 'about', i: '🧑', t: 'About relatives', d: 'What they said in the memorial chat', s: ['admin-profiles'], r: function () { renderAdminProfiles(); } },
+    { k: 'login', i: '🔑', t: 'Login help', d: 'Send a one-tap login or a reset code', w: 'password help 0000 whatsapp number forgot members', s: ['pwPanel'], r: function () { renderPwAdmin(); } },
+    { k: 'idcheck', i: '🧑‍🤝‍🧑', t: 'New members: family check', d: 'Who said a relative is wrong', w: 'joined photos wrong name', s: ['idCheckPanel'], r: function () { renderAdminTools('id'); } },
+    { k: 'unlink', i: '📵', t: 'Unlink a lost phone', d: 'Logs out every phone of a person', w: 'remove password stolen changed wrong name', s: ['unlinkPanel'], r: function () { renderAdminTools('unlink'); } },
+    { k: 'wheel', i: '🍀', t: 'Lucky wheel rewards', d: 'Winners, payments, budget', w: 'spin upi pay money prize', s: ['spAdmin'], r: admSpin },
+    { k: 'topper', i: '👑', t: 'Topper of the week', d: 'Give last week\'s reward', w: 'leaderboard scratch card pay money week', s: ['scTop'], r: admSpin },
+    { k: 'prize', i: '🏆', t: 'Prize with a countdown', d: 'Start it, choose the winner', w: '500 rupees money last day points', s: ['rkPrizeAd'], r: admStreak },
+    { k: 'points', i: '🔥', t: 'Streaks and points', d: 'How many points for what', w: 'leaderboard daily', s: ['rkAdmin'], r: admStreak },
+    { k: 'sponsor', i: '🎁', t: 'Sponsor the family', d: 'Payments, activities, UPI ID', w: 'gpay money screenshot received', go: 'sponsor' },
+    { k: 'cast', i: '📢', t: 'Broadcast to everyone', d: 'A message on every phone and on Home', w: 'announcement news message', go: 'cast' },
+    { k: 'push', i: '⏰', t: 'Phone reminders', d: 'On or off, how many a day', w: 'notification timer push hourly', s: ['rpAdmin'], r: admPush },
+    { k: 'gold', i: '🪙', t: 'Kerala gold rate', d: 'Every day on Home and as a reminder', w: 'price pavan 22k', s: ['rpAdmin'], r: admPush },
+    { k: 'mail', i: '✉️', t: 'Email alerts to me', d: 'When something new arrives', w: 'gmail address notify', s: ['stCfg'], part: 'alerts', r: admCfg },
+    { k: 'mc', i: '🕯️', t: 'Talk with those who passed away', d: 'The memorial chat', w: 'gemini key ai turn off', s: ['stCfg'], part: 'mc', r: admCfg },
+    { k: 'bot', i: '👋', t: 'Helper chat', d: 'Greets visitors in your name', w: 'bot wants to chat with you', s: ['stCfg'], part: 'bot', r: admCfg },
+    { k: 'fix', i: '✏️', t: 'Correct a person\'s details', d: 'Name, dates, parents, phone, photo', w: 'edit wrong change remove', s: ['fixPanel'], r: function () { personPicker($('#fixHost'), { placeholder: 'Pick a person…', onChange: function (v) { if (v && S.byId[v]) { openPerson(v); openForm('edit', { person: S.byId[v] }); renderAdminTools('fix'); } } }); } },
+    { k: 'merge', i: '🔀', t: 'Merge duplicates', d: 'One person recorded twice', w: 'same double', s: ['mergePanel'], r: function () { renderAdminTools('merge'); } },
+    { k: 'marriage', i: '💍', t: 'Edit marriages', d: 'Status, dates, unlink', w: 'divorced wife husband', s: ['unionPanel'], r: function () { renderAdminTools('union'); } },
+    { k: 'export', i: '💾', t: 'Export / backup', d: 'Save a copy of the tree', w: 'csv gedcom download', s: ['exportPanel'] },
+    { k: 'out', i: '🚪', t: 'Log out of admin', d: 'On this phone or computer', w: 'passcode', go: 'out' }
+  ];
+  var ADM_GROUPS = [['People and login', ['login', 'idcheck', 'unlink']], ['Family tree records', ['fix', 'merge', 'marriage', 'export']], ['Rewards and money', ['wheel', 'topper', 'prize', 'points', 'sponsor']],
+    ['Messages and alerts', ['cast', 'push', 'gold', 'mail']], ['Stories and chats', ['stories', 'about', 'mc', 'bot']], ['This device', ['out']]];
+  function admP(k) { return ADM_PAGES.filter(function (p) { return p.k === k; })[0]; }
+  function admOn() { return !!(S.me && S.me.isAdmin); }
+  function admSum() { if (!ADM.sum) { try { ADM.sum = JSON.parse(localStorage.getItem(ADM_SUM) || '{}') || {}; } catch (e) { ADM.sum = {}; } } return ADM.sum; }
+  /** Every admin answer that passes api(): keep only the numbers that To do and Tools show. */
+  function admSee(action, d) {
+    if (!d || typeof d !== 'object') return; var s = admSum(), n = function (l, f) { return (l || []).filter(f); }, rs = function (l) { return l.reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0); };
+    if (/^spinAdmin(List|Save)$/.test(action) && d.list) { var due = n(d.list, function (x) { return x.result === 'win' && x.status === 'won' && x.added_status === 'approved'; }), who = {}; due.forEach(function (x) { who[x.phone_key] = 1; }); s.spin = { n: Object.keys(who).length, rs: rs(due), low: d.prizes && d.left < 30 ? 1 : 0, left: d.left, on: d.on ? 1 : 0 }; }
+    else if (/^spin(Card(List|Give|Set|Save)|TopGive)$/.test(action) && d.list) {
+      var cl = n(d.list, function (x) { return x.status === 'claimed'; }), wk = function (x) { return /^WEEK:/.test(x.story_id); }, t = d.top || {};
+      s.card = { n: n(cl, function (x) { return !wk(x); }).length, top: n(cl, wk).length, give: t.on && t.open && !t.given && (t.list || []).some(function (x) { return S.byId[x[0]]; }) ? 1 : 0, on: t.on ? 1 : 0 };
+    } else if (/^sponsorAdmin/.test(action) && Array.isArray(d.list)) s.sp = { n: n(d.list, function (x) { return x.s === 'said'; }).length, on: d.on ? 1 : 0 };
+    else if (/^push(AdminGet|AdminSave|GoldCheck)$/.test(action) && 'timerOk' in d) s.push = { ok: d.timerOk ? 1 : 0, on: d.on ? 1 : 0, p: d.people, gold: d.gold && d.gold.on ? 1 : 0, bad: d.gold && d.gold.on && d.gold.last && d.gold.last.at && !d.gold.last.ok ? 1 : 0 };
+    else if (/^streak(Admin(Get|Save)|Prize(Save|Win))$/.test(action) && 'on' in d) { var z = d.prize || {}; s.st = { on: d.on ? 1 : 0, pz: z.on ? 1 : 0, win: z.on && z.over && !z.win ? 1 : 0, rs: z.amount || 0 }; }
+    else return;
+    try { localStorage.setItem(ADM_SUM, JSON.stringify(s)); } catch (e) { /* full */ }
+    setTimeout(admBadge, 0);
+  }
+  /** Everything that waits for the admin: [page, how many, what to say]. */
+  function admTodo() {
+    if (!admOn() || !S.data) return []; var d = S.data, s = admSum(), sp = s.spin || {}, c = s.card || {}, st = s.st || {}, pu = s.push || {}, m = function (v) { return '₹' + Number(v || 0).toLocaleString('en-IN'); };
+    var stories = d.newStoryCount || 0;
+    return [['changes', S.adminReqCount == null ? d.pendingCount || 0 : S.adminReqCount, 'Check and approve'], ['login', (d.pwHelp || []).length, 'They cannot log in'], ['mem', d.pendingMemoryCount || 0, 'Photos and words for the feed'],
+      ['stories', stories + (c.n || 0), (stories ? stories + ' to hear' : '') + (stories && c.n ? ' · ' : '') + (c.n ? c.n + ' scratch card' + (c.n > 1 ? 's' : '') + ' to pay' : '')], ['about', d.newProfileCount || 0, 'What they said in the memorial chat'],
+      ['sponsor', (s.sp || {}).n || 0, 'Payments to check'], ['wheel', sp.n || 0, m(sp.rs) + ' to pay'], ['topper', (c.top || 0) + (c.give || 0), c.top ? c.top + ' reward' + (c.top > 1 ? 's' : '') + ' to pay' : 'Give last week\'s reward'],
+      ['prize', st.win || 0, 'The last day is over: choose the winner of ' + m(st.rs)]].filter(function (x) { return x[1] > 0; });
+  }
+  /** Not urgent, but something does not work until it is done. */
+  function admWarn() {
+    var s = admSum(), l = [];
+    if (s.push && s.push.on && !s.push.ok) l.push(['push', 'The hourly timer is not running yet']);
+    if (s.push && s.push.bad) l.push(['gold', 'The last gold rate check did not work']);
+    if (s.spin && s.spin.on && s.spin.low) l.push(['wheel', 'Only ₹' + s.spin.left + ' is left on the wheel']);
+    return l;
+  }
+  function admBadge() {
+    var l = admTodo(), n = l.reduce(function (a, x) { return a + x[1]; }, 0);
+    setBadge('#adminBadge', n); var b = $('#admSegN'); if (b) { b.textContent = n; show(b, n > 0); }
+    if (S.tab === 'admin') { if (!ADM.page && ADM.seg === 'queue') admPaintTodo(); if (!ADM.page && ADM.seg === 'tools') admPaintTools(); admPaintNext(); }
+  }
+  function admRow(k, small, chip) { var p = admP(k); return '<button type="button" class="adm-r" data-adm="' + k + '"><i>' + p.i + '</i><span><b>' + p.t + '</b><small>' + esc(small || p.d) + '</small></span>' + (chip || '') + '<u>›</u></button>'; }
+  function admPaintTodo() {
+    var l = admTodo(), w = admWarn(), n = l.reduce(function (a, x) { return a + x[1]; }, 0), have = l.map(function (x) { return x[0]; }), rest = ['changes', 'login', 'mem', 'stories', 'about', 'sponsor', 'wheel', 'topper', 'prize'].filter(function (k) { return have.indexOf(k) === -1; });
+    var open = $('#admRest') && $('#admRest').open, h = l.length ? '<div class="adm-sum"><h2>' + (n === 1 ? '1 thing needs you' : n + ' things need you') + '</h2><p class="muted small">Tap one to open it.</p></div><div class="adm-card">' + l.map(function (x) { return admRow(x[0], x[2], '<em class="n">' + x[1] + '</em>'); }).join('') + '</div>'
+      : '<div class="adm-card adm-done"><div>✅</div><b>All done. Nothing is waiting.</b></div>';
+    if (w.length) h += '<div class="adm-gh">⚠️ Worth a look</div><div class="adm-card">' + w.map(function (x) { return admRow(x[0], x[1]); }).join('') + '</div>';
+    if (rest.length) h += '<details class="adm-more" id="admRest"' + (open ? ' open' : '') + '><summary>✓ Nothing waiting in ' + rest.length + ' other place' + (rest.length > 1 ? 's' : '') + '</summary><div class="adm-card">' + rest.map(function (k) { return admRow(k); }).join('') + '</div></details>';
+    if ($('#admTodo').innerHTML !== h) $('#admTodo').innerHTML = h;
+  }
+  function admPaintTools() {
+    var q = norm($('#admFind').value).trim().split(/\s+/).filter(String), s = admSum(), todo = {}; admTodo().forEach(function (x) { todo[x[0]] = x[1]; });
+    var on = function (v) { return v === undefined ? '' : '<em class="' + (v ? 'on">On' : '">Off') + '</em>'; }, x = function (o, k) { return s[o] ? s[o][k] : undefined; }, wrong = (S.data.memberChecks || []).filter(function (c) { return /✗/.test(c.check); }).length;
+    var state = { wheel: on(x('spin', 'on')), topper: on(x('card', 'on')), prize: on(x('st', 'pz')), points: on(x('st', 'on')), sponsor: on(x('sp', 'on')), push: on(x('push', 'on')), gold: on(x('push', 'gold')), mc: on(S.data.memorialChat !== false), bot: on(S.data.helperBot !== false), stories: on(stOn()), idcheck: wrong ? '<em>' + wrong + ' to check</em>' : '' };
+    var h = ADM_GROUPS.map(function (g) {
+      var l = g[1].map(admP).filter(function (p) { var t = norm(p.t + ' ' + p.d + ' ' + (p.w || '') + ' ' + g[0]); return q.every(function (w) { return t.indexOf(w) !== -1; }); });
+      return l.length ? '<div class="adm-g"><div class="adm-gh">' + g[0] + '</div><div class="adm-card">' + l.map(function (p) { return admRow(p.k, '', todo[p.k] ? '<em class="n">' + todo[p.k] + '</em>' : state[p.k] || ''); }).join('') + '</div></div>' : '';
+    }).join('');
+    h = h || '<div class="empty">Nothing found. Try another word, for example "phone" or "prize".</div>';
+    if ($('#admGroups').innerHTML !== h) $('#admGroups').innerHTML = h;
+  }
+  function admPaintNext() {
+    var h = '', x = ADM.page && ADM.seg === 'queue' ? admTodo().filter(function (y) { return y[0] !== ADM.page; })[0] : null;
+    if (x) h = '<button type="button" class="btn light adm-next" data-adm-next="' + x[0] + '"><span>Next</span>: ' + admP(x[0]).i + ' <span>' + admP(x[0]).t + '</span> (' + x[1] + ') ›</button>';
+    if ($('#admNext').innerHTML !== h) $('#admNext').innerHTML = h;
+  }
+  /** Draw where we are: a list (To do, Tools, History) or one page. */
+  function admPaint() {
+    var p = ADM.page && admP(ADM.page), secs = p ? p.s : { queue: ['admTodo'], tools: ['admToolList'], history: ['admin-history'] }[ADM.seg];
+    $$('#adminSeg button').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-a') === ADM.seg); });
+    $$('#tab-admin .adm-sec').forEach(function (e) { e.classList.toggle('adm-show', secs.indexOf(e.id) !== -1); });
+    show('#adminSeg', !p); show('#admHead', !!p); $('#admWrap').classList.toggle('one', !!p || ADM.seg !== 'tools');
+    if (p) { $('#admHead').innerHTML = '<button type="button" class="adm-back" data-adm-back>‹ ' + ({ queue: 'To do', tools: 'All tools' }[ADM.seg] || 'Back') + '</button><h2>' + p.i + ' <span>' + p.t + '</span></h2>'; $('#stCfg').setAttribute('data-show', p.part || ''); }
+    admBadge(); navPaint();
+  }
+  /** Opens one page of the Admin panel; also the way in for links and other files: RM_BRIDGE.adminPage('push'). */
+  function admOpen(k, next) {
+    var p = admP(k); if (!p || !admOn()) return;
+    if (p.go === 'sponsor') { if (window.RMSponsor) { var t = document.createElement('button'); t.setAttribute('data-sponsor', 'admin'); t.hidden = true; document.body.appendChild(t); t.click(); t.remove(); } return; }
+    if (p.go === 'cast') { openBroadcastComposer(); return; }
+    if (p.go === 'out') { adminSheet(); return; }
+    if (S.tab !== 'admin') switchTab('admin');
+    if (!ADM.page && !next) ADM.y = $('main').scrollTop;
+    ADM.page = k; admPaint(); $('main').scrollTop = 0;
+    if (p.r) p.r(); if (k === 'gold') admGold(12);
+    navSync();
+  }
+  function admGold(n) { var b = $('#gdCheck'); if (ADM.page !== 'gold') return; if (b) (b.closest('form').querySelector('hr') || b).scrollIntoView({ block: 'start' }); else if (n > 0) setTimeout(function () { admGold(n - 1); }, 400); }
+  function admBack() { ADM.page = ''; admPaint(); navPut('admin', [ADM.y || 0]); }
+  /** To do, Tools or History. Lists that need approval are read at once, so a tap opens them without waiting. */
+  function setAdminSeg(a) {
+    ADM.seg = a; ADM.page = ''; admPaint(); navSync();
+    if (a === 'history') { renderHistory(); return; }
+    if (a === 'queue') { renderAdminQueue(); renderMemoryQueue(); renderAdminStories(); renderAdminProfiles(); }
+    admFetch();
+  }
+  function admFetch() {
+    if (!admOn() || Date.now() - ADM.at < 60000) return; ADM.at = Date.now();
+    ['spinAdminList', 'spinCardList', 'sponsorAdminGet', 'pushAdminGet', 'streakAdminGet'].forEach(function (x) { api(x, {}).catch(function () { /* an older Apps Script: that row shows no number */ }); });
+  }
+  function admWire() {
+    $('#tab-admin').addEventListener('click', function (e) {
+      var t = e.target.closest('[data-adm]'), n = e.target.closest('[data-adm-next]');
+      if (t) admOpen(t.getAttribute('data-adm')); else if (n) admOpen(n.getAttribute('data-adm-next'), true); else if (e.target.closest('[data-adm-back]')) navBack();
+    });
+    $('#admFind').oninput = admPaintTools;
+    $('#admFind').onkeydown = function (e) { var r = $('#admGroups .adm-r'); if (e.key === 'Enter' && this.value.trim() && r) { this.blur(); admOpen(r.getAttribute('data-adm')); } };
+  }
+
+  /* ---- ask the sender (WhatsApp or a call). {n} their name · {p} the person · {b} RootMap · {q} the question ---- */
+  var ASK_TX = {
+    en: { hi: 'Hi {n} 👋\nThank you for helping with {b}, our family tree.', about: 'About: {p}', end: 'Please reply here. Thank you! 🙏',
+      dup: 'We already have {d} in the tree. Is this the same person, or somebody else?', parents: 'Who are the father and mother of {p}?', spell: 'Is the name written correctly? Please send the full name.', birth: 'In which year was {p} born? A guess is also fine.', photo: 'Can you send a photo of {p}?', sure: 'Are you sure this change is right? How do you know it?', remove: 'Why should {p} be removed from the tree?', rel: 'How are you related to {p}?',
+      upi: 'You won a reward! Which UPI ID should we send it to?', pay: 'We cannot find your payment yet. On which day did you pay, and what is the UTR (reference) number?', story: 'Thank you for your story. Who is speaking in it, and may the family listen to it?', check: 'When you joined, you said that a relative shown to you is wrong. Who is wrong, and what is right?' },
+    ml: { hi: '{n} 👋\nനമ്മുടെ കുടുംബ വൃക്ഷമായ {b}-ൽ സഹായിച്ചതിന് നന്ദി.', about: 'ആളെക്കുറിച്ച്: {p}', end: 'ദയവായി ഇവിടെ മറുപടി അയക്കൂ. നന്ദി! 🙏',
+      dup: '{d} നേരത്തെ തന്നെ വൃക്ഷത്തിൽ ഉണ്ട്. ഇത് അതേ ആളാണോ, അതോ വേറെ ആളാണോ?', parents: '{p}-ന്റെ അച്ഛനും അമ്മയും ആരാണ്?', spell: 'പേര് എഴുതിയത് ശരിയാണോ? മുഴുവൻ പേര് അയക്കാമോ?', birth: '{p} ജനിച്ച വർഷം ഏതാണ്? ഏകദേശം പറഞ്ഞാലും മതി.', photo: '{p}-ന്റെ ഒരു ഫോട്ടോ അയക്കാമോ?', sure: 'ഈ മാറ്റം ശരിയാണെന്ന് ഉറപ്പാണോ? എങ്ങനെ അറിയാം?', remove: '{p}-നെ വൃക്ഷത്തിൽ നിന്ന് മാറ്റുന്നത് എന്തിനാണ്?', rel: '{p} നിങ്ങളുടെ ആരാണ്?',
+      upi: 'നിങ്ങൾക്ക് ഒരു സമ്മാനം കിട്ടി! ഏത് UPI ID-യിലേക്ക് അയക്കണം?', pay: 'നിങ്ങളുടെ പണം ഇതുവരെ കണ്ടില്ല. ഏത് ദിവസമാണ് അയച്ചത്, UTR (റഫറൻസ്) നമ്പർ എത്രയാണ്?', story: 'നിങ്ങളുടെ കഥയ്ക്ക് നന്ദി. അതിൽ സംസാരിക്കുന്നത് ആരാണ്, കുടുംബത്തിന് കേൾക്കാമോ?', check: 'ചേർന്നപ്പോൾ കാണിച്ച ഒരു ബന്ധു തെറ്റാണെന്ന് നിങ്ങൾ പറഞ്ഞു. ആരാണ് തെറ്റ്, ശരി എന്താണ്?' },
+    hi: { hi: '{n} 👋\nहमारे परिवार के पेड़ {b} में मदद के लिए धन्यवाद।', about: 'किसके बारे में: {p}', end: 'कृपया यहीं जवाब दें। धन्यवाद! 🙏',
+      dup: '{d} पहले से पेड़ में हैं। क्या यह वही व्यक्ति हैं, या कोई और?', parents: '{p} के पिता और माता कौन हैं?', spell: 'क्या नाम सही लिखा है? कृपया पूरा नाम भेजें।', birth: '{p} का जन्म किस साल हुआ? अंदाज़ा भी चलेगा।', photo: 'क्या आप {p} की एक फ़ोटो भेज सकते हैं?', sure: 'क्या यह बदलाव सही है? आपको कैसे पता है?', remove: '{p} को पेड़ से क्यों हटाना है?', rel: '{p} आपके कौन लगते हैं?',
+      upi: 'आपने एक इनाम जीता है! किस UPI ID पर भेजें?', pay: 'आपका भुगतान अभी नहीं मिला। आपने किस दिन भेजा, और UTR (रेफ़रेंस) नंबर क्या है?', story: 'आपकी कहानी के लिए धन्यवाद। इसमें कौन बोल रहे हैं, और क्या परिवार इसे सुन सकता है?', check: 'जुड़ते समय आपने कहा था कि एक रिश्तेदार गलत है। कौन गलत है, और सही क्या है?' },
+    kn: { hi: '{n} 👋\nನಮ್ಮ ಕುಟುಂಬ ವೃಕ್ಷ {b}ಗೆ ಸಹಾಯ ಮಾಡಿದ್ದಕ್ಕೆ ಧನ್ಯವಾದ.', about: 'ಯಾರ ಬಗ್ಗೆ: {p}', end: 'ದಯವಿಟ್ಟು ಇಲ್ಲೇ ಉತ್ತರಿಸಿ. ಧನ್ಯವಾದ! 🙏',
+      dup: '{d} ಈಗಾಗಲೇ ವೃಕ್ಷದಲ್ಲಿದ್ದಾರೆ. ಇವರು ಅದೇ ವ್ಯಕ್ತಿಯೇ, ಅಥವಾ ಬೇರೆಯವರೇ?', parents: '{p} ಅವರ ತಂದೆ ಮತ್ತು ತಾಯಿ ಯಾರು?', spell: 'ಹೆಸರು ಸರಿಯಾಗಿ ಬರೆದಿದೆಯೇ? ದಯವಿಟ್ಟು ಪೂರ್ಣ ಹೆಸರು ಕಳುಹಿಸಿ.', birth: '{p} ಹುಟ್ಟಿದ ವರ್ಷ ಯಾವುದು? ಅಂದಾಜು ಹೇಳಿದರೂ ಸಾಕು.', photo: '{p} ಅವರ ಒಂದು ಫೋಟೋ ಕಳುಹಿಸುತ್ತೀರಾ?', sure: 'ಈ ಬದಲಾವಣೆ ಸರಿಯೇ? ನಿಮಗೆ ಹೇಗೆ ಗೊತ್ತು?', remove: '{p} ಅವರನ್ನು ವೃಕ್ಷದಿಂದ ಏಕೆ ತೆಗೆಯಬೇಕು?', rel: '{p} ನಿಮಗೆ ಏನಾಗಬೇಕು?',
+      upi: 'ನೀವು ಬಹುಮಾನ ಗೆದ್ದಿದ್ದೀರಿ! ಯಾವ UPI IDಗೆ ಕಳುಹಿಸಬೇಕು?', pay: 'ನಿಮ್ಮ ಹಣ ಇನ್ನೂ ಕಂಡಿಲ್ಲ. ಯಾವ ದಿನ ಕಳುಹಿಸಿದಿರಿ, UTR (ಉಲ್ಲೇಖ) ಸಂಖ್ಯೆ ಏನು?', story: 'ನಿಮ್ಮ ಕಥೆಗೆ ಧನ್ಯವಾದ. ಅದರಲ್ಲಿ ಮಾತನಾಡುವವರು ಯಾರು, ಕುಟುಂಬದವರು ಕೇಳಬಹುದೇ?', check: 'ಸೇರುವಾಗ ಒಬ್ಬ ಸಂಬಂಧಿ ತಪ್ಪು ಎಂದು ಹೇಳಿದ್ದಿರಿ. ಯಾರು ತಪ್ಪು, ಸರಿ ಏನು?' }
+  };
+  var ASK_LBL = { dup: 'Same person?', parents: 'Father and mother?', spell: 'Name correct?', birth: 'Year of birth?', photo: 'A photo?', sure: 'Are you sure?', remove: 'Why remove?', rel: 'How related?', upi: 'UPI ID?', pay: 'Payment details?', story: 'Who speaks?', check: 'Who is wrong?' };
+  /** o: { name, phone, pid (their id, when the phone is not known), about (person's name), dup, qs: ['parents',…], req (request id: the question is kept on it) } */
+  function admAsk(o) {
+    var own = S.byId[o.pid], ph = helpKey(o.phone || own && own.phone || ''), k = o.qs[0], lang = LANG in ASK_TX ? LANG : 'en', typed = false; if (!phoneOkC(ph)) ph = '';
+    var fill = function (t) { return inviteFill(t, { n: String(o.name || '').split(/\s+/)[0], p: o.about || '', d: o.dup || '', b: BRAND }); }, q = function () { return fill(ASK_TX[lang][k]); };
+    var text = function () { var x = ASK_TX[lang]; return fill(x.hi) + '\n\n' + (o.about ? fill(x.about) + '\n' : '') + '👉 ' + q() + '\n\n' + x.end; };
+    openSheet('<h2 style="margin:0 36px 4px 0">💬 <span>Ask</span> <span class="no-tr">' + esc(o.name || '') + '</span></h2><p class="small muted">' + (ph ? '<span class="no-tr">+' + esc(ph) + '</span> · <a href="tel:+' + esc(ph) + '">📞 Call instead</a>' : 'No full phone number is known. You choose the chat in WhatsApp.') + '</p>' +
+      '<label>What do you want to ask?</label><div class="qa-quick">' + o.qs.map(function (x) { return '<button type="button" class="btn small light" data-aq="' + x + '">' + ASK_LBL[x] + '</button>'; }).join('') + '</div>' +
+      '<div class="ez-lang no-tr">' + LANGS.filter(function (l) { return ASK_TX[l[0]]; }).map(function (l) { return '<button type="button" class="btn small light" data-al="' + l[0] + '">' + l[1] + '</button>'; }).join('') + '</div>' +
+      '<textarea class="rq-t no-tr" id="aqText" aria-label="Message"></textarea><button type="button" class="btn ok qa-main" id="aqGo">🟢 <span>Open in WhatsApp</span></button>' +
+      (o.req ? '<p class="small muted">The request stays in To do, marked "Asked". The sender also sees your question under "Mine".</p>' : ''));
+    var paint = function () { if (!typed) $('#aqText').value = text(); [['data-aq', k], ['data-al', lang]].forEach(function (y) { $$('[' + y[0] + ']').forEach(function (b) { var on = b.getAttribute(y[0]) === y[1]; b.classList.toggle('ok', on); b.classList.toggle('light', !on); }); }); };
+    paint(); $('#aqText').oninput = function () { typed = true; };
+    $('#sheetContent').onclick = function (e) { var a = e.target.closest('[data-aq]'), l = e.target.closest('[data-al]'); if (!a && !l) return; if (a) k = a.getAttribute('data-aq'); else lang = l.getAttribute('data-al'); typed = false; paint(); };
+    $('#aqGo').onclick = function () {
+      var m = $('#aqText').value.trim(), own = typed ? (m.match(/👉\s*([^\n]+)/) || [0, m])[1] : q(); if (!m) return;
+      var url = 'https://wa.me/' + ph + '?text=' + encodeURIComponent(m), w = window.open(url, '_blank'); if (!w) location.href = url;
+      closeSheet(); if (o.req) admFix(o.req, { ask: String(own).slice(0, 300) }).catch(function () { /* the message itself is on its way */ });
+    };
+  }
+  /** Saves a correction or a question on a waiting request; the server checks it again and sends the fresh list. */
+  function admFix(id, o) {
+    return api('adminFix', Object.assign({ requestId: id }, o)).then(function (list) { try { localStorage.setItem(ADMINQ_KEY, JSON.stringify(list)); } catch (e) { /* full */ } if (ADM.paintQ) ADM.paintQ(list); return list; });
+  }
+
+  /* ---- correct what somebody sent, before it goes into the tree ---- */
+  var FIX_FIELDS = ['name', 'gender', 'birth_date', 'is_living', 'death_date', 'father_id', 'mother_id', 'place', 'family_name', 'alt_name', 'phone', 'instagram', 'email', 'notes'];
+  function admCorrect(r) {
+    var raw = r.raw; if (!raw) { toast('Deploy the latest Apps Script (New version) first.', true); return; }
+    var add = r.type === 'add_person', before = {}, was = {}, pick = {}; r.diff.forEach(function (d) { before[d.field] = d.before; was[d.field] = d.after; });
+    var l = FIX_FIELDS.filter(function (k) { return add ? true : k in raw; }), more = l.filter(function (k) { return add && !raw[k] && ['name', 'gender', 'birth_date', 'father_id', 'mother_id'].indexOf(k) === -1; }), opt = function (k, a) { return '<select name="' + k + '">' + a.map(function (x) { return '<option value="' + x[0] + '"' + ((raw[k] || '') === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>'; };
+    var box = function (k) {
+      var par = k === 'father_id' || k === 'mother_id', known = !raw[k] || S.byId[raw[k]];
+      return '<div class="rq-f"><label>' + (FIELD_LABELS[k] || k) + '</label>' + (k === 'gender' ? opt(k, [['', '—'], ['male', 'Male'], ['female', 'Female']]) : k === 'is_living' ? opt(k, [['UNKNOWN', 'Not known'], ['YES', 'Yes'], ['NO', 'No, passed away']]) : par ? '<div data-fixp="' + k + '"></div>' : k === 'notes' ? '<textarea name="notes">' + esc(raw[k] || '') + '</textarea>' : '<input name="' + k + '" class="no-tr" value="' + esc(raw[k] || '') + '"' + (/_date$/.test(k) ? ' placeholder="1985 or 1985-06-24"' : '') + (k === 'phone' ? ' inputmode="tel"' : '') + ' autocomplete="off">') +
+        (par && !known ? '<small>They sent: <b class="no-tr">' + esc(was[k] || '') + '</b></small>' : '') + (!add ? '<small>In the tree now: <b class="no-tr">' + esc(before[k] || '—') + '</b></small>' : '') + '</div>';
+    };
+    openSheet('<h2 style="margin:0 36px 4px 0">✏️ <span>Correct before approving</span></h2><p class="small muted no-tr">' + esc(r.summary) + '</p><form id="fxF">' + l.filter(function (k) { return more.indexOf(k) === -1; }).map(box).join('') +
+      (more.length ? '<details class="adm-more"><summary>More details</summary>' + more.map(box).join('') + '</details>' : '') + (add ? '' : '<p class="small muted">Empty a box to leave that change out. For other details, open the person.</p>') +
+      '<div class="error small" id="fxE" role="alert"></div><div class="rq-foot"><button type="submit" class="btn ok" data-then="approve">✓ <span>Save and approve</span></button><button type="submit" class="btn light"><span>Save only, check again</span></button></div></form>');
+    $$('[data-fixp]').forEach(function (h) { var k = h.getAttribute('data-fixp'); pick[k] = personPicker(h, { placeholder: 'Pick a person…', value: S.byId[raw[k]] ? raw[k] : '' }); });
+    $('#fxF').onsubmit = function (e) {
+      e.preventDefault(); var f = e.target, ch = {}, then = e.submitter && e.submitter.getAttribute('data-then'), er = $('#fxE'); er.textContent = '';
+      l.forEach(function (k) { var v = pick[k] ? pick[k].get() || '' : f.elements[k].value.trim(), o = pick[k] && !S.byId[raw[k]] ? '' : raw[k] || (k === 'is_living' ? 'UNKNOWN' : ''); if (v !== o) ch[k] = v; });
+      if (add && 'name' in ch && !ch.name) { er.textContent = 'The name cannot be empty.'; return; }
+      var bad = ['birth_date', 'death_date'].filter(function (k) { return ch[k] && !/^\d{4}(-\d{2}(-\d{2})?)?$/.test(ch[k]); })[0]; if (bad) { er.textContent = 'Type the year (1985) or the full date (1985-06-24).'; f.elements[bad].focus(); return; }
+      var done = function () { closeSheet(); if (then) { var c = $('#admin-queue [data-id="' + r.id + '"]'); if (c) adminDecide(c, 'approve'); } else toast('Saved ✓'); };
+      if (!Object.keys(ch).length) { done(); return; }
+      busy(true, 'Saving…'); admFix(r.id, { person: ch }).then(function (list) {
+        var now = list.filter(function (x) { return x.id === r.id; })[0];
+        if (then && now && (now.warnings.length || now.conflict)) { closeSheet(); toast('Saved. Please read the warning before you approve.', true); return; }
+        done();
+      }).catch(function (x) { er.textContent = /Unknown action/.test(x.message) ? 'Deploy the latest Apps Script (New version) first.' : x.message; }).finally(function () { busy(false); });
+    };
+  }
+  /** Which questions fit this request, the likeliest first. */
+  function admQs(r) {
+    if (r.type === 'remove_person') return ['remove', 'sure', 'rel'];
+    if (r.type !== 'add_person') return ['sure', 'spell', 'birth', 'rel'];
+    var raw = r.raw || {}, q = []; if (r.duplicates.length) q.push('dup'); if (!raw.father_id && !raw.mother_id) q.push('parents'); if (!raw.birth_date) q.push('birth');
+    return q.concat(['spell', 'parents', 'birth', 'photo', 'rel'].filter(function (x) { return q.indexOf(x) === -1; }));
+  }
+  function admReqClick(e) {
+    var c = e.target.closest('.req'), t = e.target.closest('[data-rq]'); if (!c || !t) return; var k = t.getAttribute('data-rq'), r = (ADM.q || []).filter(function (x) { return x.id === c.getAttribute('data-id'); })[0], n = $('.rq-n', c);
+    if (k === 'why') { $('.note', c).value = t.textContent; return; }
+    if (k === 'reject') { n.open = true; n.classList.add('rej'); n.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
+    if (!r) return;
+    if (k === 'fix') admCorrect(r);
+    else if (k === 'ask') { var p = S.byId[r.target_id]; admAsk({ name: r.submitter_name, phone: r.submitter_phone, about: p ? p.name : (r.raw || {}).name || r.summary.replace(/^Add /, '').replace(/ \(.*/, ''), dup: r.duplicates[0] && r.duplicates[0].name + (r.duplicates[0].birth_year ? ' (' + r.duplicates[0].birth_year + ')' : ''), qs: admQs(r), req: r.id }); }
+  }
+
   function renderAdminQueue() {
     var host = $('#admin-queue');
-    renderMemoryQueue();
     // decisions still being sent in the background are hidden from the list
     var deciding = function (list) { var q = {}; OB.items.forEach(function (x) { if (x.action === 'adminDecide' && !x.failed) q[x.args.requestId] = 1; }); return list.filter(function (r) { return !q[r.id]; }); };
     var paintQ = function (list) {
       list = deciding(list);
       S.adminReqCount = list.length;
-      setBadge('#adminBadge', list.length + ((S.data && S.data.pendingMemoryCount) || 0) + ((S.data && S.data.newStoryCount) || 0) + ((S.data && S.data.newProfileCount) || 0));
-      if (!list.length) { host.innerHTML = '<div class="empty">Nothing waiting. All caught up. ✅</div>'; return; }
+      ADM.q = list; admBadge();
+      if (!list.length) { host.innerHTML = ADM_NONE; return; }
       host.innerHTML = list.map(function (r) {
         var isAdd = r.type === 'add_person';
-        var rows = r.diff.map(function (d) {
+        var who = function (d) { var pid = /_id$/.test(d.field) && r.raw && r.raw[d.field], q = pid && S.byId[pid]; return q && d.after ? q.name + (lifeText(q) ? ' · ' + lifeText(q) : '') : String(d.after || '').replace(/ \(P[\w-]+\)/, ''); };
+        var rows = r.diff.filter(function (d) { return !(/_type$/.test(d.field) && d.after === 'biological' && !d.before); }).map(function (d) {
           var cellv = function (val, empty) { return d.field === 'photo_url' && /^https:\/\//i.test(val || '') ? '<img class="diff-img" src="' + esc(val) + '" alt="" referrerpolicy="no-referrer">' : esc(val || empty); };
-          return '<tr><th>' + esc(FIELD_LABELS[d.field] || d.field) + '</th>' + (isAdd ? '' : '<td class="old">' + cellv(d.before, '—') + '</td>') + '<td class="new">' + cellv(d.after, '(clear)') + '</td></tr>';
+          return '<tr><th>' + esc(FIELD_LABELS[d.field] || d.field) + '</th>' + (isAdd ? '' : '<td class="old">' + cellv(d.before, '—') + '</td>') + '<td class="new">' + cellv(who(d), '(clear)') + '</td></tr>';
         }).join('');
+        var fine = !r.conflict && !r.warnings.length && !r.duplicates.length, asked = /^❓/.test(r.note || ''); // RM_ADM_CARD
         return '<div class="req" data-id="' + esc(r.id) + '">' +
-          '<div class="row" style="justify-content:space-between"><b>' + esc(r.summary) + '</b><span class="status pending">' + esc(r.type.replace('_person', '')) + '</span></div>' +
+          '<div class="rq-h"><b class="no-tr">' + esc(r.type === 'edit_person' ? r.summary.split(':')[0] : r.summary) + '</b><span class="status pending">' + (isAdd ? 'New' : r.type === 'remove_person' ? 'Remove' : 'Change') + '</span></div>' +
           '<div class="who">From <b>' + esc(r.submitter_name) + '</b>' + (r.submitter_phone ? ' · <a href="tel:' + esc(r.submitter_phone.replace(/[^\d+]/g, '')) + '">' + esc(r.submitter_phone) + '</a>' : '') +
           (r.submitter_relation ? ' · ' + esc(r.submitter_relation) : '') + ' · ' + esc(fmtDate(r.created_at)) + '</div>' +
           (r.target_id && S.byId[r.target_id] ? '<div class="small">Person: <button class="link" data-open="' + esc(r.target_id) + '">' + esc(S.byId[r.target_id].name) + '</button></div>' : '') +
           (r.reason ? '<div class="small"><b>Reason:</b> ' + esc(r.reason) + '</div>' : '') +
           (rows ? '<table class="diff"><tr><th></th>' + (isAdd ? '' : '<th>Now</th>') + '<th>Proposed</th></tr>' + rows + '</table>' : '') +
+          (asked ? '<div class="rq-ask">💬 <b>Asked, waiting for the answer</b><br><span class="no-tr">' + esc(r.note.replace(/^❓\s*/, '')) + '</span></div>' : '') +
+          (fine && r.type !== 'remove_person' ? '<div class="rq-ok">✓ No duplicate and no mistake found</div>' : '') +
           (r.conflict ? '<div class="warnbox">⚠ ' + esc(r.conflict) + '</div>' : '') +
           (r.warnings.length ? '<div class="warnbox"><b>Check:</b><ul>' + r.warnings.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul></div>' : '') +
           (r.duplicates.length ? '<div class="warnbox"><b>Possible duplicate of:</b><ul>' + r.duplicates.map(function (d) { return '<li><button class="link" data-open="' + esc(d.id) + '">' + esc(d.name) + '</button>' + (d.birth_year ? ' (b. ' + esc(d.birth_year) + ')' : '') + ' – ' + esc(d.reason) + '</li>'; }).join('') + '</ul></div>' : '') +
-          '<input class="note" placeholder="Note to the sender (optional, shown to them)">' +
-          '<div class="actions"><button class="btn ok" data-dec="approve">Approve</button><button class="btn danger" data-dec="reject">Reject</button></div></div>';
+          '<div class="rq-a"><button type="button" class="btn ' + (fine ? 'ok' : 'light') + ' go" data-dec="approve">✓ <span>' + (fine ? 'Approve' : 'Checked. Approve') + '</span></button><button type="button" class="btn light" data-rq="ask">💬 <span>' + (asked ? 'Ask again' : 'Ask') + '</span></button>' +
+          '<button type="button" class="btn light" data-rq="fix"' + (r.type === 'remove_person' ? ' disabled' : '') + '>✏️ <span>Correct</span></button><button type="button" class="btn no" data-rq="reject">✗ <span>Reject</span></button></div>' +
+          '<details class="rq-n"><summary><span>Note to the sender (optional)</span></summary><div class="rq-why"><div class="small" style="margin-bottom:6px"><b>Why? They see this under "Mine".</b></div><div class="qa-quick">' +
+          ['Already in the tree', 'The details are wrong', 'Not in our family', 'No answer to my question'].map(function (w) { return '<button type="button" class="btn small light" data-rq="why">' + w + '</button>'; }).join('') + '</div></div>' +
+          '<input class="note" placeholder="Shown to the sender" aria-label="Note to the sender"><div class="rq-why actions"><button type="button" class="btn danger" data-dec="reject">✗ <span>Reject now</span></button></div></details></div>';
       }).join('');
     };
+    ADM.paintQ = paintQ;
     // show this phone's last copy at once, then the fresh list from the server
     var cached = null; try { cached = JSON.parse(localStorage.getItem(ADMINQ_KEY) || 'null'); } catch (e) { cached = null; }
     if (cached) paintQ(cached); else host.innerHTML = '<div class="empty">Loading…</div>';
     api('adminQueue').then(function (list) {
       try { localStorage.setItem(ADMINQ_KEY, JSON.stringify(list)); } catch (e) { /* full */ }
-      var typing = host.querySelector('.note:focus') || [].some.call(host.querySelectorAll('.note'), function (n) { return n.value; });
+      var typing = host.querySelector('.note:focus') || [].some.call(host.querySelectorAll('.note'), function (n) { return n.value; }) || host.querySelector('.rq-n[open]');
       if (!typing) paintQ(list);
     }).catch(function (e) { if (!cached) host.innerHTML = '<div class="empty error">' + esc(e.message) + '</div>'; });
   }
-  var ADMINQ_KEY = 'ft_adminq_v1';
+  var ADMINQ_KEY = 'ft_adminq_v1', ADM_NONE = '<div class="empty">Nothing waiting here. ✅</div>';
   function adminQCache(fn) { try { var l = JSON.parse(localStorage.getItem(ADMINQ_KEY) || 'null'); if (l) localStorage.setItem(ADMINQ_KEY, JSON.stringify(fn(l))); } catch (e) { /* ignore */ } }
 
-  function adminDecide(card, decision) {
+  function adminDecide(card, decision, btn) {
     var id = card.getAttribute('data-id');
     var note = $('.note', card).value.trim();
-    if (decision === 'reject' && !note && !confirm('Reject without a note? The sender will not know why.')) return;
+    if (decision === 'reject' && !note && btn && !confirmInline(btn, 'Tap again to reject without a reason')) return;
     // background: the card goes away at once; approvals are sent one after another behind the scenes
     queueSave('adminDecide', { requestId: id, decision: decision, note: note },
       { label: (decision === 'approve' ? 'Approve: ' : 'Reject: ') + ($('b', card) ? $('b', card).textContent : id), remember: false, opt: { t: 'decide', id: id } });
     card.remove();
-    S.adminReqCount = Math.max(0, (S.adminReqCount || 1) - 1);
+    S.adminReqCount = Math.max(0, (S.adminReqCount || 1) - 1); ADM.q = (ADM.q || []).filter(function (r) { return r.id !== id; }); admBadge();
     adminQCache(function (l) { return l.filter(function (r) { return r.id !== id; }); });
     toast(decision === 'approve' ? 'Approved ✓' : 'Rejected.');
-    if (!$('#admin-queue .req')) $('#admin-queue').innerHTML = '<div class="empty">Nothing waiting. All caught up. ✅</div>';
+    if (!$('#admin-queue .req')) $('#admin-queue').innerHTML = ADM_NONE;
   }
 
   var mergeKeep, mergeDup, unionPerson;
-  function renderAdminTools() {
-    $('#bcOpen').onclick = openBroadcastComposer;
-    renderStorySettings();
+  /** Fills one tool of the Admin panel (RM_ADM): id, unlink, fix, merge or union. */
+  function renderAdminTools(k) {
+    if (k === 'id') {
     var ic = (S.data.memberChecks || []).slice().reverse().sort(function (a, b) { return (/✗/.test(b.check) ? 1 : 0) - (/✗/.test(a.check) ? 1 : 0); });
     $('#idCheckHost').innerHTML = ic.length ? '<ul class="plist">' + ic.slice(0, 30).map(function (x) {
       return '<li' + (/✗/.test(x.check) ? ' class="jn-bad"' : '') + '>' + (S.byId[x.id] ? '<button type="button" class="link no-tr" data-open="' + esc(x.id) + '">' + esc(S.byId[x.id].name) + '</button>' : '<b class="no-tr">' + esc(x.name) + '</b>') +
-        '<div class="small muted no-tr">' + esc(x.check) + '</div>' + (/✗/.test(x.check) ? '<button type="button" class="btn danger small" data-unlink="' + esc(x.id) + '">Unlink phone</button>' : '') + '</li>';
+        '<div class="small muted no-tr">' + esc(x.check) + '</div>' + (/✗/.test(x.check) ? '<div class="actions"><button type="button" class="btn small ok" data-idask="' + esc(x.id) + '">💬 <span>Ask</span></button><button type="button" class="btn danger small" data-unlink="' + esc(x.id) + '">Unlink phone</button></div>' : '') + '</li>';
     }).join('') + '</ul>' : '<p class="muted small">No one has joined with the family check yet.</p>';
     $('#idCheckHost').onclick = function (e) {
       var o = e.target.closest('[data-open]'); if (o) { openPerson(o.getAttribute('data-open')); return; }
+      var ia = e.target.closest('[data-idask]'); if (ia) { var ip = S.byId[ia.getAttribute('data-idask')] || {}; admAsk({ name: ip.name, pid: ip.id, about: '', qs: ['check'] }); return; }
       var u = e.target.closest('[data-unlink]'); if (!u) return;
       var uid = u.getAttribute('data-unlink');
       if (!confirm('Unlink the phone(s) of ' + (S.byId[uid] ? S.byId[uid].name : uid) + '?')) return;
       api('adminResetMember', { personId: uid }).then(function (r) { toast(r.reset ? 'Unlinked.' : 'That person has not linked a phone yet.'); }).catch(function (e2) { toast(e2.message, true); });
     };
+    }
+    if (k === 'unlink') {
     var unlinkPick = personPicker($('#unlinkHost'), { placeholder: 'Pick a person…' });
     $('#unlinkBtn').onclick = function () {
       var id = unlinkPick.get(); if (!id) { toast('Pick a person first.', true); return; }
       if (!confirm('Unlink the phone(s) of ' + S.byId[id].name + '?')) return;
       api('adminResetMember', { personId: id }).then(function (r) { toast(r.reset ? 'Unlinked.' : 'That person has not linked a phone yet.'); }).catch(function (e) { toast(e.message, true); });
     };
-    renderPwAdmin();
-    if (window.RMSpin) window.RMSpin.adminTools(); // RM_SPIN_ADMIN
-    if (window.RMStreak) window.RMStreak.adminTools(); // RM_STREAK_ADMIN
-    if (window.RMPush) window.RMPush.adminTools(); // RM_PUSH_ADMIN
-    if (window.RMSponsor) window.RMSponsor.adminTools(); // RM_SPONSOR_ADMIN
+    }
+    if (k === 'fix') admP('fix').r();
+    if (k === 'merge') {
     mergeKeep = personPicker($('#mergeKeepHost'), { placeholder: 'Person to keep…' });
     mergeDup = personPicker($('#mergeDupHost'), { placeholder: 'Duplicate to remove…' });
+    }
+    if (k === 'union') {
     unionPerson = personPicker($('#unionPersonHost'), { placeholder: 'Pick a person…', onChange: renderUnionEditor });
     $('#unionEditor').innerHTML = '';
+    }
   }
   /** Admin › Tools › Password help (Dec 21): who asked, a reset code, sent on WhatsApp. */
   function renderPwAdmin() {
     var host = $('#pwHelpHost'); if (!host) return;
     var list = (S.data.pwHelp || []), joined = (S.data.members || []).length, withPw = (S.data.memberLogins || []).length;
-    $('#pwHelpCnt').textContent = list.length ? list.length : '';
+    $('#pwHelpCnt').textContent = list.length ? list.length : ''; admBadge(); // RM_ADM
     $('#pwStat').textContent = trText('Members with a password') + ': ' + withPw + ' / ' + joined;
     host.innerHTML = list.length ? '<ul class="plist">' + list.map(function (x, i) {
       return '<li><b class="no-tr">' + esc(x.name) + '</b> <span class="small muted no-tr">' + esc(x.phone ? '+' + x.phone : '') + ' · ' + esc(helpWhen(x.at) /* RM_HELP_WHEN */) + '</span>' +
@@ -9021,7 +9309,7 @@ html.big-text .rms-duo { display: none; }
     var pick = personPicker($('#pwResetHost'), { placeholder: 'Pick a person…' });
     var make = function (id, phone) {
       busy(true, 'Making the code…');
-      api('adminPwReset', { personId: id }).then(function (r) { pwCodeSheet(r, phone); S.data.pwHelp = (S.data.pwHelp || []).filter(function (x) { return x.id !== id; }); })
+      api('adminPwReset', { personId: id }).then(function (r) { pwCodeSheet(r, phone); S.data.pwHelp = (S.data.pwHelp || []).filter(function (x) { return x.id !== id; }); renderPwAdmin(); })
         .catch(function (e) { toast(pwErrText(e), true); }).finally(function () { busy(false); });
     };
     host.onclick = function (e) {
@@ -11809,9 +12097,9 @@ html.big-text .rms-duo { display: none; }
   function renderMemoryQueue() {
     var host = $('#admin-memq');
     api('adminMemoryQueue').then(function (list) {
-      if (S.data) S.data.pendingMemoryCount = list.length;
-      setBadge('#adminBadge', (S.adminReqCount || 0) + list.length);
-      if (!list.length) { host.innerHTML = ''; return; }
+      if (S.data) S.data.pendingMemoryCount = list.length; ADM.mem = list;
+      admBadge();
+      if (!list.length) { host.innerHTML = ADM_NONE; return; }
       host.innerHTML = '<h3 style="margin:4px 0 8px">📸 Memories waiting (' + list.length + ')</h3>' + list.map(function (m) {
         var tags = (m.tagged_ids || []).map(function (t) { return personName(t, ''); }).filter(String);
         return '<div class="req" data-mid="' + esc(m.id) + '">' +
@@ -11824,7 +12112,7 @@ html.big-text .rms-duo { display: none; }
           '<div class="mem-cap" style="padding:0 0 6px">' + esc(m.caption) + '</div>' +
           (tags.length ? '<div class="small">With: ' + esc(tags.join(', ')) + '</div>' : '') +
           '<input class="note" placeholder="Note to the sender (optional, shown to them)">' +
-          '<div class="actions"><button class="btn ok" data-mdec="approve">Approve</button><button class="btn danger" data-mdec="reject">Reject</button></div></div>';
+          '<div class="actions"><button class="btn ok" data-mdec="approve">Approve</button><button type="button" class="btn light" data-mask="' + esc(m.id) + '">💬 <span>Ask</span></button><button class="btn danger" data-mdec="reject">Reject</button></div></div>';
       }).join('');
     }).catch(function (e) { host.innerHTML = '<div class="empty error">' + esc(e.message) + '</div>'; });
   }
@@ -11836,7 +12124,8 @@ html.big-text .rms-duo { display: none; }
       { label: (decision === 'approve' ? 'Approve memory' : 'Reject memory'), remember: false, opt: { t: 'memdecide', id: id } });
     card.remove();
     toast(decision === 'approve' ? 'Memory posted to the family feed.' : 'Memory rejected.');
-    if (!$('#admin-memq .req')) $('#admin-memq').innerHTML = '';
+    if (S.data) S.data.pendingMemoryCount = Math.max(0, (S.data.pendingMemoryCount || 0) - 1); admBadge();
+    if (!$('#admin-memq .req')) $('#admin-memq').innerHTML = ADM_NONE;
   }
 
 
@@ -12989,22 +13278,14 @@ html.big-text .rms-duo { display: none; }
     if (tab === 'people') renderPeople();
     if (tab === 'stats') renderStats();
     if (tab === 'mine') renderMine();
-    if (tab === 'admin') { setAdminSeg('queue'); }
+    document.body.classList.toggle('adm-on', tab === 'admin'); // RM_ADM
+    if (tab === 'admin') { if (NAV.popping && ADM.page) admPaint(); else setAdminSeg(NAV.popping ? ADM.seg : 'queue'); }
   }
-  function setAdminSeg(a) {
-    $$('#adminSeg button').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-a') === a); });
-    ['queue', 'tools', 'history'].forEach(function (x) { show('#admin-' + x, x === a); });
-    show('#admin-memq', a === 'queue'); show('#admin-stories', a === 'queue'); show('#admin-profiles', a === 'queue');
-    if (a === 'queue') { renderAdminQueue(); renderAdminStories(); renderAdminProfiles(); }
-    if (a === 'tools') renderAdminTools();
-    if (a === 'history') renderHistory();
-  }
-
   function wire() {
     $$('.bottomnav button[data-tab]').forEach(function (b) { b.onclick = function () { switchTab(b.getAttribute('data-tab')); }; });
     $('#navChat').onclick = function () { openChatHub(); };
     $('#navMore').onclick = openMoreSheet;
-    $$('#adminSeg button').forEach(function (b) { b.onclick = function () { setAdminSeg(b.getAttribute('data-a')); }; });
+    $$('#adminSeg button').forEach(function (b) { b.onclick = function () { setAdminSeg(b.getAttribute('data-a')); }; }); admWire(); // RM_ADM
     $('#fab').onclick = function () { if (S.tab === 'memories') openMemoryForm(); else { S.addCtx = null; openAddChooser(); } };
     $('#memShareBtn').onclick = function () { openMemoryForm(); };
     if ($('#memIgBtn')) $('#memIgBtn .igsv').innerHTML = IG_SVG;
@@ -13022,8 +13303,10 @@ html.big-text .rms-duo { display: none; }
     $('#admin-memq').addEventListener('click', function (e) {
       var b = e.target.closest('[data-mdec]');
       if (b) adminDecideMemory(b.closest('.req'), b.getAttribute('data-mdec'));
+      var ma = e.target.closest('[data-mask]'), mm = ma && (ADM.mem || []).filter(function (y) { return y.id === ma.getAttribute('data-mask'); })[0];
+      if (mm) admAsk({ name: personName(mm.uploader_id, mm.uploader_name), pid: mm.uploader_id, about: String(mm.caption || '').slice(0, 60), qs: ['sure', 'spell'] });
     });
-    $('#refreshBtn').onclick = function () { busy(true, 'Refreshing…'); obKick(0); load(true).finally(function () { busy(false); if (S.tab === 'mine') renderMine(); if (S.tab === 'admin') setAdminSeg('queue'); }); };
+    $('#refreshBtn').onclick = function () { busy(true, 'Refreshing…'); obKick(0); load(true).finally(function () { busy(false); if (S.tab === 'mine') renderMine(); if (S.tab === 'admin') { ADM.at = 0; var ap = ADM.page && admP(ADM.page); if (ap) { if (ap.r) ap.r(); admFetch(); } else setAdminSeg(ADM.seg); } }); };
     $('#meBtn').onclick = openAccount;
     $('#langBtn').textContent = '🌐 ' + langShort();
     $('#langBtn').onclick = function () { openLangSheet(false); };
@@ -13049,7 +13332,7 @@ html.big-text .rms-duo { display: none; }
     });
     $('#admin-queue').addEventListener('click', function (e) {
       var b = e.target.closest('[data-dec]');
-      if (b) adminDecide(b.closest('.req'), b.getAttribute('data-dec'));
+      if (b) adminDecide(b.closest('.req'), b.getAttribute('data-dec'), b); else admReqClick(e); // RM_ADM
     });
     $('#mergeBtn').onclick = function () {
       var k = mergeKeep.get(), d = mergeDup.get();
@@ -13057,7 +13340,7 @@ html.big-text .rms-duo { display: none; }
       if (k === d) { toast('Pick two different people.', true); return; }
       if (!confirm('Merge "' + S.byId[d].name + '" into "' + S.byId[k].name + '"? Children and marriages move to ' + S.byId[k].name + ', and the duplicate is removed.')) return;
       busy(true, 'Merging…');
-      api('adminMerge', { keepId: k, removeId: d }).then(function () { toast('Merged.'); renderAdminTools(); load(); })
+      api('adminMerge', { keepId: k, removeId: d }).then(function () { toast('Merged.'); renderAdminTools('merge'); load(); })
         .catch(function (e) { toast(e.message, true); }).finally(function () { busy(false); });
     };
     $('#unionEditor').addEventListener('click', function (e) {
@@ -13121,6 +13404,7 @@ html.big-text .rms-duo { display: none; }
   Object.assign(window.RM_BRIDGE, { groupsAll: groupsAll, siteUrl: siteUrl, openLogin: openLogin }); // RM_POLL_BRIDGE
   Object.assign(window.RM_BRIDGE, { navAs: navAs, back: navBack }); // RM_NAV_BRIDGE
   Object.assign(window.RM_BRIDGE, { showMemory: showMemory, relTo: relTo, deEdit: deEdit, deWhoHtml: deWhoHtml, deWhoRead: deWhoRead }); // RM_HOME2_BRIDGE
+  Object.assign(window.RM_BRIDGE, { adminAsk: admAsk, adminPage: admOpen }); // RM_ADM_BRIDGE
   // exposed for automated tests only
   window.__ft = { toGedcom: toGedcom, siblingsOf: function (id) { return siblingsOf(S.byId[id]); }, state: S, openMemoryForm: openMemoryForm, openMemory: openMemory, ask: function (q) { return answerQuestion(q).html; } };
 
@@ -13130,13 +13414,13 @@ html.big-text .rms-duo { display: none; }
   </script>
   <script src="chatfiles.js?v=20261223" defer></script><!-- RM_CHATFILE_JS -->
   <script src="shop.js?v=20261224u" defer></script><!-- RM_SHOP_JS -->
-  <script src="rewards.js?v=20261224u" defer></script><!-- RM_SPIN_JS -->
+  <script src="rewards.js?v=20261224x" defer></script><!-- RM_SPIN_JS -->
   <script src="streaks.js?v=20261224u" defer></script><!-- RM_STREAK_JS -->
   <script src="push.js?v=20261224g" defer></script><!-- RM_PUSH_JS -->
   <script src="game.js?v=20261224spin" defer></script><!-- RM_GAME_JS -->
   <script src="pictures.js?v=20261224" defer></script><!-- RM_PIC_JS: before polls.js -->
-  <script src="polls.js?v=20261224" defer></script><!-- RM_POLL_JS -->
-  <script src="sponsor.js?v=20261224v" defer></script><!-- RM_SPONSOR_JS -->
+  <script src="polls.js?v=20261224v" defer></script><!-- RM_POLL_JS -->
+  <script src="sponsor.js?v=20261224x" defer></script><!-- RM_SPONSOR_JS -->
   <script src="home.js?v=20261224w" defer></script><!-- RM_HOME_JS -->
   <script src="story.js?v=20261224h" defer></script><!-- RM_STORY_JS -->
 </body>
