@@ -2171,7 +2171,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
     if (S.tab === 'people') renderPeople();
     if (S.tab === 'stats') renderStats();
     if (S.tab === 'memories') renderMemories();
-    if (!fromCache) setTimeout(function () { loadNews(); renderBell(); loadPrivateFeed(); loadEvents(); checkBroadcastsOnOpen(); logVisit('open').then(function () { pollNotifs(); }); }, 0);
+    if (!fromCache) setTimeout(function () { renderBell(); loadPrivateFeed(); loadEvents(); checkBroadcastsOnOpen(); logVisit('open').then(function () { pollNotifs(); }); }, 0);
     if (!fromCache && !S.loadedOnce) {
       S.loadedOnce = true;
       if (!S.hashDone) handleHash();
@@ -3997,8 +3997,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
       refreshNewsCard(); return d;
     }).catch(function () { return S.news; }); // old Apps Script or offline: no news card
   }
-  setInterval(function () { if (!document.hidden && S.data) loadNews(); }, 10 * 60000);
-  function refreshNewsCard() { var c = $('#newsCard'); if (c) c.outerHTML = newsCardHtml() || '<div id="newsCard"></div>'; else if (S.tab === 'tree' && S.view === 'family' && S.navTrail.length <= 1 && $('.pulse')) renderFamilyNav(); }
+  function refreshNewsCard() { var c = $('#newsCard'); if (c) c.outerHTML = newsCardHtml() || '<div id="newsCard"></div>'; } // RM_NO_NEWS: nothing to draw without the card
   function newsAgo(iso) {
     if (!iso) return '';
     var m = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
@@ -13521,14 +13520,14 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   </script>
   <script src="chatfiles.js?v=20261223" defer></script><!-- RM_CHATFILE_JS -->
   <script src="shop.js?v=20261224u" defer></script><!-- RM_SHOP_JS -->
-  <script src="rewards.js?v=20261224zg" defer></script><!-- RM_SPIN_JS -->
+  <script src="rewards.js?v=20261224zh" defer></script><!-- RM_SPIN_JS -->
   <script src="streaks.js?v=20261224zg" defer></script><!-- RM_STREAK_JS -->
   <script src="push.js?v=20261224g" defer></script><!-- RM_PUSH_JS -->
   <script src="game.js?v=20261224spin" defer></script><!-- RM_GAME_JS -->
   <script src="pictures.js?v=20261224" defer></script><!-- RM_PIC_JS: before polls.js -->
   <script src="polls.js?v=20261224v" defer></script><!-- RM_POLL_JS -->
-  <script src="sponsor.js?v=20261224zg" defer></script><!-- RM_SPONSOR_JS -->
-  <script src="home.js?v=20261224zg" defer></script><!-- RM_HOME_JS -->
+  <script src="sponsor.js?v=20261224zh" defer></script><!-- RM_SPONSOR_JS -->
+  <script src="home.js?v=20261224zi" defer></script><!-- RM_HOME_JS -->
   <script src="story.js?v=20261224h" defer></script><!-- RM_STORY_JS -->
 </body>
 </html>
