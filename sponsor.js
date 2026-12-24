@@ -47,6 +47,7 @@
   var SPOTS = [['game', '.hm-card.game .hm-g'], ['top', '#rkBoard > .rk-card'], ['story', '.rms-card .rms-ct'], ['spin', '#rmSpinHome .sp-hcard > div'], ['prize', '#rkPrize > .rk-card']];
   function names() {
     if (!B() || !B().S) return;
+    gives();
     SPOTS.forEach(function (s) {
       var t = byCard(s[0]);
       $$(s[1]).forEach(function (el) {
@@ -56,6 +57,49 @@
       });
     });
   }
+
+  /* ------------------------------ RM_GIFT: a winner gives the prize to the family ------------------------------ */
+  var G = null; // the prize on the screen now
+  function gaveIt(ids) { var i = info(); return i && i.mine && i.mine.filter(function (x) { return x.src && x.s !== 'notfound' && ids.split(',').some(function (z) { return x.src.replace(/^\w+:/, '').split(',').indexOf(z) !== -1; }); })[0]; }
+  /** rewards.js and streaks.js leave an empty box where a prize is shown; the question goes in here. Children and an old Apps Script: it stays empty. */
+  function gives() {
+    $$('.sn-give').forEach(function (el) {
+      var i = info(), a = +el.getAttribute('data-a'), h = '', g = gaveIt(el.getAttribute('data-ids'));
+      if (on() && i.gifts && a > 0) h = g ? '<p>💚 ' + esc(tf('You gave {a} to the family. Thank you!', { a: rs(g.a) }) + (g.pz > g.a ? ' ' + tf('The admin sends you {b}.', { b: rs(g.pz - g.a) }) : '')) + '</p>'
+        : '<b>💚 ' + esc(tr('Do you want to sponsor the family with your prize?')) + '</b><small>' + esc(tr('Give all of it or a part, to make the family happy. Only if you wish.')) + '</small><button type="button" class="btn light" data-sponsor="give">' + esc(tr('Yes, choose how much')) + '</button>';
+      if (el._h !== h) { css(); el.innerHTML = h; el._h = h; }
+    });
+  }
+  /** 100, 85, 75, 60, 50 % in whole rupees. On a small prize two of them can be the same amount: then only the closest one is shown. */
+  function shares(n) {
+    var l = [];
+    [100, 85, 75, 60, 50].forEach(function (p) {
+      var v = Math.round(n * p / 100), off = Math.abs(v - n * p / 100), k = l.filter(function (x) { return x.v === v; })[0]; if (v < 1) return;
+      if (!k) l.push({ p: p, v: v, off: off }); else if (off < k.off) { k.p = p; k.off = off; }
+    });
+    return l;
+  }
+  function giveOpen(g) {
+    G = g; if (window.RMSpin && window.RMSpin.close) window.RMSpin.close();
+    if (!me()) { var go = function () { load().then(function () { if (on() && !gaveIt(g.ids)) giveOpen(g); }).catch(function (e) { B().toast(msg(e), true); }); }, t = 'Log in once, so the admin knows who is sponsoring.'; if (B().openLogin) B().openLogin({ then: go, msg: tr(t) }); else B().ensureMember(go, t); return; }
+    var l = info().acts, first = l.filter(function (a) { return a.card === 'game'; })[0] || l.filter(function (a) { return a.id === 'any'; })[0] || l[0], b = function (n, c, t) { return '<button type="button" class="btn ' + c + ' sn-wide" data-sponsor="gave" data-named="' + n + '">💚 ' + esc(tr(t)) + '</button>'; };
+    css(); B().openSheet('<div class="no-tr sn" id="snGive"><h2 style="margin:0 36px 4px 0">💚 ' + esc(tr('Sponsor the family with your prize')) + '</h2><p style="margin:0 0 8px">' + esc(tf('You won {a}. How much would you like to give? The admin keeps that part for the family and sends you the rest. You do not pay anything.', { a: rs(g.a) })) + '</p>' +
+      '<div class="sn-shs" role="radiogroup">' + shares(g.a).map(function (x) { return '<label class="sn-sh"><input type="radio" name="snPct" value="' + x.p + '" data-v="' + x.v + '"><b>' + x.p + '%</b><span>💚 ' + esc(tf('{a} to the family', { a: rs(x.v) })) + '<small>' + esc(x.v < g.a ? tf('{b} to you', { b: rs(g.a - x.v) }) : tr('nothing to you')) + '</small></span></label>'; }).join('') + '</div>' +
+      '<label for="snFor"><b>' + esc(tr('What should it be used for?')) + '</b></label><select id="snFor">' + l.map(function (a) { return '<option value="' + esc(a.id) + '"' + (a === first ? ' selected' : '') + '>' + esc(a.e + ' ' + tr(a.t)) + '</option>'; }).join('') + '</select>' +
+      b(2, 'ok', 'Yes, show my name and the amount') + b(1, 'light', 'Yes, show only my name') + b(0, 'light', 'Yes, but do not show my name') + '<div class="error small" id="snErr" role="alert"></div>' +
+      '<button type="button" class="btn light sn-wide" data-sponsor="keep">💸 ' + esc(tr('No, I want the whole prize')) + '</button><p class="small muted">' + esc(tr('You can change your mind until the admin confirms it. For grown-ups (18 and above). It does not change your points or chance to win.')) + '</p></div>');
+  }
+  function gave(named) {
+    var g = G, c = $('input[name=snPct]:checked'); if (!g) return;
+    if (!c) { $('#snErr').textContent = tr('Please choose how much you want to give.'); $('.sn-shs').scrollIntoView({ block: 'center' }); $('.sn-shs').classList.add('need'); return; }
+    var v = +c.getAttribute('data-v'); B().busy(true, tr('Saving…'));
+    api('sponsorGift', { kind: g.k, ids: g.ids.split(','), phone: g.phone, pct: +c.value, activity: $('#snFor').value, named: named ? 1 : 0, amt: named === 2 ? 1 : 0 }).then(function (d) {
+      take(d); paint(); names(); again();
+      B().openSheet('<div class="no-tr sn" style="text-align:center;padding-top:14px"><div style="font-size:56px">💚</div><h2>' + esc(tr('Thank you!')) + '</h2><p>' + esc(tf('You gave {a} to the family.', { a: rs(v) }) + (v < g.a ? ' ' + tf('The admin sends you {b}.', { b: rs(g.a - v) }) : '') + ' ' + tr(named === 2 ? 'After the admin confirms it, a card shows your name and the amount to relatives.' : named ? 'After the admin confirms it, your name is shown with this activity.' : 'Your name will not be shown to relatives.')) + '</p><button type="button" class="btn ok sn-wide" data-sponsor="open">' + esc(tr('OK')) + '</button></div>');
+    }).catch(function (e) { var x = $('#snErr'); if (x) x.textContent = msg(e); }).then(function () { B().busy(false); });
+  }
+  /** The wheel and the scratch card read again whether the prize is still to be sent. */
+  function again() { var R = window.RMSpin; if (!R) return; if (R.refresh) R.refresh().catch(function () { /* next time */ }); if (R.cardLoad) R.cardLoad(); }
 
   /* ------------------------------ Home ------------------------------ */
   function open24() { var p = get().pay; return p && p.me === me() && Date.now() - p.at < DAY ? p : null; } // chose to pay and did not say yet how it went
@@ -113,7 +157,7 @@
     return '<div class="sn-box"><b>' + esc(tr('Your gifts')) + '</b>' + l.map(function (x) {
       var s = ST[x.s] || ST.said;
       return '<div class="sn-row wrap"><span class="sn-g"><b>' + rs(x.a) + '</b> · ' + esc(tr(x.t)) + '<small>' + s[0] + ' ' + esc(tr(s[1])) + (x.named ? '' : ' · ' + esc(tr('without your name'))) + '</small></span>' +
-        (x.s === 'received' ? '' : '<button type="button" class="link small" data-sponsor="shot" data-id="' + esc(x.id) + '">📎 ' + esc(tr(x.shot ? 'Change the screenshot' : 'Add the payment screenshot')) + '</button><button type="button" class="link small" data-sponsor="cancel" data-id="' + esc(x.id) + '">' + esc(tr('I did not pay')) + '</button>') + '</div>';
+        (x.s === 'received' ? '' : x.src ? '<button type="button" class="link small" data-sponsor="ungive" data-id="' + esc(x.id) + '">' + esc(tr('I want the money after all')) + '</button>' : '<button type="button" class="link small" data-sponsor="shot" data-id="' + esc(x.id) + '">📎 ' + esc(tr(x.shot ? 'Change the screenshot' : 'Add the payment screenshot')) + '</button><button type="button" class="link small" data-sponsor="cancel" data-id="' + esc(x.id) + '">' + esc(tr('I did not pay')) + '</button>') + '</div>';
     }).join('') + '</div>';
   }
   function money(i) {
@@ -202,7 +246,7 @@
   }
   function cancel(id) {
     B().busy(true, tr('Saving…'));
-    api('sponsorCancel', { id: id }).then(function (d) { take(d); paint(); B().toast(tr('Removed.')); }).catch(function (e) { B().toast(msg(e), true); load().catch(function () { /* shown already */ }); }).then(function () { B().busy(false); });
+    api('sponsorCancel', { id: id }).then(function (d) { take(d); paint(); again(); B().toast(tr('Removed.')); }).catch(function (e) { B().toast(msg(e), true); load().catch(function () { /* shown already */ }); }).then(function () { B().busy(false); });
   }
   /* ------------------------------ the direct link: ...#sponsor or ...#sponsor=top ------------------------------ */
   function url(id) { return location.origin + location.pathname + '#sponsor' + (id ? '=' + id : '') + '&l=' + (B().lang() || 'en'); }
@@ -293,13 +337,14 @@
     A = d; var h = $('#snAd'); if (!h) return; var open = $$('details[open]', h).map(function (x) { return x.id; });
     var w = d.list.filter(function (x) { return x.s === 'said'; }), rest = d.list.filter(function (x) { return x.s !== 'said'; }), det = function (id, t, b) { return '<details class="sn-box" id="' + id + '"' + (open.indexOf(id) !== -1 ? ' open' : '') + '><summary>' + t + '</summary>' + b + '</details>'; };
     h.innerHTML = '<div class="sn-sum"><span><small>Came in</small><b>' + rs(d.inn) + '</b></span><span><small>Used</small><b>' + rs(d.used) + '</b></span><span><small>' + (d.inn < d.used ? 'Paid by you' : 'Left') + '</small><b>' + rs(Math.abs(d.inn - d.used)) + '</b></span></div>' +
-      '<h3>Payments to check (' + w.length + ')</h3><p class="small muted">Look in your bank or payment app first; a screenshot can be old or changed. Nobody is thanked before you tap "Money received".</p>' + (w.length ? w.map(function (x) {
+      '<h3>To check (' + w.length + ')</h3><p class="small muted">Look in your bank or payment app first; a screenshot can be old or changed. Nobody is thanked before you tap "Money received".</p>' + (w.length ? w.map(function (x) {
+        if (x.src) return '<div class="sn-box ok" data-row="' + esc(x.id) + '"><b>💚 ' + esc(x.who) + '</b> gives ' + (x.pz > x.a ? 'a part of ' : '') + 'the prize to the family<br><b>' + rs(x.a) + '</b>' + (x.pz > x.a ? ' of ' + rs(x.pz) : '') + ' · ' + ({ spin: 'Lucky wheel', card: 'Scratch card', prize: 'Countdown prize' }[x.src] || 'Prize') + '<small>For: ' + esc(x.t) + '</small><small>' + day(x.at) + (x.amt ? ' · name and amount may be shown' : x.named ? ' · may be named, amount stays private' : ' · wants to stay unnamed') + '</small><div class="sn-pay">' + (x.pz > x.a ? 'Pay them only ' + rs(x.pz - x.a) + '. Keep ' + rs(x.a) + ' for the family.' : 'Do not pay this prize. Keep the full ' + rs(x.a) + ' for the family.') + '</div><small>If you have paid the whole prize already, tap "Do not keep it".</small><div class="sn-btns"><button type="button" class="btn ok small" data-sna="keep">✅ Keep it for the family</button><button type="button" class="btn light small" data-sna="notfound">Do not keep it</button></div></div>'; // RM_GIFT
         return '<div class="sn-box warn" data-row="' + esc(x.id) + '"><b>' + esc(x.who) + '</b> · ' + esc(x.t) + '<small>' + day(x.at) + (x.amt ? ' · name and amount may be shown' : x.named ? ' · may be named, amount stays private' : ' · wants to stay unnamed') + '</small>' + (x.shot ? '<button type="button" class="btn light small" data-sna="shot" data-id="' + esc(x.id) + '">🖼️ See the screenshot</button><div class="sn-full"></div>' : '<small>No screenshot was added.</small>') + '<div class="sn-in"><span>₹</span><input inputmode="numeric" value="' + x.a + '" aria-label="Amount received"></div><div class="sn-btns"><button type="button" class="btn ok small" data-sna="received">✅ Money received</button><button type="button" class="btn light small" data-sna="notfound">Not found</button>' + (B().adminAsk ? '<button type="button" class="btn light small" data-sna="ask">💬 Ask</button>' : '') /* RM_ADM_ASK */ + '</div></div>';
       }).join('') : '<p class="small">✅ Nothing to check.</p>') +
       det('snA1', '💸 Write down what was used', '<form data-snf="spend"><label>What for? (relatives can read this)</label><input name="title" maxlength="100" placeholder="e.g. Topper of the week prize"><label>Amount ₹</label><input name="amount" inputmode="numeric"><div class="actions"><button class="btn small ok">Save</button></div></form>' + d.out.map(function (x) { return '<div class="sn-row"><span class="sn-g">' + esc(x.t) + '<small>' + day(x.at) + '</small></span><b>' + rs(x.a) + '</b><button type="button" class="link small" data-sna="unspend" data-id="' + esc(x.id) + '">Remove</button></div>'; }).join('')) +
       det('snA2', '➕ Add money that came another way', '<form data-snf="add"><label>Who gave it?</label><input name="name" maxlength="60"><label>Amount ₹</label><input name="amount" inputmode="numeric"><label>For which activity?</label><select name="activity">' + acts() + '</select><label class="sn-ck"><input type="checkbox" name="named"> They agreed that relatives see their name</label><label class="sn-ck"><input type="checkbox" name="amt"> and the amount (the card says "Name sponsored ₹500")</label><div class="actions"><button class="btn small ok">Save</button></div></form>') +
       det('snA3', '📋 Activities (' + d.acts.length + ')', d.acts.map(function (a) { return '<div class="sn-row"><span class="sn-ic">' + esc(a.e) + '</span><span class="sn-g"><b>' + esc(a.t) + '</b><small>' + (a.off ? 'Hidden' : a.a ? rs(a.a) : 'Any amount') + '</small></span><button type="button" class="link small" data-sna="edit" data-id="' + esc(a.id) + '">Change</button></div>'; }).join('') + '<button type="button" class="btn small light" data-sna="edit" data-id="">＋ Add an activity</button><div id="snEd"></div>') +
-      det('snA4', '🧾 All gifts', rest.length ? rest.map(function (x) { return '<div class="sn-row"><span class="sn-g"><b>' + esc(x.who) + '</b> · ' + rs(x.a) + ' · ' + esc(x.t) + '<small>' + (x.s === 'received' ? '✅ Received' : '❓ Not found') + ' · ' + day(x.at) + (x.named ? '' : ' · unnamed') + '</small>' + (x.named && x.amt != null && x.s === 'received' ? '<button type="button" class="link small" data-sna="amt" data-v="' + (x.amt ? 0 : 1) + '" data-id="' + esc(x.id) + '">' + (x.amt ? 'Hide the amount from relatives' : 'Show the amount too (ask them first)') + '</button> ' : '') + (x.shot ? '<button type="button" class="link small" data-sna="shot" data-id="' + esc(x.id) + '">🖼️ See the screenshot</button><span class="sn-full"></span>' : '') + '</span><button type="button" class="link small" data-sna="undo" data-id="' + esc(x.id) + '">Check again</button></div>'; }).join('') : '<p class="small">None yet.</p>') +
+      det('snA4', '🧾 All gifts', rest.length ? rest.map(function (x) { return '<div class="sn-row"><span class="sn-g"><b>' + esc(x.who) + '</b> · ' + rs(x.a) + ' · ' + esc(x.t) + '<small>' + (x.s === 'received' ? (x.src ? '💚 Prize kept for the family' : '✅ Received') : '❓ Not found') + ' · ' + day(x.at) + (x.named ? '' : ' · unnamed') + '</small>' + (x.named && x.amt != null && x.s === 'received' ? '<button type="button" class="link small" data-sna="amt" data-v="' + (x.amt ? 0 : 1) + '" data-id="' + esc(x.id) + '">' + (x.amt ? 'Hide the amount from relatives' : 'Show the amount too (ask them first)') + '</button> ' : '') + (x.shot ? '<button type="button" class="link small" data-sna="shot" data-id="' + esc(x.id) + '">🖼️ See the screenshot</button><span class="sn-full"></span>' : '') + '</span><button type="button" class="link small" data-sna="undo" data-id="' + esc(x.id) + '">Check again</button></div>'; }).join('') : '<p class="small">None yet.</p>') +
       det('snA5', '🔧 UPI ID and settings', '<form data-snf="set"><label>Ask relatives to sponsor</label><select name="on"><option value="YES">YES</option><option value="NO"' + (d.on ? '' : ' selected') + '>NO</option></select><label>UPI ID that gets the money</label><input name="upi" value="' + esc(d.upi) + '" autocapitalize="off" autocomplete="off" spellcheck="false"><label>Name relatives should see in their payment app</label><input name="name" maxlength="40" value="' + esc(d.name) + '"><label>Show "Sponsored by" for how many days?</label><input name="days" inputmode="numeric" value="' + d.days + '"><div class="actions"><button class="btn small ok">Save</button></div></form>');
     h.onclick = adminTap; h.onsubmit = adminForm;
   }
@@ -310,6 +355,7 @@
   function adminTap(e) {
     var b = e.target.closest('[data-sna]'); if (!b) return; var k = b.getAttribute('data-sna'), id = b.getAttribute('data-id'), r = b.closest('[data-row]');
     if (k === 'received') adminDo('sponsorAdminCheck', { id: r.getAttribute('data-row'), status: k, amount: $('input', r).value }); else if (k === 'notfound') adminDo('sponsorAdminCheck', { id: r.getAttribute('data-row'), status: k });
+    else if (k === 'keep') adminDo('sponsorAdminCheck', { id: r.getAttribute('data-row'), status: 'received' }, 'Kept for the family ✓');
     else if (k === 'amt') adminDo('sponsorAdminCheck', { id: id, amt: +b.getAttribute('data-v') });
     else if (k === 'ask') { B().busy(true, 'Opening…'); B().api('adminWho', { id: r.getAttribute('data-row') }).then(function (w) { B().adminAsk({ name: w.name || $('b', r).textContent, pid: w.id, about: '', qs: ['pay'] }); }).catch(function (er) { $('#snErr').textContent = /Unknown action/.test(er.message) ? 'Deploy the latest Apps Script (New version) first.' : msg(er); }).then(function () { B().busy(false); }); }
     else if (k === 'shot') {
@@ -338,6 +384,9 @@
     var t = B() && e.target.closest && e.target.closest('[data-sponsor]'); if (!t) return;
     e.preventDefault(); e.stopPropagation();
     var k = t.getAttribute('data-sponsor'), p = get().pay;
+    if (k === 'give') { var gb = t.closest('.sn-give'); giveOpen({ k: gb.getAttribute('data-give'), ids: gb.getAttribute('data-ids'), a: +gb.getAttribute('data-a'), phone: gb.getAttribute('data-phone') || '' }); return; }
+    if (k === 'gave') { gave(+t.getAttribute('data-named')); return; } if (k === 'keep') { B().closeSheet(); return; }
+    if (k === 'ungive') { if (B().confirmInline(t, tr('Tap again to get the money'))) cancel(t.getAttribute('data-id')); return; }
     if (k === 'open') open(); else if (k === 'act') choose(t.getAttribute('data-id')); else if (k === 'admin') { if (B().isAdmin()) admin(); }
     else if (k === 'copy') copy(t.getAttribute('data-v')); else if (k === 'saveqr') saveQr(); else if (k === 'share') share(t.getAttribute('data-id') || ''); else if (k === 'link') copy(url(''), 'The link is copied.'); else if (k === 'paid') paid(+t.getAttribute('data-named'), t.hasAttribute('data-without')); else if (k === 'shot') shot(t.getAttribute('data-id') || '');
     else if (k === 'again') { if (p) start(p.id, p.a, p); } else if (k === 'nopay') { put({ pay: null }); paint(); if ($('#snPay')) open(); }
@@ -359,6 +408,8 @@
     if ($('#snCss')) return; var s = document.createElement('style'); s.id = 'snCss';
     s.textContent = 'body:has(#sheet:not(.hidden) .sn) :is(.rk-pop,#chatPop,#spBanner,#rpAsk,.jn-nudge){display:none!important}' + // nothing may cover the payment steps; it comes back when this is closed
       '.sn-home{position:relative;display:flex;gap:12px;background:#f1f8ee;border:1px solid #cfe5c6;border-radius:16px;padding:12px 44px 12px 14px;margin:10px 0}.sn-home b{display:block;font-size:17px;line-height:1.3}.sn-home .sn-for{font-size:15px}.sn-home .sn-q{margin:8px 0 0;font-weight:700}.sn-home .sn-ty{margin-top:6px;color:#14532d}.sn-home .sn-ty b{display:inline;font-size:14px}.sn-g{flex:1;min-width:0;overflow-wrap:anywhere}.sn-g small,.sn-box>small{display:block;font-size:14px;line-height:1.4;color:var(--muted)}.sn-ic{flex:none;font-size:28px;line-height:1.2}' +
+      '.sn-give:empty{display:none}.sn-give{margin-top:10px;padding:10px 12px;border:1px solid #cfe5c6;border-radius:14px;background:#f1f8ee;color:#14532d;text-align:left}.sn-give b{display:block;font-size:16px;line-height:1.35}.sn-give small,.rk-prize .sn-give small{display:block;font-size:14px;line-height:1.4;color:#33543f}.sn-give p{margin:0;font-weight:600}.sn-give .btn{width:100%;min-height:46px;margin-top:8px;white-space:normal}' +
+      '.sn-shs{display:grid;gap:8px;margin:8px 0 14px}.sn-shs.need .sn-sh{border-color:#c0392b}.sn-sh{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 12px;border:1.5px solid #cfd8e3;border-radius:12px;background:#fff;color:#14213d;font-size:16px;cursor:pointer;margin:0}.sn-sh input{width:22px;height:22px;flex:none;margin:0}.sn-sh b{flex:none;min-width:56px;font-size:19px}.sn-sh span{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}.sn-sh small{display:block;font-weight:400;font-size:14px;color:var(--muted)}.sn-sh:has(:checked){background:#d5f0e0;border-color:var(--ok)}.sn-pay{margin:8px 0;padding:8px 10px;border-radius:10px;background:#fff3cd;color:#4d3800;font-weight:700}#snFor{width:100%;min-height:48px;font-size:16px;margin:6px 0}' +
       '.sn-x{position:absolute;right:0;top:0;width:44px;height:44px;border:0;background:none;font-size:18px;color:var(--muted);cursor:pointer}.sn-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.sn-btns .btn{min-height:44px}.sn h3{margin:14px 0 4px}.sn-gr{font-weight:700;margin:12px 0 4px}' +
       '.sn-act{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;margin:6px 0;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:#fff;color:inherit;font:inherit;text-align:left;cursor:pointer}.sn-act b{display:block;font-size:16px;line-height:1.3}.sn-act i{font-style:normal;color:#11663a;white-space:nowrap}.sn-go{font-size:22px;color:var(--muted)}' +
       '.sn-by{font-size:14px;font-weight:600;color:#7a4b00!important;margin-top:4px;overflow-wrap:anywhere}.rk-prize:not(.done)>.sn-by{color:#ffe9a8!important}.sn-box{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:#fff}.sn-box.warn{background:#fff8e6;border-color:#eed9a0}.sn-box.ok{background:#f1f8ee;border-color:#cfe5c6}.sn summary{min-height:32px;font-weight:600;cursor:pointer;line-height:32px}' +
@@ -372,6 +423,27 @@
 
   /* ------------------------------ words in Malayalam, Hindi, Kannada (written by Claude, not checked by a native speaker) ------------------------------ */
   var WORDS = {
+    'Do you want to sponsor the family with your prize?': ['നിങ്ങളുടെ സമ്മാനം കൊണ്ട് കുടുംബത്തെ സ്പോൺസർ ചെയ്യണോ?', 'क्या आप अपने इनाम से परिवार को स्पॉन्सर करना चाहेंगे?', 'ನಿಮ್ಮ ಬಹುಮಾನದಿಂದ ಕುಟುಂಬಕ್ಕೆ ಪ್ರಾಯೋಜಕರಾಗಲು ಬಯಸುವಿರಾ?'],
+    'Give all of it or a part, to make the family happy. Only if you wish.': ['കുടുംബത്തിന്റെ സന്തോഷത്തിനായി മുഴുവനോ ഒരു ഭാഗമോ നൽകാം. ഇഷ്ടമെങ്കിൽ മാത്രം.', 'परिवार की खुशी के लिए पूरा या कुछ हिस्सा दें। केवल आपकी इच्छा हो तो।', 'ಕುಟುಂಬದ ಸಂತೋಷಕ್ಕಾಗಿ ಪೂರ್ತಿ ಅಥವಾ ಒಂದು ಭಾಗ ಕೊಡಿ. ನಿಮಗೆ ಇಷ್ಟವಿದ್ದರೆ ಮಾತ್ರ.'],
+    'Yes, choose how much': ['അതെ, എത്രയെന്ന് തിരഞ്ഞെടുക്കാം', 'हाँ, कितना देना है चुनें', 'ಹೌದು, ಎಷ್ಟು ಎಂದು ಆರಿಸಿ'],
+    'Sponsor the family with your prize': ['നിങ്ങളുടെ സമ്മാനം കൊണ്ട് കുടുംബത്തെ സ്പോൺസർ ചെയ്യൂ', 'अपने इनाम से परिवार को स्पॉन्सर करें', 'ನಿಮ್ಮ ಬಹುಮಾನದಿಂದ ಕುಟುಂಬಕ್ಕೆ ಪ್ರಾಯೋಜಕರಾಗಿ'],
+    'You won {a}. How much would you like to give? The admin keeps that part for the family and sends you the rest. You do not pay anything.': ['നിങ്ങൾ {a} നേടി. എത്ര നൽകാൻ ആഗ്രഹിക്കുന്നു? ആ ഭാഗം അഡ്മിൻ കുടുംബത്തിനായി സൂക്ഷിക്കും, ബാക്കി നിങ്ങൾക്ക് അയയ്ക്കും. നിങ്ങൾ ഒന്നും അടയ്ക്കേണ്ട.', 'आपने {a} जीते। आप कितना देना चाहेंगे? एडमिन वह हिस्सा परिवार के लिए रखेंगे और बाकी आपको भेजेंगे। आपको कुछ भुगतान नहीं करना है।', 'ನೀವು {a} ಗೆದ್ದಿದ್ದೀರಿ. ಎಷ್ಟು ಕೊಡಲು ಬಯಸುವಿರಿ? ಆ ಭಾಗವನ್ನು ಅಡ್ಮಿನ್ ಕುಟುಂಬಕ್ಕಾಗಿ ಇಟ್ಟು ಉಳಿದದ್ದನ್ನು ನಿಮಗೆ ಕಳುಹಿಸುತ್ತಾರೆ. ನೀವು ಏನೂ ಪಾವತಿಸಬೇಕಿಲ್ಲ.'],
+    '{a} to the family': ['{a} കുടുംബത്തിന്', '{a} परिवार को', '{a} ಕುಟುಂಬಕ್ಕೆ'],
+    '{b} to you': ['{b} നിങ്ങൾക്ക്', '{b} आपको', '{b} ನಿಮಗೆ'],
+    'nothing to you': ['നിങ്ങൾക്ക് ഒന്നുമില്ല', 'आपको कुछ नहीं', 'ನಿಮಗೆ ಏನೂ ಇಲ್ಲ'],
+    'Please choose how much you want to give.': ['എത്ര നൽകണമെന്ന് തിരഞ്ഞെടുക്കൂ.', 'कृपया चुनें कि कितना देना है।', 'ಎಷ್ಟು ಕೊಡಬೇಕು ಎಂದು ಆರಿಸಿ.'],
+    'The admin sends you {b}.': ['അഡ്മിൻ നിങ്ങൾക്ക് {b} അയയ്ക്കും.', 'एडमिन आपको {b} भेजेंगे।', 'ಅಡ್ಮಿನ್ ನಿಮಗೆ {b} ಕಳುಹಿಸುತ್ತಾರೆ.'],
+    'The rest of this prize is already paid.': ['ഈ സമ്മാനത്തിന്റെ ബാക്കി ഇതിനകം അയച്ചു.', 'इस इनाम का बाकी हिस्सा पहले ही भेजा जा चुका है।', 'ಈ ಬಹುಮಾನದ ಉಳಿದ ಭಾಗ ಈಗಾಗಲೇ ಕಳುಹಿಸಲಾಗಿದೆ.'],
+    'No, I want the whole prize': ['വേണ്ട, എനിക്ക് മുഴുവൻ സമ്മാനവും വേണം', 'नहीं, मुझे पूरा इनाम चाहिए', 'ಬೇಡ, ನನಗೆ ಪೂರ್ತಿ ಬಹುಮಾನ ಬೇಕು'],
+    'What should it be used for?': ['ഇത് എന്തിന് ഉപയോഗിക്കണം?', 'इसे किस काम में लगाएँ?', 'ಇದನ್ನು ಯಾವುದಕ್ಕೆ ಬಳಸಬೇಕು?'],
+    'You can change your mind until the admin confirms it. For grown-ups (18 and above). It does not change your points or chance to win.': ['അഡ്മിൻ സ്ഥിരീകരിക്കുന്നതുവരെ തീരുമാനം മാറ്റാം. 18 വയസ്സും അതിനു മുകളിലുമുള്ളവർക്ക്. ഇത് നിങ്ങളുടെ പോയിന്റോ ജയസാധ്യതയോ മാറ്റില്ല.', 'एडमिन की पुष्टि तक आप अपना मन बदल सकते हैं। 18 और उससे ऊपर के लिए। इससे आपके पॉइंट या जीतने का मौका नहीं बदलता।', 'ಅಡ್ಮಿನ್ ದೃಢಪಡಿಸುವವರೆಗೆ ನಿರ್ಧಾರ ಬದಲಿಸಬಹುದು. 18 ಮತ್ತು ಮೇಲ್ಪಟ್ಟವರಿಗೆ. ಇದು ನಿಮ್ಮ ಅಂಕಗಳನ್ನು ಅಥವಾ ಗೆಲ್ಲುವ ಅವಕಾಶವನ್ನು ಬದಲಿಸುವುದಿಲ್ಲ.'],
+    'You gave {a} to the family.': ['നിങ്ങൾ {a} കുടുംബത്തിന് നൽകി.', 'आपने {a} परिवार को दिए।', 'ನೀವು {a} ಕುಟುಂಬಕ್ಕೆ ಕೊಟ್ಟಿದ್ದೀರಿ.'],
+    'You gave {a} to the family. Thank you!': ['നിങ്ങൾ {a} കുടുംബത്തിന് നൽകി. നന്ദി!', 'आपने {a} परिवार को दिए। धन्यवाद!', 'ನೀವು {a} ಕುಟುಂಬಕ್ಕೆ ಕೊಟ್ಟಿದ್ದೀರಿ. ಧನ್ಯವಾದ!'],
+    'After the admin confirms it, a card shows your name and the amount to relatives.': ['അഡ്മിൻ സ്ഥിരീകരിച്ചാൽ നിങ്ങളുടെ പേരും തുകയും ബന്ധുക്കൾക്ക് ഒരു കാർഡിൽ കാണാം.', 'एडमिन की पुष्टि के बाद एक कार्ड पर आपका नाम और राशि रिश्तेदारों को दिखेगी।', 'ಅಡ್ಮಿನ್ ದೃಢಪಡಿಸಿದ ನಂತರ ನಿಮ್ಮ ಹೆಸರು ಮತ್ತು ಮೊತ್ತ ಕಾರ್ಡ್‌ನಲ್ಲಿ ಸಂಬಂಧಿಕರಿಗೆ ಕಾಣಿಸುತ್ತದೆ.'],
+    'After the admin confirms it, your name is shown with this activity.': ['അഡ്മിൻ സ്ഥിരീകരിച്ചാൽ ഈ പരിപാടിക്കൊപ്പം നിങ്ങളുടെ പേര് കാണിക്കും.', 'एडमिन की पुष्टि के बाद इस गतिविधि के साथ आपका नाम दिखेगा।', 'ಅಡ್ಮಿನ್ ದೃಢಪಡಿಸಿದ ನಂತರ ಈ ಚಟುವಟಿಕೆಯೊಂದಿಗೆ ನಿಮ್ಮ ಹೆಸರು ಕಾಣಿಸುತ್ತದೆ.'],
+    'I want the money after all': ['എനിക്ക് പണം തന്നെ മതി', 'मुझे पैसे ही चाहिए', 'ನನಗೆ ಹಣವೇ ಬೇಕು'],
+    'Tap again to get the money': ['പണം ലഭിക്കാൻ വീണ്ടും തൊടൂ', 'पैसे पाने के लिए फिर छुएँ', 'ಹಣ ಪಡೆಯಲು ಮತ್ತೆ ಒತ್ತಿ'],
+    'This prize is already paid or given.': ['ഈ സമ്മാനം ഇതിനകം അയച്ചു അല്ലെങ്കിൽ നൽകി.', 'यह इनाम पहले ही भेजा या दिया जा चुका है।', 'ಈ ಬಹುಮಾನ ಈಗಾಗಲೇ ಕಳುಹಿಸಲಾಗಿದೆ ಅಥವಾ ಕೊಡಲಾಗಿದೆ.'],
     'Add the payment screenshot': ['പണമടച്ചതിന്റെ സ്ക്രീൻഷോട്ട് ചേർക്കൂ', 'भुगतान का स्क्रीनशॉट जोड़ें', 'ಪಾವತಿಯ ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಸೇರಿಸಿ'],
     'Change the screenshot': ['സ്ക്രീൻഷോട്ട് മാറ്റൂ', 'स्क्रीनशॉट बदलें', 'ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಬದಲಿಸಿ'],
     'Only the admin sees it. It helps to find your payment.': ['അഡ്മിൻ മാത്രമേ കാണൂ. നിങ്ങളുടെ പണം കണ്ടെത്താൻ ഇത് സഹായിക്കും.', 'इसे केवल एडमिन देखते हैं। इससे आपका भुगतान ढूँढना आसान होता है।', 'ಅಡ್ಮಿನ್ ಮಾತ್ರ ನೋಡುತ್ತಾರೆ. ನಿಮ್ಮ ಪಾವತಿ ಹುಡುಕಲು ಸಹಾಯವಾಗುತ್ತದೆ.'],
