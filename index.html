@@ -1379,6 +1379,10 @@ body.ftp-on .chatfab { display: none; }
 .chatpop .cpx { top: 0; right: 0; width: 42px; height: 42px; z-index: 1; }
 /* the last lines of a page can always be scrolled clear of the two floating buttons */
 .tab:not(#tab-tree) { padding-bottom: 84px; }
+/* RM_UPDATE */
+#upBar { position: fixed; left: 50%; transform: translateX(-50%); top: 8px; z-index: 70; box-sizing: border-box; width: min(420px, calc(100vw - 16px)); display: flex; align-items: center; gap: 8px; background: #1f3a5f; color: #fff; border: 1px solid #fff; border-radius: 14px; padding: 8px 6px 8px 14px; box-shadow: 0 8px 24px rgba(0,0,0,.35); font-size: 15px; line-height: 1.3; }
+#upBar span { flex: 1; min-width: 0; } #upBar .up-x { width: 44px; height: 44px; flex: none; border: 0; background: none; color: #fff; font-size: 16px; cursor: pointer; }
+.up-ver { margin-top: 12px; text-align: center; font-size: 13.5px; color: var(--muted); } .up-ver button { min-height: 44px; }
 /* a chat or a form is open: the small streak card must not sit on the writing box */
 #sheet:not(.hidden):has(form, textarea, .chatform) ~ .rk-pop { display: none; }
 @media (max-width: 760px) { .bottomnav button { font-size: 11.5px; } }
@@ -2173,7 +2177,7 @@ html.big-text .rms-duo { display: none; }
       (admin ? tile('data-mt="admin"', '✅', 'Admin', b('#adminBadge')) : '') +
       tile('data-game-open', '🎮', 'Know Your Family') /* RM_GAME_MORE */ + tile('data-mo="play"', '▶', 'Play family tree') + (stOn() ? tile('data-mo="story"', '🎙️', 'Tell a story') : '') +
       tile('data-mo="events"', '📅', 'Events') + (window.RMPoll ? tile('data-poll="all"', '📊', 'Family polls') : '') /* RM_POLL_MORE */ + tile('data-shop-open', '🛍️', 'Family Business') /* RM_SHOP_MORE */ + tile('data-spin-open', '🍀', 'Try your luck') /* RM_SPIN_MORE */ + (window.RMSponsor ? tile('data-sponsor="open"', '🎁', 'Sponsor the family') : '') /* RM_SPONSOR_MORE */ + (window.RMStreak && window.RMStreak.live() ? tile('data-streak-open', '🔥', 'Streak & leaderboard') : '') /* RM_STREAK_MORE */ + (window.RMPush ? tile('data-push-open', '⏰', 'Phone reminders') : '') /* RM_PUSH_MORE */ + (botOn() ? tile('data-mo="bot"', '👋', 'Help me fill my details') : '') + tile('data-mo="ask"', '🤖', 'Ask about the family') +
-      tile('data-mo="big"', '🔎', document.documentElement.classList.contains('big-text') ? 'Normal text size' : 'Bigger text') /* RM_UX */ + tile('data-mo="lang"', '🌐', 'Language') + tile('data-mo="refresh"', '⟳', 'Refresh') + '</div>');
+      tile('data-mo="big"', '🔎', document.documentElement.classList.contains('big-text') ? 'Normal text size' : 'Bigger text') /* RM_UX */ + tile('data-mo="lang"', '🌐', 'Language') + tile('data-mo="refresh"', '⟳', 'Refresh') + '</div><div class="up-ver no-tr">' + esc(trText('This version')) + ': ' + esc(upWhen(UP.mine)) + '<br><button type="button" class="link" data-mo="update">' + esc(trText('Check for a new version')) + '</button></div>'); // RM_UPDATE
     $('#sheetContent').onclick = function (e) {
       var t = e.target.closest('[data-mt]'); if (t) { closeSheet(); switchTab(t.getAttribute('data-mt')); return; }
       var o = e.target.closest('[data-mo]'); if (!o) return;
@@ -2185,6 +2189,7 @@ html.big-text .rms-duo { display: none; }
       else if (k === 'bot') openBot(true);
       else if (k === 'big') { try { localStorage.setItem(BIG_KEY, localStorage.getItem(BIG_KEY) === '1' ? '0' : '1'); } catch (e2) { /* private mode */ } bigPaint(); openMoreSheet(); }
       else if (k === 'lang') { closeSheet(); $('#langBtn').click(); }
+      else if (k === 'update') { o.disabled = true; upCheck(true).then(function (y) { o.disabled = false; if (y) { UP.no = 0; closeSheet(); upBar(); } else toast(trText('You have the newest version ✓')); }); }
       else if (k === 'refresh') { closeSheet(); $('#refreshBtn').click(); }
     };
   }
@@ -13306,7 +13311,7 @@ html.big-text .rms-duo { display: none; }
       var ma = e.target.closest('[data-mask]'), mm = ma && (ADM.mem || []).filter(function (y) { return y.id === ma.getAttribute('data-mask'); })[0];
       if (mm) admAsk({ name: personName(mm.uploader_id, mm.uploader_name), pid: mm.uploader_id, about: String(mm.caption || '').slice(0, 60), qs: ['sure', 'spell'] });
     });
-    $('#refreshBtn').onclick = function () { busy(true, 'Refreshing…'); obKick(0); load(true).finally(function () { busy(false); if (S.tab === 'mine') renderMine(); if (S.tab === 'admin') { ADM.at = 0; var ap = ADM.page && admP(ADM.page); if (ap) { if (ap.r) ap.r(); admFetch(); } else setAdminSeg(ADM.seg); } }); };
+    $('#refreshBtn').onclick = function () { UP.no = 0; upCheck(true); /* RM_UPDATE */ busy(true, 'Refreshing…'); obKick(0); load(true).finally(function () { busy(false); if (S.tab === 'mine') renderMine(); if (S.tab === 'admin') { ADM.at = 0; var ap = ADM.page && admP(ADM.page); if (ap) { if (ap.r) ap.r(); admFetch(); } else setAdminSeg(ADM.seg); } }); };
     $('#meBtn').onclick = openAccount;
     $('#langBtn').textContent = '🌐 ' + langShort();
     $('#langBtn').onclick = function () { openLangSheet(false); };
@@ -13380,6 +13385,66 @@ html.big-text .rms-duo { display: none; }
     linkify: linkify, savedSubmitter: savedSubmitter, lang: function () { return LANG; }, brand: function () { return (S.data && brandName(S.data.familyName)) || BRAND; }, apiUrl: function () { return CFG.API_URL; },
     ready: function () { return !!(S.data && S.data.people); }, translate: function (el) { trNode(el); }, rerenderHome: function () { if (S.view === 'family') renderFamilyNav(); },
     addWords: function (w) { Object.keys(w).forEach(function (k) { if (!I18N_WORDS[k]) I18N_WORDS[k] = w[k]; }); } }; // RM_SHOP_BRIDGE
+
+  /* ------------------------------ RM_UPDATE: newer files on the website ------------------------------
+   * GitHub gives every file the time of the last upload (Last-Modified). A tiny question (HEAD, no download) compares it with this page:
+   * when the page is opened, when somebody comes back to it, and every 10 minutes. Newer? A free moment right after opening or coming back
+   * reloads by itself; otherwise a small bar asks. Never while something is typed, open, playing or still being sent. */
+  var UP = { mine: Date.parse(document.lastModified) || 0, next: 0, at: 0, since: Date.now(), busy: false, no: 0 };
+  function upWhen(ms) { try { return new Date(ms).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } }
+  function upFree() {
+    var a = document.activeElement;
+    return !document.hidden && !popBusy() && $('#sheet').classList.contains('hidden') && !obPending() && S.tab !== 'admin' && !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) && !$('.crop-ov, .sp-ov, #loading:not(.hidden)');
+  }
+  function upCheck(force) {
+    if (!/^https?:$/.test(location.protocol) || UP.busy || (!force && Date.now() - UP.at < 60000)) return Promise.resolve(false);
+    UP.busy = true; UP.at = Date.now();
+    return fetch(location.pathname, { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+      var n = r.ok && Date.parse(r.headers.get('last-modified') || ''); UP.busy = false;
+      if (!n || !UP.mine || n - UP.mine < 2000) { UP.next = 0; upBar(); return false; }
+      UP.next = n; upOffer(); return true;
+    }).catch(function () { UP.busy = false; return false; }); // no internet: next time
+  }
+  function upTried() { try { return +sessionStorage.getItem('rm_up_v1') || 0; } catch (e) { return 0; } }
+  function upOffer() {
+    if (!UP.next) return;
+    if (Date.now() - UP.since < 15000 && upTried() !== UP.next && (upFree() || (performance.now() < 5000 && !obPending()))) { upGo(); return; } // just opened or just came back; once only, so it can never go round in circles
+    upBar();
+  }
+  function upGo() {
+    if (UP.going) return; UP.going = true;
+    try { sessionStorage.setItem('rm_up_v1', String(UP.next)); } catch (e) { /* private mode: the bar instead of going round */ if (Date.now() - UP.since < 15000 && !UP.tap) { UP.going = false; upBar(); return; } }
+    busy(true, 'Updating RootMap…');
+    var l = Array.prototype.map.call(document.querySelectorAll('script[src]'), function (s) { return s.src; }).filter(function (u) { return u.indexOf(location.origin) === 0; });
+    var all = Promise.all(l.map(function (u) { return fetch(u, { cache: 'reload' }).catch(function () { /* the page loads it again */ }); })); // also a file that kept its old ?v= number
+    Promise.race([all, new Promise(function (ok) { setTimeout(ok, 8000); })]).then(function () { location.reload(); });
+  }
+  function upBar() {
+    var d = $('#upBar'); if (!UP.next || UP.no === UP.next) { if (d) d.remove(); return; }
+    if (d) return;
+    d = document.createElement('div'); d.id = 'upBar'; d.className = 'no-tr'; d.setAttribute('role', 'status');
+    d.innerHTML = '<span>✨ ' + esc(trText('A new version of RootMap is ready')) + '</span><button type="button" class="btn ok small" data-up="go">' + esc(trText('Update')) + '</button><button type="button" class="up-x" data-up="no" aria-label="' + esc(trText('Close')) + '">✕</button>';
+    d.onclick = function (e) {
+      var b = e.target.closest('[data-up]'); if (!b) return;
+      if (b.getAttribute('data-up') === 'no') { UP.no = UP.next; d.remove(); return; }
+      if (obPending()) { toast(trText('Your last change is still being sent. Please try again in a moment.')); obKick(0); return; }
+      UP.tap = true; d.remove(); upGo();
+    };
+    document.body.appendChild(d);
+  }
+  Object.assign(I18N_WORDS, {
+    'A new version of RootMap is ready': ['RootMap-ന്റെ പുതിയ പതിപ്പ് തയ്യാറാണ്', 'RootMap का नया संस्करण तैयार है', 'RootMap ನ ಹೊಸ ಆವೃತ್ತಿ ಸಿದ್ಧವಾಗಿದೆ'],
+    'Update': ['പുതുക്കൂ', 'अपडेट करें', 'ನವೀಕರಿಸಿ'],
+    'Updating RootMap…': ['RootMap പുതുക്കുന്നു…', 'RootMap अपडेट हो रहा है…', 'RootMap ನವೀಕರಿಸಲಾಗುತ್ತಿದೆ…'],
+    'This version': ['ഈ പതിപ്പ്', 'यह संस्करण', 'ಈ ಆವೃತ್ತಿ'],
+    'Check for a new version': ['പുതിയ പതിപ്പ് ഉണ്ടോ എന്ന് നോക്കൂ', 'नया संस्करण देखें', 'ಹೊಸ ಆವೃತ್ತಿ ಇದೆಯೇ ನೋಡಿ'],
+    'You have the newest version ✓': ['നിങ്ങളുടേത് ഏറ്റവും പുതിയ പതിപ്പാണ് ✓', 'आपके पास सबसे नया संस्करण है ✓', 'ನಿಮ್ಮಲ್ಲಿ ಹೊಸ ಆವೃತ್ತಿಯೇ ಇದೆ ✓'],
+    'Your last change is still being sent. Please try again in a moment.': ['നിങ്ങളുടെ അവസാന മാറ്റം അയച്ചുകൊണ്ടിരിക്കുന്നു. അൽപ്പം കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കൂ.', 'आपका पिछला बदलाव अभी भेजा जा रहा है। थोड़ी देर में फिर कोशिश करें।', 'ನಿಮ್ಮ ಕೊನೆಯ ಬದಲಾವಣೆ ಇನ್ನೂ ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.']
+  });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { UP.hid = Date.now(); return; } if (Date.now() - (UP.hid || 0) > 60000) UP.since = Date.now(); if (UP.next) upOffer(); else upCheck(); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { UP.since = Date.now(); upCheck(); } });
+  upCheck(true); // at once: an old copy from the browser's memory is replaced before anybody starts to use it
+  setInterval(function () { if (!document.hidden) { if (UP.next) upBar(); else upCheck(); } }, 600000);
   Object.assign(window.RM_BRIDGE, { rememberId: rememberId, qaWho: qaWho, reload: function () { return load(); }, isAdmin: function () { return !!(S.me && S.me.isAdmin); },
     saveWho: function (w) { if (!(S.me && S.me.isAdmin)) localStorage.setItem(SUBMITTER_KEY, JSON.stringify({ name: w.name, phone: w.phone })); } }); // RM_SPIN_BRIDGE
   /** One new person from the "Add & spin" form, saved in the background: {person, spouse, sub, parentOf + role, sibOf}. RM_SPIN2_BRIDGE */
