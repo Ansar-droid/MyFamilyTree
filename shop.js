@@ -504,9 +504,12 @@
       '<p>Order <b class="no-tr">#' + esc(o.id) + '</b> · <b class="no-tr">' + money(o.total) + '</b></p>' +
       '<p class="small">Tap <b>Send</b> in WhatsApp. <span class="no-tr">' + esc(pname(s.owner_id) || s.name) + '</span> <span>will reply to confirm.</span></p></div>' +
       '<a class="btn qa-main rs-wa" style="display:block;text-align:center;text-decoration:none;line-height:30px" href="' + esc(o.url) + '" target="_blank" rel="noopener">📲 <span>WhatsApp did not open? Tap here</span></a>' +
-      (upi ? '<a class="btn light qa-main" style="display:block;text-align:center;text-decoration:none;line-height:30px" href="' + esc(upi) + '">💳 <span>Pay</span> <span class="no-tr">' + money(o.total) + '</span> <span>by UPI</span></a><p class="small muted center">GPay, PhonePe, Paytm… Pay only after the shop confirms the price.</p>' : '') +
+      (upi ? '<a class="btn light qa-main" style="display:block;text-align:center;text-decoration:none;line-height:30px" href="' + esc(upi) + '">💳 <span>Pay</span> <span class="no-tr">' + money(o.total) + '</span> <span>by UPI</span></a><p class="small muted center">GPay, PhonePe, Paytm… Pay only after the shop confirms the price.</p><p class="small center" style="margin-top:4px"><span>If the app refuses, copy the UPI ID and pay to it in the app.</span><br><b class="no-tr">' + esc(s.upi) + '</b> <button type="button" class="btn light small" data-rs-upi>Copy</button></p>' : '') +
       '<div class="acct-btns" style="margin-top:12px"><button type="button" class="btn light" data-rs-myorders>🧾 <span>My orders</span></button><button type="button" class="btn light" data-shop-open>🛍️ <span>All shops</span></button></div>',
-    function (e) { if (e.target.closest('[data-rs-myorders]')) openMyOrders(); });
+    function (e) {
+      if (e.target.closest('[data-rs-myorders]')) openMyOrders();
+      else if (e.target.closest('[data-rs-upi]')) (navigator.clipboard ? navigator.clipboard.writeText(s.upi) : Promise.reject()).then(function () { B().toast('Copied.'); }, function () { prompt('UPI', s.upi); });
+    });
   }
 
   /* ------------------------------ 4. buyer: my orders ------------------------------ */
@@ -576,7 +579,7 @@
         '<input id="rsHr" maxlength="80" style="margin-top:8px" placeholder="Open hours, e.g. 9 am – 9 pm, closed Friday" value="' + esc(s.hours || '') + '">' +
         step(6, 'Shop photo or logo (optional)') + '<div class="rs-ph"><span class="rs-logo" id="rsLogo">' + (s.logo_url ? img(s.logo_url, '') : '📷') + '</span><button type="button" class="btn light" data-rs-logo>📷 <span>' + (s.logo_url ? 'Change photo' : 'Add photo') + '</span></button></div>' +
         step(7, 'UPI ID for payment (optional)') + '<input id="rsUpi" maxlength="100" placeholder="e.g. 9876543210@ybl" value="' + esc(s.upi || '') + '" autocapitalize="off">' +
-        '<div class="small muted">Buyers can then pay you with GPay / PhonePe in one tap.</div>' +
+        '<div class="small muted">Buyers can then pay to this UPI ID with GPay / PhonePe.</div>' +
         '<div id="rsFErr" class="error small"></div>' +
         '<button type="button" class="btn ok qa-main" id="rsSave">✓ <span>' + (s.id ? 'Save' : 'List my business') + '</span></button>';
       sheet(html, function (e) {
@@ -915,6 +918,10 @@
     'WhatsApp did not open? Tap here': ['WhatsApp തുറന്നില്ലേ? ഇവിടെ തൊടുക', 'WhatsApp नहीं खुला? यहाँ टैप करें', 'WhatsApp ತೆರೆಯಲಿಲ್ಲವೇ? ಇಲ್ಲಿ ಒತ್ತಿ'],
     'will reply to confirm.': ['മറുപടി തന്ന് ഉറപ്പിക്കും.', 'जवाब देकर पक्का करेंगे।', 'ಉತ್ತರಿಸಿ ಖಚಿತಪಡಿಸುತ್ತಾರೆ.'],
     'Pay': ['അടയ്ക്കുക', 'भुगतान करें', 'ಪಾವತಿಸಿ'],
+    'If the app refuses, copy the UPI ID and pay to it in the app.': ['ആപ്പ് സ്വീകരിച്ചില്ലെങ്കിൽ UPI ID കോപ്പി ചെയ്ത് ആപ്പിൽ പണമടയ്ക്കൂ.', 'ऐप मना करे तो UPI ID कॉपी करके ऐप में भुगतान करें।', 'ಆ್ಯಪ್ ನಿರಾಕರಿಸಿದರೆ UPI ID ಕಾಪಿ ಮಾಡಿ ಆ್ಯಪ್‌ನಲ್ಲಿ ಪಾವತಿಸಿ.'],
+    'Free. The family sees your products and orders on WhatsApp. Takes 1 minute.': ['സൗജന്യം. കുടുംബം നിങ്ങളുടെ സാധനങ്ങൾ കാണും, WhatsApp വഴി ഓർഡർ ചെയ്യും. 1 മിനിറ്റ് മതി.', 'मुफ़्त। परिवार आपका सामान देखता है और WhatsApp पर ऑर्डर करता है। 1 मिनट लगता है।', 'ಉಚಿತ. ಕುಟುಂಬ ನಿಮ್ಮ ವಸ್ತುಗಳನ್ನು ನೋಡಿ WhatsApp ನಲ್ಲಿ ಆರ್ಡರ್ ಮಾಡುತ್ತದೆ. 1 ನಿಮಿಷ ಸಾಕು.'],
+    'Orders come to this number. Everyone can see it on your shop.': ['ഓർഡറുകൾ ഈ നമ്പറിലേക്ക് വരും. നിങ്ങളുടെ കടയിൽ എല്ലാവർക്കും ഇത് കാണാം.', 'ऑर्डर इस नंबर पर आते हैं। आपकी दुकान पर यह सबको दिखता है।', 'ಆರ್ಡರ್‌ಗಳು ಈ ನಂಬರ್‌ಗೆ ಬರುತ್ತವೆ. ನಿಮ್ಮ ಅಂಗಡಿಯಲ್ಲಿ ಇದು ಎಲ್ಲರಿಗೂ ಕಾಣುತ್ತದೆ.'],
+    'Buyers can then pay to this UPI ID with GPay / PhonePe.': ['വാങ്ങുന്നവർക്ക് GPay / PhonePe വഴി ഈ UPI ID-ലേക്ക് പണമടയ്ക്കാം.', 'खरीदार GPay / PhonePe से इस UPI ID पर भुगतान कर सकते हैं।', 'ಖರೀದಿದಾರರು GPay / PhonePe ಮೂಲಕ ಈ UPI ID ಗೆ ಪಾವತಿಸಬಹುದು.'],
     'by UPI': ['UPI വഴി', 'UPI से', 'UPI ಮೂಲಕ'],
     'Open shop': ['കട തുറക്കുക', 'दुकान खोलें', 'ಅಂಗಡಿ ತೆರೆಯಿರಿ'],
     'Ask on WhatsApp': ['WhatsApp-ൽ ചോദിക്കുക', 'WhatsApp पर पूछें', 'WhatsApp ನಲ್ಲಿ ಕೇಳಿ'],
