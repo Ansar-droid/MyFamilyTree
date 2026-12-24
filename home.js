@@ -36,10 +36,10 @@
     var b = B();
     return '<div class="welcome hm-home">' + [
       b.broadcastHtml, streak, board, prizeCard, b.newsCardHtml, /* RM_HOME2: streak first, then the leaderboard, news on top */
+      function () { return window.RMSponsor ? window.RMSponsor.homeHtml() : ''; }, /* RM_SPONSOR_HOME, up here since RM_SPONSOR_CARD */
       function () { return window.RMPoll && window.RMPoll.topHtml ? window.RMPoll.topHtml() : ''; }, /* RM_POLL_TOP: questions waiting for an answer */ b.ftpPlayCardHtml, family, function () { return strip(true); }, function () { return window.RMPush && window.RMPush.goldHtml ? window.RMPush.goldHtml() : ''; }, /* RM_GOLD_HOME: one line */ whatsNew, function () { return window.RMPoll ? window.RMPoll.homeHtml() : ''; }, /* RM_POLL_HOME */
       memories, dates, missing, online, remember, story,
       game, function () { return window.RMSpin ? window.RMSpin.homeHtml() : ''; }, playOther,
-      function () { return window.RMSponsor ? window.RMSponsor.homeHtml() : ''; }, /* RM_SPONSOR_HOME */
       function () { return window.RMShop ? window.RMShop.homeHtml() : ''; },
       b.pulseHtml
     ].map(part).join('') + '</div>';
