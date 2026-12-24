@@ -50,6 +50,7 @@
       if (asked !== myId()) return load(true); // someone else logged in meanwhile
       ST.old = false;
       var before = ST.d && ST.d.me && d.me && ST.d.me.id === d.me.id ? ST.d : null;
+      if (d.prize) d.prize.at = Date.now(); // RM_PRIZE
       ST.d = d; ST.day = today(); lsSet(K.data, d);
       paint();
       if (d.on && d.me) gained(before, d);
@@ -180,7 +181,7 @@
           : '<button type="button" class="rk-step" ' + x.a + '><i>' + x.i + '</i><span class="no-tr">' + esc(x.t) + '</span><em class="no-tr">+' + x.p + '</em></button>';
       }).join('') + '</div>' +
       '<div class="rk-foot small no-tr">' + esc(left ? tf('Finish all 3 today: +{n} bonus', { n: ST.d.pts.all3 }) : tr('All 3 done today. See you tomorrow! 🎉')) + '</div>' +
-      '<button type="button" class="rk-go" data-streak-open="how"><span class="rk-kit" id="rkKit">🏺 <b class="no-tr" data-kit>' + nf(m.t) + '</b></span><span class="rk-g"><b>' + esc(tr('Earn more points')) + '</b>' + (above(m) ? '<small class="no-tr">' + esc(above(m)) + '</small>' : '') + '</span><i>›</i></button></div>';
+      '<button type="button" class="rk-go" data-streak-open="how"><span class="rk-kit" id="rkKit">🏺 <b class="no-tr" data-kit>' + nf(m.t) + '</b></span><span class="rk-g"><b>' + esc(tr('Earn more points')) + '</b>' + '</span><i>›</i></button></div>'; // who to beat is in the leaderboard right below
   }
   /** "12 more points to pass Shabana", or that nobody is above. */
   function above(m) {
@@ -197,19 +198,81 @@
     if (!live()) return '';
     var wk = shown(ST.d.week), tab = ST.homeTab === 'all' || !wk.length ? 'all' : 'week', l = shown(ST.d[tab]), m = mine();
     if (!l.length) return '';
-    var line = '';
-    if (m && m.ahead && P(m.ahead[0]) && m.w < (wk[0] || [0, 0])[1]) line = tf('{p} more points to pass {n}', { p: m.ahead[1] - m.w + 1, n: first(m.ahead[0]) });
-    else if (m && m.rw === 1) line = tr('You are on top this week! 👑');
-    return '<div class="rk-card"><div class="rk-h"><b>🏆 <span>' + esc(tr('Leaderboard')) + '</span></b><span class="rk-seg">' +
+    var lad = m ? ladder(tab, m) : ''; // RM_LADDER
+    return '<div class="rk-card rk-board"><div class="rk-h"><b>🏆 <span>' + esc(tr('Leaderboard')) + '</span></b><span class="rk-seg">' +
       ['week', 'all'].map(function (k) { return k === 'week' && !wk.length ? '' : '<button type="button" class="' + (k === tab ? 'on' : '') + '" data-rk-home="' + k + '">' + esc(tr(k === 'week' ? 'This week' : 'All time')) + '</button>'; }).join('') + '</span></div>' +
       '<div class="rk-pod">' + l.slice(0, 3).map(function (x, i) {
-        return '<button type="button" class="rk-p p' + (i + 1) + '" data-rk-open="' + esc(x[0]) + '"><span class="rk-m">' + medal(i) + '</span>' + av(x[0]) + '<b class="no-tr">' + esc(first(x[0])) + '</b><small class="no-tr">' + esc(pts(x[1])) + (x[2] > 1 ? ' · 🔥' + x[2] : '') + '</small></button>';
-      }).join('') + '</div>' + (line ? '<div class="rk-line no-tr">🎯 ' + esc(line) + '</div>' : '') + topPrize() +
-      '<div class="rk-acts"><button type="button" class="btn light small" data-streak-open="week">' + esc(tr('See all')) + '</button><button type="button" class="btn light small" data-rk-share="board">📤 <span>' + esc(tr('Share')) + '</span></button></div></div>';
+        return '<button type="button" class="rk-p p' + (i + 1) + (m && x[0] === m.id ? ' self' : '') + '" data-rk-open="' + esc(x[0]) + '"><span class="rk-m">' + medal(i) + '</span>' + av(x[0]) + '<b class="no-tr">' + esc(first(x[0])) + '</b><small class="no-tr">' + esc(pts(x[1])) + (x[2] > 1 ? ' · 🔥' + x[2] : '') + '</small></button>';
+      }).join('') + '</div>' + lad + topPrize() +
+      '<div class="rk-acts">' + (m ? beat(tab, m) : '') + '<button type="button" class="btn light small" data-streak-open="week">' + esc(tr('See all')) + '</button><button type="button" class="btn light small" data-rk-share="board" aria-label="' + esc(tr('Share')) + '">📤' + (m ? '' : ' <span>' + esc(tr('Share')) + '</span>') + '</button></div></div>';
+  }
+  /** RM_LADDER: me between the one just above (to beat) and the one I just passed, from the real points of everybody on the board. */
+  function ladder(tab, m) {
+    var k = tab === 'all' ? 1 : 2, mineP = tab === 'all' ? m.t : m.w, d = ST.d.who || {}, l = Object.keys(d).filter(function (id) { return id !== m.id && P(id) && !B().isDeceased(P(id)); }).map(function (id) { return [id, d[id][k]]; });
+    var above = l.filter(function (x) { return x[1] > mineP; }).sort(function (a, b) { return a[1] - b[1]; }), below = l.filter(function (x) { return x[1] < mineP; }).sort(function (a, b) { return b[1] - a[1]; });
+    var up = above[0], down = below[0], n = mineP > 0 ? below.length : 0, rank = above.length + 1;
+    var row = function (id, r, p, cls, tag) { return '<button type="button" class="rk-lr ' + cls + '" ' + (cls === 'self' ? 'data-streak-open="me"' : 'data-rk-open="' + esc(id) + '"') + '><span class="rk-no">#' + r + '</span>' + av(id) + '<span class="rk-g"><b>' + esc(cls === 'self' ? tr('You') : first(id)) + '</b>' + (tag ? '<small>' + esc(tag) + '</small>' : '') + '</span><em>' + nf(p) + '</em></button>'; };
+    var said = !mineP ? tr('Open, chat or add a relative to get on the board.') : n === 0 ? '' : n === 1 ? tr('You have passed 1 relative so far 👏') : tf('You have passed {n} relatives so far 👏', { n: nf(n) });
+    var gap = up ? up[1] - mineP + 1 : 0, pct = up ? Math.max(6, Math.min(96, Math.round(mineP * 100 / up[1]))) : 100;
+    return '<div class="rk-lad no-tr"><div class="rk-said">' + (said ? '<b>' + esc(said) + '</b>' : '') + '</div>' +
+      (up ? row(up[0], rank - 1 - above.filter(function (x) { return x[1] === up[1]; }).length + 1, up[1], 'up', tr('Next to beat')) : '') +
+      row(m.id, rank, mineP, 'self', up ? tf('{p} more points to beat {n}', { p: nf(gap), n: first(up[0]) }) : tr('Nobody is ahead of you 👑')) + (up ? '<div class="rk-lb" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' : '') +
+      (down && mineP > 0 && !up ? row(down[0], rank + l.filter(function (x) { return x[1] === mineP; }).length + 1, down[1], 'down', tr('Just behind you')) : '') +
+      '</div>';
+  }
+  function beat(tab, m) { // the same person as in the ladder
+    var k = tab === 'all' ? 1 : 2, p = tab === 'all' ? m.t : m.w, d = ST.d.who || {}, id = Object.keys(d).filter(function (x) { return x !== m.id && P(x) && !B().isDeceased(P(x)) && d[x][k] > p; }).sort(function (a, b) { return d[a][k] - d[b][k]; })[0];
+    return id ? '<button type="button" class="btn ok small rk-beat no-tr" data-streak-open="how">💪 ' + esc(tf('Beat {n}', { n: first(id) })) + '</button>' : '';
+  }
+
+  /* ------------------------------ RM_PRIZE: the admin's cash prize with a countdown ------------------------------ */
+  var PZ = { d: null, at: 0 };
+  var GOAL = { points: ['Collect the most points', 'data-streak-open="how"', 'Get points now'], add: ['Add the most missing family members', 'data-sp-add', 'Add a member'], story: ['Record the best family story', 'data-sc-rec', 'Record a story'] };
+  function prize() { var z = live() && ST.d.prize; return z && GOAL[z.g] && z.a > 0 ? z : null; }
+  function homePrize() { return B() ? '<div id="rkPrize">' + prizeInner() + '</div>' : ''; }
+  function prizeLeft(z) { if (PZ.d !== z) { PZ.d = z; PZ.at = z.at || Date.now(); } return z.left - (Date.now() - PZ.at); }
+  function prizeInner() {
+    var z = prize(); if (!z) return '';
+    var left = prizeLeft(z), G2 = GOAL[z.g], a = '₹' + nf(z.a), me = myId(), unit = function (n) { return z.g === 'add' ? (n === 1 ? tr('1 member') : tf('{n} members', { n: nf(n) })) : pts(n); };
+    if (z.win && P(z.win)) return '<div class="rk-card rk-prize done"><div class="rk-row">' + av(z.win) + '<div class="rk-g no-tr"><b>🎉 ' + esc(z.win === me ? tf('You won {a}!', { a: a }) : tf('{n} won {a}!', { n: P(z.win).name, a: a })) + '</b><small>' + esc(tr(G2[0])) + '</small></div>' +
+      (z.win !== me && me ? '<button type="button" class="btn small" data-rk-chat="' + esc(z.win) + '" data-rk-say="cheer">👏 ' + esc(tr('Cheer')) + '</button>' : '') + '</div></div>';
+    if (left <= 0) return '<div class="rk-card rk-prize done"><div class="rk-row"><span class="rk-ic">⏰</span><div class="rk-g no-tr"><b>' + esc(tf('The time for the {a} prize is over', { a: a })) + '</b><small>' + esc(tr('The admin is checking. The winner is shown here soon.')) + '</small></div></div></div>';
+    var top = (z.top || []).filter(function (x) { return P(x[0]) && !B().isDeceased(P(x[0])); })[0];
+    var st = z.g === 'story' ? tr('The admin listens to every story and chooses the best one.') : !top ? tr('Nobody has started yet. Be the first!') : top[0] === me ? tf('You are leading with {p}. Stay ahead!', { p: unit(top[1]) }) : tf('{n} is leading with {p}.', { n: first(top[0]), p: unit(top[1]) }) + (me ? ' ' + tf('You have {p}.', { p: unit(z.me || 0) }) : '');
+    return '<div class="rk-card rk-prize"><div class="rk-pz"><span class="rk-pa no-tr">' + a + '</span><div class="rk-g"><b class="no-tr">' + esc(tr(G2[0])) + '</b><small class="no-tr">' + esc(tf('Until {d}, midnight', { d: B().fmtDate ? B().fmtDate(z.end + 'T12:00:00') : z.end })) + '</small></div></div>' +
+      '<div class="rk-cd no-tr" role="timer" aria-live="off">' + clock(left) + '</div><p class="no-tr">' + esc(st) + '</p>' +
+      '<button type="button" class="btn rk-pb no-tr" ' + (me || z.g === 'add' ? G2[1] : 'data-rk-join') + '>' + esc(tr(me || z.g === 'add' ? G2[2] : 'Log in and take part')) + ' ›</button></div>';
+  }
+  function clock(ms) {
+    var s = Math.max(0, Math.floor(ms / 1000)), p = [[Math.floor(s / 86400), 'days'], [Math.floor(s / 3600) % 24, 'hours'], [Math.floor(s / 60) % 60, 'min']]; if (!still()) p.push([s % 60, 'sec']);
+    return p.map(function (x) { return '<span><b>' + ('0' + x[0]).slice(-2) + '</b><small>' + esc(tr(x[1])) + '</small></span>'; }).join('');
+  }
+  setInterval(function () { // moves only while the card can be seen
+    var c = !document.hidden && $('#rkPrize .rk-cd'), z = c && prize(); if (!z || !c.getClientRects().length) return;
+    var l = prizeLeft(z); if (l <= 0) { $('#rkPrize').innerHTML = prizeInner(); return; }
+    var h = clock(l); if (c._h !== h) { c._h = h; c.innerHTML = h; }
+  }, 1000);
+  function prizeAdmin(d) {
+    var a = document.getElementById('rkAdmin'), box = document.getElementById('rkPrizeAd'); if (!a) return;
+    if (!box) { box = document.createElement('div'); box.id = 'rkPrizeAd'; box.className = 'panel'; a.parentNode.insertBefore(box, a); }
+    var z = d.prize, h = '<h3>🎁 <span>Prize with a countdown</span></h3>';
+    if (!z) { box.innerHTML = h + '<p class="muted small">This needs the new Apps Script (Streaks.gs).</p>'; return; }
+    var iso = function (t) { return new Date(Date.now() + 19800000 + t * 864e5).toISOString().slice(0, 10); };
+    var unit = function (n) { return z.goal === 'add' ? n + ' added' : z.goal === 'points' ? n + ' points' : 'recorded a story'; };
+    box.innerHTML = h + '<p class="muted small">' + (z.on ? z.win ? 'The winner is shown on Home for two weeks after the last day.' : z.over ? '<b>The last day is over. Choose the winner below.</b>' : '<b>It is on Home now.</b> Counting since ' + esc(z.from) + '.' : 'Relatives see nothing until you save this. You pay the winner yourself.') + '</p>' +
+      (z.on && z.over ? '<ul class="plist">' + (z.list.map(function (x) { return '<li><b class="no-tr">' + esc(P(x[0]) ? P(x[0]).name : x[0]) + '</b> <span class="muted small">' + esc(unit(x[1])) + '</span> ' + (z.win === x[0] ? '<b>🎉 winner</b> <button type="button" class="link small" data-pzw="">Undo</button>' : z.win ? '' : '<button type="button" class="btn small ok" data-pzw="' + esc(x[0]) + '">Make winner</button>') + '</li>'; }).join('') || '<li class="muted">Nobody took part.</li>') + '</ul>' : '') +
+      '<form id="rkPzF"><label class="rk-ad"><span>Prize (₹)</span><input type="number" inputmode="numeric" name="amount" min="1" max="100000" step="1" value="' + esc(z.amount || 500) + '"></label>' +
+      '<label class="rk-ad"><span>Who wins it</span><select name="goal" style="width:190px"><option value="points">Most points</option><option value="add"' + (z.goal === 'add' ? ' selected' : '') + '>Most members added</option><option value="story"' + (z.goal === 'story' ? ' selected' : '') + '>Best story (you choose)</option></select></label>' +
+      '<label class="rk-ad"><span>Last day (ends at midnight)</span><input type="date" name="end" style="width:160px" min="' + iso(0) + '" max="' + iso(92) + '" value="' + esc(z.on && !z.over ? z.end : iso(7)) + '"></label>' +
+      '<p class="muted small">Approve waiting members before the last day ends, so that their points count. Your own account is on the board too, unless you hide it (Settings, STREAK_HIDE).</p>' +
+      '<div class="error small" id="rkPzE"></div><div class="actions"><button class="btn small ok" type="submit">' + (z.on && !z.over ? 'Save' : 'Start and show on Home') + '</button>' + (z.on ? '<button type="button" class="btn small light" data-pz-off>Hide it</button>' : '') + '</div></form>';
+    var send = function (act, o) { $('#rkPzE').textContent = ''; B().busy(true, tr('Saving…')); B().api(act, o).then(function (n) { prizeAdmin(n); B().toast(tr('Saved ✓')); load(true); }).catch(function (er) { $('#rkPzE').textContent = er.message; }).then(function () { B().busy(false); }); };
+    $('#rkPzF').onsubmit = function (e) { e.preventDefault(); var f = e.target; send('streakPrizeSave', { on: 1, amount: f.amount.value, goal: f.goal.value, end: f.end.value }); };
+    box.onclick = function (e) { var w = e.target.closest('[data-pzw]'); if (w) send('streakPrizeWin', { id: w.getAttribute('data-pzw') }); else if (e.target.closest('[data-pz-off]')) send('streakPrizeSave', { on: 0 }); };
   }
   function paint() {
     if (!B()) return;
-    css();
+    css(); var pz = $('#rkPrize'); if (pz) pz.innerHTML = prizeInner();
     var a = $('#rkTop'), b = $('#rkBoard');
     if (a) a.innerHTML = topInner();
     if (b) b.innerHTML = boardInner();
@@ -463,10 +526,12 @@
    *  cards between the posts. [part, picture, question or promise, small line, button, what it opens, shown when]. What this person never opened comes first. */
   function tips() {
     var m = mine(), me = myId(), p = me && P(me), lk = window.RMSpin && window.RMSpin.luck ? window.RMSpin.luck() : null, gift = window.RMSpin && window.RMSpin.cardTask && window.RMSpin.cardTask();
-    var lives = function (id) { var x = P(id); return x && !B().isPh(x) && !B().isDeceased(x); }, dad = p && lives(p.father_id), mum = p && !dad && lives(p.mother_id);
+    var lives = function (id) { var x = P(id), R = window.RMStory; return x && !B().isPh(x) && !B().isDeceased(x) && (!R || !R.sure || R.sure(id)); }, dad = p && lives(p.father_id), mum = p && !dad && lives(p.mother_id);
     var money = gift ? gift.s === 'start' && lk && lk.card : !me && lk && lk.card, voice = S().data.voiceStories !== false && !!window.RMStory; // ₹ only for someone who can still get it
     var sh = window.RMShop && window.RMShop.homeHtml ? window.RMShop.homeHtml() : '', shops = !!sh && sh.indexOf('data-shop-new') === -1 && sh.length > 60, heard = S().data.famStories;
+    var z = prize(), zl = z && !z.win && prizeLeft(z) > 0;
     var l = [
+      ['prize', '🎁', zl ? tf('You can win {a}', { a: '₹' + nf(z.a) }) : '', zl ? tr(GOAL[z.g][0]) + ' · ' + tf('{n} days left', { n: Math.max(1, Math.ceil(prizeLeft(z) / 864e5)) }) : '', zl ? GOAL[z.g][2] : '', zl ? (me || z.g === 'add' ? GOAL[z.g][1] : 'data-rk-join') : '', zl],
       ['shops', '🛍️', 'You can order through RootMap', 'Buy from your own relatives. The order goes to them on WhatsApp', 'Order now', 'data-shop-open', shops],
       ['story', '🎙️', dad ? 'What does your father want to tell about his family?' : mum ? 'What does your mother want to tell about her family?' : 'What do your elders want to tell about the family?',
         money ? tf('Let them speak. Get {a} for a genuine story', { a: '₹' + nf(lk.card) }) : 'Let them speak and keep their voice for the family', 'Let them speak', me ? 'data-sc-rec' : go('story'), voice],
@@ -486,6 +551,7 @@
       ['live', '🟢', 'You can see who is online now', 'Say hello while they are here', 'See who is here', go('live'), 1],
       ['fill', '👋', 'You can add your details just by chatting', 'Answer one question at a time. You can also speak', 'Start', go('bot'), S().data.helperBot !== false],
       ['stats', '📈', 'How many people are in our family?', 'See the numbers, places and names', 'Show me', go('stats'), 1],
+      ['sponsor', '🎁', 'You can sponsor a family activity', 'Your gift helps, entertains and grows the family. Only if you wish.', 'See the activities', 'data-sponsor="open"', window.RMSponsor && window.RMSponsor.tipOk()], // RM_SPONSOR_TIP: once in 14 days at most
       ['invite', '📲', 'More relatives, more stories', 'Send RootMap to a relative on WhatsApp', 'Invite', go('invite'), 1],
       ['big', '🔎', 'You can make the letters bigger', 'Easier to read for everyone', 'Bigger text', go('big'), !document.documentElement.classList.contains('big-text')],
       ['lang', '🌐', 'You can read RootMap in your own language', 'English · മലയാളം · हिन्दी · ಕನ್ನಡ', 'Choose', go('lang'), 1]
@@ -554,6 +620,7 @@
     }
     g.seen[c.k] = 1; g.n++; g.at = Date.now(); lsSet(K.guide, g); G.run++;
     if (G.ev && /^(up|dn)/.test(c.k)) G.ev = null;
+    if (c.k === 'tip-sponsor') window.RMSponsor.asked(); // RM_SPONSOR_ASKED
     c.a += ' data-act'; c.h = up > 0 ? '✅ ' + tf('Well done! +{n}', { n: nf(up) }) : c.h || tr('Earn more points');
     guideCard(c);
   }
@@ -634,6 +701,7 @@
     });
   }
   function adminPaint(box, d) {
+    prizeAdmin(d);
     box.innerHTML = '<h3>🔥 <span>Streaks and points</span></h3><p class="muted small">Points are counted again with the new values, also for past days. Changes you make in admin mode earn no points.</p>' +
       '<form id="rkAdF"><label class="rk-ad"><span>Show streaks and the leaderboard</span><select name="STREAK"><option value="YES">YES</option><option value="NO"' + (d.on ? '' : ' selected') + '>NO</option></select></label>' +
       d.rows.map(function (r) { return '<label class="rk-ad"><span>' + esc(r.label) + '</span><input type="number" inputmode="numeric" name="' + esc(r.key) + '" min="' + r.min + '" max="' + r.max + '" step="1" value="' + r.value + '"></label>'; }).join('') +
@@ -750,17 +818,51 @@
       '@keyframes rkUp{from{transform:translate(-50%,40px);opacity:0}to{transform:translate(-50%,0);opacity:1}}',
       '.rk-plus{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h) + 96px);z-index:60;pointer-events:none;display:flex;align-items:center;gap:8px;background:#fff;color:#b84300;border:2px solid #ffc078;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:20px;border-radius:999px;padding:5px 18px;white-space:nowrap;animation:rkPlus 3.4s ease-out forwards}.rk-plus .rk-pot{width:50px;height:42px;margin:0}.rk-plus .rk-pot i{width:12px;height:12px;margin-left:-6px;top:4px}@keyframes rkPlus{0%{transform:translate(-50%,20px);opacity:0}9%{transform:translate(-50%,0);opacity:1}88%{transform:translate(-50%,0);opacity:1}100%{transform:translate(-50%,-14px);opacity:0}}',
       '.rk-ad{display:flex;align-items:center;gap:10px;margin:6px 0;color:var(--text)}.rk-ad span{flex:1}.rk-ad input,.rk-ad select{width:84px;flex:none}',
-      '@media (max-width:340px){.rk-week i{min-width:16px;height:17px;font-size:10px}.rk-r b{font-size:17px}}@media (max-width:320px){.rk-week{gap:1px}.rk-week i{min-width:15px;height:17px;font-size:10px;padding:0 1px}.rk-r small{font-size:11px}}',
+      '@media (max-width:340px){.rk-week i{min-width:16px;height:17px;font-size:10px}.rk-r b{font-size:17px}}@media (max-width:320px){.rk-week{gap:1px}.rk-week i{min-width:15px;height:18px;font-size:11px;padding:0}.rk-r small{font-size:11px}}',
+      '.rk-board{border-color:#ffe08a;background:linear-gradient(180deg,#fffbea,#fff 45%)}.rk-p{padding:7px 4px 6px}.rk-p .rk-av{width:46px;height:46px}.rk-p.self{box-shadow:0 0 0 2.5px #e8590c inset}.rk-lad{margin-top:8px}.rk-said b{display:block;font-size:16.5px;text-align:center;margin:2px 0 6px;color:#1b5e33}',
+      '.rk-lr{display:flex;align-items:center;gap:9px;width:100%;border:0;background:none;font:inherit;color:var(--text);text-align:left;padding:5px 10px;min-height:48px;cursor:pointer;border-radius:12px}.rk-lr .rk-av{width:36px;height:36px;font-size:15px}.rk-lr em{font-style:normal;font-weight:800;font-size:16px}.rk-lr .rk-no{width:auto;min-width:28px;font-size:15px}.rk-lr.up{background:#f6f8fa}.rk-lr.self{background:#e8590c;background:linear-gradient(90deg,#c2410c,#d9480f);color:#fff;margin-top:5px;box-shadow:0 3px 10px rgba(217,72,15,.3)}.rk-lr.self small{color:#fff;font-size:14px}.rk-lr.self .rk-av{width:44px;height:44px;box-shadow:0 0 0 2px #fff}.rk-lr.down{background:#f6f8fa;margin-top:5px}',
+      '.rk-lb{height:7px;border-radius:4px;background:#fbe3d6;margin:6px 4px 0;overflow:hidden}.rk-lb i{display:block;height:100%;border-radius:4px;background:#d9480f}.rk-board .rk-acts .btn{margin:0;min-height:44px;flex:0 1 auto}.rk-board .rk-acts .rk-beat,.rk-board .rk-acts .btn:first-child{flex:1 1 auto;font-size:15.5px}',
+      '.rk-prize{position:relative;overflow:hidden;border:0;color:#fff;background:linear-gradient(135deg,#0f4c3a,#137a56)}.rk-prize:before{content:"";position:absolute;right:-40px;top:-50px;width:150px;height:150px;border-radius:50%;background:rgba(255,212,59,.18)}.rk-prize small{color:#e6f5ee;font-size:14px}.rk-pz{position:relative;display:flex;align-items:center;gap:12px}.rk-pa{flex:none;font-size:32px;font-weight:800;line-height:1;color:#3b2a00;background:#ffd43b;border-radius:14px;padding:12px 12px}.rk-pz b{font-size:18px;line-height:1.25}.rk-prize p{margin:8px 0;font-size:15px;line-height:1.4}.rk-pb{width:100%;min-height:48px;background:#ffd43b;color:#3b2a00;font-size:17px;font-weight:700;border:0;margin:0}.rk-prize.done .rk-g b{font-size:17px}',
+      '.rk-cd{position:relative;display:flex;gap:6px;margin-top:10px}.rk-cd span{flex:1;background:rgba(0,0,0,.25);border-radius:10px;padding:6px 2px;text-align:center}.rk-cd b{display:block;font-size:23px;line-height:1.1;font-variant-numeric:tabular-nums}.rk-cd small{font-size:12.5px}',
       '@media (prefers-reduced-motion:reduce){.rk-pop,.rk-plus{animation:none}.rk-pot svg{animation:none!important}}'
     ].join('\n');
     document.head.appendChild(st);
   }
 
-  window.RMStreak = { sign: sign, onApi: onApi, homeTop: homeTop, homeBoard: homeBoard, profile: profile, chip: chip, live: live, guides: function () { return !ST.old && !(ST.d && !ST.d.on); }, adminTools: adminTools, open: open, refresh: function () { return load(true); }, _card: maybe, _guide: guideNext, _reward: function () { var m = mine(); if (m) showReward(m); }, _calm: calm, _hide: unslide, tips: tips, _words: function () { return WORDS; } };
+  window.RMStreak = { sign: sign, onApi: onApi, homeTop: homeTop, homeBoard: homeBoard, homePrize: homePrize, profile: profile, chip: chip, live: live, guides: function () { return !ST.old && !(ST.d && !ST.d.on); }, adminTools: adminTools, open: open, refresh: function () { return load(true); }, _card: maybe, _guide: guideNext, _reward: function () { var m = mine(); if (m) showReward(m); }, _calm: calm, _hide: unslide, tips: tips, _words: function () { return WORDS; } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { boot(0); }); else setTimeout(function () { boot(0); }, 0);
 
   /* ------------------------------ words in Malayalam, Hindi, Kannada (written by Claude, not checked by a native speaker) ------------------------------ */
   var WORDS = {
+    'Next to beat': ['അടുത്തതായി മറികടക്കേണ്ടത്', 'अब इन्हें पीछे छोड़ें', 'ಮುಂದೆ ಇವರನ್ನು ಹಿಂದಿಕ್ಕಿ'],
+    'You': ['നിങ്ങൾ', 'आप', 'ನೀವು'],
+    'Just behind you': ['തൊട്ടു പിന്നിൽ', 'ठीक आपके पीछे', 'ನಿಮ್ಮ ಹಿಂದೆಯೇ'],
+    '{p} more points to beat {n}': ['{n}-നെ മറികടക്കാൻ {p} പോയിന്റ് കൂടി', '{n} से आगे निकलने के लिए {p} अंक और', '{n} ಅವರನ್ನು ಹಿಂದಿಕ್ಕಲು ಇನ್ನೂ {p} ಅಂಕ'],
+    'Nobody is ahead of you 👑': ['നിങ്ങൾക്ക് മുന്നിൽ ആരുമില്ല 👑', 'आपसे आगे कोई नहीं 👑', 'ನಿಮಗಿಂತ ಮುಂದೆ ಯಾರೂ ಇಲ್ಲ 👑'],
+    'Beat {n}': ['{n}-നെ മറികടക്കൂ', '{n} से आगे निकलें', '{n} ಅವರನ್ನು ಹಿಂದಿಕ್ಕಿ'],
+    'You have passed 1 relative so far 👏': ['ഇതുവരെ 1 ബന്ധുവിനെ നിങ്ങൾ മറികടന്നു 👏', 'अब तक आप 1 रिश्तेदार से आगे निकले 👏', 'ಇದುವರೆಗೆ 1 ಸಂಬಂಧಿಯನ್ನು ಹಿಂದಿಕ್ಕಿದ್ದೀರಿ 👏'],
+    'You have passed {n} relatives so far 👏': ['ഇതുവരെ {n} ബന്ധുക്കളെ നിങ്ങൾ മറികടന്നു 👏', 'अब तक आप {n} रिश्तेदारों से आगे निकले 👏', 'ಇದುವರೆಗೆ {n} ಸಂಬಂಧಿಕರನ್ನು ಹಿಂದಿಕ್ಕಿದ್ದೀರಿ 👏'],
+    'Open, chat or add a relative to get on the board.': ['പട്ടികയിൽ വരാൻ ചാറ്റ് ചെയ്യൂ, അല്ലെങ്കിൽ ഒരു ബന്ധുവിനെ ചേർക്കൂ.', 'सूची में आने के लिए चैट करें या किसी रिश्तेदार को जोड़ें।', 'ಪಟ್ಟಿಗೆ ಬರಲು ಚಾಟ್ ಮಾಡಿ ಅಥವಾ ಸಂಬಂಧಿಯನ್ನು ಸೇರಿಸಿ.'],
+    'Collect the most points': ['ഏറ്റവും കൂടുതൽ പോയിന്റ് നേടൂ', 'सबसे ज़्यादा अंक जुटाएँ', 'ಅತಿ ಹೆಚ್ಚು ಅಂಕ ಗಳಿಸಿ'],
+    'Add the most missing family members': ['വിട്ടുപോയ ബന്ധുക്കളെ ഏറ്റവും കൂടുതൽ ചേർക്കൂ', 'सबसे ज़्यादा छूटे हुए रिश्तेदार जोड़ें', 'ಬಿಟ್ಟುಹೋದ ಸಂಬಂಧಿಕರನ್ನು ಅತಿ ಹೆಚ್ಚು ಸೇರಿಸಿ'],
+    'Record the best family story': ['ഏറ്റവും നല്ല കുടുംബ കഥ റെക്കോർഡ് ചെയ്യൂ', 'सबसे अच्छी पारिवारिक कहानी रिकॉर्ड करें', 'ಅತ್ಯುತ್ತಮ ಕುಟುಂಬದ ಕಥೆ ರೆಕಾರ್ಡ್ ಮಾಡಿ'],
+    'Get points now': ['ഇപ്പോൾ പോയിന്റ് നേടൂ', 'अभी अंक पाएँ', 'ಈಗ ಅಂಕ ಗಳಿಸಿ'],
+    'Add a member': ['ഒരാളെ ചേർക്കൂ', 'सदस्य जोड़ें', 'ಸದಸ್ಯರನ್ನು ಸೇರಿಸಿ'],
+    'Log in and take part': ['ലോഗിൻ ചെയ്ത് പങ്കെടുക്കൂ', 'लॉग इन करके हिस्सा लें', 'ಲಾಗಿನ್ ಮಾಡಿ ಭಾಗವಹಿಸಿ'],
+    'Until {d}, midnight': ['{d} അർദ്ധരാത്രി വരെ', '{d} की आधी रात तक', '{d} ಮಧ್ಯರಾತ್ರಿವರೆಗೆ'],
+    'days': ['ദിവസം', 'दिन', 'ದಿನ'], 'hours': ['മണിക്കൂർ', 'घंटे', 'ಗಂಟೆ'], 'min': ['മിനിറ്റ്', 'मिनट', 'ನಿಮಿಷ'], 'sec': ['സെക്കൻഡ്', 'सेकंड', 'ಸೆಕೆಂಡ್'],
+    '1 member': ['1 അംഗം', '1 सदस्य', '1 ಸದಸ್ಯ'], '{n} members': ['{n} അംഗങ്ങൾ', '{n} सदस्य', '{n} ಸದಸ್ಯರು'],
+    'Nobody has started yet. Be the first!': ['ആരും തുടങ്ങിയിട്ടില്ല. ആദ്യത്തെ ആളാകൂ!', 'अभी किसी ने शुरू नहीं किया। पहले आप बनें!', 'ಇನ್ನೂ ಯಾರೂ ಆರಂಭಿಸಿಲ್ಲ. ಮೊದಲಿಗರಾಗಿ!'],
+    'You are leading with {p}. Stay ahead!': ['{p} നേടി നിങ്ങളാണ് മുന്നിൽ. മുന്നിൽ തന്നെ തുടരൂ!', 'आप {p} के साथ सबसे आगे हैं। आगे बने रहें!', '{p} ಗಳಿಸಿ ನೀವು ಮುಂದಿದ್ದೀರಿ. ಮುಂದೆಯೇ ಇರಿ!'],
+    '{n} is leading with {p}.': ['{p} നേടി {n} മുന്നിലാണ്.', '{n} {p} के साथ सबसे आगे हैं।', '{p} ಗಳಿಸಿ {n} ಮುಂದಿದ್ದಾರೆ.'],
+    'You have {p}.': ['നിങ്ങൾക്ക് {p} ഉണ്ട്.', 'आपके पास {p} हैं।', 'ನಿಮ್ಮ ಬಳಿ {p} ಇದೆ.'],
+    'The admin listens to every story and chooses the best one.': ['അഡ്മിൻ എല്ലാ കഥകളും കേട്ട് ഏറ്റവും നല്ലത് തിരഞ്ഞെടുക്കും.', 'एडमिन हर कहानी सुनकर सबसे अच्छी चुनेंगे।', 'ಅಡ್ಮಿನ್ ಎಲ್ಲಾ ಕಥೆಗಳನ್ನು ಕೇಳಿ ಅತ್ಯುತ್ತಮವಾದುದನ್ನು ಆರಿಸುತ್ತಾರೆ.'],
+    'The time for the {a} prize is over': ['{a} സമ്മാനത്തിന്റെ സമയം കഴിഞ്ഞു', '{a} के इनाम का समय पूरा हुआ', '{a} ಬಹುಮಾನದ ಸಮಯ ಮುಗಿದಿದೆ'],
+    'The admin is checking. The winner is shown here soon.': ['അഡ്മിൻ പരിശോധിക്കുന്നു. വിജയിയെ ഉടൻ ഇവിടെ കാണാം.', 'एडमिन जाँच रहे हैं। विजेता जल्द यहाँ दिखेगा।', 'ಅಡ್ಮಿನ್ ಪರಿಶೀಲಿಸುತ್ತಿದ್ದಾರೆ. ವಿಜೇತರು ಶೀಘ್ರದಲ್ಲೇ ಇಲ್ಲಿ ಕಾಣುತ್ತಾರೆ.'],
+    'You won {a}!': ['നിങ്ങൾക്ക് {a} കിട്ടി!', 'आपने {a} जीते!', 'ನೀವು {a} ಗೆದ್ದಿದ್ದೀರಿ!'],
+    '{n} won {a}!': ['{n}-ന് {a} കിട്ടി!', '{n} ने {a} जीते!', '{n} {a} ಗೆದ್ದರು!'],
+    'You can win {a}': ['നിങ്ങൾക്ക് {a} നേടാം', 'आप {a} जीत सकते हैं', 'ನೀವು {a} ಗೆಲ್ಲಬಹುದು'],
+    '{n} days left': ['{n} ദിവസം ബാക്കി', '{n} दिन बाकी', '{n} ದಿನ ಉಳಿದಿದೆ'],
     "Earn more points": ["കൂടുതൽ പോയിന്റ് നേടൂ", "और अंक कमाएँ", "ಇನ್ನಷ್ಟು ಅಂಕ ಗಳಿಸಿ"],
     "Start earning more points": ["കൂടുതൽ പോയിന്റ് നേടാൻ തുടങ്ങൂ", "और अंक कमाना शुरू करें", "ಇನ್ನಷ್ಟು ಅಂಕ ಗಳಿಸಲು ಆರಂಭಿಸಿ"],
     "You got {n} points for logging in today!": ["ഇന്ന് ലോഗിൻ ചെയ്തതിന് നിങ്ങൾക്ക് {n} പോയിന്റ് കിട്ടി!", "आज लॉग इन करने पर आपको {n} अंक मिले!", "ಇಂದು ಲಾಗಿನ್ ಮಾಡಿದ್ದಕ್ಕೆ ನಿಮಗೆ {n} ಅಂಕ ಸಿಕ್ಕಿದೆ!"],
@@ -981,7 +1083,7 @@
   /** "Do you know?" cards; what this person has not opened yet comes first. */
   function features() {
     if (!window.RMStreak || !window.RMStreak.tips) return [];
-    var l = window.RMStreak.tips(), a = l.slice(0, 2), b = l.slice(2), k = b.length ? turn % b.length : 0; // another order at every visit, the two best always early
+    var l = window.RMStreak.tips().filter(function (x) { return x.part !== 'sponsor'; }) /* RM_SPONSOR_FEED: never between memories or in chats */, a = l.slice(0, 2), b = l.slice(2), k = b.length ? turn % b.length : 0; // another order at every visit, the two best always early
     return a.concat(b.slice(k), b.slice(0, k)).map(function (x) { return { k: 'feat-' + x.part, c: 'feat', id: '', ic: '', face: x.ic, h: '💡 ' + tf('Do you know?'), t: x.q, s: x.s, b: x.btn, a: x.a }; });
   }
   function hidden() { var h = lsGet(KX, {}); return h.day === today() ? h.k || [] : []; } // closed with ✕ today
