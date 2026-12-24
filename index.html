@@ -551,6 +551,12 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
 .nitem.fresh .nt::before { content: '● '; color: #7c3aed; }
 .nplace { display: inline-block; background: #e7f6ee; color: var(--ok); border-radius: 999px; padding: 1px 8px; font-size: 12px; font-weight: 600; margin-top: 3px; }
 .nc-f { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+/* RM_NEWS_SCROLL */
+.nc-w { position: relative; } .nc-list { max-height: 172px; overflow-y: auto; padding-right: 16px; scrollbar-width: none; outline-offset: 2px; } .nc-list::-webkit-scrollbar { display: none; }
+.nc-w::after { content: ''; position: absolute; left: 0; right: 14px; bottom: 0; height: 22px; background: linear-gradient(rgba(255,255,255,0), #fff); pointer-events: none; }
+.nc-bar { position: absolute; top: 0; bottom: 0; right: 2px; width: 6px; border-radius: 3px; background: #e6defa; pointer-events: none; } .nc-bar i { display: block; width: 100%; border-radius: 3px; background: #7c3aed; }
+.askmeta { display: flex; flex-direction: column; gap: 2px; margin: 6px 0 2px; font-size: 14px; line-height: 1.35; color: #4b5563; overflow-wrap: anywhere; } .askmeta b { color: var(--text); font-weight: 600; }
+.mem-here { scroll-margin-top: 8px; animation: memHere 3.2s ease-out; } @keyframes memHere { 0%, 60% { box-shadow: 0 0 0 4px #f59e0b; } 100% { box-shadow: 0 0 0 4px rgba(245,158,11,0); } }
 .nlist .nrow { padding: 10px 0; border-bottom: 1px solid var(--line); }
 .nlist .nrow .nitem { padding: 0; border: 0; }
 .nlist .nacts { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
@@ -903,6 +909,15 @@ input.sb-in { width: 100%; font-size: 17px; min-height: 46px; padding: 8px 12px;
 .rsvp { border: 1px solid #dde3ea; background: #fff; border-radius: 999px; padding: 5px 10px; font: inherit; font-size: 13px; cursor: pointer; }
 .rsvp b { color: var(--muted); font-weight: 600; }
 .rsvp.on.going { background: #e6f6ea; border-color: #22a35a; } .rsvp.on.maybe { background: #fff6e0; border-color: #e0a100; } .rsvp.on.no { background: #fdecec; border-color: #d33; }
+/* RM_PIC_CSS: event pictures (2:1) */
+.evcard.pic { flex-direction: column; gap: 0; padding: 0; overflow: hidden; }
+.evpic { flex: none; } .evcard.pic .evt + .small { color: var(--text); font-weight: 600; } /* the day is in this line: nothing covers the invitation */
+.evcard.pic .evb { padding: 10px 12px 12px; }
+.evart { flex: none; width: 60px; align-self: stretch; min-height: 96px; border-radius: 10px; color: var(--brand); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
+.evart i { font-style: normal; font-size: 30px; margin-bottom: 4px; } .evart b { font-size: 21px; } .evart span { font-size: 13px; }
+.evcard .rsvp, [data-ev-detail] .rsvp { min-height: 42px; }
+.evcard .rsvps { gap: 5px; } .evcard .rsvp { padding: 5px 8px; }
+@media (min-width: 620px) { .evcard.pic { flex-direction: row; } .evpic { width: 250px; background: #e9eef5; } .evcard.pic .evb { align-self: center; } }
 .evdet { white-space: pre-wrap; background: #f6f8fb; border-radius: 10px; padding: 8px 10px; margin: 6px 0; }
 a.btn { text-decoration: none; }
 #signin .tagline { margin: -6px 0 8px; color: var(--muted); font-style: italic; }
@@ -1068,6 +1083,14 @@ a.btn { text-decoration: none; }
 .ez-more { margin: 14px 0 0; font-size: 16px; } .ez-more summary { cursor: pointer; padding: 10px 0; color: var(--brand); text-align: center; }
 .ez .jn-search .jn-mic { width: 52px; height: 52px; }
 #lgS2 #lgPw, #ezPw, #jnPw { font-size: 30px; letter-spacing: 4px; }
+/* RM_HELP_CSS */
+.hl-steps { margin: 6px 0 12px; padding-left: 28px; font-size: 19px; line-height: 1.45; } .hl-steps li { margin: 0 0 8px; }
+.hl-wa, a.hl-send { display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; box-sizing: border-box; }
+.hl-ask { background: #f5f8fc; border-radius: 12px; padding: 10px 12px; font-size: 17px; line-height: 1.45; overflow-wrap: anywhere; }
+.hl-who { display: flex; align-items: center; gap: 12px; margin: 14px 0 10px; } .hl-who > div { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; } .hl-who b { font-size: 20px; } .hl-who small { font-size: 15px; color: #44505f; } .hl-who .link { min-height: 44px; padding: 0; }
+.hl-chk { border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 10px 0 0; line-height: 1.4; } .hl-chk p { margin: 4px 0 0; } .hl-chk.good { background: #e7f8ee; border-color: #2c8a57; } .hl-chk.warn { background: #fff6e0; border-color: #c98a12; }
+.hl-send { white-space: normal; line-height: 1.25; margin-top: 10px; padding: 10px 12px; } .hl .link { min-height: 44px; }
+.hl-num { display: flex; gap: 8px; } .hl-num input { flex: 1; min-width: 0; }
 /* mobile number + password login (Dec 21) */
 .pw-wrap { position: relative; }
 .pw-wrap input { padding-right: 54px; }
@@ -1154,6 +1177,7 @@ body.ftp-on .fab { display: none; }
 .ftp-names { font-size: 15px; color: #ffd54a; margin-top: 2px; }
 .ftp-end { font-size: 15px; margin-bottom: 4px; } .ftp-end b { font-size: 22px; color: #2fbf71; } .ftp-end b.miss { color: #ffd54a; }
 .ftp-bar { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 6px 12px calc(12px + env(safe-area-inset-bottom)); flex-wrap: wrap; }
+.ftp-addspin { white-space: nowrap; min-height: 44px; } .ftp-spinnote { font-size: 14px; font-weight: 700; color: #ffd54a; margin: 6px 0 2px; } /* RM_SPIN2_CSS */
 .ftp-dots { flex-basis: 100%; display: flex; justify-content: center; gap: 5px; }
 .ftp-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.25); } .ftp-dots i.d { background: #2fbf71; } .ftp-dots i.c { background: #ffd54a; }
 @media (prefers-reduced-motion: reduce) { .ftp-stage, .ftp-n, .ftp-l { transition-duration: .01s; } .ftp-play-btn, .ftp-n.ghost.in .ftp-av { animation: none; } }
@@ -1350,6 +1374,14 @@ body.typing-now .rk-pop:not(:has(:focus)), body.typing-now .chatpop:not(:has(:fo
 .ftp-face span.no-tr, .ftp-face > span:last-child { white-space: normal; overflow-wrap: anywhere; line-height: 1.15; text-align: center; }
 .ft-card .nm { font-size: 14.5px; } .ft-card .yr { font-size: 12.5px; }
 .link.small { padding-top: 6px; padding-bottom: 6px; }
+/* RM_AUDIT2 (24 Dec): bar beside the Back arrow for visitors, whole words, readable admin notes */
+@media (max-width: 420px) { .topbar:has(#topBack:not(.hidden)):has(.mechip.anon) .title { display: none; } .topbar:has(.mechip.anon) .me { margin-left: auto; } }
+.mf-card small { overflow-wrap: break-word; hyphens: manual; letter-spacing: -.2px; } .mf-card { padding-left: 1px; padding-right: 1px; }
+.mf-card.add b { white-space: normal; overflow-wrap: anywhere; -webkit-line-clamp: 4; }
+.st-tg small { font-size: 13px; line-height: 1.35; }
+@media (max-width: 420px) { html.big-text .mf-grid { grid-template-columns: repeat(3, 1fr); } html[lang=ml]:not(.big-text) .mf-card.add b { font-size: 11px; } }
+#sheetContent .link:not(.btn), .psub .link, .link.pnm { padding: 6px 3px; margin: -6px -3px; } /* names in a line: a bigger spot to tap, same look */
+html.big-text .hm-mem small, html.big-text .jn-card b, html.big-text .qa-choice span { white-space: normal; }
 /* "Bigger text" (More): for elders. The top and bottom bars keep their size, so nothing is cut off there. */
 html.big-text { -webkit-text-size-adjust: 130%; text-size-adjust: 130%; }
 html.big-text .topbar, html.big-text .bottomnav { -webkit-text-size-adjust: 104%; text-size-adjust: 104%; }
@@ -1502,6 +1534,9 @@ html.big-text .rms-duo { display: none; }
             <div class="actions"><button class="btn small ok" id="pwEasyBtn" type="button">🔑 Send one-tap login</button><button class="btn small light" id="pwResetBtn" type="button">🔢 Make reset code</button></div>
             <label class="jn-share"><input type="checkbox" id="pwEasy00"> <span>Easy password: 0000 is already typed until they choose their own</span></label>
             <label class="jn-share"><input type="checkbox" id="pwEasyFam"> <span>Close family can also send a one-tap login to each other</span></label>
+            <label for="pwHelpWa"><!-- RM_HELP_WA --><span>Your WhatsApp number for login help</span></label>
+            <div class="hl-num"><input id="pwHelpWa" type="tel" inputmode="tel" autocomplete="tel"><button class="btn small" id="pwHelpWaGo" type="button">Save</button></div>
+            <p class="muted small">With a number, their message opens straight in your chat. Anyone who asks for help can then see this number. Empty: they choose you from their contacts.</p>
             <p class="muted small" id="pwStat"></p>
           </div>
           <div class="panel">
@@ -1641,6 +1676,7 @@ html.big-text .rms-duo { display: none; }
   /** One pop-up at a time, and never over the opening animation, the family player, a game or a form (RM_UX).
    *  A real message may take the place of the helper's greeting; an open chat window does not hold messages back. */
   function popBusy(isChat) {
+    if (spinBusy()) return true; // RM_SPIN2_POP
     if (typingNow()) return true; // RM_AUDIT: pop-ups wait while somebody searches or types
     if ((window.RMHome && window.RMHome.busy()) || FTP.open) return true;
     var box = $('#chatPop');
@@ -1759,6 +1795,7 @@ html.big-text .rms-duo { display: none; }
     var pr = new Promise(function (res, rej) { OB.waiters[it.op] = { res: res, rej: rej }; });
     pr.catch(function () { /* shown by the pill */ });
     if (it.opt) applyLocal([it.opt]);
+    if (action === 'submitRequest' && window.RMSpin && window.RMSpin.onQueue) { try { window.RMSpin.onQueue(it.op, args && args.request, pr); } catch (eQ) { /* never break saving */ } } // RM_SPIN2_QUEUE
     obPaint(); obKick(30);
     return pr;
   }
@@ -1986,7 +2023,7 @@ html.big-text .rms-duo { display: none; }
         if (!r.isAdmin) throw new Error('Wrong admin passcode.');
         localStorage.setItem(ADMIN_KEY, code);
         closeSheet(); toast('Admin mode on.'); logVisit('admin', true);
-        return load().then(function () { switchTab('admin'); });
+        return load().then(function () { switchTab('admin'); if (S.helpNext) { var hn = S.helpNext; S.helpNext = ''; helpAdmin(hn); } /* RM_HELP_ADM */ });
       }).catch(function (e) { S.adminCode = null; var el = $('#adminErr'); if (el) el.textContent = e.message; }).finally(function () { busy(false); });
     };
     $('#adminGo').onclick = go;
@@ -2089,7 +2126,7 @@ html.big-text .rms-duo { display: none; }
       tile('data-mt="stats"', '📊', 'Dashboard') + tile('data-mt="live"', '🟢', 'Active now', b('#liveBadge')) + tile('data-mt="mine"', '📝', 'My submissions', b('#mineBadge')) +
       (admin ? tile('data-mt="admin"', '✅', 'Admin', b('#adminBadge')) : '') +
       tile('data-game-open', '🎮', 'Know Your Family') /* RM_GAME_MORE */ + tile('data-mo="play"', '▶', 'Play family tree') + (stOn() ? tile('data-mo="story"', '🎙️', 'Tell a story') : '') +
-      tile('data-mo="events"', '📅', 'Events') + (window.RMPoll ? tile('data-poll="all"', '📊', 'Family polls') : '') /* RM_POLL_MORE */ + tile('data-shop-open', '🛍️', 'Family Business') /* RM_SHOP_MORE */ + tile('data-spin-open', '🍀', 'Try your luck') /* RM_SPIN_MORE */ + (window.RMStreak && window.RMStreak.live() ? tile('data-streak-open', '🔥', 'Streak & leaderboard') : '') /* RM_STREAK_MORE */ + (window.RMPush ? tile('data-push-open', '⏰', 'Phone reminders') : '') /* RM_PUSH_MORE */ + (botOn() ? tile('data-mo="bot"', '👋', 'Help me fill my details') : '') + tile('data-mo="ask"', '🤖', 'Ask about the family') +
+      tile('data-mo="events"', '📅', 'Events') + (window.RMPoll ? tile('data-poll="all"', '📊', 'Family polls') : '') /* RM_POLL_MORE */ + tile('data-shop-open', '🛍️', 'Family Business') /* RM_SHOP_MORE */ + tile('data-spin-open', '🍀', 'Try your luck') /* RM_SPIN_MORE */ + (window.RMSponsor ? tile('data-sponsor="open"', '🎁', 'Sponsor the family') : '') /* RM_SPONSOR_MORE */ + (window.RMStreak && window.RMStreak.live() ? tile('data-streak-open', '🔥', 'Streak & leaderboard') : '') /* RM_STREAK_MORE */ + (window.RMPush ? tile('data-push-open', '⏰', 'Phone reminders') : '') /* RM_PUSH_MORE */ + (botOn() ? tile('data-mo="bot"', '👋', 'Help me fill my details') : '') + tile('data-mo="ask"', '🤖', 'Ask about the family') +
       tile('data-mo="big"', '🔎', document.documentElement.classList.contains('big-text') ? 'Normal text size' : 'Bigger text') /* RM_UX */ + tile('data-mo="lang"', '🌐', 'Language') + tile('data-mo="refresh"', '⟳', 'Refresh') + '</div>');
     $('#sheetContent').onclick = function (e) {
       var t = e.target.closest('[data-mt]'); if (t) { closeSheet(); switchTab(t.getAttribute('data-mt')); return; }
@@ -2388,7 +2425,7 @@ html.big-text .rms-duo { display: none; }
   })();
   function navSheetOn() { var s = $('#sheet'); return !!s && !s.classList.contains('hidden'); }
   function navStep() { return EZB.fn && navSheetOn() && $('#sheetContent .ez') ? 1 : 0; } // the login has its own steps
-  function navOver() { return document.querySelectorAll('body > .ca-ov, body > .crop-ov'); }
+  function navOver() { return document.querySelectorAll('body > .ca-ov, body > .crop-ov, body > .sp-ov'); } // RM_SPIN2_NAV
   function navDepth() { return NAV.tabs.length + NAV.fam.length + (FTP.open ? 1 : 0) + (navSheetOn() ? 1 + NAV.stack.length + navStep() : 0) + navOver().length; }
   function navAs(key, fn) { NAV.next = { key: key, fn: fn }; }
   function navOpen() {
@@ -2810,6 +2847,7 @@ html.big-text .rms-duo { display: none; }
       } else if (S.pendingById && S.pendingById[id]) { closeSheet(); toast('This person is waiting for the admin to approve them.'); }
       else if ($('.sprev')) { closeSheet(); toast('This person is not in the tree (any more).', true); }
     }
+    var hlm = location.hash.match(/^#help=([0-9a-f]{16})\b/); if (S.data && hlm) { S.easyLink = true; helpOpen(hlm[1]); return; } // RM_HELP_HASH
     if (S.data && /[#&]in=/.test(location.hash)) { S.easyLink = true; easyOpen(hashParams()['in']); return; } // RM_EASY_HASH
     var lgh = hashParams();
     if (S.data && (/^#login\b/.test(location.hash) || lgh.rc)) { // #login (log in on a new phone) · #login&rc=123456 (the admin's reset code link)
@@ -3156,8 +3194,12 @@ html.big-text .rms-duo { display: none; }
   function nameSpan(id) { return '<b class="no-tr">' + esc(personName(id) || pname(id)) + '</b>'; }
   function qaWho() {
     if (S.me && S.me.isAdmin) { var a = savedSubmitter0(); return { name: a.name || 'Admin', phone: a.phone || '-' }; }
-    var s = savedSubmitter(); return { name: s.name || '', phone: s.phone || '' };
+    var s = savedSubmitter(); return { name: s.name || '', phone: phoneFull(s.phone) ? s.phone : '' };
   }
+  /** A full mobile number: 10 digits, or more with the country code. Same rule as phoneKey_ in Code.gs; without it there is no spin and no reward. RM_SPIN2_PHONE */
+  function phoneFull(v) { var d = String(v || '').replace(/\D/g, ''); if (d.indexOf('00') === 0) d = d.slice(2); if (d.length === 11 && d.charAt(0) === '0') d = d.slice(1); return d.length >= 10 && d.length <= 15 && !/^(\d)\1+$/.test(d.slice(-10)); }
+  var PHONE_ASK = 'Please type your full mobile number. Outside India, start with the country code.';
+  function spinBusy() { return !!(window.RMSpin && window.RMSpin.isOpen && window.RMSpin.isOpen()); }
 
   /** "＋" button with no context: first ask "related to whom, and how?" */
   function openAddChooser() {
@@ -3451,6 +3493,7 @@ html.big-text .rms-duo { display: none; }
       if (form.sub_name) { who = { name: form.sub_name.value.trim(), phone: form.sub_phone.value.trim() }; }
       if (admin) who = qaWho();
       if (!who.name || !who.phone) { err.textContent = 'Please enter your own name and phone (asked only once).'; return; }
+      if (!admin && form.sub_name && !phoneFull(who.phone)) { err.textContent = trText(PHONE_ASK); form.sub_phone.focus(); return; } // RM_SPIN2_QA
       if (!admin || form.sub_name) localStorage.setItem(SUBMITTER_KEY, JSON.stringify({ name: who.name, phone: who.phone }));
       var person = { name: name, gender: st.gender, is_living: 'UNKNOWN', father_id: st.father, mother_id: st.mother,
         father_type: st.father ? 'biological' : '', mother_type: st.mother ? 'biological' : '' };
@@ -3814,6 +3857,16 @@ html.big-text .rms-duo { display: none; }
     var p = S.byId[id];
     return inviteFill((INVITE_TX[LANG] || INVITE_TX.en)[1], { b: brandName(S.data.familyName), p: p ? firstName(id) : '', u: siteUrl(id) + '&me=1' });
   }
+  /** RM_ASK_META: under a question about a person: how they are related to me, whose family they are, and who added them. */
+  function askMeta(id) {
+    var p = S.byId[id]; if (!p) return '';
+    var me = meId(), r = id === me ? null : relTo(id), kid = kidsOf(id)[0], fam = whoDesc(p);
+    if (!fam && kid) fam = trText(p.gender === 'female' ? 'mother of' : p.gender === 'male' ? 'father of' : 'parent of') + ' ' + S.byId[kid].name;
+    var mine = !r ? '' : r.rel ? trText(r.rel) : r.path.length < 5 ? r.path.map(function (s) { return trText(s.w); }).join(' › ') : '';
+    var by = p.added_by || (String(p.version || '') === '1' ? p.updated_by : ''); // an old Apps Script has no added_by: the first version was written by the one who added them
+    return '<div class="askmeta no-tr"><span>🔗 ' + (mine ? '<b>' + esc(trText('Your relation')) + ':</b> ' + esc(mine) + (fam ? ' · ' : '') : '') + esc(fam || (mine ? '' : trText('Not connected to the family yet'))) + '</span>' +
+      (by ? '<span>✍️ ' + esc(trText('Added by')) + ' <b>' + esc(by) + '</b>' + (p.created_at ? ' · ' + esc(fmtDate(p.created_at)) : '') + '</span>' : '') + '</div>';
+  }
   /** Home card: one missing fact at a time ("Do you know when X was born?") */
   function helpCardHtml() {
     var id = nextToComplete(''); if (!id) return '';
@@ -3821,7 +3874,7 @@ html.big-text .rms-duo { display: none; }
     var q = { living: p.gender === 'female' ? 'Is she alive?' : 'Is he alive?', birth: p.gender === 'female' ? 'When was she born?' : 'When was he born?',
       photo: 'Do you have a photo?', place: p.gender === 'female' ? 'Where does she live (or where did she live)?' : 'Where does he live (or where did he live)?' }[k];
     return '<div class="helpcard"><div class="hc-top"><span class="hc-ico">🧩</span><div><div class="small muted">Can you help?</div>' +
-      '<div class="hc-q"><b class="no-tr">' + esc(p.name) + '</b>' + (relDesc(p) ? ' <span class="muted small no-tr">(' + esc(trText(p.gender === 'female' ? 'daughter of' : 'son of') + ' ' + (S.byId[p.father_id] || S.byId[p.mother_id]).name) + ')</span>' : '') + '</div><div>' + q + '</div></div></div>' +
+      '<div class="hc-q"><b class="no-tr">' + esc(p.name) + '</b></div><div>' + q + '</div>' + askMeta(id) + '</div></div>' +
       '<div class="hc-acts"><button type="button" class="btn small ok" data-help-yes="' + esc(id) + '" data-k="' + k + '">I know ›</button>' +
       '<button type="button" class="btn small light wa" data-help-wa="' + esc(id) + '">📲 <span>Ask on WhatsApp</span></button>' +
       '<button type="button" class="btn small ghost" data-help-skip="' + esc(id) + '" aria-label="Another" title="Another">↻</button></div></div>';
@@ -3896,10 +3949,21 @@ html.big-text .rms-duo { display: none; }
     var items = S.news && S.news.items || []; if (!items.length) return '';
     var seen = localStorage.getItem(NEWS_SEEN_KEY) || '', fresh = items.filter(function (x) { return x.at > seen; }).length;
     return '<div class="newscard" id="newsCard"><div class="nc-h"><b>' + newsTitle() + '</b>' + (seen && fresh ? '<span class="nnew"><span class="no-tr">' + fresh + '</span> <span>new</span></span>' : '') + '</div>' +
-      items.slice(0, 3).map(function (it, i) { return newsItemHtml(it, i, seen); }).join('') +
+      '<div class="nc-w"><div class="nc-list" tabindex="0" role="region" aria-label="' + esc(trText('News')) + '">' + items.slice(0, 15).map(function (it, i) { return newsItemHtml(it, i, seen); }).join('') + '</div><span class="nc-bar" aria-hidden="true"><i></i></span></div>' + // RM_NEWS_SCROLL
       '<div class="nc-f"><button type="button" class="btn small" data-news-all>📰 <span>All news</span> (<span class="no-tr">' + items.length + '</span>)</button>' +
       '<button type="button" class="btn small light wa" data-news-wa="0">📲 <span>Share on WhatsApp</span></button></div></div>';
   }
+  /** The scroll bar inside the news card: drawn by us, because phones hide their own. The place is kept when Home is drawn again. */
+  var NC = { y: 0 };
+  function newsBar() {
+    var l = $('#newsCard .nc-list'), b = $('#newsCard .nc-bar'); if (!l || !b) return;
+    if (l !== NC.el) { NC.el = l; l.scrollTop = NC.y; }
+    var h = l.clientHeight, all = l.scrollHeight; if (!h) return;
+    b.style.visibility = all > h + 4 ? '' : 'hidden';
+    var t = Math.max(30, h * h / all); b.firstChild.style.height = t + 'px'; b.firstChild.style.transform = 'translateY(' + (all > h ? l.scrollTop / (all - h) * (h - t) : 0) + 'px)';
+  }
+  document.addEventListener('scroll', function (e) { if (e.target && e.target.classList && e.target.classList.contains('nc-list')) { NC.y = e.target.scrollTop; newsBar(); } }, { capture: true, passive: true });
+  setInterval(function () { var l = $('#newsCard .nc-list'); if (l && !document.hidden && (l !== NC.el || !$('#newsCard .nc-bar i').style.height)) newsBar(); }, 400);
   function newsShareText(it) { return '📰 ' + it.title + (it.source ? ' (' + it.source + ')' : '') + '\n' + it.link + '\n\n🌳 ' + trText('Talk about it with the family') + ': ' + siteUrl(); }
   function openNewsSheet() {
     var d = S.news || { items: [], topics: [] }, seen = localStorage.getItem(NEWS_SEEN_KEY) || '', topic = '';
@@ -4410,12 +4474,104 @@ html.big-text .rms-duo { display: none; }
       jnSpeak(['Hello!', { raw: p.name }, 'Is this you?', 'Tap the green tick for yes, or the red cross for no.'], true);
     }).catch(function () { ask('net'); }).finally(function () { busy(false); });
   }
+/* RM_HELP_BLOCK */
+  /* ---- login help by link (Dec 24, Ansar: "they can ask the admin to help by sharing a link and admin can act") ----
+   * The person sends #help=ID on WhatsApp. It opens nothing for anybody except the admin. {a} admin, {n} name, {b} RootMap, {u} link */
+  var HELP_TX = {
+    en: 'Hi {a} 👋\nThis is {n}. I cannot log in to {b}. Please help me.\n\n👉 {a}, tap here to send me my login:\n{u}',
+    ml: '{a} 👋\nഞാൻ {n} ആണ്. എനിക്ക് {b} ൽ ലോഗിൻ ചെയ്യാൻ പറ്റുന്നില്ല. ഒന്ന് സഹായിക്കണേ.\n\n👉 {a}, എനിക്ക് ലോഗിൻ അയക്കാൻ ഇവിടെ അമർത്തുക:\n{u}',
+    hi: '{a} 👋\nमैं {n} हूँ। मुझसे {b} में लॉग इन नहीं हो रहा। कृपया मदद करें।\n\n👉 {a}, मुझे लॉगिन भेजने के लिए यहाँ दबाएँ:\n{u}',
+    kn: '{a} 👋\nನಾನು {n}. ನನಗೆ {b} ಗೆ ಲಾಗಿನ್ ಆಗಲು ಆಗುತ್ತಿಲ್ಲ. ದಯವಿಟ್ಟು ಸಹಾಯ ಮಾಡಿ.\n\n👉 {a}, ನನಗೆ ಲಾಗಿನ್ ಕಳುಹಿಸಲು ಇಲ್ಲಿ ಒತ್ತಿ:\n{u}'
+  };
+  /** After "Ask on WhatsApp": WhatsApp opens with the message ready. The big button is there in case it did not open. */
+  function helpAsked(r, name, adm) {
+    var url = 'https://wa.me/' + (r.wa || '') + '?text=' + encodeURIComponent(inviteFill(HELP_TX[LANG] || HELP_TX.en, { a: adm, n: name, b: BRAND, u: location.origin + location.pathname + '#help=' + r.help }));
+    var fill = function (t) { return esc(trText(t).replace(/\{a\}/g, adm)); }, one = r.wa ? 'Press the send arrow ➤ in WhatsApp.' : 'In WhatsApp, choose {a} and press send ➤.', two = 'Wait for the answer from {a}. Tap the blue link in it and you are in.';
+    $('#sheetContent').querySelector('.jn').innerHTML = jnHead('💬 <span>Send the message on WhatsApp</span>') +
+      '<ol class="hl-steps no-tr"><li>' + fill(one) + '</li><li>' + fill(two) + '</li></ol>' +
+      '<a class="btn ok jn-big hl-wa" href="' + esc(url) + '" target="_blank" rel="noopener">🟢 <span>Open WhatsApp</span></a>' +
+      '<p class="small muted no-tr">' + fill('No WhatsApp on this phone? {a} can see your request in RootMap too.') + '</p>' +
+      '<button type="button" class="btn light jn-mid" data-rc-close>👀 <span>Look around for now</span></button>' +
+      '<div class="jn-alt"><button type="button" class="link small" data-rc-tab="code">I have a reset code</button></div>';
+    $('#sheetContent').querySelector('[data-rc-close]').onclick = closeSheet;
+    $('.sheet-body').scrollTop = 0;
+    jnSpeak(['Send the message on WhatsApp', { raw: trText(one).replace(/\{a\}/g, adm) }, { raw: trText(two).replace(/\{a\}/g, adm) }], true);
+    try { window.open(url, '_blank'); } catch (e) { /* the button is there */ }
+  }
+  /** #help=ID opened. Only the admin sees the request; for anybody else the link does nothing. */
+  function helpOpen(id) {
+    history.replaceState(null, '', location.pathname + location.search);
+    if (S.me && S.me.isAdmin) { helpAdmin(id); return; }
+    openSheet('<div class="jn ez">' + jnHead('🔒 <span>This link is only for the admin</span>', '<span>It does not log anybody in. If you cannot log in yourself, ask for your own help.</span>') +
+      (member() ? '' : '<button type="button" class="btn ok jn-big" data-hl-ask>🤝 <span>I cannot log in. Help me</span></button>') +
+      '<button type="button" class="btn light jn-mid" data-hl-x><span>Close</span></button>' +
+      '<div class="jn-alt"><button type="button" class="link small" data-hl-adm>I am the admin</button></div></div>');
+    $('#sheetContent').onclick = function (e) {
+      var t = e.target;
+      if (t.closest('[data-jn-say]')) { jnSpkClick(); return; }
+      if (t.closest('[data-hl-ask]')) { openPwHelp({}); return; }
+      if (t.closest('[data-hl-adm]')) { S.helpNext = id; adminReveal(); return; }
+      if (t.closest('[data-hl-x]')) closeSheet();
+    };
+  }
+  /** Admin: who is asking, is the number the right one, one tap sends the login. */
+  function helpAdmin(id) {
+    busy(true, 'Opening…');
+    api('adminHelpGet', { id: id }).then(function (r) {
+      if (r.gone) { toast('This request is not there any more.', true); return; }
+      helpShow(r, '');
+    }).catch(function (e) { toast(pwErrText(e), true); }).finally(function () { busy(false); });
+  }
+  function helpWhen(iso) { return Date.now() - new Date(iso).getTime() < 3 * 6e4 ? trText('Just now') : fmtDate(iso) + ', ' + new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
+  function helpKey(v) { var d = phoneDigits(v); return d.length === 10 ? '91' + d : d; }
+  function helpShow(r, pick) {
+    var T = r.phone, living = function (id) { return S.byId[id] && !isPh(S.byId[id]) && !isDeceased(S.byId[id]); };
+    var nums = function (id) { return uniqIds([r.keys[id] || '', helpKey(S.byId[id].phone)].filter(String)); };
+    var owners = S.data.people.filter(function (p) { return living(p.id) && nums(p.id).indexOf(T) !== -1; }).map(function (p) { return p.id; });
+    var named = ezFind(r.name).filter(living), both = owners.filter(function (x) { return named.indexOf(x) !== -1; });
+    var cands = uniqIds([r.personId].filter(living).concat(both, named, owners)).slice(0, 6);
+    var id = pick === '?' ? '' : pick || (living(r.personId) ? r.personId : both.length === 1 ? both[0] : !both.length && named.length === 1 ? named[0] : '');
+    var plus = function (n) { return '<b class="no-tr">+' + esc(n) + '</b>'; };
+    var h = '<h2 style="margin:0 36px 6px 0">🤝 <span>Login help</span></h2><div class="hl-ask"><span>They typed:</span> <b class="no-tr">' + esc(r.name) + '</b> · ' + plus(T) + ' <span class="small muted no-tr">· ' + esc(helpWhen(r.at)) + '</span></div>';
+    if (r.status === 'closed') h += '<div class="hl-chk"><span>You closed this request.</span></div>';
+    if (r.status === 'sent' || r.status === 'done') h += '<div class="hl-chk good">' + (r.usedAt ? '✅ <span>They are logged in now.</span>' : '✓ <span>You already sent a login. It has not been opened yet.</span>') + ' <span class="small muted no-tr">' + esc(helpWhen(r.usedAt || r.sentAt)) + '</span></div>';
+    if (!id) {
+      h += '<h3>' + (cands.length ? 'Who is it?' : 'Nobody with this name was found. Pick the person:') + '</h3><div class="ez-pick">' + cands.map(function (c) {
+        return '<button type="button" data-hl-id="' + esc(c) + '">' + jnAv(c, 'lg') + '<b class="no-tr">' + esc(S.byId[c].name) + '</b><small class="no-tr">' + esc(whoDesc(S.byId[c])) + '</small>' + (owners.indexOf(c) !== -1 ? '<small>✓ <span>Same number</span></small>' : '') + '</button>';
+      }).join('') + '</div><div class="picker-host" id="hlPick"></div>';
+    } else {
+      var p = S.byId[id], rec = nums(id), ok = rec.indexOf(T) !== -1, other = owners.filter(function (x) { return x !== id; });
+      h += '<div class="hl-who">' + jnAv(id, 'lg') + '<div><b class="no-tr">' + esc(p.name) + '</b><small class="no-tr">' + esc(whoDesc(p)) + '</small><button type="button" class="link small" data-hl-other>Another person</button></div></div>';
+      var own = other.length ? '<p class="small" style="margin:6px 0 0"><span>This number belongs to:</span> <b class="no-tr">' + esc(other.slice(0, 3).map(function (x) { return S.byId[x].name; }).join(', ')) + '</b></p>' : '';
+      var send = function (n, cls, icon, label) { return '<button type="button" class="btn ' + cls + ' qa-main hl-send" data-hl-send="' + esc(n) + '">' + icon + ' <span>' + label + '</span> <span class="no-tr">+' + esc(n) + '</span></button>'; };
+      var call = function (n) { return '<a class="btn light qa-main hl-send" href="tel:+' + esc(n) + '">📞 <span>Call first</span> <span class="no-tr">+' + esc(n) + '</span></a>'; };
+      if (ok) h += '<div class="hl-chk good">✅ <b>This is the number we have for them.</b><p class="small">The login goes to this number, so only the person with this phone gets it.</p>' + own + '</div>' + send(T, 'ok', '🟢', r.status === 'open' ? 'Send login' : 'Send again');
+      else if (rec.length) h += '<div class="hl-chk warn">⚠️ <b>This is a different number.</b><p class="small"><span>We have:</span> ' + rec.map(plus).join(', ') + '. <span>It can be a new number, or somebody else using this name. Check before you send.</span></p>' + own + '</div>' +
+        send(rec[0], 'ok', '🟢', 'Send login to the number we have') + call(rec[0]) + send(T, 'light', '✓', 'I checked. Send to the new number');
+      else h += '<div class="hl-chk warn">⚠️ <b>We have no number for this person.</b><p class="small">Anyone can type a name. Call and hear their voice before you send.</p>' + own + '</div>' + call(T).replace('btn light', 'btn ok') + send(T, 'light', '✓', 'I checked. Send login');
+    }
+    h += '<div class="jn-alt">' + (r.status === 'open' ? '<button type="button" class="link small" data-hl-no>✕ <span>Not a real request. Close it</span></button>' : '') + '</div>';
+    navAs('help:' + r.id, function () { helpShow(r, pick); });
+    openSheet('<div class="hl">' + h + '</div>');
+    if ($('#hlPick')) personPicker($('#hlPick'), { placeholder: 'Pick another person…', onChange: function (v) { if (v) helpShow(r, v); } });
+    $('#sheetContent').onclick = function (e) {
+      var t = e.target, c = t.closest('[data-hl-id]'), s = t.closest('[data-hl-send]');
+      if (c) { helpShow(r, c.getAttribute('data-hl-id')); return; }
+      if (t.closest('[data-hl-other]')) { helpShow(r, '?'); return; }
+      if (s) { r.status = 'sent'; r.sentAt = new Date().toISOString(); r.usedAt = ''; easySend(id, s.getAttribute('data-hl-send'), { help: r.id, lang: r.lang }); return; }
+      if (t.closest('[data-hl-no]')) {
+        api('adminPwHelpDismiss', { personId: r.personId, phone: T, help: r.id }).then(function () { S.data.pwHelp = (S.data.pwHelp || []).filter(function (x) { return x.req !== r.id; }); renderPwAdmin(); toast('Closed.'); }).catch(function (e2) { toast(pwErrText(e2), true); });
+        closeSheet();
+      }
+    };
+  }
+/* RM_HELP_BLOCK_END */
   /** Forgot password / cannot log in. tab 'ask' = tell the admin; tab 'code' = use the admin's 6-digit code. */
   function openPwHelp(o) {
     o = o || {};
     var tab = o.tab || 'ask', adm = botHostName ? botHostName() : 'the admin';
     var head = jnHead(tab === 'code' ? '🔢 <span>Use your reset code</span>' : '🤝 <span>Get help to log in</span><!-- RM_EASY_HELP3 -->',
-      tab === 'code' ? '<span>Type your mobile number, the 6-digit code from the admin, and a new password.</span>' : esc(trText('No problem. {a} will send you a link on WhatsApp. Tap it and you are in. No password needed.').replace('{a}', adm)) /* RM_EASY_HELP */);
+      tab === 'code' ? '<span>Type your mobile number, the 6-digit code from the admin, and a new password.</span>' : esc(trText('No problem. Ask {a} on WhatsApp. You get a link back. Tap it and you are in.' /* RM_HELP_T1 */).replace('{a}', adm)) /* RM_EASY_HELP */);
     var body = tab === 'code'
       ? '<label class="lg-l" for="rcPh">📞 <span>Mobile number</span></label><input id="rcPh" name="username" class="qa-big" type="tel" inputmode="tel" autocomplete="username" placeholder="' + esc(trText('Mobile number')) + '" value="' + esc(o.phone || pwHint()) + '">' +
         '<label class="lg-l" for="rcCode">🔢 <span>Reset code</span></label><input id="rcCode" class="qa-big" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="' + esc(trText('6-digit code')) + '" value="' + esc(o.code || '') + '">' +
@@ -4425,7 +4581,7 @@ html.big-text .rms-duo { display: none; }
       : '<label class="lg-l" for="rcPh">📞 <span>Your mobile number</span></label><input id="rcPh" class="qa-big" type="tel" inputmode="tel" autocomplete="tel" placeholder="' + esc(trText('Mobile number')) + '" value="' + esc(o.phone || pwHint()) + '">' +
         '<p class="small muted" style="margin:4px 0 0">' + esc(trText('No number? Type the number of a relative near you. The link goes there.')) + '</p>' + /* RM_EASY_HELPNUM */
         '<label class="lg-l" for="rcNm">🙂 <span>Your name</span></label><input id="rcNm" class="qa-big" autocomplete="name" placeholder="' + esc(trText('Your name')) + '" value="' + esc(o.name || mePerson().name || savedSubmitter().name || '') + '">' +
-        '<div id="rcErr" class="error small"></div><button type="button" class="btn ok jn-big" data-rc-ask>📩 <span>Send me the link</span><!-- RM_EASY_HELP2 --></button>' +
+        '<div id="rcErr" class="error small"></div><button type="button" class="btn ok jn-big" data-rc-ask>💬 <span class="no-tr">' + esc(trText('Ask {a} on WhatsApp').replace('{a}', adm)) /* RM_HELP_T2 */ + '</span><!-- RM_EASY_HELP2 --></button>' +
         '<div class="jn-alt"><button type="button" class="link small" data-rc-tab="code">I already have a code</button> · <button type="button" class="link small" data-rc-login>Back to log in</button></div>';
     openSheet('<div class="jn lg ez">' + head + body + '</div>'); /* RM_EASY_HELP4 */
     var err = $('#rcErr');
@@ -4439,8 +4595,10 @@ html.big-text .rms-duo { display: none; }
         if (!phoneOkC(v)) { err.textContent = trText('Please type your full mobile number (10 digits, with country code if outside India).'); return; }
         if (nm.length < 2) { err.textContent = trText('Please write your name.'); return; }
         busy(true, 'Sending…');
-        api('pwForgot', { phone: v, name: nm, personId: o.personId || mePerson().id || '' }).then(function () {
+        api('pwForgot', { phone: v, name: nm, personId: o.personId || mePerson().id || '', lang: LANG || 'en' }).then(function (hr) {
           localStorage.setItem(PW_HINT_KEY, v);
+          if (!$('#rcPh')) return;
+          if (hr && hr.help) { helpAsked(hr, nm, adm); return; } // RM_HELP_ASK: the link for the admin
           $('#sheetContent').querySelector('.jn').innerHTML = jnHead('✅ <span>Sent to the admin</span>') +
             '<p class="jn-sub">' + esc(trText('{a} will send you a link on WhatsApp. Tap the link and you are in.').replace('{a}', adm) /* RM_EASY_SENT */) + '</p>' +
             '<button type="button" class="btn ok jn-big" data-rc-close>👀 <span>Look around for now</span></button>' + /* RM_EASY_SENT2 */
@@ -5118,7 +5276,7 @@ html.big-text .rms-duo { display: none; }
         FTP.links.map(function (l, i) { return '<path data-ftp-l="' + i + '" class="ftp-l ' + l.kind + '" d="' + ftpLinkD(l) + '" pathLength="1"/>'; }).join('') + '</svg>' +
         keys.map(function (k) { return ftpNodeHtml(FTP.nodes[k]); }).join('') + '</div></div>' +
       '<div class="ftp-cap" id="ftpCap" aria-live="polite"></div>' +
-      '<div class="ftp-bar"><button type="button" class="ftp-ic big" data-ftp-replay aria-label="Play again">⟲</button><button type="button" class="ftp-ic big main" data-ftp-pp aria-label="Play">⏸</button><button type="button" class="ftp-ic big" data-ftp-next aria-label="Next">⏭</button><div class="ftp-dots" id="ftpDots"></div></div>';
+      '<div class="ftp-bar"><button type="button" class="ftp-ic big" data-ftp-replay aria-label="Play again">⟲</button><button type="button" class="ftp-ic big main" data-ftp-pp aria-label="Play">⏸</button><button type="button" class="ftp-ic big" data-ftp-next aria-label="Next">⏭</button>' + (spinCan() ? '<button type="button" class="ftp-cbtn ok ftp-addspin" data-ftp-addspin>＋ <span>Add & spin</span> 🍀</button>' : '') /* RM_SPIN2_BAR */ + '<div class="ftp-dots" id="ftpDots"></div></div>';
     show(ov, true); document.body.classList.add('ftp-on');
     ov.onclick = ftpClick;
     ftpPaintDots();
@@ -5132,6 +5290,7 @@ html.big-text .rms-duo { display: none; }
     clearTimeout(FTP.timer);
     if (FTP.hold) ftpCommit();
     if (!FTP.open || i >= FTP.steps.length) return;
+    if (spinBusy()) { FTP.spinHold = { fn: function () { ftpStep(i); }, at: i }; return; } // RM_SPIN2_STEP
     FTP.i = i; var st = FTP.steps[i], tok = ++FTP.token;
     var shown = {};
     FTP.steps.slice(0, i + 1).forEach(function (s) { (s.all ? Object.keys(FTP.nodes) : s.show).forEach(function (k) { shown[k] = 1; }); });
@@ -5243,9 +5402,14 @@ html.big-text .rms-duo { display: none; }
     }
     return false;
   }
+  /* RM_SPIN2_PLAY: closing the wheel lets the film go on; adding one more from the wheel remembers where it was. */
+  function spinCan() { return !!(window.RMSpin && window.RMSpin.canAdd && window.RMSpin.canAdd()); }
+  function spinDone() { var h = FTP.spinHold; FTP.spinHold = null; if (h && FTP.open) h.fn(); }
+  function spinDrop() { var h = FTP.spinHold; FTP.spinHold = null; if (h && FTP.open) FTP.resumeAt = Math.min(h.at, FTP.steps.length - 1); }
   function ftpHoles() { return Object.keys(FTP.nodes).filter(function (k) { var n = FTP.nodes[k]; return n.miss && !n.miss.add && !n.added; }).length; }
   function ftpHalt() { FTP.playing = false; FTP.token++; clearTimeout(FTP.timer); ftpPP(); }
   function ftpResume(delay) {
+    if (spinBusy()) { FTP.spinHold = { fn: function () { ftpResume(delay); }, at: FTP.i + 1 }; return; } // RM_SPIN2_RESUME
     $$('.ftp-n.asking').forEach(function (x) { x.classList.remove('asking'); });
     var cur = FTP.steps[FTP.i]; if (cur && !FTP.noAsk) { var more = ftpAsks(cur); if (more.length) { ftpAsk(more[0]); return; } }
     var box = $('#ftpAsk'); if (box) box.remove();
@@ -5271,6 +5435,7 @@ html.big-text .rms-duo { display: none; }
     ftpAskShell('<div class="ftp-askq">❓ ' + (you ? '<span>' + q + '</span>' : '<span>' + q + '</span> <b class="no-tr">' + esc(of.name) + '</b>: <span>do you know the name?</span>') + '</div>' +
       (sps.length ? '<div class="ftp-chips">' + sps.map(function (x) { return '<button type="button" class="ftp-chip" data-ftp-pickp="' + esc(x) + '">💍 <span class="no-tr">' + esc(S.byId[x].name) + '</span>?</button>'; }).join('') + '</div>' : '') +
       '<div class="ftp-inrow"><input id="ftpIn" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="' + esc(trText(role === 'father' ? "Father's name" : "Mother's name")) + '" value="' + esc(val || '') + '"><button type="button" class="ftp-go" data-ftp-add>✓ <span>Add</span></button></div>' +
+      (spinCan() ? '<div class="ftp-spinnote">🍀 <span>Add the name and spin the wheel</span></div>' : '') /* RM_SPIN2_ASK */ +
       deWhoHtml('ftpW') + '<div class="ftp-askerr" id="ftpErr"></div>' +
       '<div class="ftp-askb"><button type="button" data-ftp-dk>🤷 <span>I don\'t know</span></button><button type="button" data-ftp-later><span>Later</span> ›</button></div>' +
       '<button type="button" class="ftp-noask" data-ftp-noask>▶ <span>Just play, don\'t ask</span></button>');
@@ -5332,6 +5497,7 @@ html.big-text .rms-duo { display: none; }
     var t = e.target;
     if (t.closest('#ftpAsk')) { if (ftpAskClick(t)) return; if (t.closest('input')) return; }
     if (t.closest('[data-ftp-close]')) { closeFamilyPlayer(); return; }
+    if (t.closest('[data-ftp-addspin]')) { if (FTP.hold) { ftpCommit(); return; } FTP.resumeAt = FTP.steps[FTP.i] && !FTP.steps[FTP.i].end ? FTP.i : null; ftpHalt(); window.RMSpin.add({ of: FTP.me }); return; } // RM_SPIN2_CLICK
     if (t.closest('[data-ftp-share]')) { ftpShare(FTP.me); return; }
     if (t.closest('[data-ftp-join]')) { closeFamilyPlayer(); openWelcome(); return; }
     if (t.closest('[data-ftp-bot]')) { closeFamilyPlayer(); openBot(); return; }
@@ -7641,8 +7807,10 @@ html.big-text .rms-duo { display: none; }
   function evAudTag(e) { return e.audience === 'all' || !e.audience ? '' : ' · 🔒 <span' + (e.audience === 'group' ? ' class="no-tr">' + esc(e.audience_label) : '>' + trText('Close family')) + '</span>'; }
   function eventCard(e, full) {
     var host = S.byId[e.created_by];
-    return '<div class="evcard' + (e.status === 'cancelled' ? ' cancelled' : '') + '" data-ev-open="' + esc(e.id) + '">' +
-      '<div class="evdate"><b class="no-tr">' + evDate(e).getDate() + '</b><span class="no-tr">' + esc(evDate(e).toLocaleDateString(LANG === 'ml' ? 'ml-IN' : LANG === 'hi' ? 'hi-IN' : LANG === 'kn' ? 'kn-IN' : undefined, { month: 'short' })) + '</span></div>' +
+    var day = '<b class="no-tr">' + evDate(e).getDate() + '</b><span class="no-tr">' + esc(evDate(e).toLocaleDateString(LANG === 'ml' ? 'ml-IN' : LANG === 'hi' ? 'hi-IN' : LANG === 'kn' ? 'kn-IN' : undefined, { month: 'short' })) + '</span>', pic = window.RMPic, has = pic && pic.ok(e.photo), art = pic && !has && pic.art(e.title); // RM_PIC_CARD
+    return '<div class="evcard' + (has ? ' pic' : '') + (e.status === 'cancelled' ? ' cancelled' : '') + '" data-ev-open="' + esc(e.id) + '">' +
+      (has ? '<div class="evpic"><div class="pix-hide">' + pic.show(e.photo, e.crop) + '</div></div>'
+        : art ? '<div class="evart" style="background:linear-gradient(160deg,' + art.c + ')"><i aria-hidden="true">' + art.e + '</i>' + day + '</div>' : '<div class="evdate">' + day + '</div>') +
       '<div class="evb"><div class="evt no-tr">' + (e.status === 'cancelled' ? '<s>' + esc(e.title) + '</s>' : esc(e.title)) + '</div>' +
       '<div class="small muted">' + esc(evWhen(e)) + (e.place ? ' · 📍 <span class="no-tr">' + esc(e.place) + '</span>' : '') + evAudTag(e) + '</div>' +
       (host ? '<div class="small muted"><span>Added by</span> <span class="no-tr">' + esc(host.name) + '</span></div>' : '') +
@@ -7684,6 +7852,7 @@ html.big-text .rms-duo { display: none; }
     var names = function (k) { return (r[k] || []).filter(function (x) { return S.byId[x]; }).map(function (x) { return '<button type="button" class="pchip no-tr" data-open="' + esc(x) + '">' + esc(S.byId[x].name) + '</button>'; }).join(' '); };
     navAs('ev' + id, function () { openEvent(id); }); openSheet('<div data-ev-detail="' + esc(id) + '"><div class="chathead"><button type="button" class="link" data-ev-all>‹</button><span class="av gav">📅</span><div><b class="no-tr" style="font-size:18px">' + (e.status === 'cancelled' ? '<s>' + esc(e.title) + '</s>' : esc(e.title)) + '</b>' +
       '<div class="small muted">' + esc(evWhen(e)) + evAudTag(e) + '</div></div></div>' +
+      (!window.RMPic ? '' : RMPic.ok(e.photo) ? RMPic.show(e.photo, e.crop, true) : canEdit && e.status !== 'cancelled' ? '<button type="button" class="btn light small no-tr" data-ev-edit style="min-height:44px;margin:2px 0 6px">🖼️ ' + esc(RMPic.tr('Add a picture')) + '</button>' : '') + // RM_PIC_DETAIL
       (e.place ? '<p>📍 <span class="no-tr">' + esc(e.place) + '</span> · <a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(e.place) + '" target="_blank" rel="noopener">Map</a></p>' : '') +
       (e.details ? '<div class="evdet no-tr">' + linkify(e.details) + '</div>' + trButton(e.details) : '') +
       (S.byId[e.created_by] ? '<p class="small muted"><span>Added by</span> <span class="no-tr">' + esc(S.byId[e.created_by].name) + '</span></p>' : '') +
@@ -7732,20 +7901,23 @@ html.big-text .rms-duo { display: none; }
       var opts = [['all', '🌍 <span>Everyone</span>'], ['family', '👪 <span>My close family</span>']].concat(groupsAll().filter(function (g) { return (g.members || []).length; }).map(function (g) { return ['group:' + g.id, esc(g.emoji || '👨‍👩‍👧') + ' <span class="no-tr">' + esc(g.name) + '</span>']; }));
       openSheet('<h2 style="margin:0 36px 4px 0">📅 <span>' + (e.id ? 'Edit event' : 'Add an event') + '</span></h2>' +
         '<label>What is it? *</label><input id="evTitle" class="qa-big" maxlength="100" placeholder="e.g. Sara\'s wedding, Eid lunch, family trip" value="' + esc(e.title || '') + '">' +
-        '<div class="grid2"><div><label>Date *</label><input id="evDate" type="date" value="' + esc(e.date || '') + '" min="' + (e.id ? '' : todayStr()) + '"></div>' +
+        (window.RMPic ? '<div id="evPic"></div>' : '') + /* RM_PIC_FIELD */ '<div class="grid2"><div><label>Date *</label><input id="evDate" type="date" value="' + esc(e.date || '') + '" min="' + (e.id ? '' : todayStr()) + '"></div>' +
         '<div><label>Time (optional)</label><input id="evTime" type="time" value="' + esc(e.time || '') + '"></div></div>' +
         '<label>Ends at (optional)</label><input id="evEnd" type="time" value="' + esc(e.end_time || '') + '">' +
         '<label>Where (optional)</label><input id="evPlace" maxlength="200" placeholder="House, hall or town" value="' + esc(e.place || '') + '">' +
         '<label>Details (optional)</label><textarea id="evDet" rows="3" maxlength="1500" placeholder="Programme, what to bring, dress code, contact…">' + esc(e.details || '') + '</textarea>' +
         '<label>Who is invited?</label><div class="chips aud" id="evAud">' + opts.map(function (o) { return '<button type="button" class="pchip' + (o[0] === aud ? ' on' : '') + '" data-evaud="' + esc(o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>' +
         '<div id="evErr" class="error small"></div><button type="button" class="btn ok qa-main" id="evGo">✓ <span>' + (e.id ? 'Save' : 'Add event') + '</span></button>');
+      var pic = window.RMPic ? RMPic.field($('#evPic'), { id: e.photo, crop: e.crop, wide: true, hint: 'Invitation card or a photo, if you like' }) : null, pv = {}; // RM_PIC_FORM
       $('#evAud').onclick = function (ev) { var b = ev.target.closest('[data-evaud]'); if (!b) return; aud = b.getAttribute('data-evaud'); $$('#evAud [data-evaud]').forEach(function (x) { x.classList.toggle('on', x === b); }); };
       $('#evGo').onclick = function () {
         var v = { id: e.id || '', title: $('#evTitle').value.trim(), date: $('#evDate').value, time: $('#evTime').value, end_time: $('#evEnd').value, place: $('#evPlace').value.trim(), details: $('#evDet').value.trim(), audience: aud };
         if (!v.title) { $('#evErr').textContent = trText('Please give the event a name.'); return; }
         if (!v.date) { $('#evErr').textContent = trText('Please pick the date.'); return; }
         busy(true, 'Saving…');
+        if (pic) { pv = pic.value(); v.photo_data = pv.data; v.photo_crop = pv.crop; v.photo_remove = pv.remove; } // RM_PIC_SEND
         socialApiSoft('eventSave', { event: v }).then(function (r) {
+          if (pic) RMPic.keep(r.photo, pv.data);
           evUpsert(r); toast(e.id ? 'Saved.' : 'Event added. Relatives can now say if they are coming.');
           openEvent(r.id); if (S.tab === 'tree' && S.view === 'family') renderFamilyNav();
         }).catch(function (er) { $('#evErr').textContent = /Unknown action/.test(er.message) ? trText('Events need the new Apps Script. Ask the admin to update it.') : er.message; }).finally(function () { busy(false); });
@@ -8828,6 +9000,7 @@ html.big-text .rms-duo { display: none; }
     if (window.RMSpin) window.RMSpin.adminTools(); // RM_SPIN_ADMIN
     if (window.RMStreak) window.RMStreak.adminTools(); // RM_STREAK_ADMIN
     if (window.RMPush) window.RMPush.adminTools(); // RM_PUSH_ADMIN
+    if (window.RMSponsor) window.RMSponsor.adminTools(); // RM_SPONSOR_ADMIN
     mergeKeep = personPicker($('#mergeKeepHost'), { placeholder: 'Person to keep…' });
     mergeDup = personPicker($('#mergeDupHost'), { placeholder: 'Duplicate to remove…' });
     unionPerson = personPicker($('#unionPersonHost'), { placeholder: 'Pick a person…', onChange: renderUnionEditor });
@@ -8840,9 +9013,9 @@ html.big-text .rms-duo { display: none; }
     $('#pwHelpCnt').textContent = list.length ? list.length : '';
     $('#pwStat').textContent = trText('Members with a password') + ': ' + withPw + ' / ' + joined;
     host.innerHTML = list.length ? '<ul class="plist">' + list.map(function (x, i) {
-      return '<li><b class="no-tr">' + esc(x.name) + '</b> <span class="small muted no-tr">' + esc(x.phone ? '+' + x.phone : '') + ' · ' + esc(agoText(x.at)) + '</span>' +
-        (x.other && !x.id ? '<div class="small muted">' + esc(trText('This number has no login yet: pick the person below, then send the login.')) + '</div>' : '') +
-        '<div class="actions">' + (x.id ? '<button type="button" class="btn small ok" data-pwe="' + i + '">🔑 <span>Send one-tap login</span></button>' : '') /* RM_EASY_ROW1 */ + (x.id ? '<button type="button" class="btn small light" data-pwr="' + i + '">🔢 <span>Make reset code</span></button>' : '') + /* RM_EASY_ROW */
+      return '<li><b class="no-tr">' + esc(x.name) + '</b> <span class="small muted no-tr">' + esc(x.phone ? '+' + x.phone : '') + ' · ' + esc(helpWhen(x.at) /* RM_HELP_WHEN */) + '</span>' +
+        (x.other && !x.id && !x.req /* RM_HELP_ROW0 */ ? '<div class="small muted">' + esc(trText('This number has no login yet: pick the person below, then send the login.')) + '</div>' : '') +
+        '<div class="actions">' + (x.req ? '<button type="button" class="btn small ok" data-pwq="' + i + '">🔎 <span>Check and help</span></button>' : x.id /* RM_HELP_ROW1 */ ? '<button type="button" class="btn small ok" data-pwe="' + i + '">🔑 <span>Send one-tap login</span></button>' : '') /* RM_EASY_ROW1 */ + (x.id ? '<button type="button" class="btn small light" data-pwr="' + i + '">🔢 <span>Make reset code</span></button>' : '') + /* RM_EASY_ROW */
         '<button type="button" class="btn small light" data-pwx="' + i + '">✕ <span>Dismiss</span></button></div></li>';
     }).join('') + '</ul>' : '<p class="muted small">No one is waiting for help.</p>';
     var pick = personPicker($('#pwResetHost'), { placeholder: 'Pick a person…' });
@@ -8852,23 +9025,31 @@ html.big-text .rms-duo { display: none; }
         .catch(function (e) { toast(pwErrText(e), true); }).finally(function () { busy(false); });
     };
     host.onclick = function (e) {
+      var hq = e.target.closest('[data-pwq]'); if (hq) { helpAdmin(list[+hq.getAttribute('data-pwq')].req); return; } // RM_HELP_ROW2
       var le = e.target.closest('[data-pwe]'); if (le) { var lt = list[+le.getAttribute('data-pwe')]; easySend(lt.id, lt.phone); return; } // RM_EASY_ROW2
       var r = e.target.closest('[data-pwr]'), x = e.target.closest('[data-pwx]');
       if (r) { var it = list[+r.getAttribute('data-pwr')]; make(it.id, it.phone); return; }
       if (x) {
         var it2 = list[+x.getAttribute('data-pwx')];
-        api('adminPwHelpDismiss', { personId: it2.id, phone: it2.phone }).then(function () { S.data.pwHelp = list.filter(function (y) { return y !== it2; }); renderPwAdmin(); }).catch(function (e2) { toast(pwErrText(e2), true); });
+        api('adminPwHelpDismiss', { personId: it2.id, phone: it2.phone, help: it2.req || '' /* RM_HELP_ROW3 */ }).then(function () { S.data.pwHelp = list.filter(function (y) { return y !== it2; }); renderPwAdmin(); }).catch(function (e2) { toast(pwErrText(e2), true); });
       }
     };
     $('#pwStat').textContent += ' · ' + trText('still with 0000') + ': ' + (S.data.memberEasy || 0); // RM_EASY_PW00
     $('#pwEasy00').checked = S.data.easyPw !== false;
     $('#pwEasy00').onchange = function () { var c = this; api('adminSetSetting', { key: 'EASY_PASSWORD', value: c.checked ? 'YES' : 'NO' }).then(function () { S.data.easyPw = c.checked; toast('Saved.'); }).catch(function (e) { c.checked = !c.checked; toast(pwErrText(e), true); }); };
     $('#pwEasyFam').checked = !!S.data.easyFamily; // RM_EASY_FAMSET
+    $('#pwHelpWa').value = S.data.helpWa ? '+' + S.data.helpWa : ''; // RM_HELP_WASET
+    $('#pwHelpWaGo').onclick = function () {
+      var v = $('#pwHelpWa').value.trim(); if (v && !phoneOkC(v)) { toast('Please type your full mobile number (10 digits, with country code if outside India).', true); return; }
+      v = v ? helpKey(v) : ''; busy(true, 'Saving…');
+      api('adminSetSetting', { key: 'HELP_WHATSAPP', value: v }).then(function () { S.data.helpWa = v; toast('Saved.'); }).catch(function (e) { toast(pwErrText(e), true); }).finally(function () { busy(false); });
+    };
     $('#pwEasyFam').onchange = function () { var c = this; api('adminSetSetting', { key: 'EASY_LINK_FAMILY', value: c.checked ? 'YES' : 'NO' }).then(function () { S.data.easyFamily = c.checked; toast('Saved.'); }).catch(function (e) { c.checked = !c.checked; toast(pwErrText(e), true); }); };
     $('#pwEasyBtn').onclick = function () {
       var id = pick.get(); if (!id) { toast('Pick a person first.', true); return; }
       var own = list.filter(function (y) { return y.id === id; })[0], loose = list.filter(function (y) { return !y.id; });
-      easySend(id, (own || (loose.length === 1 ? loose[0] : {})).phone);
+      var hr = own || (loose.length === 1 ? loose[0] : {}); if (hr.req) { api('adminHelpGet', { id: hr.req }).then(function (r) { if (r.gone) easySend(id); else helpShow(r, id); }).catch(function (e) { toast(pwErrText(e), true); }); return; } // RM_HELP_PICK: check the number first
+      easySend(id, hr.phone);
     };
     $('#pwResetBtn').onclick = function () {
       var id = pick.get(); if (!id) { toast('Pick a person first.', true); return; }
@@ -8885,13 +9066,14 @@ html.big-text .rms-duo { display: none; }
     kn: '{p} 👋\nನಮ್ಮ ಕುಟುಂಬ ವೃಕ್ಷ {b} ತೆರೆಯಲು ನಿಮ್ಮ ಲಿಂಕ್ ಇಲ್ಲಿದೆ.\n\n👉 ಈ ಲಿಂಕ್ ಒತ್ತಿ, ನಂತರ ✓ ಹೌದು ಒತ್ತಿ:\n{u}\n\nಪಾಸ್‌ವರ್ಡ್ ಬೇಡ. ಈ ಲಿಂಕ್ ನಿಮಗೆ ಮಾತ್ರ, ದಯವಿಟ್ಟು ಬೇರೆಯವರಿಗೆ ಕಳುಹಿಸಬೇಡಿ.'
   };
   /** Make a one-tap login for a person and show the WhatsApp message. phone = the number they typed when they asked for help. */
-  function easySend(id, phone) {
+  function easySend(id, phone, o /* RM_HELP_S1: { help, lang } = answer to a request: WhatsApp opens at once */) {
+    o = o || {};
     var p = S.byId[id]; if (!p) { toast('Pick a person first.', true); return; }
     var admin = !!(S.me && S.me.isAdmin);
     busy(true, 'Making the link…');
-    (admin ? api('adminEasyLink', { personId: id }) : socialApi('easyLinkFamily', { personId: id })).then(function (r) {
-      var ph = String(phone || r.phone || '').replace(/\D/g, ''), lang = LANG in EASY_TX ? LANG : 'en';
-      if (admin) { S.data.pwHelp = (S.data.pwHelp || []).filter(function (x) { return x.id !== id && !(ph && x.phone === ph); }); if (phone) api('adminPwHelpDismiss', { personId: '', phone: phone }).catch(function () { /* the row stays, harmless */ }); }
+    (admin ? api('adminEasyLink', { personId: id, help: o.help || '' /* RM_HELP_S2 */ }) : socialApi('easyLinkFamily', { personId: id })).then(function (r) {
+      var ph = String(phone || r.phone || '').replace(/\D/g, ''), lang = (o.lang || LANG) in EASY_TX ? o.lang || LANG : 'en'; /* RM_HELP_S3 */
+      if (admin) { S.data.pwHelp = (S.data.pwHelp || []).filter(function (x) { return x.id !== id && !(ph && x.phone === ph && !x.req) && !(o.help && x.req === o.help) /* RM_HELP_S4 */; }); if (phone) api('adminPwHelpDismiss', { personId: '', phone: phone }).catch(function () { /* the row stays, harmless */ }); }
       var text = function () { return inviteFill(EASY_TX[lang], { p: firstName(id), b: BRAND, u: location.origin + location.pathname + '#in=' + r.token + '&l=' + lang }); };
       openSheet('<h2 style="margin:0 36px 6px 0">🔑 <span>One-tap login for</span> <span class="no-tr">' + esc(p.name) + '</span></h2>' +
         '<p class="small muted">Choose the language they read:</p><div class="ez-lang no-tr">' + LANGS.filter(function (l) { return EASY_TX[l[0]]; }).map(function (l) { return '<button type="button" class="btn small light" data-ez-l="' + l[0] + '">' + l[1] + '</button>'; }).join('') + '</div>' +
@@ -8905,6 +9087,7 @@ html.big-text .rms-duo { display: none; }
       $('#ezWa').onclick = function () { var url = 'https://wa.me/' + ph + '?text=' + encodeURIComponent(text()); var w = window.open(url, '_blank'); if (!w) location.href = url; };
       $('#ezCopy').onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(text()) : Promise.reject()).then(function () { toast('Copied.'); }).catch(function () { prompt('Copy:', text()); }); };
       if (admin) renderPwAdmin();
+      if (o.help) { try { window.open('https://wa.me/' + ph + '?text=' + encodeURIComponent(text()), '_blank'); } catch (eW) { /* the green button is there */ } } // RM_HELP_S5
     }).catch(function (e) { toast(pwErrText(e), true); }).finally(function () { busy(false); });
   }
   /** Close family helping each other in (only when the admin switched it on in Admin › Tools › Login help). */
@@ -9544,6 +9727,7 @@ html.big-text .rms-duo { display: none; }
     pt[3] = m ? m[1] : null;
   });
 
+  Object.assign(I18N_WORDS, {"Please type your full mobile number. Outside India, start with the country code.": ["നിങ്ങളുടെ മുഴുവൻ മൊബൈൽ നമ്പർ നൽകൂ. ഇന്ത്യയ്ക്ക് പുറത്താണെങ്കിൽ രാജ്യ കോഡ് ചേർക്കുക.", "अपना पूरा मोबाइल नंबर लिखें। भारत के बाहर हों तो देश का कोड पहले लिखें।", "ನಿಮ್ಮ ಪೂರ್ಣ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಬರೆಯಿರಿ. ಭಾರತದ ಹೊರಗಿದ್ದರೆ ದೇಶದ ಕೋಡ್ ಮೊದಲು ಬರೆಯಿರಿ."], "Add the name and spin the wheel": ["പേര് ചേർത്ത് ചക്രം കറക്കൂ", "नाम जोड़ें और पहिया घुमाएँ", "ಹೆಸರು ಸೇರಿಸಿ, ಚಕ್ರ ತಿರುಗಿಸಿ"]}); // RM_SPIN2_WORDS
   I18N_WORDS['💬 Ask about the family'] = ['💬 കുടുംബത്തെക്കുറിച്ച് ചോദിക്കൂ', '💬 परिवार के बारे में पूछें', '💬 ಕುಟುಂಬದ ಬಗ್ಗೆ ಕೇಳಿ'];
   I18N_WORDS['Ask about the family'] = ['കുടുംബത്തെക്കുറിച്ച് ചോദിക്കൂ', 'परिवार के बारे में पूछें', 'ಕುಟುಂಬದ ಬಗ್ಗೆ ಕೇಳಿ'];
   I18N_WORDS['Answers come from the family tree. Tap a name to open their profile.'] = ['ഉത്തരങ്ങൾ കുടുംബവൃക്ഷത്തിൽ നിന്നാണ്. പ്രൊഫൈൽ തുറക്കാൻ പേരിൽ ടാപ്പ് ചെയ്യുക.', 'जवाब परिवार वृक्ष से आते हैं। प्रोफ़ाइल खोलने के लिए नाम पर टैप करें।', 'ಉತ್ತರಗಳು ಕುಟುಂಬ ವೃಕ್ಷದಿಂದ ಬರುತ್ತವೆ. ಪ್ರೊಫೈಲ್ ತೆರೆಯಲು ಹೆಸರಿನ ಮೇಲೆ ಟ್ಯಾಪ್ ಮಾಡಿ.'];
@@ -10654,6 +10838,51 @@ html.big-text .rms-duo { display: none; }
   /* spoken Malayalam for the helper chat (Ansar: tone not realistic) */
   (function (m) { for (var k in m) { if (I18N_WORDS[k]) I18N_WORDS[k][0] = m[k]; else I18N_WORDS[k] = [m[k], '', '']; } })({"How are you?": "സുഖാണോ?", "Happy to hear that! 😊": "കേട്ടപ്പോ സന്തോഷായി! 😊", "I am sorry to hear that. I hope your day gets better. 💛": "അയ്യോ, കേട്ടപ്പോ വിഷമായി. ഇന്നത്തെ ദിവസം നന്നാവട്ടെ കേട്ടോ. 💛", "Where are you now? Which town or city?": "ഇപ്പോ എവിടെയാ ഉള്ളത്? ഏത് സ്ഥലത്താ?", "What is your name? Just your first name is fine.": "പേര് എന്താ? ആദ്യത്തെ പേര് മാത്രം പറഞ്ഞാ മതി.", "Hi! 👋 I am {h}.": "ഹായ്! 👋 ഞാൻ {h} ആണ്.", "Hi {n}! 👋 So good to see you here.": "ഹായ് {n}! 👋 ഇവിടെ കണ്ടതിൽ ഒരുപാട് സന്തോഷം.", "Hi {n}! 👋 Can you help me complete your family? It takes 1 minute.": "ഹായ് {n}! 👋 നമ്മുടെ ഫാമിലി ഒന്ന് complete ആക്കാൻ സഹായിക്കാമോ? ഒരു മിനിറ്റ് മതി.", "Hi! 👋 Welcome to our family tree. Can I help you find your name?": "ഹായ്! 👋 നമ്മുടെ ഫാമിലി ട്രീയിലേക്ക് സ്വാഗതം. പേര് കണ്ടുപിടിക്കാൻ ഞാൻ സഹായിക്കട്ടെ?", "Welcome to {b}: our family tree with photos. You can see the whole family, find how you are related, and add who is missing. Free, no app needed. 🌳": "{b}-ലേക്ക് സ്വാഗതം! ഫോട്ടോ ഒക്കെ ഉള്ള നമ്മുടെ ഫാമിലി ട്രീ ആണ്. ഫാമിലി മുഴുവൻ കാണാം, ആരാ എന്താ ബന്ധം എന്ന് അറിയാം, വിട്ടുപോയവരെ ചേർക്കാം. ഫ്രീ ആണ്, ആപ്പോ പാസ്‌വേഡോ വേണ്ട. 🌳", "I found this person. Is this you?": "ഇങ്ങനെ ഒരാളെ കണ്ടു. ഇത് നിങ്ങളാണോ?", "I found these people. Which one is you?": "ഇവരെ കണ്ടു. ഇതിൽ ആരാ നിങ്ങൾ?", "Let me check it is really you. 🙂": "ശരിക്കും നിങ്ങൾ തന്നെ ആണോന്ന് ഒന്ന് നോക്കട്ടെ. 🙂", "Is {n} your {r}?": "{n} നിങ്ങളുടെ {r} ആണോ?", "Hmm 🤔 Then maybe this is another person with the same name.": "ഹ്മ് 🤔 അപ്പോ ഇത് ഇതേ പേരുള്ള വേറെ ആരെങ്കിലും ആവും.", "Thank you! ✓": "താങ്ക്സ്! ✓", "Last thing: your phone number, please. 🔒 We will not share your number with anyone. Only the family admin can see it.": "ലാസ്റ്റ് ആയിട്ട് ഫോൺ നമ്പർ ഒന്ന് തരാമോ? 🔒 നമ്പർ ആർക്കും കൊടുക്കില്ല. ഫാമിലി അഡ്മിന് മാത്രേ കാണാൻ പറ്റൂ.", "Your phone number, please. 🔒 We will not share your number with anyone. Only the family admin can see it.": "ഫോൺ നമ്പർ ഒന്ന് തരാമോ? 🔒 നമ്പർ ആർക്കും കൊടുക്കില്ല. ഫാമിലി അഡ്മിന് മാത്രേ കാണാൻ പറ്റൂ.", "Your phone number, please, so the admin knows who sent it. 🔒 We will not share your number with anyone.": "ആരാ അയച്ചതെന്ന് അഡ്മിന് അറിയാൻ ഫോൺ നമ്പർ ഒന്ന് തരാമോ? 🔒 നമ്പർ ആർക്കും കൊടുക്കില്ല.", "Welcome to the family, {n}! 🎉 This phone is now linked to your name.": "ഫാമിലിയിലേക്ക് സ്വാഗതം {n}! 🎉 ഈ ഫോൺ ഇപ്പോ നിങ്ങളുടെ പേരുമായി ലിങ്ക് ആയി.", "I could not find you in the family tree yet. No problem, let us add you! 🙂": "ഫാമിലി ട്രീയിൽ ഇതുവരെ നിങ്ങളെ കണ്ടില്ല. സാരമില്ല, നമുക്ക് ചേർക്കാം! 🙂", "What is your full name?": "മുഴുവൻ പേര് എന്താ?", "Are you a man or a woman?": "ആണാണോ പെണ്ണാണോ?", "What is your father's name?": "ഉപ്പാന്റെ പേര് എന്താ?", "What is your mother's name?": "ഉമ്മാന്റെ പേര് എന്താ?", "Who is your mother?": "ഉമ്മ ആരാ?", "Is your father one of them?": "ഉപ്പ ഇവരിൽ ആരെങ്കിലും ആണോ?", "Is your mother one of them?": "ഉമ്മ ഇവരിൽ ആരെങ്കിലും ആണോ?", "Thank you, {n}! 🙏 I have sent your details to the admin. You will appear in the family tree after approval.": "താങ്ക്സ് {n}! 🙏 ഡീറ്റെയിൽസ് അഡ്മിന് അയച്ചിട്ടുണ്ട്. അപ്രൂവ് ആയാൽ ഫാമിലി ട്രീയിൽ കാണാം.", "Meanwhile, watch your family come alive ▶": "അതുവരെ ഫാമിലി ഒന്ന് കണ്ടുനോക്ക് ▶", "Now watch your family come alive ▶": "ഇനി നിങ്ങളുടെ ഫാമിലി ഒന്ന് കണ്ടുനോക്ക് ▶", "Your father's name is not in the family tree yet. What is his name?": "ഉപ്പാന്റെ പേര് ഇതുവരെ ട്രീയിൽ ഇല്ല. പേര് എന്താ?", "Your mother's name is not in the family tree yet. What is her name?": "ഉമ്മാന്റെ പേര് ഇതുവരെ ട്രീയിൽ ഇല്ല. പേര് എന്താ?", "Which year were you born? A guess like \"about 1980\" is fine.": "ഏത് കൊല്ലാ ജനിച്ചത്? \"ഏകദേശം 1980\" എന്ന് പറഞ്ഞാലും മതി.", "Are you married?": "കല്യാണം കഴിഞ്ഞോ?", "Not married": "കഴിഞ്ഞിട്ടില്ല", "What is your wife's name?": "ഭാര്യയുടെ പേര് എന്താ?", "What is your husband's name?": "ഭർത്താവിന്റെ പേര് എന്താ?", "Do you have children?": "മക്കൾ ഉണ്ടോ?", "I see your children: {k}. Is any child missing?": "മക്കൾ: {k}. ആരെങ്കിലും വിട്ടുപോയിട്ടുണ്ടോ?", "Do you have brothers or sisters?": "കൂടപ്പിറപ്പുകൾ (സഹോദരങ്ങൾ) ഉണ്ടോ?", "What is your brother's or sister's name? 🙂": "സഹോദരന്റെയോ സഹോദരിയുടെയോ പേര് എന്താ? 🙂", "What is your child's name? 🙂": "മോന്റെയോ മോളുടെയോ പേര് എന്താ? 🙂", "Brother or sister?": "സഹോദരനാണോ സഹോദരിയാണോ?", "Son or daughter?": "മോനാണോ മോളാണോ?", "✓ {n} added. Anyone else?": "✓ {n} ചേർത്തു. വേറെ ആരെങ്കിലും ഉണ്ടോ?", "That's all": "ഇത്രേ ഉള്ളൂ", "Would you like to add your photo, so the family can see you? 📷": "ഫാമിലിക്ക് കാണാൻ ഒരു ഫോട്ടോ ഇടുന്നോ? 📷", "That is wonderful, {n}! 🙏 Thank you for helping our family tree.": "അടിപൊളി {n}! 🙏 ഫാമിലി ട്രീക്ക് സഹായിച്ചതിന് ഒരുപാട് താങ്ക്സ്.", "No problem. 👍": "സാരമില്ല. 👍", "✓ Thank you! Sent to the admin.": "✓ താങ്ക്സ്! അഡ്മിന് അയച്ചിട്ടുണ്ട്.", "✓ Lovely! Sent to the admin. 💍": "✓ നന്നായി! അഡ്മിന് അയച്ചിട്ടുണ്ട്. 💍", "By the way, what do you do these days? Work, studies, business, home?": "പിന്നെ, ഇപ്പോ എന്താ പരിപാടി? ജോലി, പഠിത്തം, ബിസിനസ്, അതോ വീട്ടിലാണോ?", "What work do you do, and where?": "എന്ത് ജോലിയാ, എവിടെയാ?", "Nice! What are you studying, and where?": "കൊള്ളാം! എന്താ പഠിക്കുന്നത്, എവിടെയാ?", "⚠️ {n} is already in the family tree. Is it the same person?": "⚠️ {n} ഇപ്പോ തന്നെ ഫാമിലി ട്രീയിൽ ഉണ്ട്. ഇത് അതേ ആള് തന്നെയാണോ?", "✗ No, a different person": "✗ അല്ല, വേറെ ആളാ", "😊 Good": "😊 സുഖാണ്", "😔 Not so good": "😔 അത്ര സുഖമില്ല", "🙂 OK": "🙂 കുഴപ്പമില്ല", "✓ Yes": "✓ അതെ", "✗ No": "✗ അല്ല", "🤷 I don't know": "🤷 അറിയില്ല", "🤷 Not sure": "🤷 ഉറപ്പില്ല", "Later": "പിന്നെ", "typing…": "ടൈപ്പ് ചെയ്യുന്നു…", "Family helper": "ഫാമിലി ഹെൽപ്പർ", "Write here…": "ഇവിടെ എഴുത്…"});
 
+/* RM_HELP_WORDS */
+  [["Just now", "ഇപ്പോൾ", "अभी", "ಈಗ"],
+   ["Send again", "വീണ്ടും അയക്കുക", "फिर से भेजें", "ಮತ್ತೆ ಕಳುಹಿಸಿ"],
+   ["Ask {a} on WhatsApp", "{a} നോട് വാട്ട്‌സ്ആപ്പിൽ ചോദിക്കുക", "WhatsApp पर {a} से मदद माँगें", "WhatsApp ನಲ್ಲಿ {a} ಅವರನ್ನು ಕೇಳಿ"],
+   ["Send the message on WhatsApp", "വാട്ട്‌സ്ആപ്പിൽ മെസേജ് അയക്കുക", "WhatsApp पर संदेश भेजें", "WhatsApp ನಲ್ಲಿ ಸಂದೇಶ ಕಳುಹಿಸಿ"],
+   ["Press the send arrow ➤ in WhatsApp.", "വാട്ട്‌സ്ആപ്പിൽ അയക്കാനുള്ള അമ്പടയാളം ➤ അമർത്തുക.", "WhatsApp में भेजने वाला तीर ➤ दबाएँ।", "WhatsApp ನಲ್ಲಿ ಕಳುಹಿಸುವ ಬಾಣ ➤ ಒತ್ತಿ."],
+   ["In WhatsApp, choose {a} and press send ➤.", "വാട്ട്‌സ്ആപ്പിൽ {a} എന്ന പേര് തിരഞ്ഞെടുത്ത് അയക്കുക ➤.", "WhatsApp में {a} को चुनें और भेजें ➤ दबाएँ।", "WhatsApp ನಲ್ಲಿ {a} ಆಯ್ಕೆಮಾಡಿ, ಕಳುಹಿಸಿ ➤ ಒತ್ತಿ."],
+   ["Wait for the answer from {a}. Tap the blue link in it and you are in.", "{a} മറുപടി അയക്കുന്നത് വരെ കാത്തിരിക്കുക. അതിലെ നീല ലിങ്ക് അമർത്തിയാൽ മതി.", "{a} के जवाब का इंतज़ार करें। उसमें नीला लिंक दबाएँ, बस।", "{a} ಅವರ ಉತ್ತರಕ್ಕಾಗಿ ಕಾಯಿರಿ. ಅದರಲ್ಲಿರುವ ನೀಲಿ ಲಿಂಕ್ ಒತ್ತಿದರೆ ಸಾಕು."],
+   ["Open WhatsApp", "വാട്ട്‌സ്ആപ്പ് തുറക്കുക", "WhatsApp खोलें", "WhatsApp ತೆರೆಯಿರಿ"],
+   ["No WhatsApp on this phone? {a} can see your request in RootMap too.", "ഈ ഫോണിൽ വാട്ട്‌സ്ആപ്പ് ഇല്ലേ? {a} ന് നിങ്ങളുടെ അപേക്ഷ RootMap ലും കാണാം.", "इस फ़ोन पर WhatsApp नहीं है? {a} आपका अनुरोध RootMap में भी देख सकते हैं।", "ಈ ಫೋನ್‌ನಲ್ಲಿ WhatsApp ಇಲ್ಲವೇ? {a} ನಿಮ್ಮ ವಿನಂತಿಯನ್ನು RootMap ನಲ್ಲೂ ನೋಡಬಹುದು."],
+   ["No problem. Ask {a} on WhatsApp. You get a link back. Tap it and you are in.", "സാരമില്ല. വാട്ട്‌സ്ആപ്പിൽ {a} നോട് ചോദിക്കുക. ഒരു ലിങ്ക് മറുപടിയായി കിട്ടും. അത് അമർത്തിയാൽ മതി.", "कोई बात नहीं। WhatsApp पर {a} से पूछें। जवाब में एक लिंक आएगा। उसे दबाएँ, बस।", "ಪರವಾಗಿಲ್ಲ. WhatsApp ನಲ್ಲಿ {a} ಅವರನ್ನು ಕೇಳಿ. ಉತ್ತರವಾಗಿ ಒಂದು ಲಿಂಕ್ ಬರುತ್ತದೆ. ಅದನ್ನು ಒತ್ತಿದರೆ ಸಾಕು."],
+   ["This link is only for the admin", "ഈ ലിങ്ക് അഡ്മിന് മാത്രമുള്ളതാണ്", "यह लिंक सिर्फ़ एडमिन के लिए है", "ಈ ಲಿಂಕ್ ಅಡ್ಮಿನ್‌ಗೆ ಮಾತ್ರ"],
+   ["It does not log anybody in. If you cannot log in yourself, ask for your own help.", "ഇതുവഴി ആർക്കും ലോഗിൻ ചെയ്യാനാവില്ല. നിങ്ങൾക്ക് ലോഗിൻ ചെയ്യാൻ പറ്റുന്നില്ലെങ്കിൽ സ്വന്തമായി സഹായം ചോദിക്കുക.", "इससे कोई लॉग इन नहीं होता। अगर आप लॉग इन नहीं कर पा रहे, तो अपने लिए मदद माँगें।", "ಇದರಿಂದ ಯಾರೂ ಲಾಗಿನ್ ಆಗುವುದಿಲ್ಲ. ನಿಮಗೇ ಲಾಗಿನ್ ಆಗದಿದ್ದರೆ, ನಿಮಗಾಗಿ ಸಹಾಯ ಕೇಳಿ."],
+   ["I am the admin", "ഞാൻ അഡ്മിനാണ്", "मैं एडमिन हूँ", "ನಾನು ಅಡ್ಮಿನ್"],
+   ["Close", "അടയ്ക്കുക", "बंद करें", "ಮುಚ್ಚಿ"],
+   ["Login help", "ലോഗിൻ സഹായം", "लॉगिन मदद", "ಲಾಗಿನ್ ಸಹಾಯ"],
+   ["They typed:", "അവർ ടൈപ്പ് ചെയ്തത്:", "उन्होंने लिखा:", "ಅವರು ಟೈಪ್ ಮಾಡಿದ್ದು:"],
+   ["You closed this request.", "നിങ്ങൾ ഈ അപേക്ഷ അടച്ചു.", "आपने यह अनुरोध बंद कर दिया।", "ನೀವು ಈ ವಿನಂತಿಯನ್ನು ಮುಚ್ಚಿದ್ದೀರಿ."],
+   ["They are logged in now.", "അവർ ഇപ്പോൾ ലോഗിൻ ചെയ്തു.", "वे अब लॉग इन हैं।", "ಅವರು ಈಗ ಲಾಗಿನ್ ಆಗಿದ್ದಾರೆ."],
+   ["You already sent a login. It has not been opened yet.", "നിങ്ങൾ ലോഗിൻ അയച്ചു. അത് ഇതുവരെ തുറന്നിട്ടില്ല.", "आप लॉगिन भेज चुके हैं। वह अभी खोला नहीं गया।", "ನೀವು ಈಗಾಗಲೇ ಲಾಗಿನ್ ಕಳುಹಿಸಿದ್ದೀರಿ. ಅದನ್ನು ಇನ್ನೂ ತೆರೆದಿಲ್ಲ."],
+   ["Who is it?", "ഇത് ആരാണ്?", "यह कौन है?", "ಇದು ಯಾರು?"],
+   ["Nobody with this name was found. Pick the person:", "ഈ പേരിൽ ആരെയും കണ്ടെത്തിയില്ല. ആളെ തിരഞ്ഞെടുക്കുക:", "इस नाम का कोई नहीं मिला। व्यक्ति चुनें:", "ಈ ಹೆಸರಿನವರು ಸಿಗಲಿಲ್ಲ. ವ್ಯಕ್ತಿಯನ್ನು ಆರಿಸಿ:"],
+   ["Same number", "അതേ നമ്പർ", "वही नंबर", "ಅದೇ ಸಂಖ್ಯೆ"],
+   ["Another person", "മറ്റൊരാൾ", "कोई और व्यक्ति", "ಬೇರೆ ವ್ಯಕ್ತಿ"],
+   ["Pick another person…", "മറ്റൊരാളെ തിരഞ്ഞെടുക്കുക…", "किसी और को चुनें…", "ಬೇರೆಯವರನ್ನು ಆರಿಸಿ…"],
+   ["This number belongs to:", "ഈ നമ്പർ ഇവരുടേതാണ്:", "यह नंबर इनका है:", "ಈ ಸಂಖ್ಯೆ ಇವರದು:"],
+   ["Call first", "ആദ്യം വിളിക്കുക", "पहले फ़ोन करें", "ಮೊದಲು ಕರೆ ಮಾಡಿ"],
+   ["This is the number we have for them.", "ഇത് നമ്മുടെ കൈവശമുള്ള നമ്പർ തന്നെയാണ്.", "यही नंबर हमारे पास दर्ज है।", "ಇದು ನಮ್ಮಲ್ಲಿರುವ ಅದೇ ಸಂಖ್ಯೆ."],
+   ["The login goes to this number, so only the person with this phone gets it.", "ലോഗിൻ ഈ നമ്പറിലേക്കാണ് പോകുന്നത്. അതിനാൽ ഈ ഫോൺ കൈവശമുള്ളയാൾക്ക് മാത്രമേ കിട്ടൂ.", "लॉगिन इसी नंबर पर जाएगा, इसलिए सिर्फ़ इस फ़ोन वाले को मिलेगा।", "ಲಾಗಿನ್ ಈ ಸಂಖ್ಯೆಗೆ ಹೋಗುತ್ತದೆ, ಆದ್ದರಿಂದ ಈ ಫೋನ್ ಇರುವವರಿಗೆ ಮಾತ್ರ ಸಿಗುತ್ತದೆ."],
+   ["Send login", "ലോഗിൻ അയക്കുക", "लॉगिन भेजें", "ಲಾಗಿನ್ ಕಳುಹಿಸಿ"],
+   ["This is a different number.", "ഇത് വേറൊരു നമ്പറാണ്.", "यह अलग नंबर है।", "ಇದು ಬೇರೆ ಸಂಖ್ಯೆ."],
+   ["We have:", "നമ്മുടെ കൈവശമുള്ളത്:", "हमारे पास है:", "ನಮ್ಮಲ್ಲಿರುವುದು:"],
+   ["It can be a new number, or somebody else using this name. Check before you send.", "ഇത് പുതിയ നമ്പറാകാം, അല്ലെങ്കിൽ മറ്റൊരാൾ ഈ പേര് ഉപയോഗിക്കുന്നതാകാം. അയക്കുന്നതിന് മുമ്പ് ഉറപ്പാക്കുക.", "यह नया नंबर हो सकता है, या कोई और इस नाम का इस्तेमाल कर रहा है। भेजने से पहले जाँच लें।", "ಇದು ಹೊಸ ಸಂಖ್ಯೆ ಇರಬಹುದು, ಅಥವಾ ಬೇರೆಯವರು ಈ ಹೆಸರು ಬಳಸುತ್ತಿರಬಹುದು. ಕಳುಹಿಸುವ ಮೊದಲು ಪರಿಶೀಲಿಸಿ."],
+   ["Send login to the number we have", "നമ്മുടെ കൈവശമുള്ള നമ്പറിലേക്ക് ലോഗിൻ അയക്കുക", "हमारे पास वाले नंबर पर लॉगिन भेजें", "ನಮ್ಮಲ್ಲಿರುವ ಸಂಖ್ಯೆಗೆ ಲಾಗಿನ್ ಕಳುಹಿಸಿ"],
+   ["I checked. Send to the new number", "ഞാൻ ഉറപ്പാക്കി. പുതിയ നമ്പറിലേക്ക് അയക്കുക", "मैंने जाँच लिया। नए नंबर पर भेजें", "ನಾನು ಪರಿಶೀಲಿಸಿದೆ. ಹೊಸ ಸಂಖ್ಯೆಗೆ ಕಳುಹಿಸಿ"],
+   ["We have no number for this person.", "ഇവരുടെ നമ്പർ നമ്മുടെ കൈവശമില്ല.", "इनका नंबर हमारे पास नहीं है।", "ಇವರ ಸಂಖ್ಯೆ ನಮ್ಮಲ್ಲಿಲ್ಲ."],
+   ["Anyone can type a name. Call and hear their voice before you send.", "ആർക്കും ഒരു പേര് ടൈപ്പ് ചെയ്യാം. അയക്കുന്നതിന് മുമ്പ് വിളിച്ച് ശബ്ദം കേട്ട് ഉറപ്പാക്കുക.", "नाम कोई भी लिख सकता है। भेजने से पहले फ़ोन करके आवाज़ सुन लें।", "ಹೆಸರನ್ನು ಯಾರು ಬೇಕಾದರೂ ಟೈಪ್ ಮಾಡಬಹುದು. ಕಳುಹಿಸುವ ಮೊದಲು ಕರೆ ಮಾಡಿ ಧ್ವನಿ ಕೇಳಿ."],
+   ["I checked. Send login", "ഞാൻ ഉറപ്പാക്കി. ലോഗിൻ അയക്കുക", "मैंने जाँच लिया। लॉगिन भेजें", "ನಾನು ಪರಿಶೀಲಿಸಿದೆ. ಲಾಗಿನ್ ಕಳುಹಿಸಿ"],
+   ["Not a real request. Close it", "ഇത് ശരിയായ അപേക്ഷയല്ല. അടയ്ക്കുക", "यह असली अनुरोध नहीं है। बंद करें", "ಇದು ನಿಜವಾದ ವಿನಂತಿಯಲ್ಲ. ಮುಚ್ಚಿ"],
+   ["Closed.", "അടച്ചു.", "बंद किया।", "ಮುಚ್ಚಲಾಗಿದೆ."],
+   ["This request is not there any more.", "ഈ അപേക്ഷ ഇപ്പോൾ ഇല്ല.", "यह अनुरोध अब नहीं है।", "ಈ ವಿನಂತಿ ಈಗ ಇಲ್ಲ."],
+   ["Check and help", "പരിശോധിച്ച് സഹായിക്കുക", "जाँचें और मदद करें", "ಪರಿಶೀಲಿಸಿ ಸಹಾಯ ಮಾಡಿ"],
+   ["Your WhatsApp number for login help", "ലോഗിൻ സഹായത്തിനുള്ള നിങ്ങളുടെ വാട്ട്‌സ്ആപ്പ് നമ്പർ", "लॉगिन मदद के लिए आपका WhatsApp नंबर", "ಲಾಗಿನ್ ಸಹಾಯಕ್ಕೆ ನಿಮ್ಮ WhatsApp ಸಂಖ್ಯೆ"],
+   ["With a number, their message opens straight in your chat. Anyone who asks for help can then see this number. Empty: they choose you from their contacts.", "നമ്പർ നൽകിയാൽ അവരുടെ മെസേജ് നേരെ നിങ്ങളുടെ ചാറ്റിൽ തുറക്കും. സഹായം ചോദിക്കുന്ന ആർക്കും ഈ നമ്പർ കാണാം. ഒഴിച്ചിട്ടാൽ: അവർ കോൺടാക്റ്റിൽ നിന്ന് നിങ്ങളെ തിരഞ്ഞെടുക്കും.", "नंबर देने पर उनका संदेश सीधे आपकी चैट में खुलता है। मदद माँगने वाला कोई भी यह नंबर देख सकता है। खाली: वे अपने संपर्कों से आपको चुनेंगे।", "ಸಂಖ್ಯೆ ಕೊಟ್ಟರೆ ಅವರ ಸಂದೇಶ ನೇರವಾಗಿ ನಿಮ್ಮ ಚಾಟ್‌ನಲ್ಲಿ ತೆರೆಯುತ್ತದೆ. ಸಹಾಯ ಕೇಳುವ ಯಾರಿಗಾದರೂ ಈ ಸಂಖ್ಯೆ ಕಾಣುತ್ತದೆ. ಖಾಲಿ: ಅವರು ಸಂಪರ್ಕಗಳಿಂದ ನಿಮ್ಮನ್ನು ಆರಿಸುತ್ತಾರೆ."]].forEach(function (r) { if (!I18N_WORDS[r[0]]) I18N_WORDS[r[0]] = [r[1], r[2], r[3]]; });
+/* RM_HELP_WORDS_END */
 /* RM_EASY_WORDS */
   [["Type your mobile number", "നിങ്ങളുടെ മൊബൈൽ നമ്പർ ടൈപ്പ് ചെയ്യുക", "अपना मोबाइल नंबर लिखें", "ನಿಮ್ಮ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಟೈಪ್ ಮಾಡಿ"],
    ["Then tap the green button.", "ശേഷം പച്ച ബട്ടൺ അമർത്തുക.", "फिर हरा बटन दबाएँ।", "ನಂತರ ಹಸಿರು ಬಟನ್ ಒತ್ತಿ."],
@@ -11094,6 +11323,20 @@ html.big-text .rms-duo { display: none; }
     show('#memMore', list.length > S.memLimit);
   }
 
+  /** RM_MEM_SHOW: a small picture on Home opens the Memories tab at that same post. */
+  function showMemory(id) {
+    var l = S.memories || [], i = l.map(function (m) { return m.id; }).indexOf(id);
+    if (i === -1) { openMemory(id); return; }
+    S.memLimit = Math.max(S.memLimit, i + 5); switchTab('memories');
+    var find = function () { return $$('#memFeed [data-mem]').filter(function (x) { return x.getAttribute('data-mem') === id; })[0]; };
+    var stop = false, off = function () { stop = true; };
+    ['touchstart', 'wheel', 'pointerdown', 'keydown'].forEach(function (n) { window.addEventListener(n, off, { once: true, passive: true }); });
+    [0, 120, 400, 900, 1700].forEach(function (ms) { setTimeout(function () { // pictures above it load later and push it down: aim again, unless they scroll already
+      var a = find(); if (!a || stop || S.tab !== 'memories') return;
+      a.classList.add('mem-here'); a.scrollIntoView({ block: 'start' });
+    }, ms); });
+    setTimeout(function () { var a = find(); if (a) a.classList.remove('mem-here'); }, 4000);
+  }
   /** Clicks on like / share / open inside the feed, profile, Mine list or the memory sheet. Returns true when handled. */
   /* ---- Ansar (Dec 19): while scrolling memories, now and then a relative's card asks ONE missing thing, answered right there.
    * Gentle: first card after 3 posts, then every 6; at most 3 per screen; ✕ = no cards for a day; "I don't know" is never asked again;
@@ -11132,9 +11375,9 @@ html.big-text .rms-duo { display: none; }
       : (sps.length ? '<div class="fc-opts">' + sps.map(function (x) { return '<button type="button" data-fc-pick="' + esc(x) + '">💍 <span class="no-tr">' + esc(S.byId[x].name) + '</span>?</button>'; }).join('') + '</div>' : '') +
         '<div class="fc-row"><input data-fc-in ' + (q.field === 'birth' ? 'inputmode="numeric" ' : 'autocapitalize="words" ') + 'enterkeyhint="send" placeholder="' + esc(trText(Q[2])) + '"><button type="button" class="fc-go" data-fc-save aria-label="Save">✓</button></div>';
     return '<div class="fc" data-fc="' + esc(q.id + '|' + q.field) + '" data-fc-i="' + i + '">' +
-      '<div class="fc-hd"><span class="fc-av">' + avatarInner(p) + '</span><div class="fc-who"><b class="no-tr">' + esc(p.name) + '</b><small>' + (q.rel ? '<span>' + esc(trText(you ? 'You' : q.rel)) + '</span> · ' : '') + '🧩 <span>Help complete the family tree</span></small></div>' +
+      '<div class="fc-hd"><span class="fc-av">' + avatarInner(p) + '</span><div class="fc-who"><b class="no-tr">' + esc(p.name) + '</b><small>' + (you ? '<span>' + esc(trText('You')) + '</span> · ' : '') + '🧩 <span>Help complete the family tree</span></small></div>' +
       '<button type="button" class="fc-x" data-fc-x aria-label="Not now">✕</button></div>' +
-      '<div class="fc-q">' + Q[0] + ' <span>' + Q[1] + '</span>' + (q.field === 'living' || q.field === 'place' || you ? '' : ' <span>Do you know it?</span>') + '</div>' + body +
+      '<div class="fc-q">' + Q[0] + ' <span>' + Q[1] + '</span>' + (q.field === 'living' || q.field === 'place' || you ? '' : ' <span>Do you know it?</span>') + '</div>' + (you ? '' : askMeta(q.id)) + body +
       deWhoHtml('fcW' + i) + '<div class="fc-err"></div>' +
       '<div class="fc-b"><button type="button" data-fc-dk>🤷 <span>I don\'t know</span></button><button type="button" data-fc-wa>📲 <span>Ask the family</span></button></div></div>';
   }
@@ -12327,6 +12570,7 @@ html.big-text .rms-duo { display: none; }
     if (n) w = { name: n.value.trim(), phone: ph.value.trim() };
     if (!w.name || w.name.length < 2) return { err: 'Please write your own name (asked only once).' };
     if (String(w.phone).replace(/\D/g, '').length < 8) return { err: 'Please write your phone number (asked only once). It stays private.' };
+    if (n && !phoneFull(w.phone)) return { err: PHONE_ASK }; // RM_SPIN2_DE
     localStorage.setItem(SUBMITTER_KEY, JSON.stringify({ name: w.name, phone: w.phone }));
     return { who: { name: w.name, phone: w.phone, relation: '' } };
   }
@@ -12855,6 +13099,16 @@ html.big-text .rms-duo { display: none; }
     addWords: function (w) { Object.keys(w).forEach(function (k) { if (!I18N_WORDS[k]) I18N_WORDS[k] = w[k]; }); } }; // RM_SHOP_BRIDGE
   Object.assign(window.RM_BRIDGE, { rememberId: rememberId, qaWho: qaWho, reload: function () { return load(); }, isAdmin: function () { return !!(S.me && S.me.isAdmin); },
     saveWho: function (w) { if (!(S.me && S.me.isAdmin)) localStorage.setItem(SUBMITTER_KEY, JSON.stringify({ name: w.name, phone: w.phone })); } }); // RM_SPIN_BRIDGE
+  /** One new person from the "Add & spin" form, saved in the background: {person, spouse, sub, parentOf + role, sibOf}. RM_SPIN2_BRIDGE */
+  Object.assign(window.RM_BRIDGE, { spinDone: spinDone, spinDrop: spinDrop, addPerson: function (o) {
+    var adm = deAdmin(), p = o.person, op = obNewId(), tid = tempId(op), sib = S.byId[o.sibOf], kid = S.byId[o.parentOf];
+    if (sib && !p.father_id && !p.mother_id) p.father_id = sibParentQueue(sib, '', o.sub, adm); // no parents recorded: a stand-in keeps brothers and sisters linked
+    if (p.father_id) p.father_type = 'biological'; if (p.mother_id) p.mother_type = 'biological';
+    queueSave('submitRequest', { request: { type: 'add_person', person: p, spouse: o.spouse, submitter: o.sub, photo_data: '' } },
+      { op: op, label: 'Add ' + p.name, opt: { t: 'add', admin: adm, person: Object.assign({}, p, { id: tid }), spouse_id: o.spouse ? o.spouse.id : '' } });
+    if (kid) { var lk = {}; lk[o.role + '_id'] = tid; lk[o.role + '_type'] = 'biological';
+      queueSave('submitRequest', { request: { type: 'edit_person', target_id: kid.id, person: lk, submitter: o.sub } }, { label: 'Link ' + kid.name, opt: { t: 'edit', admin: adm, id: kid.id, person: lk } }); }
+  } });
   Object.assign(window.RM_BRIDGE, { openChatWith: openChatWith, openMfSheet: openMfSheet, openMemoryForm: openMemoryForm, avatarInner: avatarInner, hasJoined: hasJoined, isDeceased: isDeceased, isPh: isPh,
     completeness: completeness, upcomingEvents: upcomingEvents, siblingsOf: function (id) { return siblingsOf(S.byId[id]); }, playing: function () { return !!FTP.open; }, renderMeChip: renderMeChip }); // RM_STREAK_BRIDGE
   Object.assign(window.RM_BRIDGE, { say: jnSay, voiceOn: function () { return jnCanSpeak() && jnVoiceOn(); }, canSpeak: jnCanSpeak }); // RM_GAME_BRIDGE
@@ -12866,6 +13120,7 @@ html.big-text .rms-duo { display: none; }
   Object.assign(window.RM_BRIDGE, { popBusy: typeof popBusy === 'function' ? popBusy : function () { return false; } }); // RM_PUSH_BRIDGE
   Object.assign(window.RM_BRIDGE, { groupsAll: groupsAll, siteUrl: siteUrl, openLogin: openLogin }); // RM_POLL_BRIDGE
   Object.assign(window.RM_BRIDGE, { navAs: navAs, back: navBack }); // RM_NAV_BRIDGE
+  Object.assign(window.RM_BRIDGE, { showMemory: showMemory, relTo: relTo, deEdit: deEdit, deWhoHtml: deWhoHtml, deWhoRead: deWhoRead }); // RM_HOME2_BRIDGE
   // exposed for automated tests only
   window.__ft = { toGedcom: toGedcom, siblingsOf: function (id) { return siblingsOf(S.byId[id]); }, state: S, openMemoryForm: openMemoryForm, openMemory: openMemory, ask: function (q) { return answerQuestion(q).html; } };
 
@@ -12874,13 +13129,15 @@ html.big-text .rms-duo { display: none; }
 
   </script>
   <script src="chatfiles.js?v=20261223" defer></script><!-- RM_CHATFILE_JS -->
-  <script src="shop.js?v=20261223s" defer></script><!-- RM_SHOP_JS -->
-  <script src="rewards.js?v=20261223s" defer></script><!-- RM_SPIN_JS -->
-  <script src="streaks.js?v=20261223s" defer></script><!-- RM_STREAK_JS -->
-  <script src="push.js?v=20261223m" defer></script><!-- RM_PUSH_JS -->
-  <script src="game.js?v=20261223m" defer></script><!-- RM_GAME_JS -->
-  <script src="polls.js?v=20261223s" defer></script><!-- RM_POLL_JS -->
-  <script src="home.js?v=20261223s" defer></script><!-- RM_HOME_JS -->
-  <script src="story.js?v=20261223m" defer></script><!-- RM_STORY_JS -->
+  <script src="shop.js?v=20261224u" defer></script><!-- RM_SHOP_JS -->
+  <script src="rewards.js?v=20261224u" defer></script><!-- RM_SPIN_JS -->
+  <script src="streaks.js?v=20261224u" defer></script><!-- RM_STREAK_JS -->
+  <script src="push.js?v=20261224g" defer></script><!-- RM_PUSH_JS -->
+  <script src="game.js?v=20261224spin" defer></script><!-- RM_GAME_JS -->
+  <script src="pictures.js?v=20261224" defer></script><!-- RM_PIC_JS: before polls.js -->
+  <script src="polls.js?v=20261224" defer></script><!-- RM_POLL_JS -->
+  <script src="sponsor.js?v=20261224u" defer></script><!-- RM_SPONSOR_JS -->
+  <script src="home.js?v=20261224w" defer></script><!-- RM_HOME_JS -->
+  <script src="story.js?v=20261224h" defer></script><!-- RM_STORY_JS -->
 </body>
 </html>
