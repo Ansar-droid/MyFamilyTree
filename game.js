@@ -335,6 +335,7 @@
     }
     html += G.solo ? btn('data-gm-invite', '👨‍👩‍👧 ' + esc(tr('Invite and play'))) + btn('data-gm-solo', '🔁 ' + esc(tr('Practise again')), 'light')
       : me ? btn('data-gm-again', '🔁 ' + esc(tr('New questions, same people')), 'light') : '';
+    if (window.RMSpin && window.RMSpin.canAdd && window.RMSpin.canAdd()) html += '<button type="button" class="btn light gm-big" data-sp-add>🍀 ' + esc(tr('Add your family & try your luck')) + '</button>'; // RM_SPIN2_GAME
     if (a) html += '<details class="gm-rev"' + (again && $('.gm-rev') && $('.gm-rev').open ? ' open' : '') + '><summary>' + esc(tr('See the answers')) + '</summary>' + g.q.map(function (q, i) {
       var r = q.o[q.a], who = plays.filter(function (p) { return !p.me && p.a && p.a[i] === q.a; });
       return '<div class="gm-row"><span class="gm-m">' + (a[i] === q.a ? '✅' : '❌') + '</span>' + av(r) + '<span class="gm-g"><small>' + esc(qText(q)) + '</small><b>' + esc(P(r) ? P(r).name : '') + '</b>' + (who.length ? '<small>✓ ' + esc(who.map(function (p) { return pname(p).split(/\s+/)[0]; }).join(', ')) + '</small>' : '') + '</span></div>';
