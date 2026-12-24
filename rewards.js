@@ -418,22 +418,22 @@
     startFree();
     if (up.rid) { play(up.rid); return; }
     // still being saved: the wheel turns until the server has the new member
-    W.cur = up; up.want = true;
+    W.cur = up; up.want = true; if (up.name) $('#spHint').textContent = '⏳ ' + tf('Saving {n}. The wheel stops in a moment.', { n: up.name });
     W.slow = setTimeout(function () { if (W.cur !== up) return; up.want = false; W.cur = null; stopFree(); note(tr('The internet is slow. Your spin is safe: you can spin as soon as it is saved.')); }, 25000);
   }
   /** Turn on to slice i (as drawn), then call then(). */
   function landOn(i, then) {
     var rot = $('#spRot'), a0 = curAngle(rot), n = slices().length, seg = 360 / n;
     rot.classList.remove('sp-free'); rot.style.transform = 'rotate(' + a0 + 'deg)'; void rot.offsetWidth;
-    var jitter = (Math.random() - 0.5) * seg * 0.6, target = (360 - ((i + 0.5) * seg + jitter) % 360 + 360) % 360, end = a0 + 360 * 5 + ((target - a0 % 360) + 360) % 360;
-    rot.style.transition = 'transform 4.6s cubic-bezier(.15,.75,.12,1)'; rot.style.transform = 'rotate(' + end + 'deg)';
+    var jitter = (Math.random() - 0.5) * seg * 0.6, target = (360 - ((i + 0.5) * seg + jitter) % 360 + 360) % 360, end = a0 + 360 * 3 + ((target - a0 % 360) + 360) % 360;
+    rot.style.transition = 'transform 2.8s cubic-bezier(.15,.75,.12,1)'; rot.style.transform = 'rotate(' + end + 'deg)';
     SP.rot = end % 360;
-    setTimeout(then, 4700);
+    setTimeout(then, 2900); // RM_SPIN_FAST (Ansar, Dec 24: "spinning for long time")
   }
   /** RM_ADMIN_SPIN: any slice, only for fun. */
   function demoStop() {
     var l = slices(), i = Math.floor(Math.random() * l.length), up = W.adm[0], box = W.el;
-    setTimeout(function () { if (W.el !== box) return; landOn(i, function () { if (W.el !== box) return; SP.spinning = false; W.adm = W.adm.filter(function (x) { return x !== up; }); adminResult(l[i][1] === 'win'); }); }, 600);
+    setTimeout(function () { if (W.el !== box) return; landOn(i, function () { if (W.el !== box) return; SP.spinning = false; W.adm = W.adm.filter(function (x) { return x !== up; }); adminResult(l[i][1] === 'win'); }); }, 200);
   }
   function adminResult(gift) {
     var named = B().meId && B().meId(); SP.after = true; W.el.classList.add('sp-has');
@@ -756,6 +756,7 @@
     'Add & spin': ['ചേർത്ത് കറക്കൂ', 'जोड़ें और घुमाएँ', 'ಸೇರಿಸಿ ಮತ್ತು ತಿರುಗಿಸಿ'],
     'Spin now': ['ഇപ്പോൾ കറക്കൂ', 'अभी घुमाएँ', 'ಈಗ ತಿರುಗಿಸಿ'],
     'SPIN': ['കറക്കൂ', 'घुमाएँ', 'ತಿರುಗಿಸಿ'],
+    'Saving {n}. The wheel stops in a moment.': ['{n} സേവ് ചെയ്യുന്നു. ചക്രം ഉടൻ നിൽക്കും.', '{n} सेव हो रहे हैं। पहिया अभी रुकेगा।', '{n} ಉಳಿಸಲಾಗುತ್ತಿದೆ. ಚಕ್ರ ಈಗಲೇ ನಿಲ್ಲುತ್ತದೆ.'],
     'Spinning…': ['കറങ്ങുന്നു…', 'घूम रहा है…', 'ತಿರುಗುತ್ತಿದೆ…'],
     'You unlocked a spin!': ['നിങ്ങൾക്ക് ഒരു കറക്കം കിട്ടി!', 'आपको एक स्पिन मिला!', 'ನಿಮಗೆ ಒಂದು ಸುತ್ತು ಸಿಕ್ಕಿತು!'],
     'Some spins win a surprise cash prize': ['ചില കറക്കങ്ങളിൽ ഒരു സർപ്രൈസ് പണസമ്മാനം കിട്ടും', 'कुछ स्पिन पर सरप्राइज़ नकद इनाम मिलता है', 'ಕೆಲವು ಸುತ್ತುಗಳಲ್ಲಿ ಅಚ್ಚರಿಯ ನಗದು ಬಹುಮಾನ ಸಿಗುತ್ತದೆ'],
