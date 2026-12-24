@@ -60,18 +60,34 @@
   /* ------------------------------ Home ------------------------------ */
   function open24() { var p = get().pay; return p && p.me === me() && Date.now() - p.at < DAY ? p : null; } // chose to pay and did not say yet how it went
   function paidLately() { var i = info(); return !!(i && i.mine && i.mine.some(function (x) { return x.s !== 'notfound' && Date.now() - Date.parse(x.at) < 30 * DAY; })); }
+  /** RM_SPONSOR_WHO: the newest gifts whose sponsor may be named, as the words for a card. Without "a" the amount stays private. */
+  function news() {
+    var i = info(); if (!on() || !i.last) return [];
+    return i.last.map(function (x) {
+      var mine = !!x.id && x.id === me(), n = person(x), o = { n: n, a: x.a ? rs(x.a) : '', t: tr(x.t) }; if (!n && !mine) return null;
+      return { k: x.k, id: x.id || '', mine: mine, w: mine ? tf(x.a ? 'You sponsored {a}' : 'You are a sponsor', o) : tf(x.a ? '{n} sponsored {a}' : '{n} is a sponsor', o), f: tf('for “{t}”', o) };
+    }).filter(Boolean);
+  }
   function homeInner() {
-    if (!on() || !me()) return '';
+    if (!on() || !(me() || B().isAdmin())) return ''; // RM_SPONSOR_CARD: the admin sees it without a name too
     var p = open24(), g = get();
     if (p) return '<div class="sn-home no-tr"><span class="sn-ic">🎁</span><div class="sn-g"><b>' + esc(tf('Did you pay {a}?', { a: rs(p.a) })) + '</b><small>' + esc(tr('Tell the admin, or continue the payment.')) + '</small><div class="sn-btns"><button type="button" class="btn ok small" data-sponsor="open">' + esc(tr('Continue')) + '</button></div></div></div>';
-    if (info().fresh || paidLately() || (g.hide || 0) > Date.now()) return '';
+    if ((g.hide || 0) > Date.now()) return '';
+    var ns = news().slice(0, 3); // "Ansar sponsored ₹500 for ... Do you want to sponsor? Click here"
+    if (ns.length) return '<div class="sn-home no-tr">' + (paidLately() ? '' : '<button type="button" class="sn-x" data-sponsor="hide" aria-label="' + esc(tr('Hide this for a month')) + '">✕</button>') + '<span class="sn-ic">🎁</span><div class="sn-g">' +
+      ns.map(function (x, k) { return k ? '<small class="sn-ty">💚 <b>' + esc(x.w) + '</b> ' + esc(x.f) + '</small>' : '<b>' + esc(x.w) + '</b><small class="sn-for">' + esc(x.f) + '</small>'; }).join('') +
+      (paidLately() ? '<div class="sn-btns"><button type="button" class="btn light small" data-sponsor="open">' + esc(tr('See the activities')) + '</button></div>' : '<p class="sn-q">' + esc(tr('Do you want to sponsor too?')) + '</p><div class="sn-btns"><button type="button" class="btn ok small" data-sponsor="open">👉 ' + esc(tr('Click here')) + '</button></div>') + '</div></div>';
+    var i = info(), who = (i.names || []).map(person).filter(String), ty = who.length || i.unnamed ? '<small class="sn-ty">💚 <b>' + esc(tr('Thank you')) + ':</b> ' + esc(who.slice(0, 6).concat(i.unnamed ? [tr('relatives who want to stay unnamed')] : []).join(', ')) + (who.length > 6 ? ' +' + (who.length - 6) : '') + '</small>' : '';
+    if (paidLately()) return ty ? '<div class="sn-home no-tr"><span class="sn-ic">🎁</span><div class="sn-g">' + ty + '<div class="sn-btns"><button type="button" class="btn light small" data-sponsor="open">' + esc(tr('See the activities')) + '</button></div></div></div>' : ''; // they gave: thanks, no new ask for a month
     return '<div class="sn-home no-tr"><button type="button" class="sn-x" data-sponsor="hide" aria-label="' + esc(tr('Hide this for a month')) + '">✕</button><span class="sn-ic">🎁</span><div class="sn-g"><b>' + esc(tr('Would you like to sponsor your family?')) + '</b>' +
-      '<small>' + esc(tr('Your gift helps, entertains and grows the family. Only if you wish.')) + '</small><div class="sn-btns"><button type="button" class="btn ok small" data-sponsor="open">' + esc(tr('See the activities')) + '</button></div></div></div>';
+      '<small>' + esc(tr('Your gift helps, entertains and grows the family. Only if you wish.')) + '</small>' + ty + '<div class="sn-btns"><button type="button" class="btn ok small" data-sponsor="open">' + esc(tr('See the activities')) + '</button></div></div></div>';
   }
   function homeHtml() { css(); return '<div id="snHome">' + homeInner() + '</div>'; }
   function paint() { var h = $('#snHome'); if (h) { var n = homeInner(); if (h._h !== n) { h.innerHTML = n; h._h = n; } } var l = $('#snBody'); if (l) l.innerHTML = body(); }
   /** For the small guide cards (streaks.js): at most once in 14 days, never to visitors, new relatives, children or people who just gave. */
   function tipOk() { return on() && !!me() && !info().fresh && !paidLately() && !open24() && Date.now() - (get().asked || 0) > 14 * DAY; }
+  /** One card between the memories: not on a new member's first 3 days, not after a gift or ✕. */
+  function feedOk() { return on() && !!me() && !info().fresh && !paidLately() && !open24() && (get().hide || 0) < Date.now(); }
   function asked() { put({ asked: Date.now() }); }
 
   /* ------------------------------ the list ------------------------------ */
@@ -168,8 +184,8 @@
     var scan = '<p style="margin:6px 0">' + esc(tr('Scan this with the payment app on another phone.')) + '</p>' + qr + (phone && d.amount <= 2000 ? '<button type="button" class="btn light sn-wide" data-sponsor="saveqr">⬇️ ' + esc(tr('Save this picture')) + '</button><p class="small muted">' + esc(tr('Or save it, then in your payment app tap Scan and choose the picture.')) + '</p>' : '');
     B().openSheet('<div class="no-tr sn" id="snPay"><h2 style="margin:0 36px 4px 0">' + rs(d.amount) + '</h2><p style="margin:0 0 8px">' + esc(a.e + ' ' + tr(a.t)) + '</p>' +
       (phone ? manual + '<details class="sn-box"><summary>' + esc(tr('Pay with a QR code instead')) + '</summary>' + scan + '</details>' : scan + '<details class="sn-box"><summary>' + esc(tr('Pay with the UPI ID instead')) + '</summary>' + manual + '</details>') +
-      '<div class="sn-box ok"><b>' + esc(tr('Have you paid?')) + '</b><div id="snShot">' + shotHtml() + '</div><button type="button" class="btn ok sn-wide" data-sponsor="paid" data-named="1">✅ ' + esc(tr('Yes, and you may show my name')) + '</button><button type="button" class="btn light sn-wide" data-sponsor="paid" data-named="0">✅ ' + esc(tr('Yes, but do not show my name')) + '</button>' +
-      '<small>' + esc(tr('The admin always sees who paid. Relatives see your name only after the admin has received the money.')) + '</small></div><div class="error small" id="snErr" role="alert"></div><button type="button" class="link" data-sponsor="nopay">' + esc(tr('I do not want to pay now')) + '</button></div>');
+      '<div class="sn-box ok"><b>' + esc(tr('Have you paid?')) + '</b><div id="snShot">' + shotHtml() + '</div><button type="button" class="btn ok sn-wide" data-sponsor="paid" data-named="2">✅ ' + esc(tr('Yes, show my name and the amount')) + '</button><button type="button" class="btn light sn-wide" data-sponsor="paid" data-named="1">✅ ' + esc(tr('Yes, show only my name')) + '</button><button type="button" class="btn light sn-wide" data-sponsor="paid" data-named="0">✅ ' + esc(tr('Yes, but do not show my name')) + '</button>' +
+      '<small>' + esc(tr('The admin always sees who paid. Relatives see it only after the admin has received the money.')) + '</small></div><div class="error small" id="snErr" role="alert"></div><button type="button" class="link" data-sponsor="nopay">' + esc(tr('I do not want to pay now')) + '</button></div>');
     draw($('#snQr'), upiLink(d), phone ? 5 : 6);
   }
   function paid(named, without) {
@@ -179,9 +195,9 @@
       x.scrollIntoView({ block: 'center' }); var a = $('.sn-add'); if (a) a.classList.add('need'); return;
     }
     B().busy(true, tr('Saving…'));
-    api('sponsorPaid', { id: p.c, activity: p.id, amount: p.a, named: named, shot: shotNow() || undefined }).then(function (d) {
+    api('sponsorPaid', { id: p.c, activity: p.id, amount: p.a, named: named ? 1 : 0, amt: named === 2 ? 1 : 0, shot: shotNow() || undefined }).then(function (d) {
       put({ pay: null }); SH = { key: '', data: '' }; take(d); paint();
-      B().openSheet('<div class="no-tr sn" style="text-align:center;padding-top:14px"><div style="font-size:56px">💚</div><h2>' + esc(tr('Thank you!')) + '</h2><p>' + esc(tf('The admin now checks that {a} has arrived.', { a: rs(p.a) }) + ' ' + tr(named ? 'After that your name is shown with this activity.' : 'Your name will not be shown to relatives.')) + '</p><button type="button" class="btn ok sn-wide" data-sponsor="open">' + esc(tr('OK')) + '</button></div>');
+      B().openSheet('<div class="no-tr sn" style="text-align:center;padding-top:14px"><div style="font-size:56px">💚</div><h2>' + esc(tr('Thank you!')) + '</h2><p>' + esc(tf('The admin now checks that {a} has arrived.', { a: rs(p.a) }) + ' ' + tr(named === 2 ? 'After that a card shows your name and the amount to relatives.' : named ? 'After that your name is shown with this activity.' : 'Your name will not be shown to relatives.')) + '</p><button type="button" class="btn ok sn-wide" data-sponsor="open">' + esc(tr('OK')) + '</button></div>');
     }).catch(function (e) { var x = $('#snErr'); if (x) x.textContent = msg(e); }).then(function () { B().busy(false); });
   }
   function cancel(id) {
@@ -278,12 +294,12 @@
     var w = d.list.filter(function (x) { return x.s === 'said'; }), rest = d.list.filter(function (x) { return x.s !== 'said'; }), det = function (id, t, b) { return '<details class="sn-box" id="' + id + '"' + (open.indexOf(id) !== -1 ? ' open' : '') + '><summary>' + t + '</summary>' + b + '</details>'; };
     h.innerHTML = '<div class="sn-sum"><span><small>Came in</small><b>' + rs(d.inn) + '</b></span><span><small>Used</small><b>' + rs(d.used) + '</b></span><span><small>' + (d.inn < d.used ? 'Paid by you' : 'Left') + '</small><b>' + rs(Math.abs(d.inn - d.used)) + '</b></span></div>' +
       '<h3>Payments to check (' + w.length + ')</h3><p class="small muted">Look in your bank or payment app first; a screenshot can be old or changed. Nobody is thanked before you tap "Money received".</p>' + (w.length ? w.map(function (x) {
-        return '<div class="sn-box warn" data-row="' + esc(x.id) + '"><b>' + esc(x.who) + '</b> · ' + esc(x.t) + '<small>' + day(x.at) + (x.named ? ' · may be named' : ' · wants to stay unnamed') + '</small>' + (x.shot ? '<button type="button" class="btn light small" data-sna="shot" data-id="' + esc(x.id) + '">🖼️ See the screenshot</button><div class="sn-full"></div>' : '<small>No screenshot was added.</small>') + '<div class="sn-in"><span>₹</span><input inputmode="numeric" value="' + x.a + '" aria-label="Amount received"></div><div class="sn-btns"><button type="button" class="btn ok small" data-sna="received">✅ Money received</button><button type="button" class="btn light small" data-sna="notfound">Not found</button>' + (B().adminAsk ? '<button type="button" class="btn light small" data-sna="ask">💬 Ask</button>' : '') /* RM_ADM_ASK */ + '</div></div>';
+        return '<div class="sn-box warn" data-row="' + esc(x.id) + '"><b>' + esc(x.who) + '</b> · ' + esc(x.t) + '<small>' + day(x.at) + (x.amt ? ' · name and amount may be shown' : x.named ? ' · may be named, amount stays private' : ' · wants to stay unnamed') + '</small>' + (x.shot ? '<button type="button" class="btn light small" data-sna="shot" data-id="' + esc(x.id) + '">🖼️ See the screenshot</button><div class="sn-full"></div>' : '<small>No screenshot was added.</small>') + '<div class="sn-in"><span>₹</span><input inputmode="numeric" value="' + x.a + '" aria-label="Amount received"></div><div class="sn-btns"><button type="button" class="btn ok small" data-sna="received">✅ Money received</button><button type="button" class="btn light small" data-sna="notfound">Not found</button>' + (B().adminAsk ? '<button type="button" class="btn light small" data-sna="ask">💬 Ask</button>' : '') /* RM_ADM_ASK */ + '</div></div>';
       }).join('') : '<p class="small">✅ Nothing to check.</p>') +
       det('snA1', '💸 Write down what was used', '<form data-snf="spend"><label>What for? (relatives can read this)</label><input name="title" maxlength="100" placeholder="e.g. Topper of the week prize"><label>Amount ₹</label><input name="amount" inputmode="numeric"><div class="actions"><button class="btn small ok">Save</button></div></form>' + d.out.map(function (x) { return '<div class="sn-row"><span class="sn-g">' + esc(x.t) + '<small>' + day(x.at) + '</small></span><b>' + rs(x.a) + '</b><button type="button" class="link small" data-sna="unspend" data-id="' + esc(x.id) + '">Remove</button></div>'; }).join('')) +
-      det('snA2', '➕ Add money that came another way', '<form data-snf="add"><label>Who gave it?</label><input name="name" maxlength="60"><label>Amount ₹</label><input name="amount" inputmode="numeric"><label>For which activity?</label><select name="activity">' + acts() + '</select><label class="sn-ck"><input type="checkbox" name="named"> They agreed that relatives see their name</label><div class="actions"><button class="btn small ok">Save</button></div></form>') +
+      det('snA2', '➕ Add money that came another way', '<form data-snf="add"><label>Who gave it?</label><input name="name" maxlength="60"><label>Amount ₹</label><input name="amount" inputmode="numeric"><label>For which activity?</label><select name="activity">' + acts() + '</select><label class="sn-ck"><input type="checkbox" name="named"> They agreed that relatives see their name</label><label class="sn-ck"><input type="checkbox" name="amt"> and the amount (the card says "Name sponsored ₹500")</label><div class="actions"><button class="btn small ok">Save</button></div></form>') +
       det('snA3', '📋 Activities (' + d.acts.length + ')', d.acts.map(function (a) { return '<div class="sn-row"><span class="sn-ic">' + esc(a.e) + '</span><span class="sn-g"><b>' + esc(a.t) + '</b><small>' + (a.off ? 'Hidden' : a.a ? rs(a.a) : 'Any amount') + '</small></span><button type="button" class="link small" data-sna="edit" data-id="' + esc(a.id) + '">Change</button></div>'; }).join('') + '<button type="button" class="btn small light" data-sna="edit" data-id="">＋ Add an activity</button><div id="snEd"></div>') +
-      det('snA4', '🧾 All gifts', rest.length ? rest.map(function (x) { return '<div class="sn-row"><span class="sn-g"><b>' + esc(x.who) + '</b> · ' + rs(x.a) + ' · ' + esc(x.t) + '<small>' + (x.s === 'received' ? '✅ Received' : '❓ Not found') + ' · ' + day(x.at) + (x.named ? '' : ' · unnamed') + '</small>' + (x.shot ? '<button type="button" class="link small" data-sna="shot" data-id="' + esc(x.id) + '">🖼️ See the screenshot</button><span class="sn-full"></span>' : '') + '</span><button type="button" class="link small" data-sna="undo" data-id="' + esc(x.id) + '">Check again</button></div>'; }).join('') : '<p class="small">None yet.</p>') +
+      det('snA4', '🧾 All gifts', rest.length ? rest.map(function (x) { return '<div class="sn-row"><span class="sn-g"><b>' + esc(x.who) + '</b> · ' + rs(x.a) + ' · ' + esc(x.t) + '<small>' + (x.s === 'received' ? '✅ Received' : '❓ Not found') + ' · ' + day(x.at) + (x.named ? '' : ' · unnamed') + '</small>' + (x.named && x.amt != null && x.s === 'received' ? '<button type="button" class="link small" data-sna="amt" data-v="' + (x.amt ? 0 : 1) + '" data-id="' + esc(x.id) + '">' + (x.amt ? 'Hide the amount from relatives' : 'Show the amount too (ask them first)') + '</button> ' : '') + (x.shot ? '<button type="button" class="link small" data-sna="shot" data-id="' + esc(x.id) + '">🖼️ See the screenshot</button><span class="sn-full"></span>' : '') + '</span><button type="button" class="link small" data-sna="undo" data-id="' + esc(x.id) + '">Check again</button></div>'; }).join('') : '<p class="small">None yet.</p>') +
       det('snA5', '🔧 UPI ID and settings', '<form data-snf="set"><label>Ask relatives to sponsor</label><select name="on"><option value="YES">YES</option><option value="NO"' + (d.on ? '' : ' selected') + '>NO</option></select><label>UPI ID that gets the money</label><input name="upi" value="' + esc(d.upi) + '" autocapitalize="off" autocomplete="off" spellcheck="false"><label>Name relatives should see in their payment app</label><input name="name" maxlength="40" value="' + esc(d.name) + '"><label>Show "Sponsored by" for how many days?</label><input name="days" inputmode="numeric" value="' + d.days + '"><div class="actions"><button class="btn small ok">Save</button></div></form>');
     h.onclick = adminTap; h.onsubmit = adminForm;
   }
@@ -294,6 +310,7 @@
   function adminTap(e) {
     var b = e.target.closest('[data-sna]'); if (!b) return; var k = b.getAttribute('data-sna'), id = b.getAttribute('data-id'), r = b.closest('[data-row]');
     if (k === 'received') adminDo('sponsorAdminCheck', { id: r.getAttribute('data-row'), status: k, amount: $('input', r).value }); else if (k === 'notfound') adminDo('sponsorAdminCheck', { id: r.getAttribute('data-row'), status: k });
+    else if (k === 'amt') adminDo('sponsorAdminCheck', { id: id, amt: +b.getAttribute('data-v') });
     else if (k === 'ask') { B().busy(true, 'Opening…'); B().api('adminWho', { id: r.getAttribute('data-row') }).then(function (w) { B().adminAsk({ name: w.name || $('b', r).textContent, pid: w.id, about: '', qs: ['pay'] }); }).catch(function (er) { $('#snErr').textContent = /Unknown action/.test(er.message) ? 'Deploy the latest Apps Script (New version) first.' : msg(er); }).then(function () { B().busy(false); }); }
     else if (k === 'shot') {
       var full = b.nextElementSibling; if (full.firstChild) { full.innerHTML = ''; return; }
@@ -311,7 +328,7 @@
   }
   function adminForm(e) {
     e.preventDefault(); var f = e.target, k = f.getAttribute('data-snf'), v = function (n) { return f.elements[n].value.trim(); };
-    if (k === 'spend') adminDo('sponsorAdminSpend', { title: v('title'), amount: v('amount') }); else if (k === 'add') adminDo('sponsorAdminAdd', { name: v('name'), amount: v('amount'), activity: v('activity'), named: f.elements.named.checked ? 1 : 0 });
+    if (k === 'spend') adminDo('sponsorAdminSpend', { title: v('title'), amount: v('amount') }); else if (k === 'add') adminDo('sponsorAdminAdd', { name: v('name'), amount: v('amount'), activity: v('activity'), named: f.elements.named.checked || f.elements.amt.checked ? 1 : 0, amt: f.elements.amt.checked ? 1 : 0 });
     else if (k === 'act') adminDo('sponsorAdminActivity', { item: { id: v('id'), t: v('t'), n: v('n'), e: v('e'), a: v('a'), g: v('g'), card: v('card'), off: f.elements.off.checked ? 1 : 0 } });
     else if (k === 'set') adminDo('sponsorAdminSave', { on: v('on'), upi: v('upi'), name: v('name'), days: v('days') });
   }
@@ -341,7 +358,7 @@
   function css() {
     if ($('#snCss')) return; var s = document.createElement('style'); s.id = 'snCss';
     s.textContent = 'body:has(#sheet:not(.hidden) .sn) :is(.rk-pop,#chatPop,#spBanner,#rpAsk,.jn-nudge){display:none!important}' + // nothing may cover the payment steps; it comes back when this is closed
-      '.sn-home{position:relative;display:flex;gap:12px;background:#f1f8ee;border:1px solid #cfe5c6;border-radius:16px;padding:12px 44px 12px 14px;margin:10px 0}.sn-home b{display:block;font-size:17px;line-height:1.3}.sn-g{flex:1;min-width:0;overflow-wrap:anywhere}.sn-g small,.sn-box>small{display:block;font-size:14px;line-height:1.4;color:var(--muted)}.sn-ic{flex:none;font-size:28px;line-height:1.2}' +
+      '.sn-home{position:relative;display:flex;gap:12px;background:#f1f8ee;border:1px solid #cfe5c6;border-radius:16px;padding:12px 44px 12px 14px;margin:10px 0}.sn-home b{display:block;font-size:17px;line-height:1.3}.sn-home .sn-for{font-size:15px}.sn-home .sn-q{margin:8px 0 0;font-weight:700}.sn-home .sn-ty{margin-top:6px;color:#14532d}.sn-home .sn-ty b{display:inline;font-size:14px}.sn-g{flex:1;min-width:0;overflow-wrap:anywhere}.sn-g small,.sn-box>small{display:block;font-size:14px;line-height:1.4;color:var(--muted)}.sn-ic{flex:none;font-size:28px;line-height:1.2}' +
       '.sn-x{position:absolute;right:0;top:0;width:44px;height:44px;border:0;background:none;font-size:18px;color:var(--muted);cursor:pointer}.sn-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.sn-btns .btn{min-height:44px}.sn h3{margin:14px 0 4px}.sn-gr{font-weight:700;margin:12px 0 4px}' +
       '.sn-act{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;margin:6px 0;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:#fff;color:inherit;font:inherit;text-align:left;cursor:pointer}.sn-act b{display:block;font-size:16px;line-height:1.3}.sn-act i{font-style:normal;color:#11663a;white-space:nowrap}.sn-go{font-size:22px;color:var(--muted)}' +
       '.sn-by{font-size:14px;font-weight:600;color:#7a4b00!important;margin-top:4px;overflow-wrap:anywhere}.rk-prize:not(.done)>.sn-by{color:#ffe9a8!important}.sn-box{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:#fff}.sn-box.warn{background:#fff8e6;border-color:#eed9a0}.sn-box.ok{background:#f1f8ee;border-color:#cfe5c6}.sn summary{min-height:32px;font-weight:600;cursor:pointer;line-height:32px}' +
@@ -439,6 +456,18 @@
     'Pay with a QR code instead': ['പകരം QR കോഡ് ഉപയോഗിച്ച് അടയ്ക്കൂ', 'इसके बजाय QR कोड से भेजें', 'ಬದಲಿಗೆ QR ಕೋಡ್‌ನಿಂದ ಪಾವತಿಸಿ'],
     'Pay with the UPI ID instead': ['പകരം UPI ID ഉപയോഗിച്ച് അടയ്ക്കൂ', 'इसके बजाय UPI ID से भेजें', 'ಬದಲಿಗೆ UPI ID ಯಿಂದ ಪಾವತಿಸಿ'],
     'Have you paid?': ['പണം അടച്ചോ?', 'क्या आपने पैसे भेज दिए?', 'ಪಾವತಿಸಿದಿರಾ?'],
+    '{n} sponsored {a}': ['{n} {a} സ്പോൺസർ ചെയ്തു', '{n} ने {a} स्पॉन्सर किए', '{n} ಅವರು {a} ಪ್ರಾಯೋಜಿಸಿದ್ದಾರೆ'],
+    '{n} is a sponsor': ['{n} ഒരു സ്പോൺസറാണ്', '{n} स्पॉन्सर हैं', '{n} ಅವರು ಪ್ರಾಯೋಜಕರು'],
+    'You sponsored {a}': ['നിങ്ങൾ {a} സ്പോൺസർ ചെയ്തു', 'आपने {a} स्पॉन्सर किए', 'ನೀವು {a} ಪ್ರಾಯೋಜಿಸಿದ್ದೀರಿ'],
+    'You are a sponsor': ['നിങ്ങൾ ഒരു സ്പോൺസറാണ്', 'आप स्पॉन्सर हैं', 'ನೀವು ಪ್ರಾಯೋಜಕರು'],
+    'for “{t}”': ['“{t}” എന്ന പരിപാടിക്ക്', '“{t}” के लिए', '“{t}” ಗಾಗಿ'],
+    'A sponsor in our family': ['നമ്മുടെ കുടുംബത്തിലെ ഒരു സ്പോൺസർ', 'हमारे परिवार के एक स्पॉन्सर', 'ನಮ್ಮ ಕುಟುಂಬದ ಒಬ್ಬ ಪ್ರಾಯೋಜಕರು'],
+    'Do you want to sponsor too?': ['നിങ്ങൾക്കും സ്പോൺസർ ചെയ്യണോ?', 'क्या आप भी स्पॉन्सर करना चाहते हैं?', 'ನೀವೂ ಪ್ರಾಯೋಜಿಸಲು ಬಯಸುವಿರಾ?'],
+    'Click here': ['ഇവിടെ അമർത്തൂ', 'यहाँ दबाएँ', 'ಇಲ್ಲಿ ಒತ್ತಿ'],
+    'Yes, show my name and the amount': ['അതെ, എന്റെ പേരും തുകയും കാണിക്കാം', 'हाँ, मेरा नाम और राशि दिखाएँ', 'ಹೌದು, ನನ್ನ ಹೆಸರು ಮತ್ತು ಮೊತ್ತ ತೋರಿಸಿ'],
+    'Yes, show only my name': ['അതെ, എന്റെ പേര് മാത്രം കാണിക്കാം', 'हाँ, केवल मेरा नाम दिखाएँ', 'ಹೌದು, ನನ್ನ ಹೆಸರು ಮಾತ್ರ ತೋರಿಸಿ'],
+    'The admin always sees who paid. Relatives see it only after the admin has received the money.': ['ആരാണ് അടച്ചതെന്ന് അഡ്മിന് എപ്പോഴും കാണാം. അഡ്മിന് പണം കിട്ടിയ ശേഷം മാത്രമേ ബന്ധുക്കൾ ഇത് കാണൂ.', 'एडमिन को हमेशा दिखता है कि किसने भुगतान किया। रिश्तेदारों को यह तभी दिखेगा जब एडमिन को पैसा मिल जाए।', 'ಯಾರು ಪಾವತಿಸಿದರು ಎಂದು ಅಡ್ಮಿನ್‌ಗೆ ಯಾವಾಗಲೂ ಕಾಣುತ್ತದೆ. ಅಡ್ಮಿನ್‌ಗೆ ಹಣ ಬಂದ ನಂತರವೇ ಸಂಬಂಧಿಕರಿಗೆ ಇದು ಕಾಣುತ್ತದೆ.'],
+    'After that a card shows your name and the amount to relatives.': ['അതിനു ശേഷം ഒരു കാർഡിൽ ബന്ധുക്കൾ നിങ്ങളുടെ പേരും തുകയും കാണും.', 'उसके बाद एक कार्ड पर रिश्तेदारों को आपका नाम और राशि दिखेगी।', 'ಅದರ ನಂತರ ಒಂದು ಕಾರ್ಡ್‌ನಲ್ಲಿ ಸಂಬಂಧಿಕರಿಗೆ ನಿಮ್ಮ ಹೆಸರು ಮತ್ತು ಮೊತ್ತ ಕಾಣುತ್ತದೆ.'],
     'Yes, and you may show my name': ['അതെ, എന്റെ പേര് കാണിക്കാം', 'हाँ, मेरा नाम दिखा सकते हैं', 'ಹೌದು, ನನ್ನ ಹೆಸರು ತೋರಿಸಬಹುದು'],
     'Yes, but do not show my name': ['അതെ, പക്ഷേ എന്റെ പേര് കാണിക്കരുത്', 'हाँ, पर मेरा नाम न दिखाएँ', 'ಹೌದು, ಆದರೆ ನನ್ನ ಹೆಸರು ತೋರಿಸಬೇಡಿ'],
     'The admin always sees who paid. Relatives see your name only after the admin has received the money.': ['ആരാണ് അടച്ചതെന്ന് അഡ്മിന് എപ്പോഴും കാണാം. അഡ്മിന് പണം കിട്ടിയ ശേഷം മാത്രമേ ബന്ധുക്കൾ നിങ്ങളുടെ പേര് കാണൂ.', 'किसने भेजा, यह एडमिन हमेशा देखते हैं। रिश्तेदार आपका नाम तभी देखते हैं जब एडमिन को पैसे मिल जाएँ।', 'ಯಾರು ಪಾವತಿಸಿದರು ಎಂದು ಅಡ್ಮಿನ್ ಯಾವಾಗಲೂ ನೋಡುತ್ತಾರೆ. ಅಡ್ಮಿನ್‌ಗೆ ಹಣ ತಲುಪಿದ ನಂತರವೇ ಸಂಬಂಧಿಕರು ನಿಮ್ಮ ಹೆಸರು ನೋಡುತ್ತಾರೆ.'],
@@ -454,5 +483,5 @@
     'Hide this for a month': ['ഒരു മാസത്തേക്ക് മറയ്ക്കൂ', 'एक महीने के लिए छिपाएँ', 'ಒಂದು ತಿಂಗಳು ಮರೆಮಾಡಿ'],
     'You can sponsor a family activity': ['ഒരു കുടുംബ പരിപാടി സ്പോൺസർ ചെയ്യാം', 'आप परिवार की कोई गतिविधि स्पॉन्सर कर सकते हैं', 'ನೀವು ಕುಟುಂಬದ ಚಟುವಟಿಕೆಗೆ ಪ್ರಾಯೋಜಕರಾಗಬಹುದು']
   };
-  window.RMSponsor = { open: open, homeHtml: homeHtml, tipOk: tipOk, asked: asked, adminTools: adminTools, by: byCard, _qr: qrMake };
+  window.RMSponsor = { open: open, homeHtml: homeHtml, tipOk: tipOk, feedOk: feedOk, news: news, asked: asked, adminTools: adminTools, by: byCard, _qr: qrMake };
 })();
