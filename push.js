@@ -61,7 +61,7 @@
           return reg.pushManager.getSubscription().then(function (s) { return !s ? sub() : sameKey(s, key) ? s : s.unsubscribe().then(sub); });
         });
     }).then(function (s) {
-      return api('pushSave', { endpoint: s.endpoint, lang: B().lang() }).then(function () { put(KEY, { on: true, me: B().meId(), lang: B().lang(), day: today(), ep: s.endpoint }); });
+      return api('pushSave', { endpoint: s.endpoint, lang: B().lang() }).then(function (r) { put(KEY, { on: true, me: B().meId(), lang: B().lang(), day: today(), ep: s.endpoint, mute: (r && r.mute) || '' }); }); // RM_GOLD_KEEP
     });
   }
   /** Called straight from a tap: phones only allow the question then. */
@@ -112,7 +112,7 @@
     var n = streak(), ios = can() === 'ios', d = document.createElement('div'); d.id = 'rpAsk'; d.className = 'rk-pop rp-ask no-tr'; d.setAttribute('role', 'dialog');
     var row = function (ic, h, x) { return '<div class="rp-row"><span class="rp-ic">' + ic + '</span><div><b>' + esc(h) + '</b><small>' + esc(x) + '</small></div></div>'; };
     d.innerHTML = '<div class="rp-h">' + esc(n ? tf('Keep your {n}-day streak safe?', { n: n }) : tr('Hear your family news first?')) + '</div>' +
-      row('🔔', tr('Notifications'), tr('New memories and new relatives, as soon as they happen. Also messages, birthdays and your streak.')) +
+      row('🔔', tr('Notifications'), tr('New memories and new relatives, as soon as they happen. Also messages, birthdays and your streak.') + (goldOn() ? ' ' + tr('And the Kerala gold rate, once a day.') : '') /* RM_GOLD_ASK */) +
       (ST.mic && !ios ? row('🎤', tr('Microphone'), tr('For voice messages and stories. It listens only while you record.')) : '') +
       (ios ? '' : '<p class="rp-tip">👉 ' + esc(tr('Your phone will ask you next. Tap Allow.')) + '</p>') +
       '<div class="rp-btns"><button type="button" class="btn light" data-rp="later">' + esc(tr('Not now')) + '</button><button type="button" class="btn ok" data-rp="' + (ios ? 'show' : 'all') + '">' + esc(tr(ios ? 'Show me how' : 'Allow')) + '</button></div>';
@@ -137,8 +137,8 @@
     else if (w === 'blocked') h += '<p>' + esc(tr('Notifications from RootMap are blocked on this phone. To allow them:')) + '</p><ol class="rp-steps">' + (IOS ? step(1, esc(tr('Open the iPhone Settings app'))) + step(2, esc(tr('Tap Notifications, then RootMap'))) + step(3, esc(tr('Switch on "Allow Notifications"')))
       : step(1, esc(tr('Tap the icon to the left of the web address'))) + step(2, esc(tr('Tap Permissions, then Notifications'))) + step(3, esc(tr('Choose Allow, then open this page again')))) + '</ol>';
     else if (w === 'no') h += '<p>' + esc(tr('This browser cannot show reminders. Open RootMap in Chrome, or update your browser.')) + '</p>';
-    else h += '<button type="button" class="rp-sw' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" data-rp="' + (on ? 'off' : 'on') + '"><span><b>' + esc(tr(on ? 'Reminders are on' : 'Reminders are off')) + '</b><small>' + esc(tr(on ? 'Tap to turn off' : !me ? 'Log in first, then turn on' : 'Tap to turn on')) + '</small></span><i></i></button>';
-    h += '<div class="error small" id="rpErr"></div><div class="rp-list"><b>' + esc(tr('We remind you only about')) + '</b><div>🔥 ' + esc(tr('Your streak, in the evening, if you have not come yet')) + '</div><div>💬 ' + esc(tr('A message you have not read')) + '</div><div>🎂 ' + esc(tr('A birthday in your close family')) + '</div><div>👋 ' + esc(tr('New relatives in the family')) + '</div><div>📸 ' + esc(tr('New family memories')) + '</div><div>📊 ' + esc(tr('New family polls')) + '</div><div>📢 ' + esc(tr('News from the admin')) + '</div></div>' +
+    else h += '<button type="button" class="rp-sw' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" data-rp="' + (on ? 'off' : 'on') + '"><span><b>' + esc(tr(on ? 'Reminders are on' : 'Reminders are off')) + '</b><small>' + esc(tr(on ? 'Tap to turn off' : !me ? 'Log in first, then turn on' : 'Tap to turn on')) + '</small></span><i></i></button>' + (on ? goldSwitch() : ''); // RM_GOLD_SWITCH
+    h += '<div class="error small" id="rpErr"></div><div class="rp-list"><b>' + esc(tr('We remind you only about')) + '</b><div>🔥 ' + esc(tr('Your streak, in the evening, if you have not come yet')) + '</div><div>💬 ' + esc(tr('A message you have not read')) + '</div><div>🎂 ' + esc(tr('A birthday in your close family')) + '</div><div>👋 ' + esc(tr('New relatives in the family')) + '</div><div>📸 ' + esc(tr('New family memories')) + '</div><div>📊 ' + esc(tr('New family polls')) + '</div><div>📢 ' + esc(tr('News from the admin')) + '</div>' + (goldOn() ? '<div>🪙 ' + esc(tr('The Kerala gold rate, once a day')) + '</div>' : '') /* RM_GOLD_LIST */ + '</div>' +
       '<p class="small muted">🌙 ' + esc(tf('Streak, message and birthday reminders: {n} a day at most, never at night. Family news comes at once, at any hour. Your messages are never shown on the lock screen.', { n: most() })) + '</p>' + (on ? '<button type="button" class="btn light" data-rp="test">🔔 ' + esc(tr('Send me a test reminder')) + '</button>' : '') + '</div>';
     if (B().navAs) B().navAs('push', function () { open(); }); B().openSheet(h);
     if (w === 'ok' && !on) info().catch(function (e) { var x = $('#rpErr'); if (x && ST.off) x.textContent = e.message; });
@@ -162,10 +162,11 @@
       box.innerHTML = T + '<p class="small"><b class="no-tr">' + d.people + '</b> <span>relatives have reminders on</span>' + (d.failed ? ' · <b class="no-tr">' + d.failed + '</b> <span>last sends failed</span>' : '') + '</p>' +
         (d.timerOk ? '<p class="small">✅ <span>The hourly timer is running.</span></p>' : '<div class="rp-warn small"><b>One step left: the hourly timer</b><br><span>Without it, reminders go out only when a relative has RootMap open. In Apps Script: Triggers (clock icon on the left), Add Trigger, choose pushRun, Time-driven, Hour timer, Every hour, Save. This turns green after the first hour.</span></div>') +
         '<form id="rpAdF"><label class="rk-ad"><span>Send reminders</span><select name="on"><option value="YES">YES</option><option value="NO"' + (d.on ? '' : ' selected') + '>NO</option></select></label>' +
-        '<label class="rk-ad"><span>Most reminders a day for one person</span><input type="number" inputmode="numeric" name="max" min="1" max="5" step="1" value="' + d.max + '"></label><div class="error small" id="rpAdE"></div><div class="actions"><button class="btn small ok" type="submit">Save</button></div></form>';
+        '<label class="rk-ad"><span>Most reminders a day for one person</span><input type="number" inputmode="numeric" name="max" min="1" max="5" step="1" value="' + d.max + '"></label>' + goldAdminHtml(d.gold) /* RM_GOLD_FORM */ + '<div class="error small" id="rpAdE"></div><div class="actions"><button class="btn small ok" type="submit">Save</button></div></form>';
+      goldAdminWire(paint); // RM_GOLD_WIRE
       $('#rpAdF').onsubmit = function (e) {
         e.preventDefault(); var f = e.target; B().busy(true, tr('Saving…'));
-        B().api('pushAdminSave', { on: f.on.value, max: f.max.value }).then(function (n) { paint(n); B().toast(tr('Saved ✓')); }).catch(function (er) { $('#rpAdE').textContent = er.message; }).then(function () { B().busy(false); });
+        B().api('pushAdminSave', { on: f.on.value, max: f.max.value, gold: f.gold ? f.gold.value : undefined, goldHour: f.goldHour ? f.goldHour.value : undefined }) /* RM_GOLD_POST */.then(function (n) { paint(n); B().toast(tr('Saved ✓')); }).catch(function (er) { $('#rpAdE').textContent = er.message; }).then(function () { B().busy(false); });
       };
     };
     box.innerHTML = T + '<div class="small muted">' + esc(tr('Loading…')) + '</div>';
@@ -180,7 +181,7 @@
     if (k === 'on') turnOn(); else if (k === 'all') turnOn(true); else if (k === 'off') turnOff(); else if (k === 'test') test(t); else if (k === 'later') { snooze(); hide(); } else { if (k === 'show') snooze(); open(); }
   }, true);
   function go(h) { // a tapped reminder, while the page is already open
-    if (!/^#(streak|chats|p=|m=|poll=)/.test(h || '')) return;
+    if (!/^#(streak|chats|gold|p=|m=|poll=)/.test(h || '')) return;
     if (location.hash === h) history.replaceState(null, '', location.pathname + location.search);
     location.hash = h;
   }
@@ -201,6 +202,104 @@
   }
   setInterval(function () { try { if (B() && !ST.words) { ST.words = true; B().addWords(WORDS); } sync(); kick(); if (!$('#rpAsk')) maybeAsk(); else if (busyScreen(true)) hide(); /* something more important came up: ask another time */ } catch (e) { /* page still starting */ } }, 4000);
 
+/* RM_GOLD_JS start */
+  /* ------------------------------ the Kerala gold rate (Dec 24): one line on Home, a page with the details, its own switch ------------------------------ */
+  var GK = 'rm_gold_v1', GT = 0;
+  function gold() { return get(GK).d || {}; }
+  function goldOn() { return !!gold().on; }
+  function rs(n) { return '₹' + Math.round(n).toLocaleString('en-IN'); }
+  function indiaDay(back) { return new Date(Date.now() + 19800000 - (back || 0) * DAY).toISOString().slice(0, 10); }
+  function dm(d) { return d.slice(8) + '/' + d.slice(5, 7); }
+  /** An old rate must never look like today's: shown with its date, and not at all after 3 days. */
+  function goldFresh(d) { return !!(d.on && d.g && d.date && d.date >= indiaDay(3)); }
+  function goldDiff(n) { return !n ? '<i class="gd-0">' + esc(tr('no change')) + '</i>' : '<i class="' + (n > 0 ? 'gd-u' : 'gd-d') + '">' + (n > 0 ? '▲' : '▼') + ' ' + rs(Math.abs(n) * 8) + '</i>'; }
+  function goldLine() {
+    var d = gold(); if (!goldFresh(d)) return '';
+    return '<button type="button" class="gd-row no-tr" data-gold="open"><span>🪙</span><span class="gd-t"><b>' + esc(tr('Kerala gold')) + '</b> <small>' + esc(d.date === indiaDay() ? tr('today') : dm(d.date)) + '</small></span><span class="gd-v"><small>' + esc(tr('1 pavan')) + '</small> <b>' + rs(d.g * 8) + '</b>' + (d.ch == null ? '' : ' ' + goldDiff(d.ch)) + '</span><span class="gd-go">›</span></button>';
+  }
+  function goldHtml() { css(); return '<div id="gdHome">' + goldLine() + '</div>'; }
+  function goldLoad(now) {
+    if (!now && (Date.now() - GT < 60000 || Date.now() - (get(GK).at || 0) < 20 * 60000)) return Promise.resolve();
+    GT = Date.now();
+    return api('pushGold').then(function (d) { put(GK, { at: Date.now(), d: d }); var e = $('#gdHome'); if (e) e.innerHTML = goldLine(); }).catch(function (e) { if (/Unknown action/.test(e.message)) put(GK, { at: Date.now() + 6 * 36e5, d: {} }); });
+  }
+  function goldSwitch() {
+    if (!goldOn()) return '';
+    var on = get(KEY).mute !== 'gold';
+    return '<button type="button" class="rp-sw' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" data-gold="' + (on ? 'mute' : 'unmute') + '"><span><b>🪙 ' + esc(tr('Gold rate every day')) + '</b><small>' + esc(tr(on ? 'On. Tap to stop only this.' : 'Off. Tap to get it once a day.')) + '</small></span><i></i></button>';
+  }
+  function openGold() {
+    css(); var d = gold(), h = '<div id="gdSheet" class="no-tr"><h2 style="margin:0 36px 4px 0">🪙 ' + esc(tr('Kerala gold rate')) + '</h2>';
+    if (!goldFresh(d)) h += '<p>' + esc(tr('There is no fresh gold rate now. Please look again later.')) + '</p>';
+    else {
+      var y = d.from === new Date(Date.parse(d.date) - DAY).toISOString().slice(0, 10), t = new Date(d.at);
+      h += '<div class="gd-big"><small>' + esc(tr('1 pavan (8 grams), 22K')) + '</small><b>' + rs(d.g * 8) + '</b>' + (d.ch == null ? '' : '<span>' + goldDiff(d.ch) + ' <small>' + esc(y ? tr('since the day before') : tf('since {d}', { d: dm(d.from) })) + '</small></span>') + '<div class="gd-g">' + esc(tr('1 gram')) + ' <b>' + rs(d.g) + '</b></div></div>' +
+        '<p class="small">📅 ' + esc(tf('Rate of {d}, last checked {t}', { d: dm(d.date) + '/' + d.date.slice(0, 4), t: t.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }) })) + '<br>' + esc(tr('Source:')) + ' <a href="https://www.akgsma.com/" target="_blank" rel="noopener">All Kerala Gold &amp; Silver Merchants Association (AKGSMA)</a></p>' +
+        '<p class="small muted">' + esc(tr('Shop rate before GST and making charge. Ask your jeweller before you buy or sell.')) + '</p>' +
+        ((d.hist || []).length > 1 ? '<table class="gd-h"><tr><th>' + esc(tr('Day')) + '</th><th>' + esc(tr('1 gram')) + '</th><th>' + esc(tr('1 pavan')) + '</th></tr>' + d.hist.slice().reverse().map(function (x) { return '<tr><td>' + dm(x[0]) + '</td><td>' + rs(x[1]) + '</td><td>' + rs(x[1] * 8) + '</td></tr>'; }).join('') + '</table>' : '');
+    }
+    h += isOn() ? goldSwitch() + '<div class="error small" id="rpErr"></div>' : goldOn() ? '<button type="button" class="btn light" style="width:100%;min-height:48px" data-push-open>🔔 ' + esc(tr('Get it on your phone every day')) + '</button>' : '';
+    if (B().navAs) B().navAs('gold', function () { openGold(); }); B().openSheet(h + '</div>');
+  }
+  function goldMute(off) {
+    B().busy(true, tr('Saving…'));
+    api('pushMute', { endpoint: get(KEY).ep, gold: !off }).then(function (d) {
+      var k = get(KEY); k.mute = d.mute; put(KEY, k); document.querySelectorAll('[data-gold$="mute"]').forEach(function (b) { b.outerHTML = goldSwitch(); });
+      B().toast(tr(off ? 'The daily gold rate is off' : 'The daily gold rate is on ✓'));
+    }).catch(function (e) { var x = $('#rpErr'); if (x) x.textContent = tr(e.message); }).then(function () { B().busy(false); });
+  }
+  function goldAdminHtml(g) {
+    if (!g) return ''; // older Push.gs
+    var l = g.last || {}, hr = function (h) { return (h % 12 || 12) + (h < 12 ? ' am' : ' pm'); }, o = ''; for (var i = 9; i <= 19; i++) o += '<option value="' + i + '"' + (i === g.hour ? ' selected' : '') + '>' + hr(i) + '</option>';
+    var when = l.at ? new Date(l.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }) : '';
+    return '<hr><b>🪙 <span>Kerala gold rate</span></b><label class="rk-ad"><span>Show it on Home and send it every day</span><select name="gold"><option value="YES">YES</option><option value="NO"' + (g.on ? '' : ' selected') + '>NO</option></select></label>' +
+      '<label class="rk-ad"><span>Send it from (India time)</span><select name="goldHour" class="no-tr">' + o + '</select></label>' +
+      '<div class="small gd-ad">' + (!l.at ? '<span>Not checked yet.</span>' : l.ok ? '✅ <span class="no-tr">' + esc(when) + ' · 22K ' + rs(l.g) + '</span>' : '⚠️ <span class="no-tr">' + esc(when) + '</span> · <span>' + esc(l.why) + '</span> <span>Nothing is sent while it does not work.</span>') + '</div>' +
+      '<button type="button" class="btn small light" id="gdCheck" style="margin:8px 0">Check the rate now</button>';
+  }
+  function goldAdminWire(paint) {
+    var b = $('#gdCheck'); if (!b) return;
+    b.onclick = function () { B().busy(true, tr('Checking…')); B().api('pushGoldCheck', {}).then(function (d) { paint(d); goldLoad(true); }).catch(function (e) { $('#rpAdE').textContent = e.message; }).then(function () { B().busy(false); }); };
+  }
+  document.addEventListener('click', function (e) {
+    var t = B() && e.target.closest && e.target.closest('[data-gold]'); if (!t) return;
+    var k = t.getAttribute('data-gold'); e.preventDefault(); if (k === 'open') openGold(); else goldMute(k === 'mute');
+  });
+  function goldLink(n) { // from a tapped notification
+    if (!/^#gold\b/.test(location.hash)) return;
+    if (!B() || !B().ready()) { if (n > 0) setTimeout(function () { goldLink(n - 1); }, 500); return; }
+    history.replaceState(null, '', location.pathname + location.search);
+    goldLoad(true).then(openGold);
+  }
+  window.addEventListener('hashchange', function () { goldLink(0); }); goldLink(120);
+  setInterval(function () { if (!B() || !B().ready() || document.hidden || Date.now() - T0 < 3000) return; if (!ST.gwords) { ST.gwords = true; B().addWords(GWORDS); var e = $('#gdHome'); if (e) e.innerHTML = goldLine(); } goldLoad(); }, 2500);
+  // English: [Malayalam, Hindi, Kannada] · written by Claude, not checked by a native speaker
+  var GWORDS = {
+    'Kerala gold': ['കേരള സ്വർണവില', 'केरल सोना', 'ಕೇರಳ ಚಿನ್ನ'],
+    'Kerala gold rate': ['കേരള സ്വർണവില', 'केरल में सोने का भाव', 'ಕೇರಳ ಚಿನ್ನದ ದರ'],
+    'today': ['ഇന്ന്', 'आज', 'ಇಂದು'],
+    '1 pavan': ['1 പവൻ', '1 पवन', '1 ಪವನ್'],
+    '1 gram': ['1 ഗ്രാം', '1 ग्राम', '1 ಗ್ರಾಂ'],
+    '1 pavan (8 grams), 22K': ['1 പവൻ (8 ഗ്രാം), 22K', '1 पवन (8 ग्राम), 22K', '1 ಪವನ್ (8 ಗ್ರಾಂ), 22K'],
+    'no change': ['മാറ്റമില്ല', 'कोई बदलाव नहीं', 'ಬದಲಾವಣೆ ಇಲ್ಲ'],
+    'since the day before': ['തലേ ദിവസത്തേക്കാൾ', 'एक दिन पहले से', 'ಹಿಂದಿನ ದಿನಕ್ಕಿಂತ'],
+    'since {d}': ['{d}-നെ അപേക്ഷിച്ച്', '{d} से', '{d} ಕ್ಕಿಂತ'],
+    'Rate of {d}, last checked {t}': ['{d}-ലെ വില, അവസാനം നോക്കിയത് {t}', '{d} का भाव, आख़िरी जाँच {t}', '{d} ರ ದರ, ಕೊನೆಯ ಪರಿಶೀಲನೆ {t}'],
+    'Source:': ['ഉറവിടം:', 'स्रोत:', 'ಮೂಲ:'],
+    'Shop rate before GST and making charge. Ask your jeweller before you buy or sell.': ['GST-യും പണിക്കൂലിയും ചേർക്കാത്ത കടവില. വാങ്ങുന്നതിനും വിൽക്കുന്നതിനും മുമ്പ് ജ്വല്ലറിയിൽ ചോദിക്കൂ.', 'GST और बनवाई के बिना दुकान का भाव। ख़रीदने या बेचने से पहले अपने जौहरी से पूछें।', 'GST ಮತ್ತು ತಯಾರಿಕಾ ಶುಲ್ಕ ಸೇರದ ಅಂಗಡಿ ದರ. ಕೊಳ್ಳುವ ಅಥವಾ ಮಾರುವ ಮೊದಲು ನಿಮ್ಮ ಆಭರಣ ಅಂಗಡಿಯಲ್ಲಿ ಕೇಳಿ.'],
+    'Day': ['ദിവസം', 'दिन', 'ದಿನ'],
+    'There is no fresh gold rate now. Please look again later.': ['ഇപ്പോൾ പുതിയ സ്വർണവില ലഭ്യമല്ല. പിന്നീട് നോക്കൂ.', 'अभी सोने का ताज़ा भाव नहीं है। बाद में फिर देखें।', 'ಈಗ ಹೊಸ ಚಿನ್ನದ ದರ ಲಭ್ಯವಿಲ್ಲ. ನಂತರ ನೋಡಿ.'],
+    'Get it on your phone every day': ['ദിവസവും ഫോണിൽ അറിയിപ്പ് നേടൂ', 'हर दिन अपने फ़ोन पर पाएँ', 'ಪ್ರತಿದಿನ ನಿಮ್ಮ ಫೋನ್‌ನಲ್ಲಿ ಪಡೆಯಿರಿ'],
+    'Gold rate every day': ['ദിവസവും സ്വർണവില', 'हर दिन सोने का भाव', 'ಪ್ರತಿದಿನ ಚಿನ್ನದ ದರ'],
+    'On. Tap to stop only this.': ['ഓണാണ്. ഇതു മാത്രം നിർത്താൻ തൊടൂ.', 'चालू है। सिर्फ़ इसे बंद करने के लिए टैप करें।', 'ಆನ್ ಆಗಿದೆ. ಇದನ್ನು ಮಾತ್ರ ನಿಲ್ಲಿಸಲು ಒತ್ತಿ.'],
+    'Off. Tap to get it once a day.': ['ഓഫാണ്. ദിവസം ഒരിക്കൽ കിട്ടാൻ തൊടൂ.', 'बंद है। दिन में एक बार पाने के लिए टैप करें।', 'ಆಫ್ ಆಗಿದೆ. ದಿನಕ್ಕೊಮ್ಮೆ ಪಡೆಯಲು ಒತ್ತಿ.'],
+    'The daily gold rate is off': ['ദിവസേനയുള്ള സ്വർണവില ഓഫായി', 'रोज़ का सोने का भाव बंद हुआ', 'ದೈನಂದಿನ ಚಿನ್ನದ ದರ ಆಫ್ ಆಯಿತು'],
+    'The daily gold rate is on ✓': ['ദിവസേനയുള്ള സ്വർണവില ഓണായി ✓', 'रोज़ का सोने का भाव चालू हुआ ✓', 'ದೈನಂದಿನ ಚಿನ್ನದ ದರ ಆನ್ ಆಯಿತು ✓'],
+    'The Kerala gold rate, once a day': ['കേരള സ്വർണവില, ദിവസം ഒരിക്കൽ', 'केरल में सोने का भाव, दिन में एक बार', 'ಕೇರಳ ಚಿನ್ನದ ದರ, ದಿನಕ್ಕೊಮ್ಮೆ'],
+    'And the Kerala gold rate, once a day.': ['കൂടാതെ കേരള സ്വർണവില, ദിവസം ഒരിക്കൽ.', 'और केरल में सोने का भाव, दिन में एक बार।', 'ಮತ್ತು ಕೇರಳ ಚಿನ್ನದ ದರ, ದಿನಕ್ಕೊಮ್ಮೆ.'],
+    'Checking…': ['നോക്കുന്നു…', 'जाँच रहे हैं…', 'ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…']
+  };
+/* RM_GOLD_JS end */
   function css() {
     if (document.getElementById('rpCss')) return;
     var st = document.createElement('style'); st.id = 'rpCss';
@@ -209,6 +308,8 @@
       '.rp-h{font-size:19px;font-weight:700;line-height:1.3;margin-bottom:10px}.rp-ask .rp-row+.rp-row{margin-top:10px}.rp-tip{margin:10px 0 0;font-size:14px;color:var(--muted)}.rp-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.rp-btns .btn{flex:1 1 auto;min-height:46px;font-size:16px}' +
       '.rp-sw{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:10px 14px;margin:10px 0;border:2px solid var(--line);border-radius:14px;background:#fff;font:inherit;color:inherit;text-align:left;cursor:pointer}.rp-sw b{display:block;font-size:17px}.rp-sw small{font-size:14px;color:var(--muted)}.rp-sw i{flex:none;width:54px;height:32px;border-radius:16px;background:#98a2b3;position:relative}.rp-sw i:after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .15s}.rp-sw.on{border-color:var(--ok)}.rp-sw.on i{background:var(--ok)}.rp-sw.on i:after{left:25px}' +
       '.rp-steps{list-style:none;margin:10px 0;padding:0}.rp-steps li{display:flex;gap:12px;align-items:flex-start;padding:9px 0;font-size:16px;line-height:1.4}.rp-steps small{display:block;color:var(--muted);font-size:14px}.rp-n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:15px}.rp-share{width:22px;height:22px;vertical-align:-5px;color:#0a7aff}' +
+      '.gd-row{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;margin:0 0 8px;padding:6px 12px;border:1px solid #ecd9a0;border-radius:12px;background:#fffaf0;color:inherit;font:inherit;text-align:left;cursor:pointer}.gd-row small{font-size:13px;color:var(--muted)}.gd-t{flex:1 1 auto;min-width:0;line-height:1.25}.gd-t b{font-size:15px}.gd-v{text-align:right;line-height:1.25}.gd-v b{font-size:17px;white-space:nowrap}.gd-row i,.gd-big i{font-style:normal;font-size:14px;font-weight:600;white-space:nowrap}.gd-u{color:#a33b00}.gd-d{color:#11663a}.gd-0{color:var(--muted)}.gd-go{color:var(--muted)}' + /* RM_GOLD_CSS */
+      '.gd-big{background:#fffaf0;border:1px solid #ecd9a0;border-radius:14px;padding:12px 14px;margin:10px 0}.gd-big>small{display:block;font-size:15px}.gd-big>b{display:block;font-size:34px;line-height:1.2}.gd-big span small{font-size:14px;color:var(--muted)}.gd-g{margin-top:8px;padding-top:8px;border-top:1px solid #ecd9a0;font-size:17px}.gd-h{width:100%;border-collapse:collapse;margin:8px 0;font-size:16px}.gd-h th{font-size:14px;color:var(--muted);font-weight:600}.gd-h th,.gd-h td{padding:7px 4px;text-align:right;border-bottom:1px solid var(--line)}.gd-h th:first-child,.gd-h td:first-child{text-align:left}.gd-ad{margin-top:8px}' +
       '.rp-list{background:var(--bg);border-radius:12px;padding:12px 14px;margin:8px 0;line-height:1.45}.rp-list div{margin-top:7px}.rp-warn{background:var(--warn-bg);border-radius:10px;padding:10px 12px;line-height:1.5;margin:8px 0}';
     document.head.appendChild(st);
   }
@@ -271,5 +372,5 @@
     'Switch on "Allow Notifications"': ['"Allow Notifications" ഓണാക്കൂ', '"Allow Notifications" चालू करें', '"Allow Notifications" ಆನ್ ಮಾಡಿ']
   };
 
-  window.RMPush = { open: open, adminTools: adminTools, _ask: maybeAsk, _can: can, _sync: sync, _kick: kick, _words: WORDS };
+  window.RMPush = { goldHtml: goldHtml, openGold: openGold, /* RM_GOLD_API */ open: open, adminTools: adminTools, _ask: maybeAsk, _can: can, _sync: sync, _kick: kick, _words: WORDS };
 })();
