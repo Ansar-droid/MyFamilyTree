@@ -88,6 +88,7 @@
     h += mine(i) + '<h3>' + esc(tr('Choose what you want to sponsor')) + '</h3>';
     GR.forEach(function (g) { var l = i.acts.filter(function (a) { return a.g === g[0]; }); if (l.length) h += '<div class="sn-gr">' + g[1] + ' ' + esc(tr(g[2])) + '</div>' + l.map(actRow).join(''); });
     if (!i.guest) h += money(i);
+    h += '<div class="sn-box"><b>' + esc(tr('Invite relatives to sponsor')) + '</b><div class="sn-btns"><button type="button" class="btn ok small" data-sponsor="share">📲 ' + esc(tr('Share on WhatsApp')) + '</button><button type="button" class="btn light small" data-sponsor="link">🔗 ' + esc(tr('Copy the link')) + '</button></div></div>';
     return h + '<p class="small muted">' + esc(tr('For grown-ups (18 and above). Any amount, only if you wish. It is a gift to the family: it is not given back, and it does not change anyone\'s points or chance to win. If an activity has enough money, the admin uses the rest for another one.')) + '</p>';
   }
   var ST = { said: ['⏳', 'The admin is checking'], received: ['✅', 'Received. Thank you!'], notfound: ['❓', 'The admin could not find this payment. Please talk to the admin.'] };
@@ -95,8 +96,8 @@
     var l = (i.mine || []).slice(0, 5); if (!l.length) return '';
     return '<div class="sn-box"><b>' + esc(tr('Your gifts')) + '</b>' + l.map(function (x) {
       var s = ST[x.s] || ST.said;
-      return '<div class="sn-row"><span class="sn-g"><b>' + rs(x.a) + '</b> · ' + esc(tr(x.t)) + '<small>' + s[0] + ' ' + esc(tr(s[1])) + (x.named ? '' : ' · ' + esc(tr('without your name'))) + '</small></span>' +
-        (x.s === 'received' ? '' : '<button type="button" class="link small" data-sponsor="cancel" data-id="' + esc(x.id) + '">' + esc(tr('I did not pay')) + '</button>') + '</div>';
+      return '<div class="sn-row wrap"><span class="sn-g"><b>' + rs(x.a) + '</b> · ' + esc(tr(x.t)) + '<small>' + s[0] + ' ' + esc(tr(s[1])) + (x.named ? '' : ' · ' + esc(tr('without your name'))) + '</small></span>' +
+        (x.s === 'received' ? '' : '<button type="button" class="link small" data-sponsor="shot" data-id="' + esc(x.id) + '">📎 ' + esc(tr(x.shot ? 'Change the screenshot' : 'Add the payment screenshot')) + '</button><button type="button" class="link small" data-sponsor="cancel" data-id="' + esc(x.id) + '">' + esc(tr('I did not pay')) + '</button>') + '</div>';
     }).join('') + '</div>';
   }
   function money(i) {
@@ -120,7 +121,7 @@
     var l = [50, 100, 250, 500, 1000]; if (a.a && l.indexOf(a.a) === -1) { l.push(a.a); l.sort(function (x, y) { return x - y; }); }
     B().openSheet('<div class="no-tr sn" id="snAmt"><h2 style="margin:0 36px 4px 0">' + esc(a.e + ' ' + tr(a.t)) + '</h2><p style="margin:0 0 8px">' + esc(tr(a.n)) + '</p><label for="snN"><b>' + esc(tr('How much would you like to give?')) + '</b></label><div class="sn-chips">' +
       l.map(function (n) { return '<button type="button" class="sn-chip" data-n="' + n + '" aria-pressed="false">' + rs(n) + '</button>'; }).join('') + '</div><div class="sn-in"><span>₹</span><input id="snN" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="' + esc(tr('or type an amount')) + '"></div>' +
-      '<div class="error small" id="snErr" role="alert"></div><button type="button" class="btn ok sn-wide" id="snGo">' + esc(tr('Continue')) + '</button></div>');
+      '<div class="error small" id="snErr" role="alert"></div><button type="button" class="btn ok sn-wide" id="snGo">' + esc(tr('Continue')) + '</button><button type="button" class="link" style="min-height:44px" data-sponsor="share" data-id="' + esc(id) + '">📲 ' + esc(tr('Share this activity')) + '</button></div>');
     var inp = $('#snN'), mark = function () { $$('.sn-chip').forEach(function (c) { var y = c.getAttribute('data-n') === inp.value; c.classList.toggle('on', y); c.setAttribute('aria-pressed', y); }); };
     $('#snAmt').onclick = function (e) { var c = e.target.closest('.sn-chip'); if (c) { inp.value = c.getAttribute('data-n'); mark(); $('#snErr').textContent = ''; } };
     inp.oninput = function () { inp.value = inp.value.replace(/\D/g, ''); mark(); };
@@ -137,24 +138,49 @@
       put({ pay: { me: me(), id: id, a: n, at: Date.now(), c: (keep && keep.c) || c } }); paint(); pay(d);
     }).catch(function (e) { var x = $('#snErr'); if (x) x.textContent = msg(e); else B().toast(msg(e), true); }).then(function () { B().busy(false); });
   }
-  function link(d) { return 'upi://pay?pa=' + d.upi + '&pn=' + encodeURIComponent(d.name) + '&am=' + d.amount + '&cu=INR&tn=' + encodeURIComponent(B().brand().replace(/[^\w ]/g, '').slice(0, 20) + ' family gift'); }
+  function upiLink(d) { return 'upi://pay?pa=' + d.upi + '&pn=' + encodeURIComponent(d.name) + '&am=' + d.amount + '&cu=INR&tn=' + encodeURIComponent(B().brand().replace(/[^\w ]/g, '').slice(0, 20) + ' family gift'); }
+  /* ------------------------------ the payment screenshot ------------------------------ */
+  var SH = { key: '', data: '' }; // kept only while the page is open, for this one payment
+  function shotNow() { var p = get().pay; return p && SH.key === p.c ? SH.data : ''; }
+  function shotHtml() {
+    var s = shotNow();
+    return (s ? '<div class="sn-shot"><img src="' + s + '" alt=""><b>' + esc(tr('Screenshot added ✓')) + '</b></div>' : '') + '<button type="button" class="btn light sn-wide sn-add" data-sponsor="shot">📎 ' + esc(tr(s ? 'Change the screenshot' : 'Add the payment screenshot')) + '</button><small>🔒 ' + esc(tr('Only the admin sees it. It helps to find your payment.')) + '</small>';
+  }
+  /** id = a payment that was sent already; '' = the one on the screen now. */
+  function shot(id) {
+    var i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.style.display = 'none'; document.body.appendChild(i);
+    i.onchange = function () {
+      var f = i.files[0]; i.remove(); if (!f) return;
+      var bad = function () { B().toast(tr('The picture could not be read. Please choose a screenshot (JPG or PNG).'), true); };
+      B().busy(true, tr('One moment…'));
+      B().shrinkImage(f, 1500, 0.8).then(function (d) {
+        if (!id) { SH = { key: (get().pay || {}).c || '', data: d }; var h = $('#snShot'), e = $('#snErr'); if (h) h.innerHTML = shotHtml(); if (e) e.innerHTML = ''; return; }
+        return api('sponsorShot', { id: id, shot: d }).then(function (r) { take(r); paint(); B().toast(tr('Screenshot added ✓')); }, function (e) { B().toast(msg(e), true); });
+      }, bad).then(function () { B().busy(false); });
+    };
+    i.click(); setTimeout(function () { if (!i.files.length) window.addEventListener('focus', function () { setTimeout(function () { if (i.isConnected && !i.files.length) i.remove(); }, 60000); }, { once: true }); }, 500);
+  }
   function pay(d) {
     var a = act(d.activity) || { e: '🎁', t: '' }, phone = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches), step = function (n, h) { return '<li><span class="sn-no">' + n + '</span><div class="sn-g">' + h + '</div></li>'; };
     var qr = '<div class="sn-qr"><canvas id="snQr" role="img" aria-label="QR"></canvas></div>';
     var manual = '<ol class="sn-steps">' + step(1, '<b>' + esc(tr('Copy this UPI ID')) + '</b><div class="sn-upi"><b>' + esc(d.upi) + '</b><button type="button" class="btn ok small" data-sponsor="copy" data-v="' + esc(d.upi) + '">📋 ' + esc(tr('Copy')) + '</button></div>') +
-      step(2, '<b>' + esc(tr('Open Google Pay, PhonePe or Paytm')) + '</b><small>' + esc(tr('Choose "Pay to UPI ID" and paste it there.')) + '</small>') + step(3, '<b>' + esc(tf('Pay {a}', { a: rs(d.amount) })) + '</b><small>' + esc(tf('Check the name first. It should be {n}.', { n: d.name })) + '</small>') + step(4, '<b>' + esc(tr('Come back here and tell us')) + '</b>') + '</ol>';
+      step(2, '<b>' + esc(tr('Open Google Pay, PhonePe or Paytm')) + '</b><small>' + esc(tr('Choose "Pay to UPI ID" and paste it there.')) + '</small>') + step(3, '<b>' + esc(tf('Pay {a}', { a: rs(d.amount) })) + '</b><small>' + esc(tf('Check the name first. It should be {n}.', { n: d.name }) + ' ' + tr('Take a screenshot when it is paid.')) + '</small>') + step(4, '<b>' + esc(tr('Come back here and tell us')) + '</b>') + '</ol>';
     var scan = '<p style="margin:6px 0">' + esc(tr('Scan this with the payment app on another phone.')) + '</p>' + qr + (phone && d.amount <= 2000 ? '<button type="button" class="btn light sn-wide" data-sponsor="saveqr">⬇️ ' + esc(tr('Save this picture')) + '</button><p class="small muted">' + esc(tr('Or save it, then in your payment app tap Scan and choose the picture.')) + '</p>' : '');
     B().openSheet('<div class="no-tr sn" id="snPay"><h2 style="margin:0 36px 4px 0">' + rs(d.amount) + '</h2><p style="margin:0 0 8px">' + esc(a.e + ' ' + tr(a.t)) + '</p>' +
       (phone ? manual + '<details class="sn-box"><summary>' + esc(tr('Pay with a QR code instead')) + '</summary>' + scan + '</details>' : scan + '<details class="sn-box"><summary>' + esc(tr('Pay with the UPI ID instead')) + '</summary>' + manual + '</details>') +
-      '<div class="sn-box ok"><b>' + esc(tr('Have you paid?')) + '</b><button type="button" class="btn ok sn-wide" data-sponsor="paid" data-named="1">✅ ' + esc(tr('Yes, and you may show my name')) + '</button><button type="button" class="btn light sn-wide" data-sponsor="paid" data-named="0">✅ ' + esc(tr('Yes, but do not show my name')) + '</button>' +
+      '<div class="sn-box ok"><b>' + esc(tr('Have you paid?')) + '</b><div id="snShot">' + shotHtml() + '</div><button type="button" class="btn ok sn-wide" data-sponsor="paid" data-named="1">✅ ' + esc(tr('Yes, and you may show my name')) + '</button><button type="button" class="btn light sn-wide" data-sponsor="paid" data-named="0">✅ ' + esc(tr('Yes, but do not show my name')) + '</button>' +
       '<small>' + esc(tr('The admin always sees who paid. Relatives see your name only after the admin has received the money.')) + '</small></div><div class="error small" id="snErr" role="alert"></div><button type="button" class="link" data-sponsor="nopay">' + esc(tr('I do not want to pay now')) + '</button></div>');
-    draw($('#snQr'), link(d), phone ? 5 : 6);
+    draw($('#snQr'), upiLink(d), phone ? 5 : 6);
   }
-  function paid(named) {
+  function paid(named, without) {
     var p = get().pay; if (!p || p.me !== me()) { open(); return; }
+    if (!shotNow() && !without) {
+      var x = $('#snErr'); x.innerHTML = esc(tr('Please add the payment screenshot first.')) + '<br><button type="button" class="link" style="min-height:44px" data-sponsor="paid" data-named="' + named + '" data-without="1">' + esc(tr('I have no screenshot, send without it')) + '</button>';
+      x.scrollIntoView({ block: 'center' }); var a = $('.sn-add'); if (a) a.classList.add('need'); return;
+    }
     B().busy(true, tr('Saving…'));
-    api('sponsorPaid', { id: p.c, activity: p.id, amount: p.a, named: named }).then(function (d) {
-      put({ pay: null }); take(d); paint();
+    api('sponsorPaid', { id: p.c, activity: p.id, amount: p.a, named: named, shot: shotNow() || undefined }).then(function (d) {
+      put({ pay: null }); SH = { key: '', data: '' }; take(d); paint();
       B().openSheet('<div class="no-tr sn" style="text-align:center;padding-top:14px"><div style="font-size:56px">💚</div><h2>' + esc(tr('Thank you!')) + '</h2><p>' + esc(tf('The admin now checks that {a} has arrived.', { a: rs(p.a) }) + ' ' + tr(named ? 'After that your name is shown with this activity.' : 'Your name will not be shown to relatives.')) + '</p><button type="button" class="btn ok sn-wide" data-sponsor="open">' + esc(tr('OK')) + '</button></div>');
     }).catch(function (e) { var x = $('#snErr'); if (x) x.textContent = msg(e); }).then(function () { B().busy(false); });
   }
@@ -162,10 +188,23 @@
     B().busy(true, tr('Saving…'));
     api('sponsorCancel', { id: id }).then(function (d) { take(d); paint(); B().toast(tr('Removed.')); }).catch(function (e) { B().toast(msg(e), true); load().catch(function () { /* shown already */ }); }).then(function () { B().busy(false); });
   }
-  function copy(v) {
-    var ok = function () { B().toast(tr('Copied. Now open your payment app.')); }, hand = function () {
+  /* ------------------------------ the direct link: ...#sponsor or ...#sponsor=top ------------------------------ */
+  function url(id) { return location.origin + location.pathname + '#sponsor' + (id ? '=' + id : '') + '&l=' + (B().lang() || 'en'); }
+  function share(id) {
+    var a = id && act(id);
+    B().waShare('🎁 *' + tr('Sponsor the family') + '*' + (a ? '\n' + a.e + ' ' + tr(a.t) + (a.n ? ': ' + tr(a.n) : '') : '') + '\n\n' + tr('Would you like to sponsor a family activity? It helps, entertains and grows our family. Any amount, only if you wish. For 18 and above.') + '\n\n👉 ' + tr('Open the sponsor page') + ': ' + url(a ? id : ''));
+  }
+  /** Opened from the link. Visitors see the activities first and log in when they choose one. */
+  function link() { var m = location.hash.match(/^#sponsor(?:=([\w-]+))?(?=&|$)/); if (!m) return; D.want = { id: m[1] || '', at: Date.now() }; window.RM_SPONSOR_LINK = true; }
+  function goLink() {
+    var w = D.want; if (B().playing() || (D.run && Date.now() - w.at < 20000)) return;
+    D.want = null; if (/^#sponsor/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); open();
+    if (w.id && me()) load().then(function () { if (act(w.id) && $('#snBody')) choose(w.id); }, function () { /* open() shows why */ });
+  }
+  function copy(v, say) {
+    var ok = function () { B().toast(tr(say || 'Copied. Now open your payment app.')); }, hand = function () {
       var t = document.createElement('textarea'); t.value = v; t.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(t); t.select(); var y = false; try { y = document.execCommand('copy'); } catch (e) { /* not allowed */ } t.remove();
-      if (y) ok(); else B().toast(tr('Please press long on the UPI ID to copy it.'), true);
+      if (y) ok(); else if (say) window.prompt(tr('Copy the link'), v); else B().toast(tr('Please press long on the UPI ID to copy it.'), true);
     };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(ok, hand); else hand();
   }
@@ -238,13 +277,13 @@
     A = d; var h = $('#snAd'); if (!h) return; var open = $$('details[open]', h).map(function (x) { return x.id; });
     var w = d.list.filter(function (x) { return x.s === 'said'; }), rest = d.list.filter(function (x) { return x.s !== 'said'; }), det = function (id, t, b) { return '<details class="sn-box" id="' + id + '"' + (open.indexOf(id) !== -1 ? ' open' : '') + '><summary>' + t + '</summary>' + b + '</details>'; };
     h.innerHTML = '<div class="sn-sum"><span><small>Came in</small><b>' + rs(d.inn) + '</b></span><span><small>Used</small><b>' + rs(d.used) + '</b></span><span><small>' + (d.inn < d.used ? 'Paid by you' : 'Left') + '</small><b>' + rs(Math.abs(d.inn - d.used)) + '</b></span></div>' +
-      '<h3>Payments to check (' + w.length + ')</h3><p class="small muted">Look in your bank or payment app first. Nobody is thanked before you tap "Money received".</p>' + (w.length ? w.map(function (x) {
-        return '<div class="sn-box warn" data-row="' + esc(x.id) + '"><b>' + esc(x.who) + '</b> · ' + esc(x.t) + '<small>' + day(x.at) + (x.named ? ' · may be named' : ' · wants to stay unnamed') + '</small><div class="sn-in"><span>₹</span><input inputmode="numeric" value="' + x.a + '" aria-label="Amount received"></div><div class="sn-btns"><button type="button" class="btn ok small" data-sna="received">✅ Money received</button><button type="button" class="btn light small" data-sna="notfound">Not found</button></div></div>';
+      '<h3>Payments to check (' + w.length + ')</h3><p class="small muted">Look in your bank or payment app first; a screenshot can be old or changed. Nobody is thanked before you tap "Money received".</p>' + (w.length ? w.map(function (x) {
+        return '<div class="sn-box warn" data-row="' + esc(x.id) + '"><b>' + esc(x.who) + '</b> · ' + esc(x.t) + '<small>' + day(x.at) + (x.named ? ' · may be named' : ' · wants to stay unnamed') + '</small>' + (x.shot ? '<button type="button" class="btn light small" data-sna="shot" data-id="' + esc(x.id) + '">🖼️ See the screenshot</button><div class="sn-full"></div>' : '<small>No screenshot was added.</small>') + '<div class="sn-in"><span>₹</span><input inputmode="numeric" value="' + x.a + '" aria-label="Amount received"></div><div class="sn-btns"><button type="button" class="btn ok small" data-sna="received">✅ Money received</button><button type="button" class="btn light small" data-sna="notfound">Not found</button></div></div>';
       }).join('') : '<p class="small">✅ Nothing to check.</p>') +
       det('snA1', '💸 Write down what was used', '<form data-snf="spend"><label>What for? (relatives can read this)</label><input name="title" maxlength="100" placeholder="e.g. Topper of the week prize"><label>Amount ₹</label><input name="amount" inputmode="numeric"><div class="actions"><button class="btn small ok">Save</button></div></form>' + d.out.map(function (x) { return '<div class="sn-row"><span class="sn-g">' + esc(x.t) + '<small>' + day(x.at) + '</small></span><b>' + rs(x.a) + '</b><button type="button" class="link small" data-sna="unspend" data-id="' + esc(x.id) + '">Remove</button></div>'; }).join('')) +
       det('snA2', '➕ Add money that came another way', '<form data-snf="add"><label>Who gave it?</label><input name="name" maxlength="60"><label>Amount ₹</label><input name="amount" inputmode="numeric"><label>For which activity?</label><select name="activity">' + acts() + '</select><label class="sn-ck"><input type="checkbox" name="named"> They agreed that relatives see their name</label><div class="actions"><button class="btn small ok">Save</button></div></form>') +
       det('snA3', '📋 Activities (' + d.acts.length + ')', d.acts.map(function (a) { return '<div class="sn-row"><span class="sn-ic">' + esc(a.e) + '</span><span class="sn-g"><b>' + esc(a.t) + '</b><small>' + (a.off ? 'Hidden' : a.a ? rs(a.a) : 'Any amount') + '</small></span><button type="button" class="link small" data-sna="edit" data-id="' + esc(a.id) + '">Change</button></div>'; }).join('') + '<button type="button" class="btn small light" data-sna="edit" data-id="">＋ Add an activity</button><div id="snEd"></div>') +
-      det('snA4', '🧾 All gifts', rest.length ? rest.map(function (x) { return '<div class="sn-row"><span class="sn-g"><b>' + esc(x.who) + '</b> · ' + rs(x.a) + ' · ' + esc(x.t) + '<small>' + (x.s === 'received' ? '✅ Received' : '❓ Not found') + ' · ' + day(x.at) + (x.named ? '' : ' · unnamed') + '</small></span><button type="button" class="link small" data-sna="undo" data-id="' + esc(x.id) + '">Check again</button></div>'; }).join('') : '<p class="small">None yet.</p>') +
+      det('snA4', '🧾 All gifts', rest.length ? rest.map(function (x) { return '<div class="sn-row"><span class="sn-g"><b>' + esc(x.who) + '</b> · ' + rs(x.a) + ' · ' + esc(x.t) + '<small>' + (x.s === 'received' ? '✅ Received' : '❓ Not found') + ' · ' + day(x.at) + (x.named ? '' : ' · unnamed') + '</small>' + (x.shot ? '<button type="button" class="link small" data-sna="shot" data-id="' + esc(x.id) + '">🖼️ See the screenshot</button><span class="sn-full"></span>' : '') + '</span><button type="button" class="link small" data-sna="undo" data-id="' + esc(x.id) + '">Check again</button></div>'; }).join('') : '<p class="small">None yet.</p>') +
       det('snA5', '🔧 UPI ID and settings', '<form data-snf="set"><label>Ask relatives to sponsor</label><select name="on"><option value="YES">YES</option><option value="NO"' + (d.on ? '' : ' selected') + '>NO</option></select><label>UPI ID that gets the money</label><input name="upi" value="' + esc(d.upi) + '" autocapitalize="off" autocomplete="off" spellcheck="false"><label>Name relatives should see in their payment app</label><input name="name" maxlength="40" value="' + esc(d.name) + '"><label>Show "Sponsored by" for how many days?</label><input name="days" inputmode="numeric" value="' + d.days + '"><div class="actions"><button class="btn small ok">Save</button></div></form>');
     h.onclick = adminTap; h.onsubmit = adminForm;
   }
@@ -255,6 +294,10 @@
   function adminTap(e) {
     var b = e.target.closest('[data-sna]'); if (!b) return; var k = b.getAttribute('data-sna'), id = b.getAttribute('data-id'), r = b.closest('[data-row]');
     if (k === 'received') adminDo('sponsorAdminCheck', { id: r.getAttribute('data-row'), status: k, amount: $('input', r).value }); else if (k === 'notfound') adminDo('sponsorAdminCheck', { id: r.getAttribute('data-row'), status: k });
+    else if (k === 'shot') {
+      var full = b.nextElementSibling; if (full.firstChild) { full.innerHTML = ''; return; }
+      full.textContent = 'Loading…'; B().api('sponsorAdminShot', { id: id }).then(function (d) { full.innerHTML = '<img alt="Payment screenshot" src="' + esc(d.data) + '">'; }).catch(function (er) { full.textContent = msg(er); });
+    }
     else if (k === 'undo') adminDo('sponsorAdminCheck', { id: id, status: 'said' }); else if (k === 'unspend') { if (B().confirmInline(b, 'Tap again to remove')) adminDo('sponsorAdminSpend', { remove: id }); }
     else if (k === 'delact') { if (B().confirmInline(b, 'Tap again to remove')) adminDo('sponsorAdminActivity', { item: { id: id, status: 'deleted' } }); }
     else if (k === 'edit') {
@@ -278,19 +321,21 @@
     e.preventDefault(); e.stopPropagation();
     var k = t.getAttribute('data-sponsor'), p = get().pay;
     if (k === 'open') open(); else if (k === 'act') choose(t.getAttribute('data-id')); else if (k === 'admin') { if (B().isAdmin()) admin(); }
-    else if (k === 'copy') copy(t.getAttribute('data-v')); else if (k === 'saveqr') saveQr(); else if (k === 'paid') paid(+t.getAttribute('data-named'));
+    else if (k === 'copy') copy(t.getAttribute('data-v')); else if (k === 'saveqr') saveQr(); else if (k === 'share') share(t.getAttribute('data-id') || ''); else if (k === 'link') copy(url(''), 'The link is copied.'); else if (k === 'paid') paid(+t.getAttribute('data-named'), t.hasAttribute('data-without')); else if (k === 'shot') shot(t.getAttribute('data-id') || '');
     else if (k === 'again') { if (p) start(p.id, p.a, p); } else if (k === 'nopay') { put({ pay: null }); paint(); if ($('#snPay')) open(); }
     else if (k === 'cancel') { if (B().confirmInline(t, tr('Tap again if you did not pay'))) cancel(t.getAttribute('data-id')); } else if (k === 'hide') { put({ hide: Date.now() + 30 * DAY, asked: Date.now() }); paint(); }
   }, true);
   function tick() {
     var b = B(); if (!b || !b.ready()) return;
     if (!D.words) { D.words = true; b.addWords(WORDS); watch(); }
+    if (D.want) goLink();
     if (document.hidden || D.run || Date.now() - D.at < (D.me !== me() ? 8000 : D.old ? 36e5 : 6e5)) return;
     load().catch(function () { /* next time */ });
   }
   /** Cards are drawn again and again by the other files: put the sponsor's name back before the eye sees it missing. */
   function watch() { if (window.MutationObserver) new MutationObserver(function () { if (D.info && D.info.on && !D.raf) D.raf = requestAnimationFrame(function () { D.raf = 0; names(); }); }).observe(document.body, { childList: true, subtree: true }); }
-  setTimeout(function () { setInterval(function () { try { tick(); } catch (e) { /* page still starting */ } }, 1000); }, 3000);
+  window.addEventListener('hashchange', link); link();
+  setTimeout(function () { setInterval(function () { try { tick(); } catch (e) { /* page still starting */ } }, 1000); }, D.want ? 0 : 3000);
 
   function css() {
     if ($('#snCss')) return; var s = document.createElement('style'); s.id = 'snCss';
@@ -301,6 +346,7 @@
       '.sn-by{font-size:14px;font-weight:600;color:#7a4b00!important;margin-top:4px;overflow-wrap:anywhere}.rk-prize:not(.done)>.sn-by{color:#ffe9a8!important}.sn-box{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:#fff}.sn-box.warn{background:#fff8e6;border-color:#eed9a0}.sn-box.ok{background:#f1f8ee;border-color:#cfe5c6}.sn summary{min-height:32px;font-weight:600;cursor:pointer;line-height:32px}' +
       '.sn-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.sn-row .link{min-height:44px;flex:none;max-width:45%}.sn-box>b+.sn-row{border-top:0}.sn-sum{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.sn-sum span{flex:1 1 80px;background:#f6f8fb;border-radius:10px;padding:8px;text-align:center}.sn-sum small{display:block;font-size:13px}.sn-sum b{font-size:18px}' +
       '.sn-chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.sn-chip{flex:1 0 80px;min-height:52px;border:1.5px solid #cfd8e3;border-radius:12px;background:#fff;color:inherit;font:inherit;font-size:18px;font-weight:600;cursor:pointer}.sn-chip.on{background:#d5f0e0;border-color:var(--ok)}.sn-in{display:flex;align-items:center;gap:8px;margin:8px 0}.sn-in span{font-size:20px;font-weight:700}.sn-in input{flex:1;min-width:0;font-size:18px;min-height:48px}' +
+      '.sn-shot{display:flex;align-items:center;gap:10px;margin-top:8px}.sn-shot img{width:56px;height:80px;object-fit:cover;object-position:top;border:1px solid var(--line);border-radius:8px}.sn-add{border:2px dashed #9dc9ae!important}.sn-add.need{border-color:#c0392b!important}.sn-full img{display:block;width:100%;max-width:420px;margin:8px 0;border:1px solid var(--line);border-radius:10px}.sn-row.wrap{flex-wrap:wrap}.sn-row.wrap .sn-g{flex:1 1 100%}' +
       '.sn-wide{display:block;width:100%;min-height:50px;margin:8px 0;white-space:normal}.sn-steps{list-style:none;margin:8px 0;padding:0}.sn-steps li{display:flex;gap:10px;margin:0 0 12px}.sn-steps b{line-height:1.4}.sn-no{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ok);color:#fff;font-weight:700;display:grid;place-items:center}' +
       '.sn-upi{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border:2px dashed #9dc9ae;border-radius:12px;padding:8px 10px;margin-top:4px}.sn-upi b{flex:1 1 150px;font-size:17px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}.sn-upi .btn{min-height:44px}.sn-qr{text-align:center}.sn-qr canvas{max-width:100%;height:auto!important;aspect-ratio:1;border:1px solid var(--line);border-radius:12px}.sn-ck{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}.sn-ck input{width:22px;height:22px;flex:none}';
     document.head.appendChild(s);
@@ -308,6 +354,21 @@
 
   /* ------------------------------ words in Malayalam, Hindi, Kannada (written by Claude, not checked by a native speaker) ------------------------------ */
   var WORDS = {
+    'Add the payment screenshot': ['പണമടച്ചതിന്റെ സ്ക്രീൻഷോട്ട് ചേർക്കൂ', 'भुगतान का स्क्रीनशॉट जोड़ें', 'ಪಾವತಿಯ ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಸೇರಿಸಿ'],
+    'Change the screenshot': ['സ്ക്രീൻഷോട്ട് മാറ്റൂ', 'स्क्रीनशॉट बदलें', 'ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಬದಲಿಸಿ'],
+    'Only the admin sees it. It helps to find your payment.': ['അഡ്മിൻ മാത്രമേ കാണൂ. നിങ്ങളുടെ പണം കണ്ടെത്താൻ ഇത് സഹായിക്കും.', 'इसे केवल एडमिन देखते हैं। इससे आपका भुगतान ढूँढना आसान होता है।', 'ಅಡ್ಮಿನ್ ಮಾತ್ರ ನೋಡುತ್ತಾರೆ. ನಿಮ್ಮ ಪಾವತಿ ಹುಡುಕಲು ಸಹಾಯವಾಗುತ್ತದೆ.'],
+    'Take a screenshot when it is paid.': ['അടച്ചുകഴിഞ്ഞാൽ സ്ക്രീൻഷോട്ട് എടുക്കൂ.', 'भुगतान होने पर स्क्रीनशॉट लें।', 'ಪಾವತಿಯಾದ ನಂತರ ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ತೆಗೆಯಿರಿ.'],
+    'Please add the payment screenshot first.': ['ആദ്യം പണമടച്ചതിന്റെ സ്ക്രീൻഷോട്ട് ചേർക്കൂ.', 'कृपया पहले भुगतान का स्क्रीनशॉट जोड़ें।', 'ದಯವಿಟ್ಟು ಮೊದಲು ಪಾವತಿಯ ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಸೇರಿಸಿ.'],
+    'I have no screenshot, send without it': ['സ്ക്രീൻഷോട്ട് ഇല്ല, അതില്ലാതെ അയയ്ക്കൂ', 'स्क्रीनशॉट नहीं है, बिना उसके भेजें', 'ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಇಲ್ಲ, ಅದಿಲ್ಲದೆ ಕಳುಹಿಸಿ'],
+    'Screenshot added ✓': ['സ്ക്രീൻഷോട്ട് ചേർത്തു ✓', 'स्क्रीनशॉट जुड़ गया ✓', 'ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಸೇರಿಸಲಾಗಿದೆ ✓'],
+    'The picture could not be read. Please choose a screenshot (JPG or PNG).': ['ചിത്രം വായിക്കാനായില്ല. ഒരു സ്ക്രീൻഷോട്ട് (JPG അല്ലെങ്കിൽ PNG) തിരഞ്ഞെടുക്കൂ.', 'तस्वीर पढ़ी नहीं जा सकी। कृपया स्क्रीनशॉट (JPG या PNG) चुनें।', 'ಚಿತ್ರ ಓದಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಸ್ಕ್ರೀನ್‌ಶಾಟ್ (JPG ಅಥವಾ PNG) ಆರಿಸಿ.'],
+    'Share on WhatsApp': ['വാട്സാപ്പിൽ പങ്കിടൂ', 'WhatsApp पर भेजें', 'WhatsApp ನಲ್ಲಿ ಹಂಚಿ'],
+    'Invite relatives to sponsor': ['സ്പോൺസർ ചെയ്യാൻ ബന്ധുക്കളെ ക്ഷണിക്കൂ', 'रिश्तेदारों को स्पॉन्सर करने बुलाएँ', 'ಪ್ರಾಯೋಜಿಸಲು ಸಂಬಂಧಿಕರನ್ನು ಆಹ್ವಾನಿಸಿ'],
+    'Copy the link': ['ലിങ്ക് കോപ്പി ചെയ്യൂ', 'लिंक कॉपी करें', 'ಲಿಂಕ್ ಕಾಪಿ ಮಾಡಿ'],
+    'The link is copied.': ['ലിങ്ക് കോപ്പി ചെയ്തു.', 'लिंक कॉपी हो गया।', 'ಲಿಂಕ್ ಕಾಪಿ ಆಯಿತು.'],
+    'Share this activity': ['ഈ പരിപാടി പങ്കിടൂ', 'यह गतिविधि शेयर करें', 'ಈ ಚಟುವಟಿಕೆಯನ್ನು ಹಂಚಿ'],
+    'Would you like to sponsor a family activity? It helps, entertains and grows our family. Any amount, only if you wish. For 18 and above.': ['ഒരു കുടുംബ പരിപാടി സ്പോൺസർ ചെയ്യാൻ ആഗ്രഹമുണ്ടോ? ഇത് നമ്മുടെ കുടുംബത്തെ സഹായിക്കാനും സന്തോഷിപ്പിക്കാനും വളർത്താനും. ഏത് തുകയും, ഇഷ്ടമെങ്കിൽ മാത്രം. 18 വയസ്സും അതിനു മുകളിലുമുള്ളവർക്ക്.', 'क्या आप परिवार की कोई गतिविधि स्पॉन्सर करना चाहेंगे? इससे हमारे परिवार की मदद, मनोरंजन और बढ़त होती है। कोई भी राशि, केवल आपकी इच्छा हो तो। 18 और उससे ऊपर के लिए।', 'ಕುಟುಂಬದ ಚಟುವಟಿಕೆಗೆ ಪ್ರಾಯೋಜಕರಾಗಲು ಬಯಸುವಿರಾ? ಇದು ನಮ್ಮ ಕುಟುಂಬದ ಸಹಾಯ, ಮನರಂಜನೆ ಮತ್ತು ಬೆಳವಣಿಗೆಗೆ. ಯಾವುದೇ ಮೊತ್ತ, ಇಷ್ಟವಿದ್ದರೆ ಮಾತ್ರ. 18 ಮತ್ತು ಮೇಲ್ಪಟ್ಟವರಿಗೆ.'],
+    'Open the sponsor page': ['സ്പോൺസർ പേജ് തുറക്കൂ', 'स्पॉन्सर पेज खोलें', 'ಪ್ರಾಯೋಜಕ ಪುಟ ತೆರೆಯಿರಿ'],
     'Sponsor the family': ['കുടുംബത്തെ സ്പോൺസർ ചെയ്യൂ', 'परिवार को स्पॉन्सर करें', 'ಕುಟುಂಬಕ್ಕೆ ಪ್ರಾಯೋಜಕರಾಗಿ'],
     'Would you like to sponsor your family?': ['നിങ്ങളുടെ കുടുംബത്തെ സ്പോൺസർ ചെയ്യാൻ ആഗ്രഹമുണ്ടോ?', 'क्या आप अपने परिवार को स्पॉन्सर करना चाहेंगे?', 'ನಿಮ್ಮ ಕುಟುಂಬಕ್ಕೆ ಪ್ರಾಯೋಜಕರಾಗಲು ಬಯಸುವಿರಾ?'],
     'Your gift helps, entertains and grows the family. Only if you wish.': ['നിങ്ങളുടെ സമ്മാനം കുടുംബത്തെ സഹായിക്കാനും സന്തോഷിപ്പിക്കാനും വളർത്താനും. ഇഷ്ടമെങ്കിൽ മാത്രം.', 'आपका उपहार परिवार की मदद, मनोरंजन और बढ़त के लिए है। केवल आपकी इच्छा हो तो।', 'ನಿಮ್ಮ ಕೊಡುಗೆ ಕುಟುಂಬದ ಸಹಾಯ, ಮನರಂಜನೆ ಮತ್ತು ಬೆಳವಣಿಗೆಗೆ. ನಿಮಗೆ ಇಷ್ಟವಿದ್ದರೆ ಮಾತ್ರ.'],
