@@ -1049,6 +1049,14 @@
       return o;
     });
   }
+  /** RM_SPONSOR_WHO: "Ansar sponsored ₹500", only between memories. Someone who gave lately, is new or closed the Home card is not asked. */
+  function sponsors(place) {
+    var S = window.RMSponsor; if (place !== 'mem' || !S || !S.news) return [];
+    var ask = S.feedOk();
+    return S.news().filter(function (x) { return ask || x.mine; }).slice(0, 2).map(function (x) {
+      return { k: 'sponsor' + x.k, c: 'win', id: x.id, ic: '🎁', face: x.id && P(x.id) ? '' : '🎁', h: '💚 ' + B().trText('A sponsor in our family'), t: x.w, s: x.f, q: ask ? B().trText('Do you want to sponsor too?') : '', b: ask ? '👉 ' + B().trText('Click here') : '', a: 'data-sponsor="open"' };
+    });
+  }
   function stories() {
     var lk = window.RMSpin && window.RMSpin.luck && window.RMSpin.luck(), me = B().meId(), sp = window.RMSpin && window.RMSpin.cardTask && window.RMSpin.cardTask(); if (!lk) return [];
     return spun((lk.stories || []).filter(function (x) { return P(x.id); })).map(function (x) {
@@ -1081,23 +1089,24 @@
       .map(function (x) { return { k: 'on' + x, c: 'on', id: x, ic: '', h: tf('Online now'), t: tf('{n} is online now', { n: first(x) }), s: '', q: tf('Want to chat?'), b: '💬 ' + tf('Chat'), a: 'data-rk-chat="' + esc(x) + '"' }; });
   }
   /** "Do you know?" cards; what this person has not opened yet comes first. */
-  function features() {
+  function features(place) {
     if (!window.RMStreak || !window.RMStreak.tips) return [];
-    var l = window.RMStreak.tips().filter(function (x) { return x.part !== 'sponsor'; }) /* RM_SPONSOR_FEED: never between memories or in chats */, a = l.slice(0, 2), b = l.slice(2), k = b.length ? turn % b.length : 0; // another order at every visit, the two best always early
-    return a.concat(b.slice(k), b.slice(0, k)).map(function (x) { return { k: 'feat-' + x.part, c: 'feat', id: '', ic: '', face: x.ic, h: '💡 ' + tf('Do you know?'), t: x.q, s: x.s, b: x.btn, a: x.a }; });
+    var l = window.RMStreak.tips().filter(function (x) { return x.part !== 'sponsor'; }) /* RM_SPONSOR_FEED: not in chats */, sp = place === 'mem' && window.RMSponsor && window.RMSponsor.feedOk && window.RMSponsor.feedOk() ? [{ part: 'sponsor', ic: '🎁', q: B().trText('You can sponsor a family activity'), s: B().trText('Your gift helps, entertains and grows the family. Only if you wish.'), btn: B().trText('See the activities'), a: 'data-sponsor="open"' }] : [] /* RM_SPONSOR_CARD */, a = l.slice(0, 2), b = l.slice(2), k = b.length ? turn % b.length : 0; // another order at every visit, the two best always early
+    return a.concat(sp, b.slice(k), b.slice(0, k)).map(function (x) { return { k: 'feat-' + x.part, c: 'feat', id: '', ic: '', face: x.ic, h: '💡 ' + tf('Do you know?'), t: x.q, s: x.s, b: x.btn, a: x.a }; });
   }
   function hidden() { var h = lsGet(KX, {}); return h.day === today() ? h.k || [] : []; } // closed with ✕ today
   /** The order for one screen: a different kind each time, never the same card twice. */
   function plan(place) {
-    var src = { win: wins(), top: toppers(), on: online(), story: stories(), add: helpers(), feat: features() };
-    var turnOf = { mem: ['win', 'feat', 'top', 'feat', 'story', 'feat', 'on', 'feat', 'win', 'feat', 'add', 'feat'], people: ['win', 'feat', 'on', 'feat', 'top', 'feat', 'story', 'feat', 'win', 'add'], tree: ['feat', 'win', 'add', 'story'], browse: ['win', 'top', 'story', 'add'], strip: ['win', 'top', 'story'], chat: ['win', 'on', 'feat', 'top', 'feat'] }[place], out = [], any = true, no = hidden();
+    var src = { win: wins(), top: toppers(), on: online(), story: stories(), add: helpers(), feat: features(place), spon: sponsors(place) };
+    if (src.spon.length) src.feat = src.feat.filter(function (x) { return x.k !== 'feat-sponsor'; }); // the named card asks already
+    var turnOf = { mem: ['spon', 'win', 'feat', 'top', 'feat', 'story', 'feat', 'on', 'feat', 'win', 'feat', 'add', 'feat'], people: ['win', 'feat', 'on', 'feat', 'top', 'feat', 'story', 'feat', 'win', 'add'], tree: ['feat', 'win', 'add', 'story'], browse: ['win', 'top', 'story', 'add'], strip: ['win', 'top', 'story'], chat: ['win', 'on', 'feat', 'top', 'feat'] }[place], out = [], any = true, no = hidden();
     while (any && out.length < 12) { any = false; turnOf.forEach(function (k) { var x = src[k].shift(); if (x) { if (no.indexOf(x.k) === -1) out.push(x); any = true; } }); }
     return out;
   }
 
   function cardHtml(o) {
     var p = P(o.id), face = o.face ? o.face : p ? B().avatarInner(p) : esc((o.t || '?').charAt(0).toUpperCase());
-    if (!p && o.c === 'win') face = '🎉'; // a winner whose number is not linked to anyone in the tree
+    if (!p && o.c === 'win' && !o.face) face = '🎉'; // a winner whose number is not linked to anyone in the tree
     return '<button type="button" class="rf-x" data-rf-x aria-label="' + esc(tf('Hide')) + '">✕</button><div class="rf-row">' +
       '<' + (p ? 'button type="button" data-rk-open="' + esc(o.id) + '" aria-label="' + esc(p.name) + '"' : 'span') + ' class="rf-ph"><span class="rf-av">' + face + '</span>' + (o.ic ? '<i>' + o.ic + '</i>' : o.c === 'on' ? '<i class="rf-dot"></i>' : '') + '</' + (p ? 'button' : 'span') + '>' +
       '<div class="rf-g"><small class="rf-h">' + esc(o.h) + '</small><b>' + esc(o.t) + '</b>' + (o.s ? '<span>' + esc(o.s) + '</span>' : '') + (o.q ? '<em>' + esc(o.q) + '</em>' : '') + '</div></div>' +
