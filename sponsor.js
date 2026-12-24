@@ -321,17 +321,14 @@
   function adminTools() {
     css(); var a = $('#pwPanel'); if (!a) return; var box = $('#snAdmin');
     if (!box) { box = document.createElement('div'); box.id = 'snAdmin'; box.className = 'panel'; a.parentNode.insertBefore(box, a); }
-    var T = '<h3>🎁 <span>Sponsor the family</span></h3>'; box.innerHTML = T + '<div class="small muted">…</div>';
-    B().api('sponsorAdminGet', {}).then(function (d) { A = d; box.innerHTML = T + '<p class="small no-tr">' + waiting(d) + ' payment(s) to check · came in ' + rs(d.inn) + ' · used ' + rs(d.used) + (d.on ? '' : ' · <b>switched off</b>') + '</p><button type="button" class="btn small ok" data-sponsor="admin">Open</button>'; })
-      .catch(function (e) { box.innerHTML = T + '<div class="small muted">' + esc(msg(e)) + '</div>'; });
+    var T = '<h3>🎁 <span>Sponsor the family</span></h3>'; box.innerHTML = T + '<div class="no-tr sn"><div class="error small" id="snErr" role="alert"></div><div id="snAd"><div class="spin"></div></div></div>'; // RM_UX10: the whole tool is a page
+    B().api('sponsorAdminGet', {}).then(adminPaint).catch(function (e) { $('#snAd').innerHTML = ''; $('#snErr').textContent = msg(e); });
   }
   function waiting(d) { return d.list.filter(function (x) { return x.s === 'said'; }).length; }
   function day(x) { return esc(B().fmtDate ? B().fmtDate(x.slice(0, 10)) : x.slice(0, 10)); }
   function acts(sel) { return A.acts.filter(function (a) { return !a.off; }).map(function (a) { return '<option value="' + esc(a.id) + '"' + (a.id === sel ? ' selected' : '') + '>' + esc(a.e + ' ' + a.t) + '</option>'; }).join(''); }
   function admin() {
-    css(); if (B().navAs) B().navAs('sponsorAdmin', function () { admin(); });
-    B().openSheet('<div class="no-tr sn"><h2 style="margin:0 36px 8px 0">⚙️ Sponsor the family</h2><div class="error small" id="snErr" role="alert"></div><div id="snAd"><div class="spin"></div></div></div>');
-    B().api('sponsorAdminGet', {}).then(adminPaint).catch(function (e) { $('#snAd').innerHTML = ''; $('#snErr').textContent = msg(e); });
+    B().adminPage('sponsor');
   }
   function adminPaint(d) {
     A = d; var h = $('#snAd'); if (!h) return; var open = $$('details[open]', h).map(function (x) { return x.id; });
