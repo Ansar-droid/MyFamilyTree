@@ -9031,7 +9031,7 @@ html.big-text .rms-duo { display: none; }
     var stories = d.newStoryCount || 0;
     return [['changes', S.adminReqCount == null ? d.pendingCount || 0 : S.adminReqCount, 'Check and approve'], ['login', (d.pwHelp || []).length, 'They cannot log in'], ['mem', d.pendingMemoryCount || 0, 'Photos and words for the feed'],
       ['stories', stories + (c.n || 0), (stories ? stories + ' to hear' : '') + (stories && c.n ? ' · ' : '') + (c.n ? c.n + ' scratch card' + (c.n > 1 ? 's' : '') + ' to pay' : '')], ['about', d.newProfileCount || 0, 'What they said in the memorial chat'],
-      ['sponsor', (s.sp || {}).n || 0, 'Payments to check'], ['wheel', sp.n || 0, m(sp.rs) + ' to pay'], ['topper', (c.top || 0) + (c.give || 0), c.top ? c.top + ' reward' + (c.top > 1 ? 's' : '') + ' to pay' : 'Give last week\'s reward'],
+      ['sponsor', (s.sp || {}).n || 0, 'Payments and given prizes to check'], ['wheel', sp.n || 0, m(sp.rs) + ' to pay'], ['topper', (c.top || 0) + (c.give || 0), c.top ? c.top + ' reward' + (c.top > 1 ? 's' : '') + ' to pay' : 'Give last week\'s reward'],
       ['prize', st.win || 0, 'The last day is over: choose the winner of ' + m(st.rs)]].filter(function (x) { return x[1] > 0; });
   }
   /** Not urgent, but something does not work until it is done. */
@@ -13479,13 +13479,13 @@ html.big-text .rms-duo { display: none; }
   </script>
   <script src="chatfiles.js?v=20261223" defer></script><!-- RM_CHATFILE_JS -->
   <script src="shop.js?v=20261224u" defer></script><!-- RM_SHOP_JS -->
-  <script src="rewards.js?v=20261224zd" defer></script><!-- RM_SPIN_JS -->
-  <script src="streaks.js?v=20261224zb" defer></script><!-- RM_STREAK_JS -->
+  <script src="rewards.js?v=20261224ze" defer></script><!-- RM_SPIN_JS -->
+  <script src="streaks.js?v=20261224ze" defer></script><!-- RM_STREAK_JS -->
   <script src="push.js?v=20261224g" defer></script><!-- RM_PUSH_JS -->
   <script src="game.js?v=20261224spin" defer></script><!-- RM_GAME_JS -->
   <script src="pictures.js?v=20261224" defer></script><!-- RM_PIC_JS: before polls.js -->
   <script src="polls.js?v=20261224v" defer></script><!-- RM_POLL_JS -->
-  <script src="sponsor.js?v=20261224z" defer></script><!-- RM_SPONSOR_JS -->
+  <script src="sponsor.js?v=20261224ze" defer></script><!-- RM_SPONSOR_JS -->
   <script src="home.js?v=20261224z" defer></script><!-- RM_HOME_JS -->
   <script src="story.js?v=20261224h" defer></script><!-- RM_STORY_JS -->
 </body>
