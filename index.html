@@ -92,7 +92,7 @@ main { flex: 1; overflow: auto; padding-bottom: calc(var(--nav-h) + env(safe-are
 .bottomnav button { flex: 1; border: 0; background: none; font: inherit; font-size: 12px; color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; position: relative; cursor: pointer; }
 .bottomnav button span { font-size: 20px; }
 .bottomnav button.active { color: var(--brand); font-weight: 700; }
-.badge { position: absolute; top: 6px; right: calc(50% - 22px); background: var(--bad); color: #fff; font-size: 11px; border-radius: 999px; padding: 1px 6px; font-style: normal; }
+.badge { position: absolute; top: 6px; right: calc(50% - 22px); background: var(--bad); color: #fff; font-size: 12.5px; border-radius: 999px; padding: 1px 6px; font-style: normal; }
 .fab { position: fixed; right: 16px; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px); width: 56px; height: 56px; border-radius: 50%; border: 0; background: var(--ok); color: #fff; font-size: 30px; box-shadow: 0 6px 16px rgba(0,0,0,.25); cursor: pointer; z-index: 7; }
 
 /* Tree */
@@ -117,7 +117,7 @@ main { flex: 1; overflow: auto; padding-bottom: calc(var(--nav-h) + env(safe-are
 .picker li { padding: 9px 10px; border-radius: 8px; cursor: pointer; }
 .picker li:hover, .picker li.hl { background: #eef4fb; }
 .picker li .sub { font-size: 12px; color: var(--muted); }
-.picker li.group { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); cursor: default; padding: 6px 10px 2px; }
+.picker li.group { font-size: 12.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); cursor: default; padding: 6px 10px 2px; }
 .picker li.group:hover { background: none; }
 
 /* Lists */
@@ -163,7 +163,7 @@ main { flex: 1; overflow: auto; padding-bottom: calc(var(--nav-h) + env(safe-are
 .rel-block h4 { margin: 0 0 6px; font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
 .marriage { background: #f8fafc; border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin: 8px 0; }
 .link { color: var(--brand-2); cursor: pointer; text-decoration: underline; background: none; border: 0; font: inherit; padding: 0; }
-.tag { display: inline-block; font-size: 11px; background: #eef2f7; color: var(--muted); border-radius: 6px; padding: 1px 6px; margin-left: 4px; }
+.tag { display: inline-block; font-size: 12.5px; background: #eef2f7; color: var(--muted); border-radius: 6px; padding: 1px 6px; margin-left: 4px; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .warnbox { background: var(--warn-bg); color: var(--warn); border-radius: 10px; padding: 10px 12px; margin: 8px 0; font-size: 14px; }
 .warnbox ul { margin: 4px 0 0 18px; padding: 0; }
@@ -321,7 +321,7 @@ body.adm-on .fab { display: none; } /* it covered the admin's buttons; ＋ is in
 .mem-prev img { width: 100%; max-height: 340px; object-fit: contain; display: block; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
 .memq-img { width: 100%; max-height: 320px; object-fit: contain; background: #111; border-radius: 8px; margin: 6px 0; }
-.ft-card .memc { font-size: 11px; margin-left: 4px; }
+.ft-card .memc { font-size: 12.5px; margin-left: 4px; }
 /* Family view (tap to navigate) */
 .vseg { display: flex; background: #e8edf3; border-radius: 10px; padding: 3px; flex: 0 0 auto; }
 .vseg button { border: 0; background: none; font: inherit; font-size: 13px; padding: 6px 9px; border-radius: 8px; color: var(--muted); cursor: pointer; white-space: nowrap; }
@@ -344,7 +344,7 @@ body.adm-on .fab { display: none; } /* it covered the admin's buttons; ＋ is in
 .nsec { margin: 10px auto; }
 .nh { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 700; margin: 0 0 6px; }
 .nh.sub { margin-top: 10px; }
-.nh .cnt { background: #e8edf3; color: var(--brand); border-radius: 999px; padding: 0 7px; margin-left: 4px; font-size: 11px; }
+.nh .cnt { background: #e8edf3; color: var(--brand); border-radius: 999px; padding: 0 7px; margin-left: 4px; font-size: 12.5px; }
 .nrow.scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
 .nrow.scroll .ncard { flex: 0 0 auto; width: 150px; }
 .ngrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -384,7 +384,7 @@ body.adm-on .fab { display: none; } /* it covered the admin's buttons; ＋ is in
   .topbar .title { font-size: 16px; }
   .topbar .title { min-width: 96px; } /* keep "🌳 RootMap" readable; the chips shrink instead */
   .topbar .chip { padding: 5px 9px; font-size: 13px; }
-  .bottomnav button { font-size: 10.5px; letter-spacing: -.1px; }
+  .bottomnav button { font-size: 12px; letter-spacing: -.1px; }
   .tree-tools { gap: 4px; padding: 6px; }
   .tree-tools .btn.small { padding: 8px 9px; }
 }
@@ -489,7 +489,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .fstats3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
 .fst { background: rgba(255,255,255,.7); border-radius: 10px; padding: 6px 4px; text-align: center; min-width: 0; }
 .fst b { display: block; font-size: 16px; }
-.fst span { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fst span { display: block; font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fsec { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(31,58,95,.12); }
 .fsl { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
 .fsl .cnt { text-transform: none; }
@@ -514,7 +514,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .pcard .pc-nm { margin-top: 8px; font-size: 16px; font-weight: 700; line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
 .pcard .pc-sub { margin-top: 3px; font-size: 13px; color: #5b6470; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; min-height: 2.6em; overflow-wrap: anywhere; }
 .pcard .pc-meta { font-size: 12px; color: var(--muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.pcard .pc-tag { display: inline-block; font-size: 11px; font-weight: 700; color: var(--brand-2); background: #eef4fb; border-radius: 999px; padding: 1px 8px; margin-top: 4px; }
+.pcard .pc-tag { display: inline-block; font-size: 12.5px; font-weight: 700; color: var(--brand-2); background: #eef4fb; border-radius: 999px; padding: 1px 8px; margin-top: 4px; }
 .pcard .pc-fol { margin-top: 8px; font-size: 13px; color: #5b6470; }
 .pcard .pc-mut { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 12px; color: #5b6470; text-align: left; line-height: 1.25; min-height: 30px; }
 .pcard .pc-mut .mav { width: 24px; height: 24px; border-radius: 50%; background: #e8edf2; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; overflow: hidden; flex: 0 0 auto; }
@@ -702,7 +702,7 @@ input.qa-big { font-size: 20px; padding: 14px; border-radius: 12px; border: 1.5p
 .wa-in.tail, .wa-out.tail { margin-top: 6px; } .wa-in.tail { border-top-left-radius: 0; } .wa-out.tail { border-top-right-radius: 0; }
 .wa-in.tail::before { content: ''; position: absolute; top: 0; left: -8px; border-top: 0 solid transparent; border-right: 8px solid #fff; border-bottom: 10px solid transparent; }
 .wa-out.tail::before { content: ''; position: absolute; top: 0; right: -8px; border-left: 8px solid #d9fdd3; border-bottom: 10px solid transparent; }
-.wa-tm { float: right; font-size: 11px; color: #667781; margin: 7px 0 -5px 10px; white-space: nowrap; } .wa-tm i { font-style: normal; color: #8696a0; letter-spacing: -3px; animation: waRead .3s .35s forwards; } @keyframes waRead { to { color: #53bdeb; } }
+.wa-tm { float: right; font-size: 12.5px; color: #667781; margin: 7px 0 -5px 10px; white-space: nowrap; } .wa-tm i { font-style: normal; color: #8696a0; letter-spacing: -3px; animation: waRead .3s .35s forwards; } @keyframes waRead { to { color: #53bdeb; } }
 .wa-in.typing { display: flex; gap: 4px; padding: 12px 14px; margin-top: 3px; } .wa-in.typing i { width: 7px; height: 7px; border-radius: 50%; background: #8696a0; animation: botDot 1s infinite; } .wa-in.typing i:nth-child(2) { animation-delay: .15s; } .wa-in.typing i:nth-child(3) { animation-delay: .3s; }
 @keyframes botDot { 0%, 60%, 100% { opacity: .35; transform: none; } 30% { opacity: 1; transform: translateY(-3px); } }
 .wa-card .jn-av, .bot-pc .jn-av { width: 54px !important; height: 54px !important; flex: 0 0 54px !important; font-size: 20px !important; }
@@ -785,7 +785,7 @@ input.sb-in { width: 100%; font-size: 17px; min-height: 46px; padding: 8px 12px;
 .bub { max-width: 80%; padding: 8px 11px; border-radius: 14px; font-size: 15px; white-space: pre-wrap; word-wrap: break-word; }
 .bub.me { align-self: flex-end; background: #d9fdd3; border-bottom-right-radius: 4px; }
 .bub.them { align-self: flex-start; background: #fff; border-bottom-left-radius: 4px; }
-.bub .tm { font-size: 11px; color: var(--muted); text-align: right; margin-top: 2px; }
+.bub .tm { font-size: 12.5px; color: var(--muted); text-align: right; margin-top: 2px; }
 .chatform { display: flex; gap: 8px; align-items: flex-end; }
 .chatform textarea { min-height: 46px; max-height: 120px; resize: none; border-radius: 22px; padding: 12px 14px; }
 .chatform .btn { width: 48px; height: 48px; border-radius: 50%; padding: 0; font-size: 18px; flex: none; }
@@ -814,13 +814,13 @@ input.sb-in { width: 100%; font-size: 17px; min-height: 46px; padding: 8px 12px;
 .mechip .mav img { width: 100%; height: 100%; object-fit: cover; }
 .mechip .mnm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .mechip.anon { padding: 5px 11px; background: #fff; color: var(--brand); font-weight: 700; }
-.mechip .key { font-size: 11px; }
+.mechip .key { font-size: 12.5px; }
 .acct { display: flex; gap: 12px; align-items: center; background: #f3f8f5; border-radius: 14px; padding: 12px; margin: 4px 0 12px; }
 .acct .av { width: 54px; height: 54px; font-size: 22px; }
 .acct-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .acct-btns .btn { width: 100%; }
 .logtbl .who-g { color: var(--muted); font-style: italic; }
-.logtbl .kd { font-size: 11px; color: var(--muted); margin-left: 4px; }
+.logtbl .kd { font-size: 12.5px; color: var(--muted); margin-left: 4px; }
 .vsum { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 10px; }
 .vsum div { flex: 1 1 90px; background: #f3f8f5; border-radius: 12px; padding: 8px 10px; }
 .vsum b { display: block; font-size: 20px; }
@@ -901,7 +901,7 @@ input.sb-in { width: 100%; font-size: 17px; min-height: 46px; padding: 8px 12px;
 .av.gav.big { width: 52px; height: 52px; font-size: 28px; }
 .bub .who { font-size: 12px; font-weight: 700; margin-bottom: 2px; }
 .bub.pend { opacity: .75; }
-.bub .fail { color: #b91c1c; padding: 0; font-size: 11px; }
+.bub .fail { color: #b91c1c; padding: 0; font-size: 12.5px; }
 .typing { min-height: 18px; font-size: 12.5px; color: var(--muted); padding: 0 6px 4px; }
 .tdots { display: inline-flex; gap: 3px; vertical-align: middle; }
 .tdots i { width: 5px; height: 5px; border-radius: 50%; background: var(--muted); animation: tdot 1.2s infinite ease-in-out; }
@@ -971,7 +971,7 @@ a.btn { text-decoration: none; }
 .mf-card.dec { opacity: .8; }
 .mf-card:active { transform: scale(.95); }
 .mf-card b { font-size: 12.5px; line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mf-card small { font-size: 11px; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mf-card small { font-size: 12.5px; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mf-av { position: relative; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.8); display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--brand); font-size: 17px; margin-bottom: 3px; }
 .mf-av img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
 .mf-av.on::after { content: ''; position: absolute; left: 1px; bottom: 1px; width: 10px; height: 10px; border-radius: 50%; background: #22c55e; border: 2px solid #fff; }
@@ -1385,7 +1385,7 @@ body.ftp-on .chatfab { display: none; }
 .up-ver { margin-top: 12px; text-align: center; font-size: 13.5px; color: var(--muted); } .up-ver button { min-height: 44px; }
 /* a chat or a form is open: the small streak card must not sit on the writing box */
 #sheet:not(.hidden):has(form, textarea, .chatform) ~ .rk-pop { display: none; }
-@media (max-width: 760px) { .bottomnav button { font-size: 11.5px; } }
+@media (max-width: 760px) { .bottomnav button { font-size: 12px; } }
 @media (max-width: 360px) { .fab, .st-fab { width: 50px; height: 50px; font-size: 26px; } .wa-share span, .rms-duo { display: none; } }
 /* RM_AUDIT: small mic once the page is scrolled, whole top bar for visitors, pop-ups wait during typing, no cut words, readable tree */
 .st-fab { transition: width .2s, height .2s, left .2s, border-radius .2s; }
@@ -1393,7 +1393,7 @@ body.ftp-on .chatfab { display: none; }
 .topbar .me > .postchip { min-width: 38px; flex-shrink: 0; }
 @media (max-width: 420px) { .topbar:has(#topBack:not(.hidden)) #refreshBtn { display: none; } .topbar .me > .mechip:not(.anon) { min-width: 38px; flex-shrink: 0; } }
 @media (max-width: 420px) { .topbar .me:has(.mechip.anon) #refreshBtn { display: none; } .topbar .me > .mechip.anon { padding: 4px 9px; gap: 0; max-width: 38vw; font-size: 0; flex-shrink: 0; min-height: 36px; } .mechip.anon span { white-space: normal; font-size: 12px; line-height: 1.15; text-align: center; max-width: 74px; } }
-@media (max-width: 340px) { .topbar .title > span:first-child { display: none; } .topbar:has(#topBack:not(.hidden)) .title { display: none; } .topbar .me { margin-left: auto; } .topbar .me { gap: 4px; } .topbar .me > .mechip.anon { padding: 3px 6px; } .mechip.anon span { font-size: 11px; max-width: 62px; } }
+@media (max-width: 340px) { .topbar .title > span:first-child { display: none; } .topbar:has(#topBack:not(.hidden)) .title { display: none; } .topbar .me { margin-left: auto; } .topbar .me { gap: 4px; } .topbar .me > .mechip.anon { padding: 3px 6px; } .mechip.anon span { font-size: 12.5px; max-width: 62px; } }
 body.typing-now .rk-pop:not(:has(:focus)), body.typing-now .chatpop:not(:has(:focus)), body.typing-now .jn-nudge:not(:has(:focus)), body.typing-now #spBanner:not(:has(:focus)), body.typing-now #rpAsk:not(:has(:focus)) { visibility: hidden; pointer-events: none; }
 .relto { margin: 8px 0; padding: 9px 12px; border-radius: 12px; background: #eef5ff; color: #1f3a5f; font-size: 15px; text-align: left; }
 .nfocus .relto { background: rgba(255,255,255,.75); }
@@ -1416,7 +1416,7 @@ body.typing-now .rk-pop:not(:has(:focus)), body.typing-now .chatpop:not(:has(:fo
 .mf-card small { overflow-wrap: break-word; hyphens: manual; letter-spacing: -.2px; } .mf-card { padding-left: 1px; padding-right: 1px; }
 .mf-card.add b { white-space: normal; overflow-wrap: anywhere; -webkit-line-clamp: 4; }
 .st-tg small { font-size: 13px; line-height: 1.35; }
-@media (max-width: 420px) { html.big-text .mf-grid { grid-template-columns: repeat(3, 1fr); } html[lang=ml]:not(.big-text) .mf-card.add b { font-size: 11px; } }
+@media (max-width: 420px) { html.big-text .mf-grid { grid-template-columns: repeat(3, 1fr); } html[lang=ml]:not(.big-text) .mf-card.add b { font-size: 12.5px; } }
 #sheetContent .link:not(.btn), .psub .link, .link.pnm { padding: 6px 3px; margin: -6px -3px; } /* names in a line: a bigger spot to tap, same look */
 html.big-text .hm-mem small, html.big-text .jn-card b, html.big-text .qa-choice span { white-space: normal; }
 /* "Bigger text" (More): for elders. The top and bottom bars keep their size, so nothing is cut off there. */
@@ -1426,6 +1426,30 @@ html.big-text .rms-duo { display: none; }
 @media (max-width: 400px) { html.big-text .more-grid { grid-template-columns: 1fr; } }
 @media (max-width: 400px) { html:not(.big-text) .more-grid { gap: 8px; } html:not(.big-text) .more-grid .more-t { padding: 8px 9px; gap: 8px; font-size: 14.5px; } }
 @media (max-width: 370px) { html:not([lang=en]) .more-grid { grid-template-columns: 1fr; } } /* long Malayalam / Kannada words stay whole */
+
+/* ---- RM_UX10 (24 Dec) ---- */
+@media (min-width: 761px) { .more-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } #navMore { display: flex; } #navMore .badge { display: none; } }
+.more-h { grid-column: 1 / -1; margin: 12px 2px 0; font-size: 15px; font-weight: 700; color: #475467; } .more-grid > .more-h:first-child { margin-top: 0; } .up-ver .link { min-height: 44px; margin: 0 8px; }
+/* one small window at a time, none over a form or a menu; what is hidden comes back afterwards */
+body:has(#sheet:not(.hidden)) :is(.rk-pop, .rk-plus, #spBanner, #rpAsk, .jn-nudge, #chatPop.wa-pop) { display: none !important; }
+body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-plus) .jn-nudge, body:has(.rk-plus) #chatPop.wa-pop { display: none !important; }
+/* the helper: one slim line */
+.chatpop.wa-pop { padding: 8px 46px 8px 10px; border-radius: 14px; } .bp1 { display: flex; align-items: center; gap: 10px; } .bp1 .av { width: 38px; height: 38px; font-size: 17px; } .bp1 span.tx { flex: 1; min-width: 0; font-size: 14px; line-height: 1.3; } .bp1 span.tx b { display: block; font-size: 15px; } .bp1 .btn { flex: none; min-height: 44px; }
+.chatpop.wa-pop .cpx { top: 50%; transform: translateY(-50%); width: 44px; height: 44px; }
+@media (max-width: 340px) { html .more-grid .more-t { font-size: 13.5px !important; gap: 6px !important; padding: 8px 7px !important; } .more-grid .qa-ico { font-size: 18px; } }
+@media (max-width: 370px) { html:not([lang=en]) .rk-week i { font-size: 10px; min-width: 0; padding: 0 3px; } }
+/* easy to tap */
+.jn-spk, .jn-spk.jn-rep { min-height: 44px; } button.link { position: relative; } button.link::after { content: ''; position: absolute; inset: -9px -4px; } #tab-admin .btn.small { min-height: 44px; }
+.vseg button { min-height: 44px; } #viewSeg button { padding: 6px 9px; } .rk-seg button { min-height: 44px !important; } .pcard .pc-btn { min-height: 44px; } .sheet-close { min-width: 44px; min-height: 44px; }
+.pcard .pc-x, .pcard .pc-msg { width: 40px; height: 40px; line-height: 40px; top: 6px; } .pcard .pc-x { right: 6px; } .pcard .pc-msg { left: 6px; } .pcard .pc-x::after, .pcard .pc-msg::after { content: ''; position: absolute; inset: -5px; }
+.cchip { min-height: 44px; } .req a[href^="tel:"], .st-admin a[href^="tel:"] { display: inline-block; padding: 10px 0; }
+/* admin: one style on every page */
+#tab-admin input[type=checkbox], .sw { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 50px !important; min-width: 50px; height: 30px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 15px; background: #98a2b3; cursor: pointer; transition: background .15s; vertical-align: middle; }
+#tab-admin input[type=checkbox]::after { content: ''; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .15s; }
+#tab-admin input[type=checkbox]:checked { background: var(--ok); } #tab-admin input[type=checkbox]:checked::after { transform: translateX(20px); } #tab-admin input[type=checkbox]:focus-visible { outline: 3px solid var(--brand-2); outline-offset: 2px; }
+#tab-admin select.sw-on { display: none; } #tab-admin .actions .btn, #tab-admin .panel > .btn { min-height: 44px; } #admin-tools > .panel > p:first-child, #admin-tools > .panel > h3:first-child + p { margin-top: 0; }
+.rq-a.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.adm-me { border-color: #f3d9a4; background: #fffaf0; }
 </style>
 </head>
 <body>
@@ -1460,7 +1484,7 @@ html.big-text .rms-duo { display: none; }
         <button id="langBtn" class="chip no-tr" aria-label="Language">🌐 EN</button>
         <button id="bellBtn" class="icon-btn bell" title="Notifications" aria-label="Notifications">🔔<b id="bellBadge" class="badge hidden"></b></button>
         <button id="refreshBtn" class="icon-btn" title="Refresh" aria-label="Refresh">⟳</button>
-        <button id="meBtn" class="chip mechip anon" aria-label="Who are you?">👤 <span>Who are you?</span></button>
+        <button id="meBtn" class="chip mechip anon" aria-label="Log in">👤 <span>Log in</span></button>
       </div>
     </header>
 
@@ -1575,7 +1599,7 @@ html.big-text .rms-duo { display: none; }
             <label class="jn-share"><input type="checkbox" id="pwEasy00"> <span>Easy password: 0000 is already typed until they choose their own</span></label>
             <label class="jn-share"><input type="checkbox" id="pwEasyFam"> <span>Close family can also send a one-tap login to each other</span></label>
             <label for="pwHelpWa"><!-- RM_HELP_WA --><span>Your WhatsApp number for login help</span></label>
-            <div class="hl-num"><input id="pwHelpWa" type="tel" inputmode="tel" autocomplete="tel"><button class="btn small" id="pwHelpWaGo" type="button">Save</button></div>
+            <div class="hl-num"><input id="pwHelpWa" type="tel" inputmode="tel" autocomplete="tel"><button class="btn small ok" id="pwHelpWaGo" type="button">Save</button></div>
             <p class="muted small">With a number, their message opens straight in your chat. Anyone who asks for help can then see this number. Empty: they choose you from their contacts.</p>
             </details>
             <p class="muted small" id="pwStat"></p>
@@ -1591,6 +1615,8 @@ html.big-text .rms-duo { display: none; }
           <div class="panel adm-sec" id="rkPrizeAd"></div>
           <div class="panel adm-sec" id="rkAdmin"></div>
           <div class="panel adm-sec" id="rpAdmin"></div>
+          <div class="panel adm-sec" id="snAdmin"></div>
+          <div class="panel adm-sec" id="bcAdmin"></div>
           <div class="panel adm-sec" id="fixPanel">
             <p class="muted small">Pick the person. Your changes are saved to the tree at once.</p>
             <div class="picker-host" id="fixHost"></div>
@@ -1623,15 +1649,15 @@ html.big-text .rms-duo { display: none; }
     <button id="fab" class="fab" aria-label="Add a person">＋</button>
 
     <nav class="bottomnav">
-      <button data-tab="tree" class="active"><span>🌳</span><em class="lbl">Tree</em></button>
+      <button data-tab="tree" class="active"><span>🏠</span><em class="lbl">Home</em></button>
       <button data-tab="memories"><span>📸</span><em class="lbl">Memories</em><b id="memNewBadge" class="badge hidden"></b></button>
       <button data-nav-chat id="navChat" aria-label="Chats"><span>💬</span><em class="lbl">Chat</em><b id="chatFabBadge" class="badge hidden"></b></button>
       <button data-tab="people"><span>👥</span><em class="lbl">People</em></button>
       <button data-tab="stats" class="nav-x"><span>📊</span><em class="lbl">Dashboard</em></button>
-      <button data-tab="live" class="nav-x"><span>🟢</span><em class="lbl">Active</em><b id="liveBadge" class="badge ok hidden"></b></button>
-      <button data-tab="mine" class="nav-x"><span>📝</span><em class="lbl">Mine</em><b id="mineBadge" class="badge hidden"></b></button>
+      <button data-tab="live" class="nav-x"><span>🟢</span><em class="lbl">Active now</em><b id="liveBadge" class="badge ok hidden"></b></button>
+      <button data-tab="mine" class="nav-x"><span>📝</span><em class="lbl">My submissions</em><b id="mineBadge" class="badge hidden"></b></button>
       <button data-tab="admin" id="adminNav" class="nav-x hidden"><span>✅</span><em class="lbl">Admin</em><b id="adminBadge" class="badge hidden"></b></button>
-      <button data-shop-open class="nav-x" type="button"><span>🛍️</span><em class="lbl">Shops</em></button><!-- RM_SHOP_NAV -->
+      <button data-shop-open class="nav-x" type="button"><span>🛍️</span><em class="lbl">Family Business</em></button><!-- RM_SHOP_NAV -->
       <button data-nav-more id="navMore" aria-label="More"><span>☰</span><em class="lbl">More</em><b id="moreBadge" class="badge hidden"></b></button>
     </nav>
   </section>
@@ -2040,7 +2066,7 @@ html.big-text .rms-duo { display: none; }
     load().finally(function () { busy(false); });
   }
 
-  /* The admin login is hidden from relatives. It shows only on a phone that was unlocked before,
+  /* The admin login: a small link under More (RM_UX10, Dec 24). Ten wrong passcodes lock it for 15 minutes (Code.gs). Older ways in still work:
      after opening the site with #admin at the end of the link, or after tapping the 🌳 title 5 times quickly. */
   var ADMIN_DEV_KEY = 'ft_admin_dev_v1';
   function adminDevice() { return !!(localStorage.getItem(ADMIN_KEY) || localStorage.getItem(ADMIN_DEV_KEY)); }
@@ -2061,7 +2087,7 @@ html.big-text .rms-duo { display: none; }
       return;
     }
     openSheet('<h2 style="margin:0 36px 8px 0">Admin login</h2><p class="muted small">Only the family admin needs this. Everyone else can view and send updates without logging in.</p>' +
-      '<label>Admin passcode</label><input id="adminCodeIn" type="password" autocomplete="current-password">' +
+      '<label for="adminCodeIn">Admin passcode</label><input id="adminCodeIn" type="password" autocomplete="current-password" style="min-height:48px;font-size:18px"><label class="jn-share"><input type="checkbox" id="adminEye"> <span>Show the passcode</span></label>' +
       '<div id="adminErr" class="error small"></div><div class="actions"><button class="btn" id="adminGo">Unlock</button></div>');
     var go = function () {
       var code = $('#adminCodeIn').value.trim();
@@ -2075,7 +2101,7 @@ html.big-text .rms-duo { display: none; }
         return load().then(function () { switchTab('admin'); if (S.helpNext) { var hn = S.helpNext; S.helpNext = ''; helpAdmin(hn); } /* RM_HELP_ADM */ });
       }).catch(function (e) { S.adminCode = null; var el = $('#adminErr'); if (el) el.textContent = e.message; }).finally(function () { busy(false); });
     };
-    $('#adminGo').onclick = go;
+    $('#adminGo').onclick = go; $('#adminEye').onchange = function () { $('#adminCodeIn').type = this.checked ? 'text' : 'password'; };
     $('#adminCodeIn').onkeydown = function (e) { if (e.key === 'Enter') go(); };
     setTimeout(function () { var el = $('#adminCodeIn'); if (el) el.focus(); }, 50);
   }
@@ -2172,12 +2198,17 @@ html.big-text .rms-duo { display: none; }
     var b = function (k) { var x = $(k); return x && !x.classList.contains('hidden') ? ' <b class="badge">' + esc(x.textContent) + '</b>' : ''; };
     var tile = function (attr, ico, label, extra) { return '<button type="button" class="qa-choice more-t" ' + attr + '><span class="qa-ico">' + ico + '</span><span>' + esc(trText(label)) + '</span>' + (extra || '') + '</button>'; };
     var admin = !!(S.me && S.me.isAdmin);
-    navAs('more', function () { openMoreSheet(); }); openSheet('<h2 style="margin:0 36px 10px 0">☰ <span>More</span></h2><div class="qa-grid more-grid">' +
-      tile('data-mt="stats"', '📊', 'Dashboard') + tile('data-mt="live"', '🟢', 'Active now', b('#liveBadge')) + tile('data-mt="mine"', '📝', 'My submissions', b('#mineBadge')) +
+    var head = function (h) { return '<div class="more-h">' + esc(trText(h)) + '</div>'; }; // RM_UX10: four groups instead of 20 equal buttons
+    navAs('more', function () { openMoreSheet(); }); openSheet('<h2 style="margin:0 36px 4px 0">☰ <span>More</span></h2><div class="qa-grid more-grid">' +
       (admin ? tile('data-mt="admin"', '✅', 'Admin', b('#adminBadge')) : '') +
-      tile('data-game-open', '🎮', 'Know Your Family') /* RM_GAME_MORE */ + tile('data-mo="play"', '▶', 'Play family tree') + (stOn() ? tile('data-mo="story"', '🎙️', 'Tell a story') : '') +
-      tile('data-mo="events"', '📅', 'Events') + (window.RMPoll ? tile('data-poll="all"', '📊', 'Family polls') : '') /* RM_POLL_MORE */ + tile('data-shop-open', '🛍️', 'Family Business') /* RM_SHOP_MORE */ + tile('data-spin-open', '🍀', 'Try your luck') /* RM_SPIN_MORE */ + (window.RMSponsor ? tile('data-sponsor="open"', '🎁', 'Sponsor the family') : '') /* RM_SPONSOR_MORE */ + (window.RMStreak && window.RMStreak.live() ? tile('data-streak-open', '🔥', 'Streak & leaderboard') : '') /* RM_STREAK_MORE */ + (window.RMPush ? tile('data-push-open', '⏰', 'Phone reminders') : '') /* RM_PUSH_MORE */ + (botOn() ? tile('data-mo="bot"', '👋', 'Help me fill my details') : '') + tile('data-mo="ask"', '🤖', 'Ask about the family') +
-      tile('data-mo="big"', '🔎', document.documentElement.classList.contains('big-text') ? 'Normal text size' : 'Bigger text') /* RM_UX */ + tile('data-mo="lang"', '🌐', 'Language') + tile('data-mo="refresh"', '⟳', 'Refresh') + '</div><div class="up-ver no-tr">' + esc(trText('This version')) + ': ' + esc(upWhen(UP.mine)) + '<br><button type="button" class="link" data-mo="update">' + esc(trText('Check for a new version')) + '</button></div>'); // RM_UPDATE
+      head('Our family') + tile('data-mo="play"', '▶', 'Play family tree') + tile('data-mt="stats"', '📊', 'Dashboard') + tile('data-mt="live"', '🟢', 'Active now', b('#liveBadge')) + tile('data-mo="events"', '📅', 'Events') +
+      (window.RMPoll ? tile('data-poll="all"', '🗳️', 'Family polls') : '') /* RM_POLL_MORE */ + (stOn() ? tile('data-mo="story"', '🎙️', 'Tell a story') : '') + tile('data-shop-open', '🛍️', 'Family Business') /* RM_SHOP_MORE */ + tile('data-mo="ask"', '🤖', 'Ask about the family') +
+      head('Fun and rewards') + tile('data-game-open', '🎮', 'Know Your Family') /* RM_GAME_MORE */ + tile('data-spin-open', '🍀', 'Try your luck') /* RM_SPIN_MORE */ +
+      (window.RMStreak && window.RMStreak.live() ? tile('data-streak-open', '🔥', 'Streak & leaderboard') : '') /* RM_STREAK_MORE */ + (window.RMSponsor ? tile('data-sponsor="open"', '🎁', 'Sponsor the family') : '') /* RM_SPONSOR_MORE */ +
+      head('For me') + (window.RMSpin ? tile('data-er-mine', '💰', 'My earnings') : '') /* RM_MYEARN */ + tile('data-mt="mine"', '📝', 'My submissions', b('#mineBadge')) + (botOn() ? tile('data-mo="bot"', '👋', 'Help me fill my details') : '') + (window.RMPush ? tile('data-push-open', '⏰', 'Phone reminders') : '') /* RM_PUSH_MORE */ +
+      head('Settings') + tile('data-mo="big"', '🔎', document.documentElement.classList.contains('big-text') ? 'Normal text size' : 'Bigger text') /* RM_UX */ + tile('data-mo="lang"', '🌐', 'Language') + tile('data-mo="refresh"', '⟳', 'Refresh') +
+      '</div><div class="up-ver no-tr">' + esc(trText('This version')) + ': ' + esc(upWhen(UP.mine)) + '<br><button type="button" class="link" data-mo="update">' + esc(trText('Check for a new version')) + '</button>' +
+      (admin ? '' : '<br><button type="button" class="link" data-mo="admin">🔑 ' + esc(trText('Admin login')) + '</button>') + '</div>'); // RM_UPDATE
     $('#sheetContent').onclick = function (e) {
       var t = e.target.closest('[data-mt]'); if (t) { closeSheet(); switchTab(t.getAttribute('data-mt')); return; }
       var o = e.target.closest('[data-mo]'); if (!o) return;
@@ -2188,6 +2219,7 @@ html.big-text .rms-duo { display: none; }
       else if (k === 'ask') openChat();
       else if (k === 'bot') openBot(true);
       else if (k === 'big') { try { localStorage.setItem(BIG_KEY, localStorage.getItem(BIG_KEY) === '1' ? '0' : '1'); } catch (e2) { /* private mode */ } bigPaint(); openMoreSheet(); }
+      else if (k === 'admin') adminSheet(); // RM_UX10
       else if (k === 'lang') { closeSheet(); $('#langBtn').click(); }
       else if (k === 'update') { o.disabled = true; upCheck(true).then(function (y) { o.disabled = false; if (y) { UP.no = 0; closeSheet(); upBar(); } else toast(trText('You have the newest version ✓')); }); }
       else if (k === 'refresh') { closeSheet(); $('#refreshBtn').click(); }
@@ -4715,7 +4747,7 @@ html.big-text .rms-duo { display: none; }
   function pwNudgeTick() {
     var m = member(), bar = $('#pwNudge');
     var sheetOpen = !$('#sheet').classList.contains('hidden');
-    var ok = !!(m && S.data && S.byId && S.byId[m.id] && !sheetOpen && !FTP.open && !JN_NUDGE.on && $('#chatPop').classList.contains('hidden'));
+    var ok = !!(m && S.data && S.byId && S.byId[m.id] && !sheetOpen && !FTP.open && !JN_NUDGE.on && $('#chatPop').classList.contains('hidden') && !$('.rk-pop, #spBanner, #rpAsk'));
     if (m && S.data && S.byId && S.byId[m.id] && PW_NUDGE.checked !== m.id) { // once per visit: is this phone's key still good? (if not, socialApi logs back in)
       PW_NUDGE.checked = m.id;
       socialApi('pwInfo', {}).then(function (r) { S.pwInfo = r; easyAskLater(r); /* RM_EASY_ASK */ if (r.hasPassword) localStorage.setItem(PW_NUDGE_KEY + m.id, 'done'); else PW_NUDGE.need = true; }).catch(function () { /* older Apps Script */ });
@@ -4755,7 +4787,7 @@ html.big-text .rms-duo { display: none; }
   function ensureMember(then, why) {
     var m = member();
     if (m && S.byId[m.id]) { then(m); return; }
-    openWelcome(then, why);
+    openLogin({ then: function () { var x = member(); if (x && then) then(x); }, msg: /\s/.test(why || '') ? trText(why) : '' }); // RM_UX10: the same window everywhere; new people go on with their name
   }
   /* ------------------------------ joining: new visitors (Dec 18) ------------------------------
    * 1. "What is RootMap?" (first time only)   2. Find yourself: type, say (🎤) or tap faces through the family
@@ -5699,11 +5731,8 @@ html.big-text .rms-duo { display: none; }
     BOT.popped = true;
     var hp = S.byId[host], box = $('#chatPop'); popMark('bot');
     box.innerHTML = '<button type="button" class="cpx" data-bp="later" aria-label="Close">×</button>' +
-      '<div class="cph"><span class="av on">' + (hp ? avatarInner(hp) : '🌳') + '</span><div class="cpt">💬 <b class="no-tr">' + esc(botHostName()) + '</b> <span>wants to chat with you</span>' +
-      '<div class="small muted">' + (hp ? '<span>Family admin</span>' : '') + '</div></div></div>' +
-      '<div class="cpq no-tr">' + esc(mem ? bt('Hi {n}! 👋 Can you help me complete your family? It takes 1 minute.', { n: firstName(me) }) : bt('Hi! 👋 Welcome to our family tree. Can I help you find your name?')) + '</div>' +
-      '<div class="cpb"><button type="button" class="btn ok" data-bp="go">💬 <span>Reply</span></button><button type="button" class="btn light" data-bp="later"><span>Later</span></button></div>';
-    show(box, true); chime();
+      '<div class="bp1"><span class="av on">' + (hp ? avatarInner(hp) : '🌳') + '</span><span class="tx"><b class="no-tr">' + esc(botHostName()) + '</b><span>wants to chat with you</span></span><button type="button" class="btn ok" data-bp="go">Reply</button></div>'; // RM_UX10: one slim line
+    show(box, true); chime(); clearTimeout(BOT.slim); BOT.slim = setTimeout(function () { if (box.getAttribute('data-kind') === 'bot') { show(box, false); box.classList.remove('wa-pop'); } }, 10000);
     try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate([120, 60, 120]); } catch (e) { /* no */ }
     box.onclick = function (e) {
       var b = e.target.closest('[data-bp]'); if (!b) return;
@@ -6322,7 +6351,7 @@ html.big-text .rms-duo { display: none; }
   var JN_NUDGE = { at: Date.now(), on: false };
   function jnNudgeTick() {
     var sheetOpen = !$('#sheet').classList.contains('hidden'), bar = $('#jnNudge');
-    var need = !!(S.data && S.data.people && S.data.people.length && LANG && !member() && !(S.me && S.me.isAdmin) && !sheetOpen && !FTP.open && !$('#loading:not(.hidden)') && $('#chatPop').classList.contains('hidden'));
+    var need = !!(S.data && S.data.people && S.data.people.length && LANG && !member() && !(S.me && S.me.isAdmin) && !sheetOpen && !FTP.open && !$('#loading:not(.hidden)') && $('#chatPop').classList.contains('hidden') && !$('.rk-pop, #spBanner, #rpAsk'));
     if (!need) { JN_NUDGE.at = Date.now(); if (JN_NUDGE.on && bar) { bar.classList.remove('in'); JN_NUDGE.on = false; } return; }
     if (JN_NUDGE.on || Date.now() - JN_NUDGE.at < 15000) return;
     if (!bar) {
@@ -6505,7 +6534,7 @@ html.big-text .rms-duo { display: none; }
         '<button type="button" class="btn small light" data-st-try>🎙️ <span>Try it yourself</span></button></div>' +
         '<p class="muted small">New stories are listed above and under To do. The Drive folder "Family Tree Voice Stories" is private: only you can open it.</p></div><div data-part="alerts">' +
         tg('NOTIFY_ADMIN_BY_EMAIL', trText('Email me when something new arrives'), trText('New voice stories and new requests.')) +
-        '<label>Email for alerts</label><div class="st-mail"><input id="stMail" type="email" value="' + esc(st.ADMIN_EMAIL || '') + '" placeholder="you@gmail.com"><button type="button" class="btn small" data-st-mail>Save</button></div>' + '</div><div data-part="mc">' + mcAdminHtml() + '</div><div data-part="bot">' + botAdminHtml() + '</div>';
+        '<label>Email for alerts</label><div class="st-mail"><input id="stMail" type="email" value="' + esc(st.ADMIN_EMAIL || '') + '" placeholder="you@gmail.com"><button type="button" class="btn small ok" data-st-mail>Save</button></div>' + '</div><div data-part="mc">' + mcAdminHtml() + '</div><div data-part="bot">' + botAdminHtml() + '</div>';
       var hpk = $('#botHostPick');
       if (hpk) personPicker(hpk, { placeholder: 'Search your name…', value: botHost(), onChange: function (v) {
         if (!v) return;
@@ -6540,7 +6569,7 @@ html.big-text .rms-duo { display: none; }
     var d = S.data || {}, off = (d.memorialOff || []).filter(function (x) { return S.byId[x]; });
     return '<h3 style="margin-top:16px">🕯️ <span>Talk with those who passed away</span></h3>' +
       '<label class="st-tg"><input type="checkbox" data-st-cfg="MEMORIAL_CHAT"' + (d.memorialChat !== false ? ' checked' : '') + '><span><b>' + esc(trText('Show the memorial chat')) + '</b><small>' + esc(trText('On every person who passed away: profile, family card and Chats.')) + '</small></span></label>' +
-      '<div class="' + (d.memorialAi ? 'okbox' : 'warnbox') + ' small">' + (d.memorialAi ? '✓ <span>Natural replies are on (Gemini key found).</span>' : '<span>Simple replies from the tree. For natural replies, paste a free Gemini key in Settings › AI_API_KEY (see SETUP.md).</span>') + '</div>' +
+      '<div class="' + (d.memorialAi ? 'okbox' : 'warnbox') + ' small">' + (d.memorialAi ? '✓ <span>Natural replies are on (Gemini key found).</span>' : '<span>Simple replies from the tree. For natural replies, put a free Gemini key in your Google Sheet: Settings tab, row AI_API_KEY.</span>') + '</div>' +
       (off.length ? '<div class="small muted" style="margin:6px 0 2px">' + esc(trText('Turned off for:')) + '</div><div class="qa-quick">' + off.map(function (x) { return '<button type="button" class="qa-pchip" data-mc-on="' + esc(x) + '"><span class="no-tr">' + esc(S.byId[x].name) + '</span> · <span>Turn on</span></button>'; }).join('') + '</div>' : '') +
       '<div class="actions"><button type="button" class="btn small light" data-mc-try>🕯️ <span>Try it yourself</span></button></div>' +
       '<p class="muted small">' + esc(trText('A family can ask you to turn it off for one person: open that profile and tap "Turn off the memorial chat".')) + '</p>';
@@ -7796,9 +7825,9 @@ html.big-text .rms-duo { display: none; }
     if (!Object.keys(seen).length && !fresh.length) return;
     if (fresh.length) broadcastPop(fresh[0]);
   }
-  function openBroadcastComposer() {
-    openSheet('<h2 style="margin:0 36px 4px 0">📢 <span>Broadcast to everyone</span></h2>' +
-      '<p class="muted small">Shows as a pop-up on every open portal within seconds, and as a card on the home screen for the days you choose. Only the admin can do this.</p>' +
+  function openBroadcastComposer(host) {
+    if (!host) { admOpen('cast'); return; } // RM_UX10: a page of the Admin panel
+    host.innerHTML = ('<p class="muted small">Shows as a pop-up on every open portal within seconds, and as a card on the home screen for the days you choose. Only the admin can do this.</p>' +
       '<textarea id="bcText" rows="5" maxlength="1500" placeholder="e.g. Family get-together on Sunday at the tharavad, 4 pm. Everyone is welcome!"></textarea>' +
       '<label>Show on the home screen for</label><select id="bcDays"><option value="1">1 day</option><option value="3">3 days</option><option value="7" selected>7 days</option><option value="14">14 days</option><option value="30">30 days</option></select>' +
       '<div id="bcErr" class="error small"></div><button type="button" class="btn ok qa-main" id="bcGo">📢 <span>Send to everyone</span></button>' +
@@ -7817,14 +7846,14 @@ html.big-text .rms-duo { display: none; }
       api('adminBroadcast', { text: t, days: $('#bcDays').value }).then(function (r) {
         var b = { id: r.id, at: r.at, text: t, until: r.until };
         S.data.broadcasts = [b].concat(S.data.broadcasts || []); var seen = lsJson(BC_SEEN_KEY, {}); seen[b.id] = 1; lsSet(BC_SEEN_KEY, seen);
-        openSheet('<h2 style="margin:0 36px 4px 0">✓ <span>Sent to everyone</span></h2><p class="small">Everyone with the portal open sees it now; others see it when they open it.</p>' +
+        $('#bcText').value = ''; list(); openSheet('<h2 style="margin:0 36px 4px 0">✓ <span>Sent to everyone</span></h2><p class="small">Everyone with the portal open sees it now; others see it when they open it.</p>' +
           '<p class="muted small">Relatives who have not opened the portal for a while will not know. Send it on WhatsApp too:</p>' +
           '<button type="button" class="btn wa qa-main" id="bcWa">📲 <span>Also send on WhatsApp</span></button>');
         $('#bcWa').onclick = function () { waShare('📢 ' + t + '\n\n🌳 ' + siteUrl()); };
         if (S.tab === 'tree' && S.view === 'family') renderFamilyNav();
       }).catch(function (e) { $('#bcErr').textContent = e.message; }).finally(function () { busy(false); });
     };
-    $('#sheetContent').onclick = function (e) {
+    host.onclick = function (e) {
       var d = e.target.closest('[data-bc-del]'); if (!d) return;
       if (!confirmInline(d, trText('Tap again to remove'))) return;
       var id = d.getAttribute('data-bc-del');
@@ -8286,8 +8315,8 @@ html.big-text .rms-duo { display: none; }
       b.setAttribute('aria-label', p.name);
     } else {
       b.className = 'chip mechip anon';
-      b.innerHTML = (admin ? '🔑' : '👤') + ' <span>' + esc(trText('Who are you?')) + '</span>';
-      b.setAttribute('aria-label', trText('Who are you?'));
+      b.innerHTML = (admin ? '🔑' : '👤') + ' <span>' + esc(trText(admin ? 'Admin' : 'Log in')) + '</span>'; // RM_UX10
+      b.setAttribute('aria-label', trText(admin ? 'Admin' : 'Log in'));
     }
   }
   function openAccount() {
@@ -8298,6 +8327,7 @@ html.big-text .rms-duo { display: none; }
         '<div class="acct"><span class="av' + (isOnline(p.id) ? ' on' : '') + '">' + avatarInner(p) + '</span><div><b class="no-tr" style="font-size:18px">' + esc(p.name) + '</b>' +
         '<div class="small muted no-tr">' + esc(whoDesc(p)) + '</div><div class="small"><b class="no-tr">' + followersOf(p.id).length + '</b> <span>followers</span> · <b class="no-tr">' + followingOf(p.id).length + '</b> <span>following</span></div></div></div>' +
         '<div class="acct-btns"><button type="button" class="btn" data-acc="profile">👤 <span>My profile</span></button>' +
+        (window.RMSpin ? '<button type="button" class="btn light" data-er-mine>💰 <span>My earnings</span></button>' : '') + // RM_MYEARN
         '<button type="button" class="btn light" data-acc="pw">🔐 <span>Mobile login & password</span></button>' +
         '<button type="button" class="btn light" data-acc="inbox">🔔 <span>Notifications</span></button>' +
         (window.RMPush ? '<button type="button" class="btn light" data-push-open>⏰ <span>Phone reminders</span></button>' : '') + // RM_PUSH_ACCOUNT
@@ -8307,10 +8337,11 @@ html.big-text .rms-duo { display: none; }
         (admin ? '<button type="button" class="btn light" data-acc="broadcast">📢 <span>Broadcast to everyone</span></button>' : '') +
         '<button type="button" class="btn light" data-acc="pair">📱 <span>Link another phone</span></button>' + adminBtn +
         '<button type="button" class="btn light" data-acc="switch">🚪 <span>Log out / switch person</span></button></div>');
+    } else if (!admin) { openLogin({}); return; // RM_UX10: one login window, the number first
     } else {
-      openSheet('<h2 style="margin:0 36px 8px 0">👋 Who are you?</h2><p class="muted small">Log in, or pick your name once. Then relatives can see you are here, follow you and message you, and you get news about your family.</p>' +
+      openSheet('<h2 style="margin:0 36px 8px 0">🔑 <span>Admin mode is on</span></h2><p class="muted small">Log in once with your own name too. Then your points count, and relatives can follow and message you.</p>' +
         '<button type="button" class="btn ok qa-main" data-acc="login">📱 <span>Log in with mobile number</span></button>' +
-        '<button type="button" class="btn light qa-main" data-acc="pick" style="margin-top:8px">🙋 <span>New here? Find my name</span></button><div class="acct-btns" style="margin-top:10px">' + adminBtn + '</div>');
+        '<button type="button" class="btn light qa-main" data-acc="pick" style="margin-top:8px">🙋 <span>New here? Find my name</span></button><div class="acct-btns" style="margin-top:8px;grid-template-columns:1fr">' + adminBtn + '</div>');
     }
     $('#sheetContent').onclick = function (e) {
       var b = e.target.closest('[data-acc]'); if (!b) return;
@@ -8989,12 +9020,12 @@ html.big-text .rms-duo { display: none; }
     { k: 'login', i: '🔑', t: 'Login help', d: 'Send a one-tap login or a reset code', w: 'password help 0000 whatsapp number forgot members', s: ['pwPanel'], r: function () { renderPwAdmin(); } },
     { k: 'idcheck', i: '🧑‍🤝‍🧑', t: 'New members: family check', d: 'Who said a relative is wrong', w: 'joined photos wrong name', s: ['idCheckPanel'], r: function () { renderAdminTools('id'); } },
     { k: 'unlink', i: '📵', t: 'Unlink a lost phone', d: 'Logs out every phone of a person', w: 'remove password stolen changed wrong name', s: ['unlinkPanel'], r: function () { renderAdminTools('unlink'); } },
-    { k: 'wheel', i: '🍀', t: 'Lucky wheel rewards', d: 'Winners, payments, budget', w: 'spin upi pay money prize', s: ['spAdmin'], r: admSpin },
+    { k: 'wheel', i: '💸', t: 'Pay rewards', d: 'Who gets money, who is paid, wheel budget', w: 'lucky wheel rewards spin upi pay money prize winners payments scratch card', s: ['spAdmin'], r: admSpin },
     { k: 'topper', i: '👑', t: 'Topper of the week', d: 'Give last week\'s reward', w: 'leaderboard scratch card pay money week', s: ['scTop'], r: admSpin },
     { k: 'prize', i: '🏆', t: 'Prize with a countdown', d: 'Start it, choose the winner', w: '500 rupees money last day points', s: ['rkPrizeAd'], r: admStreak },
     { k: 'points', i: '🔥', t: 'Streaks and points', d: 'How many points for what', w: 'leaderboard daily', s: ['rkAdmin'], r: admStreak },
-    { k: 'sponsor', i: '🎁', t: 'Sponsor the family', d: 'Payments, activities, UPI ID', w: 'gpay money screenshot received', go: 'sponsor' },
-    { k: 'cast', i: '📢', t: 'Broadcast to everyone', d: 'A message on every phone and on Home', w: 'announcement news message', go: 'cast' },
+    { k: 'sponsor', i: '🎁', t: 'Sponsor the family', d: 'Payments, activities, UPI ID', w: 'gpay money screenshot received', s: ['snAdmin'], r: function () { if (window.RMSponsor) window.RMSponsor.adminTools(); } },
+    { k: 'cast', i: '📢', t: 'Broadcast to everyone', d: 'A message on every phone and on Home', w: 'announcement news message', s: ['bcAdmin'], r: function () { openBroadcastComposer($('#bcAdmin')); } },
     { k: 'push', i: '⏰', t: 'Phone reminders', d: 'On or off, how many a day', w: 'notification timer push hourly', s: ['rpAdmin'], r: admPush },
     { k: 'gold', i: '🪙', t: 'Kerala gold rate', d: 'Every day on Home and as a reminder', w: 'price pavan 22k', s: ['rpAdmin'], r: admPush },
     { k: 'mail', i: '✉️', t: 'Email alerts to me', d: 'When something new arrives', w: 'gmail address notify', s: ['stCfg'], part: 'alerts', r: admCfg },
@@ -9017,10 +9048,10 @@ html.big-text .rms-duo { display: none; }
     if (/^spinAdmin(List|Save)$/.test(action) && d.list) { var due = n(d.list, function (x) { return x.result === 'win' && x.status === 'won' && x.added_status === 'approved'; }), who = {}; due.forEach(function (x) { who[x.phone_key] = 1; }); s.spin = { n: Object.keys(who).length, rs: rs(due), low: d.prizes && d.left < 30 ? 1 : 0, left: d.left, on: d.on ? 1 : 0 }; }
     else if (/^spin(Card(List|Give|Set|Save)|TopGive)$/.test(action) && d.list) {
       var cl = n(d.list, function (x) { return x.status === 'claimed'; }), wk = function (x) { return /^WEEK:/.test(x.story_id); }, t = d.top || {};
-      s.card = { n: n(cl, function (x) { return !wk(x); }).length, top: n(cl, wk).length, give: t.on && t.open && !t.given && (t.list || []).some(function (x) { return S.byId[x[0]]; }) ? 1 : 0, on: t.on ? 1 : 0 };
+      s.card = { n: n(cl, function (x) { return !wk(x); }).length, rs: rs(cl) /* RM_PAY */, top: n(cl, wk).length, give: t.on && t.open && !t.given && (t.list || []).some(function (x) { return S.byId[x[0]]; }) ? 1 : 0, on: t.on ? 1 : 0 };
     } else if (/^sponsorAdmin/.test(action) && Array.isArray(d.list)) s.sp = { n: n(d.list, function (x) { return x.s === 'said'; }).length, on: d.on ? 1 : 0 };
     else if (/^push(AdminGet|AdminSave|GoldCheck)$/.test(action) && 'timerOk' in d) s.push = { ok: d.timerOk ? 1 : 0, on: d.on ? 1 : 0, p: d.people, gold: d.gold && d.gold.on ? 1 : 0, bad: d.gold && d.gold.on && d.gold.last && d.gold.last.at && !d.gold.last.ok ? 1 : 0 };
-    else if (/^streak(Admin(Get|Save)|Prize(Save|Win))$/.test(action) && 'on' in d) { var z = d.prize || {}; s.st = { on: d.on ? 1 : 0, pz: z.on ? 1 : 0, win: z.on && z.over && !z.win ? 1 : 0, rs: z.amount || 0 }; }
+    else if (/^streak(Admin(Get|Save)|Prize(Save|Win))$/.test(action) && 'on' in d) { var z = d.prize || {}; s.st = { on: d.on ? 1 : 0, pz: z.on ? 1 : 0, win: z.on && z.over && !z.win ? 1 : 0, pay: z.on && z.over && z.win && z.paid === 0 ? 1 : 0, rs: z.amount || 0 }; }
     else return;
     try { localStorage.setItem(ADM_SUM, JSON.stringify(s)); } catch (e) { /* full */ }
     setTimeout(admBadge, 0);
@@ -9030,9 +9061,9 @@ html.big-text .rms-duo { display: none; }
     if (!admOn() || !S.data) return []; var d = S.data, s = admSum(), sp = s.spin || {}, c = s.card || {}, st = s.st || {}, pu = s.push || {}, m = function (v) { return '₹' + Number(v || 0).toLocaleString('en-IN'); };
     var stories = d.newStoryCount || 0;
     return [['changes', S.adminReqCount == null ? d.pendingCount || 0 : S.adminReqCount, 'Check and approve'], ['login', (d.pwHelp || []).length, 'They cannot log in'], ['mem', d.pendingMemoryCount || 0, 'Photos and words for the feed'],
-      ['stories', stories + (c.n || 0), (stories ? stories + ' to hear' : '') + (stories && c.n ? ' · ' : '') + (c.n ? c.n + ' scratch card' + (c.n > 1 ? 's' : '') + ' to pay' : '')], ['about', d.newProfileCount || 0, 'What they said in the memorial chat'],
-      ['sponsor', (s.sp || {}).n || 0, 'Payments and given prizes to check'], ['wheel', sp.n || 0, m(sp.rs) + ' to pay'], ['topper', (c.top || 0) + (c.give || 0), c.top ? c.top + ' reward' + (c.top > 1 ? 's' : '') + ' to pay' : 'Give last week\'s reward'],
-      ['prize', st.win || 0, 'The last day is over: choose the winner of ' + m(st.rs)]].filter(function (x) { return x[1] > 0; });
+      ['stories', stories, stories + ' to hear'], ['about', d.newProfileCount || 0, 'What they said in the memorial chat'],
+      ['sponsor', (s.sp || {}).n || 0, 'Payments and given prizes to check'], ['wheel', (sp.n || 0) + (c.n || 0) + (c.top || 0), m((sp.rs || 0) + (c.rs || 0)) + ' to pay'], ['topper', c.give || 0, 'Give last week\'s reward'],
+      ['prize', (st.win || 0) + (st.pay || 0), st.win ? 'The last day is over: choose the winner of ' + m(st.rs) : 'Pay ' + m(st.rs) + ' to the winner']].filter(function (x) { return x[1] > 0; });
   }
   /** Not urgent, but something does not work until it is done. */
   function admWarn() {
@@ -9052,6 +9083,7 @@ html.big-text .rms-duo { display: none; }
     var l = admTodo(), w = admWarn(), n = l.reduce(function (a, x) { return a + x[1]; }, 0), have = l.map(function (x) { return x[0]; }), rest = ['changes', 'login', 'mem', 'stories', 'about', 'sponsor', 'wheel', 'topper', 'prize'].filter(function (k) { return have.indexOf(k) === -1; });
     var open = $('#admRest') && $('#admRest').open, h = l.length ? '<div class="adm-sum"><h2>' + (n === 1 ? '1 thing needs you' : n + ' things need you') + '</h2><p class="muted small">Tap one to open it.</p></div><div class="adm-card">' + l.map(function (x) { return admRow(x[0], x[2], '<em class="n">' + x[1] + '</em>'); }).join('') + '</div>'
       : '<div class="adm-card adm-done"><div>✅</div><b>All done. Nothing is waiting.</b></div>';
+    if (!(member() && S.byId[member().id])) h = '<div class="adm-card adm-me"><button type="button" class="adm-r" data-adm-me><i>👤</i><span><b>Log in with your own name</b><small>Then your points count and relatives can message you</small></span><u>›</u></button></div>' + h; // RM_UX10
     if (w.length) h += '<div class="adm-gh">⚠️ Worth a look</div><div class="adm-card">' + w.map(function (x) { return admRow(x[0], x[1]); }).join('') + '</div>';
     if (rest.length) h += '<details class="adm-more" id="admRest"' + (open ? ' open' : '') + '><summary>✓ Nothing waiting in ' + rest.length + ' other place' + (rest.length > 1 ? 's' : '') + '</summary><div class="adm-card">' + rest.map(function (k) { return admRow(k); }).join('') + '</div></details>';
     if ($('#admTodo').innerHTML !== h) $('#admTodo').innerHTML = h;
@@ -9084,8 +9116,7 @@ html.big-text .rms-duo { display: none; }
   /** Opens one page of the Admin panel; also the way in for links and other files: RM_BRIDGE.adminPage('push'). */
   function admOpen(k, next) {
     var p = admP(k); if (!p || !admOn()) return;
-    if (p.go === 'sponsor') { if (window.RMSponsor) { var t = document.createElement('button'); t.setAttribute('data-sponsor', 'admin'); t.hidden = true; document.body.appendChild(t); t.click(); t.remove(); } return; }
-    if (p.go === 'cast') { openBroadcastComposer(); return; }
+    if (p.go !== 'out' && navSheetOn()) closeSheet(); // RM_UX10: a tool is always a page
     if (p.go === 'out') { adminSheet(); return; }
     if (S.tab !== 'admin') switchTab('admin');
     if (!ADM.page && !next) ADM.y = $('main').scrollTop;
@@ -9106,9 +9137,19 @@ html.big-text .rms-duo { display: none; }
     if (!admOn() || Date.now() - ADM.at < 60000) return; ADM.at = Date.now();
     ['spinAdminList', 'spinCardList', 'sponsorAdminGet', 'pushAdminGet', 'streakAdminGet'].forEach(function (x) { api(x, {}).catch(function () { /* an older Apps Script: that row shows no number */ }); });
   }
+  /** RM_UX10: every YES / NO list on an admin page looks and works like a switch; the list stays behind it, so nothing else changes. */
+  function admSwitches() {
+    $$('#tab-admin select:not([data-sw])').forEach(function (s) {
+      s.setAttribute('data-sw', '1'); if ([].map.call(s.options, function (o) { return o.value; }).join() !== 'YES,NO') return;
+      var c = document.createElement('input'), l = s.closest('label') || s.previousElementSibling; c.type = 'checkbox'; c.setAttribute('role', 'switch'); c.setAttribute('aria-label', (l && l.textContent || '').replace(/YES|NO/g, '').trim());
+      c.checked = s.value === 'YES'; c.onchange = function () { s.value = c.checked ? 'YES' : 'NO'; s.dispatchEvent(new Event('change', { bubbles: true })); }; s.classList.add('sw-on'); s.parentNode.insertBefore(c, s);
+    });
+  }
   function admWire() {
+    new MutationObserver(admSwitches).observe($('#tab-admin'), { childList: true, subtree: true });
     $('#tab-admin').addEventListener('click', function (e) {
       var t = e.target.closest('[data-adm]'), n = e.target.closest('[data-adm-next]');
+      if (e.target.closest('[data-adm-me]')) { openLogin({ then: function () { switchTab('admin'); } }); return; }
       if (t) admOpen(t.getAttribute('data-adm')); else if (n) admOpen(n.getAttribute('data-adm-next'), true); else if (e.target.closest('[data-adm-back]')) navBack();
     });
     $('#admFind').oninput = admPaintTools;
@@ -10237,6 +10278,7 @@ html.big-text .rms-duo { display: none; }
    ["Notifications", "അറിയിപ്പുകൾ", "सूचनाएँ", "ಅಧಿಸೂಚನೆಗಳು"],
    ["My family", "എന്റെ കുടുംബം", "मेरा परिवार", "ನನ್ನ ಕುಟುಂಬ"],
    ["Admin mode on", "അഡ്മിൻ മോഡ് ഓൺ", "एडमिन मोड चालू", "ಅಡ್ಮಿನ್ ಮೋಡ್ ಆನ್"],
+   ["Home", "ഹോം", "होम", "ಮುಖಪುಟ"], ["Our family", "നമ്മുടെ കുടുംബം", "हमारा परिवार", "ನಮ್ಮ ಕುಟುಂಬ"], ["Fun and rewards", "കളിയും സമ്മാനവും", "मज़ा और इनाम", "ಆಟ ಮತ್ತು ಬಹುಮಾನ"], ["For me", "എനിക്കായി", "मेरे लिए", "ನನಗಾಗಿ"], ["Settings", "ക്രമീകരണങ്ങൾ", "सेटिंग्स", "ಸೆಟ್ಟಿಂಗ್‌ಗಳು"], ["Show the passcode", "പാസ്‌കോഡ് കാണിക്കുക", "पासकोड दिखाएँ", "ಪಾಸ್‌ಕೋಡ್ ತೋರಿಸಿ"],
    ["Admin login", "അഡ്മിൻ ലോഗിൻ", "एडमिन लॉगिन", "ಅಡ್ಮಿನ್ ಲಾಗಿನ್"],
    ["Not you? Switch", "നിങ്ങളല്ലേ? മാറ്റുക", "आप नहीं? बदलें", "ನೀವಲ್ಲವೇ? ಬದಲಿಸಿ"],
    ["Tap again to unlink this phone", "ഈ ഫോൺ വേർപെടുത്താൻ വീണ്ടും ടാപ്പ് ചെയ്യുക", "यह फ़ोन हटाने के लिए फिर टैप करें", "ಈ ಫೋನ್ ಬೇರ್ಪಡಿಸಲು ಮತ್ತೆ ಟ್ಯಾಪ್ ಮಾಡಿ"],
@@ -12116,8 +12158,8 @@ html.big-text .rms-duo { display: none; }
           (m.photo_url ? '<img class="memq-img" src="' + esc(m.photo_url) + '" alt="" referrerpolicy="no-referrer">' : '') +
           '<div class="mem-cap" style="padding:0 0 6px">' + esc(m.caption) + '</div>' +
           (tags.length ? '<div class="small">With: ' + esc(tags.join(', ')) + '</div>' : '') +
-          '<input class="note" placeholder="Note to the sender (optional, shown to them)">' +
-          '<div class="actions"><button class="btn ok" data-mdec="approve">Approve</button><button type="button" class="btn light" data-mask="' + esc(m.id) + '">💬 <span>Ask</span></button><button class="btn danger" data-mdec="reject">Reject</button></div></div>';
+          '<div class="rq-a two"><button class="btn ok go" data-mdec="approve">✓ <span>Approve</span></button><button type="button" class="btn light" data-mask="' + esc(m.id) + '">💬 <span>Ask</span></button><button class="btn no" data-mdec="reject">✗ <span>Reject</span></button></div>' +
+          '<details class="rq-n"><summary>Note to the sender (optional)</summary><input class="note" placeholder="Shown to them"></details></div>';
       }).join('');
     }).catch(function (e) { host.innerHTML = '<div class="empty error">' + esc(e.message) + '</div>'; });
   }
@@ -13274,7 +13316,7 @@ html.big-text .rms-duo { display: none; }
     navTab(tab);
     S.tab = tab;
     $$('.bottomnav button[data-tab]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === tab); });
-    $('#navMore').classList.toggle('active', ['stats', 'live', 'mine', 'admin'].indexOf(tab) !== -1);
+    $('#navMore').classList.toggle('active', innerWidth <= 760 && ['stats', 'live', 'mine', 'admin'].indexOf(tab) !== -1);
     ['tree', 'memories', 'people', 'stats', 'live', 'mine', 'admin'].forEach(function (t) { show('#tab-' + t, t === tab); });
     if (tab === 'live') { renderLive(); pollActivity(); }
     $('#fab').textContent = tab === 'memories' ? '📷' : '＋';
@@ -13479,14 +13521,14 @@ html.big-text .rms-duo { display: none; }
   </script>
   <script src="chatfiles.js?v=20261223" defer></script><!-- RM_CHATFILE_JS -->
   <script src="shop.js?v=20261224u" defer></script><!-- RM_SHOP_JS -->
-  <script src="rewards.js?v=20261224ze" defer></script><!-- RM_SPIN_JS -->
-  <script src="streaks.js?v=20261224ze" defer></script><!-- RM_STREAK_JS -->
+  <script src="rewards.js?v=20261224zg" defer></script><!-- RM_SPIN_JS -->
+  <script src="streaks.js?v=20261224zg" defer></script><!-- RM_STREAK_JS -->
   <script src="push.js?v=20261224g" defer></script><!-- RM_PUSH_JS -->
   <script src="game.js?v=20261224spin" defer></script><!-- RM_GAME_JS -->
   <script src="pictures.js?v=20261224" defer></script><!-- RM_PIC_JS: before polls.js -->
   <script src="polls.js?v=20261224v" defer></script><!-- RM_POLL_JS -->
-  <script src="sponsor.js?v=20261224ze" defer></script><!-- RM_SPONSOR_JS -->
-  <script src="home.js?v=20261224z" defer></script><!-- RM_HOME_JS -->
+  <script src="sponsor.js?v=20261224zg" defer></script><!-- RM_SPONSOR_JS -->
+  <script src="home.js?v=20261224zg" defer></script><!-- RM_HOME_JS -->
   <script src="story.js?v=20261224h" defer></script><!-- RM_STORY_JS -->
 </body>
 </html>
