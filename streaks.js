@@ -64,11 +64,7 @@
     ST.pred = 0; race(before, d); freshCard();
     if (d.first) ST.extra = Math.max(0, before ? up - d.me.d : 0);
     if (!gotToday()) { rewardSoon(); return; }
-    if (before && up > 0) {
-      var h = G.on && G.k !== 'day' && $('.rk-guide .rk-gh>span'), k = $('#rkGk');
-      if (h && k) { h.textContent = '✅ ' + tf('Well done! +{n}', { n: nf(up) }); k.innerHTML = '🏺 <span></span>'; countUp(k.querySelector('span'), d.me.t - up, d.me.t, 900); } // a guide card is open: its kitty fills up
-      else plus(up, d.me.t - up, d.me.t);
-    }
+    if (before) earned(before.me, d.me);
   }
   /** Has this person already seen today's points on this phone? Kept on the phone, so closing the page too early never loses the screen. */
   function gotToday() { var g = lsGet(K.got, {}); return g.day === today() && g.me === myId(); }
@@ -175,13 +171,13 @@
     var st = steps(m), left = st.filter(function (x) { return !x.ok; }).length;
     return '<div class="rk-card rk-top"><button type="button" class="rk-row rk-tap" data-streak-open="me"><span class="rk-fire' + (m.s ? '' : ' off') + '">🔥<b class="no-tr">' + m.s + '</b></span>' +
       '<span class="rk-g"><b class="no-tr">' + esc(tf('{n}-day streak', { n: m.s })) + '</b>' + week(m) + '</span>' +
-      '<span class="rk-r no-tr"><b>' + nf(m.w) + '</b><small>' + esc(tr('this week')) + (m.rw ? ' · #' + m.rw : '') + '</small></span></button>' +
+      '<span class="rk-r no-tr"><b>' + nf(m.w) + '</b><small>' + esc(tr('points this week')) + (m.rw ? ' · #' + m.rw : '') + '</small></span></button>' +
       '<div class="rk-steps">' + st.map(function (x) {
         return x.ok || !x.a ? '<div class="rk-step ok"><i>✓</i><span class="no-tr">' + esc(x.t) + '</span></div>'
           : '<button type="button" class="rk-step" ' + x.a + '><i>' + x.i + '</i><span class="no-tr">' + esc(x.t) + '</span><em class="no-tr">+' + x.p + '</em></button>';
       }).join('') + '</div>' +
       '<div class="rk-foot small no-tr">' + esc(left ? tf('Finish all 3 today: +{n} bonus', { n: ST.d.pts.all3 }) : tr('All 3 done today. See you tomorrow! 🎉')) + '</div>' +
-      '<button type="button" class="rk-go" data-streak-open="how"><span class="rk-kit" id="rkKit">🏺 <b class="no-tr" data-kit>' + nf(m.t) + '</b></span><span class="rk-g"><b>' + esc(tr('Earn more points')) + '</b>' + '</span><i>›</i></button></div>'; // who to beat is in the leaderboard right below
+      '<button type="button" class="rk-go" data-streak-open="how"><span class="rk-kit" id="rkKit">🏺</span><span class="rk-g"><b>' + esc(tr('Earn more points')) + '</b><small class="no-tr">' + esc(tf('You have {n} points in all', { n: nf(m.t) })) + '</small></span><i>›</i></button></div>'; // who to beat is in the leaderboard right below
   }
   /** "12 more points to pass Shabana", or that nobody is above. */
   function above(m) {
@@ -389,6 +385,7 @@
     };
     var st = m ? steps(m) : [], left = st.filter(function (x) { return !x.ok; }).length, out = '';
     if (m) out += '<div class="rk-kitline no-tr"><span class="rk-kit">🏺 <b>' + nf(m.t) + '</b></span><span class="rk-g"><b>' + esc(tf('+{n} points today', { n: nf(m.d) })) + '</b>' + (above(m) ? '<small>' + esc(above(m)) + '</small>' : '') + '</span></div>';
+    out += '<p class="rk-line rk-two">🔥 <b>' + esc(tr('Streak')) + '</b> = ' + esc(tr('days in a row you open RootMap')) + '<br>🏺 <b>' + esc(tr('Points')) + '</b> = ' + esc(tr('everything you do here')) + '</p>'; // RM_GAIN
     out += '<h3 class="rk-hd">☀️ <span>' + esc(tr('Do these today')) + '</span></h3><ul class="rk-how">' + storyCard() +
       row('📅', tr('Open RootMap every day'), 'More for each day in a row', m ? loginPts(m) : p.visit, '', td.v, 1) +
       row(h && h.bday ? '🎂' : '👋', h ? tf(h.bday ? 'Wish {n} a happy birthday' : 'Say hello to {n}', { n: first(h.id) }) : tr('Chat with a relative'), 'For each relative, up to 5 a day', p.chat, need('data-rk-hello'), td.chat, 5) +
@@ -446,12 +443,28 @@
     ST.extra = 0; ST.lastCard = Date.now();
     setTimeout(function () { countUp($('#rkGt'), from, m.t, 1300); }, still() ? 0 : 900);
   }
-  /** Later points: the coins drop into a small kitty at the bottom of the screen. */
-  function plus(up, a, b) {
-    var o = $('.rk-plus'); if (o) o.remove();
-    var x = document.createElement('div'); x.className = 'rk-plus no-tr'; x.setAttribute('role', 'status');
-    x.innerHTML = '<b>+' + nf(up) + '</b><span class="rk-pot' + (still() ? '' : ' go') + '">' + (still() ? '' : [0, 1, 2, 3].map(function (i) { return '<i style="--i:' + i + ';--x:' + [-22, 16, -10, 20][i] + 'px"></i>'; }).join('')) + POT + '</span><b data-n>' + nf(a) + '</b>';
-    document.body.appendChild(x); countUp(x.querySelector('[data-n]'), a, b, 900); setTimeout(function () { x.remove(); }, 3400);
+  /** RM_GAIN: later points. One card says what gave them ("Family polls +3"), what still waits for the admin, and the total. Never two cards at once. */
+  function earned(a, m) {
+    var w = ST.won && ST.won.id === m.id ? ST.won : { id: m.id, by: {}, wait: 0 }, more = Math.max(0, (m.wait || 0) - (a.wait || 0));
+    CAT.forEach(function (c) { var k = c[0], n = (m.c[k] || 0) - ((a.c || {})[k] || 0); if (n > 0 && k !== 'visit' && k !== 'streak') w.by[k] = (w.by[k] || 0) + n; }); // the visit has its own card
+    w.wait += more; ST.won = w; clearInterval(ST.wonT);
+    if (!w.wait && !Object.keys(w.by).some(function (k) { return k !== 'time'; })) return; // only time spent: it joins the next card instead of popping up by itself
+    var tries = 0, go = function () { if ((document.hidden || vis('.sp-ov') || B().playing()) && ++tries < 600) return false; clearInterval(ST.wonT); showEarned(); return true; }; // not over the lucky wheel or the family film
+    if (!go()) ST.wonT = setInterval(go, 500);
+  }
+  function showEarned() {
+    var w = ST.won, m = mine(); ST.won = null; if (!w || !m || w.id !== m.id) return;
+    if (G.on) { var g = gGet(); delete g.seen[G.k]; lsSet(K.guide, g); if (G.k !== 'day') G.run = Math.max(0, G.run - 1); unslide(); G.due = Date.now() + 9000; } // the guide card makes room and comes back later
+    else if (ST.pop) unslide();
+    var o = $('.rk-plus'); if (o) { if (o._w && o._w.id === w.id) { Object.keys(o._w.by).forEach(function (k) { w.by[k] = (w.by[k] || 0) + o._w.by[k]; }); w.wait += o._w.wait; } o.remove(); } // still on the screen: both in one card
+    var l = CAT.filter(function (c) { return w.by[c[0]]; }), n = l.reduce(function (z, c) { return z + w.by[c[0]]; }, 0), x = document.createElement('div');
+    css(); x.className = 'rk-plus no-tr'; x.setAttribute('role', 'status');
+    x.innerHTML = '<button type="button" class="rk-px" aria-label="' + esc(tr('Close')) + '">✕</button><b class="rk-ph">' + esc(n ? '✅ ' + tf('You earned {n} points', { n: nf(n) }) : '✅ ' + tr('Sent to the admin')) + '</b>' +
+      l.map(function (c) { return '<span class="rk-pl"><i>' + c[1] + '</i><span>' + esc(tr(c[0] === 'try' ? 'You opened something new' : c[2])) + '</span><b>+' + nf(w.by[c[0]]) + '</b></span>'; }).join('') +
+      (w.wait ? '<span class="rk-pl"><i>⏳</i><span>' + esc(tr('After the admin approves')) + '</span><b>+' + nf(w.wait) + '</b></span>' : '') +
+      '<span class="rk-pt">🏺 ' + esc(tf('{n} points in all', { n: nf(m.t) })) + (m.s ? ' &nbsp;·&nbsp; 🔥 ' + esc(tf('{n}-day streak', { n: m.s })) : '') + '</span>';
+    x._w = w; x.onclick = function () { x.remove(); };
+    document.body.appendChild(x); setTimeout(function () { x.remove(); }, 7000);
   }
 
   function shareText(kind) {
@@ -465,7 +478,7 @@
   function vis(s) { var e = $(s); return !!(e && !e.classList.contains('hidden') && e.getClientRects().length); }
   /** Never over typing, forms, checkout, chats, remembrance pages, or another pop-up. */
   function calm(sheet) { // sheet: a full screen may open over the "tell us about..." bubble, which can stay for a long time
-    if (document.hidden || !B() || !B().ready() || !live() || ST.pop || B().playing()) return false;
+    if (document.hidden || !B() || !B().ready() || !live() || ST.pop || $('.rk-plus') || B().playing()) return false;
     var a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return false;
     if (vis('#loading') || vis('#chatPop') || (!sheet && $('.jn-nudge.in')) || $('#spBanner') || $('#rpAsk') /* RM_PUSH_CALM */ || $('.crop-ov') || S().tab === 'admin') return false;
     if (vis('#sheet')) { // a sheet is open: only on the profile of someone living, with nothing to fill in
@@ -621,7 +634,7 @@
     g.seen[c.k] = 1; g.n++; g.at = Date.now(); lsSet(K.guide, g); G.run++;
     if (G.ev && /^(up|dn)/.test(c.k)) G.ev = null;
     if (c.k === 'tip-sponsor') window.RMSponsor.asked(); // RM_SPONSOR_ASKED
-    c.a += ' data-act'; c.h = up > 0 ? '✅ ' + tf('Well done! +{n}', { n: nf(up) }) : c.h || tr('Earn more points');
+    c.a += ' data-act'; c.h = c.h || tr('Earn more points'); // RM_GAIN: points earned have their own card, never the head line of another task
     guideCard(c);
   }
   /** They went to do it: the next card comes when that screen is closed again. */
@@ -816,7 +829,7 @@
       '.rk-who{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;background:none;font:inherit;color:inherit;text-align:left;padding:0;cursor:pointer}.rk-pop .rk-av{width:50px;height:50px;box-shadow:0 0 0 3px #ffd43b}.rk-pop .btn{flex:none}.rk-ic{font-size:32px;flex:none}.rk-x{position:absolute;top:0;right:0;width:36px;height:36px;border:0;background:none;color:var(--muted);font-size:16px;cursor:pointer}',
       '.rk-pop.rk-guide{flex-direction:column;align-items:stretch;gap:8px;padding:10px 12px 12px;border-color:#e8590c}.rk-gh{display:flex;align-items:center;gap:8px;padding-right:32px;font-weight:700;font-size:14px;color:#b84300}.rk-gh>span{flex:1;min-width:0}.rk-gh .rk-kit{font-size:16px}.rk-gb{display:flex;align-items:center;gap:12px;border:0;background:none;font:inherit;color:inherit;text-align:left;padding:0;width:100%}button.rk-gb{cursor:pointer}.rk-gb b{font-size:17px;line-height:1.3}.rk-gb small{font-size:14px;color:#4b5563}.rk-gb .rk-ic{font-size:40px;min-width:50px;text-align:center}.rk-gb .rk-gn{font-size:24px;margin:0 2px}.rk-gb .rk-pot{flex:none;width:62px;height:52px;margin:0}.rk-gb .rk-pot i{width:13px;height:13px;margin-left:-6px;top:5px}.rk-gf{display:flex;gap:8px}.rk-gf .btn{min-height:46px;font-size:16px;flex:1 1 0}.rk-gf .btn.ok{flex:1.7 1 0}',
       '@keyframes rkUp{from{transform:translate(-50%,40px);opacity:0}to{transform:translate(-50%,0);opacity:1}}',
-      '.rk-plus{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h) + 96px);z-index:60;pointer-events:none;display:flex;align-items:center;gap:8px;background:#fff;color:#b84300;border:2px solid #ffc078;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:20px;border-radius:999px;padding:5px 18px;white-space:nowrap;animation:rkPlus 3.4s ease-out forwards}.rk-plus .rk-pot{width:50px;height:42px;margin:0}.rk-plus .rk-pot i{width:12px;height:12px;margin-left:-6px;top:4px}@keyframes rkPlus{0%{transform:translate(-50%,20px);opacity:0}9%{transform:translate(-50%,0);opacity:1}88%{transform:translate(-50%,0);opacity:1}100%{transform:translate(-50%,-14px);opacity:0}}',
+      '.rk-plus{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h) + 96px);z-index:60;box-sizing:border-box;width:min(340px,calc(100vw - 24px));display:flex;flex-direction:column;gap:6px;background:#fff;color:#1f2937;border:2px solid #2b8a3e;box-shadow:0 8px 24px rgba(0,0,0,.3);font-size:15.5px;border-radius:16px;padding:11px 14px;cursor:pointer;animation:rkPlus 7s ease-out forwards}.rk-ph{font-size:18px;color:#1b6e33;padding-right:34px;line-height:1.25}.rk-pl{display:flex;align-items:center;gap:9px;line-height:1.3}.rk-pl i{font-style:normal;width:22px;text-align:center}.rk-pl span{flex:1;min-width:0}.rk-pl b{color:#b84300}.rk-pt{border-top:1px solid #e5e7eb;padding-top:7px;font-size:14px;color:#4b5563}.rk-px{position:absolute;right:2px;top:2px;width:44px;height:44px;border:0;background:none;font-size:16px;color:#4b5563;cursor:pointer}.sheet:not(.hidden)~.rk-guide{display:none}.rk-go .rk-g small{display:block;font-size:13px;opacity:.95}.rk-two{line-height:1.6}.rk-top .rk-r small{display:block;white-space:normal;max-width:84px;margin-left:auto}@keyframes rkPlus{0%{transform:translate(-50%,20px);opacity:0}4%{transform:translate(-50%,0);opacity:1}95%{transform:translate(-50%,0);opacity:1}100%{transform:translate(-50%,-14px);opacity:0}}',
       '.rk-ad{display:flex;align-items:center;gap:10px;margin:6px 0;color:var(--text)}.rk-ad span{flex:1}.rk-ad input,.rk-ad select{width:84px;flex:none}',
       '@media (max-width:340px){.rk-week i{min-width:16px;height:17px;font-size:10px}.rk-r b{font-size:17px}}@media (max-width:320px){.rk-week{gap:1px}.rk-week i{min-width:15px;height:18px;font-size:11px;padding:0}.rk-r small{font-size:11px}}',
       '.rk-board{border-color:#ffe08a;background:linear-gradient(180deg,#fffbea,#fff 45%)}.rk-p{padding:7px 4px 6px}.rk-p .rk-av{width:46px;height:46px}.rk-p.self{box-shadow:0 0 0 2.5px #e8590c inset}.rk-lad{margin-top:8px}.rk-said b{display:block;font-size:16.5px;text-align:center;margin:2px 0 6px;color:#1b5e33}',
@@ -866,6 +879,16 @@
     "Earn more points": ["കൂടുതൽ പോയിന്റ് നേടൂ", "और अंक कमाएँ", "ಇನ್ನಷ್ಟು ಅಂಕ ಗಳಿಸಿ"],
     "Start earning more points": ["കൂടുതൽ പോയിന്റ് നേടാൻ തുടങ്ങൂ", "और अंक कमाना शुरू करें", "ಇನ್ನಷ್ಟು ಅಂಕ ಗಳಿಸಲು ಆರಂಭಿಸಿ"],
     "You got {n} points for logging in today!": ["ഇന്ന് ലോഗിൻ ചെയ്തതിന് നിങ്ങൾക്ക് {n} പോയിന്റ് കിട്ടി!", "आज लॉग इन करने पर आपको {n} अंक मिले!", "ಇಂದು ಲಾಗಿನ್ ಮಾಡಿದ್ದಕ್ಕೆ ನಿಮಗೆ {n} ಅಂಕ ಸಿಕ್ಕಿದೆ!"],
+    "You earned {n} points": ["നിങ്ങൾക്ക് {n} പോയിന്റ് കിട്ടി", "आपको {n} अंक मिले", "ನಿಮಗೆ {n} ಅಂಕಗಳು ಸಿಕ್ಕವು"],
+    "Sent to the admin": ["അഡ്മിന് അയച്ചു", "एडमिन को भेजा गया", "ಅಡ್ಮಿನ್‌ಗೆ ಕಳುಹಿಸಲಾಗಿದೆ"],
+    "You opened something new": ["നിങ്ങൾ പുതിയ ഒന്ന് തുറന്നു", "आपने कुछ नया खोला", "ನೀವು ಹೊಸದೊಂದನ್ನು ತೆರೆದಿರಿ"],
+    "{n} points in all": ["ആകെ {n} പോയിന്റ്", "कुल {n} अंक", "ಒಟ್ಟು {n} ಅಂಕಗಳು"],
+    "You have {n} points in all": ["നിങ്ങൾക്ക് ആകെ {n} പോയിന്റ് ഉണ്ട്", "आपके कुल {n} अंक हैं", "ನಿಮ್ಮ ಬಳಿ ಒಟ್ಟು {n} ಅಂಕಗಳಿವೆ"],
+    "points this week": ["പോയിന്റ് ഈ ആഴ്ച", "अंक इस हफ़्ते", "ಅಂಕಗಳು ಈ ವಾರ"],
+    "Streak": ["സ്ട്രീക്ക്", "स्ट्रीक", "ಸ್ಟ್ರೀಕ್"],
+    "Points": ["പോയിന്റ്", "अंक", "ಅಂಕಗಳು"],
+    "days in a row you open RootMap": ["തുടർച്ചയായി RootMap തുറക്കുന്ന ദിവസങ്ങൾ", "लगातार कितने दिन आप RootMap खोलते हैं", "ಸತತವಾಗಿ ನೀವು RootMap ತೆರೆಯುವ ದಿನಗಳು"],
+    "everything you do here": ["ഇവിടെ നിങ്ങൾ ചെയ്യുന്നതെല്ലാം", "यहाँ आप जो कुछ भी करते हैं", "ಇಲ್ಲಿ ನೀವು ಮಾಡುವ ಎಲ್ಲವೂ"],
     "points in your kitty": ["പോയിന്റ് നിങ്ങളുടെ കുടുക്കയിൽ", "अंक आपकी गुल्लक में", "ಅಂಕಗಳು ನಿಮ್ಮ ಹುಂಡಿಯಲ್ಲಿ"],
     "Just above you this week": ["ഈ ആഴ്ച നിങ്ങളുടെ തൊട്ടു മുന്നിൽ", "इस हफ़्ते आपसे ठीक आगे", "ಈ ವಾರ ನಿಮಗಿಂತ ಸ್ವಲ್ಪ ಮುಂದೆ"],
     "Only {p} more points to beat {n}. You can do it!": ["{n}-നെ തോൽപ്പിക്കാൻ {p} പോയിന്റ് കൂടി മതി. നിങ്ങൾക്ക് കഴിയും!", "{n} को हराने के लिए बस {p} अंक और। आप कर सकते हैं!", "{n} ಅವರನ್ನು ಸೋಲಿಸಲು ಇನ್ನು {p} ಅಂಕ ಸಾಕು. ನಿಮ್ಮಿಂದ ಸಾಧ್ಯ!"],
