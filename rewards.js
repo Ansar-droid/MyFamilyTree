@@ -566,7 +566,7 @@
       var up = g.upi && sum ? 'upi://pay?pa=' + encodeURIComponent(g.upi) + '&pn=' + encodeURIComponent(x.name || 'Family') + '&am=' + encodeURIComponent(sum) + '&cu=INR&tn=' + encodeURIComponent(B().brand() + ' reward') : '';
       return '<li class="sp-arow due"><div><b class="no-tr">' + esc(x.name) + '</b> · <a class="no-tr" href="tel:' + esc(digits(x.phone)) + '">' + esc(x.phone) + '</a></div>' +
         '<div><b>' + rupee(sum) + '</b> <span>to pay</span>' + (g.l.length > 1 ? ' <span class="muted no-tr">(' + g.l.map(function (y) { return rupee(y.amount); }).join(' + ') + ')</span>' : '') + (g.wait ? ' · <span class="muted">⏳ ' + rupee(g.wait) + ' <span>after you approve the member</span></span>' : '') + '</div>' +
-        '<div class="small">UPI: ' + (g.upi ? '<b class="no-tr">' + esc(g.upi) + '</b> <button type="button" class="link small" data-sp-copy="' + esc(g.upi) + '">Copy</button>' : '<span class="muted">' + esc(tr('not given yet')) + '</span>') + '</div>' +
+        '<div class="small">UPI: ' + (g.upi ? '<b class="no-tr">' + esc(g.upi) + '</b> <button type="button" class="link small" data-sp-copy="' + esc(g.upi) + '">Copy</button>' : '<span class="muted">' + esc(tr('not given yet')) + '</span>' + (B().adminAsk ? ' <button type="button" class="btn light small" data-sp-ask="' + esc(x.phone_key) + '">💬 <span>Ask</span></button>' : '') /* RM_ADM_ASK */) + '</div>' +
         (sum ? '<div class="sp-abtns">' + (up ? '<a class="btn ok small" href="' + esc(up) + '">💳 <span>Pay</span> ' + rupee(sum) + '</a>' : '') + '<button type="button" class="btn light small" data-sp-payall="' + esc(x.phone_key) + '">✓ <span>Mark paid</span> ' + rupee(sum) + '</button></div>' : '') + '</li>';
     };
     var was = $('[data-sp-wins]', host); if (was) AD.wins = was.open; // stays open after a tap on Mark paid or Reject
@@ -576,7 +576,7 @@
       '<div><b>' + d.spins + '</b><span>spins</span></div><div><b>#' + (d.next ? d.next[0] : d.nextWinAt || '-') + '</b><span>' + 'next win' + (d.next ? ' ' + rupee(d.next[1]) : '') + ' (now #' + d.lastSeq + ')</span></div></div>' +
       (d.prizes ? '<p class="muted no-tr">🔒 ' + esc(tr('Only you see this rule:')) + ' ' + d.prizes.map(function (x) { return x[0] + ' → ' + rupee(x[1]); }).join(' · ') + '</p>' + (d.left < 30 ? '<div class="warnbox small">⚠️ <span>Only a little money is left on the wheel:</span> <b>' + rupee(d.left) + '</b>. <span>Raise the budget to keep the prizes going.</span></div>' : '') +
         '<form id="spAdF" class="sp-adf"><label><span>Total budget (₹)</span><input name="budget" type="number" inputmode="numeric" min="0" max="1000000" value="' + esc(d.budget) + '"></label><button class="btn ok small" type="submit">Save</button></form><div id="spAdE" class="error small"></div>' : '') +
-      '<p class="muted">' + esc(tr('Pay only after you approve the new member (Admin › Queue). Rules and slices: Settings tab, SPIN_* rows.')) + ' ' + esc(tr('If the UPI app refuses the Pay button, tap Copy and pay to that UPI ID in the app.')) + (d.on ? '' : ' <b>SPIN = NO</b>') + '</p>' +
+      '<p class="muted">' + esc(tr('Pay only after you approve the new member (Admin › To do). Rules and slices: Settings tab, SPIN_* rows.')) + ' ' + esc(tr('If the UPI app refuses the Pay button, tap Copy and pay to that UPI ID in the app.')) + (d.on ? '' : ' <b>SPIN = NO</b>') + '</p>' +
       (d.prizes && ppl.length ? '<b>💸 <span>To pay, one line per person</span></b><ul class="plist">' + ppl.map(person).join('') + '</ul>' : '') +
       (wins.length ? '<details' + (AD.wins || !d.prizes ? ' open' : '') + ' data-sp-wins><summary>' + esc(tr('Winners')) + ' (' + wins.length + ')</summary><ul class="plist">' + wins.map(row).join('') + '</ul></details>' : '<p class="muted">' + esc(tr('No winners yet.')) + '</p>') +
       '<details' + (AD.all ? ' open' : '') + '><summary>' + esc(tr('All spins')) + '</summary><ul class="plist">' + spins.map(function (x) {
@@ -600,6 +600,7 @@
       return;
     }
     if ((t = e.target.closest('[data-open]'))) { B().openPerson(t.getAttribute('data-open')); return; }
+    if ((t = e.target.closest('[data-sp-ask]'))) { var ag = AD.by[t.getAttribute('data-sp-ask')]; if (ag) B().adminAsk({ name: ag.x.name, phone: ag.x.phone, about: '', qs: ['upi'] }); return; }
     if ((t = e.target.closest('[data-sp-copy]'))) { var v = t.getAttribute('data-sp-copy'); (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(function () { B().toast(tr('Copied.')); }, function () { prompt('UPI', v); }); return; }
     if (e.target.closest('[data-sp-all]')) { AD.all = true; paintAdmin(); return; }
     if ((t = e.target.closest('[data-sp-set]'))) {
