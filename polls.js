@@ -1,4 +1,4 @@
-/* RootMap · Family polls · Dec 23. Works with backend/Polls.gs.
+/* RootMap · Family polls · Dec 23, smaller card and pictures Dec 24 (pictures.js). Works with backend/Polls.gs.
  * A relative asks, the family taps an answer. On Home, in More, in the moving strip, and from a notification (#poll=…).
  * window.RMPoll = { homeHtml, open, create } · anything with data-poll="all|new|see|vote|…" · without Polls.gs nothing is shown. */
 (function () {
@@ -38,16 +38,17 @@
     var h = (Date.parse(p.ends) - Date.now()) / 36e5;
     return h < 24 ? tf('{n} hours left', { n: Math.max(1, Math.round(h)) }) : tf('{n} days left', { n: Math.round(h / 24) });
   }
+  /** Small on purpose: the question (with its picture), one slim line per answer with a thin bar, and one line below. Short answers sit side by side. */
   function card(p, big) {
-    var shut = closed(p), top = Math.max.apply(null, p.n), who = p.by === B().meId() ? tr('You asked') : tf('{n} asks', { n: first(p.by) || '…' });
-    return '<div class="pl-card no-tr" data-poll-card="' + esc(p.id) + '"><div class="pl-by">📊 ' + esc(who) + (p.aud !== 'all' ? ' · 🔒 ' + esc(p.aud === 'group' ? p.label : tr('Close family')) : '') + '</div>' +
-      '<' + (big ? 'h2' : 'b') + ' class="pl-q">' + esc(p.q) + '</' + (big ? 'h2' : 'b') + '>' +
-      '<div role="group" aria-label="' + esc(p.q) + '">' + p.o.map(function (o, i) {
+    var shut = closed(p), top = Math.max.apply(null, p.n), who = p.by === B().meId() ? tr('You asked') : tf('{n} asks', { n: first(p.by) || '…' }), pic = window.RMPic && p.img ? (big ? window.RMPic.big(p.img) : window.RMPic.thumb(p.img)) : '';
+    var short = p.o.length % 2 === 0 && p.o.every(function (o) { return o.length <= 11; });
+    return '<div class="pl-card no-tr" data-poll-card="' + esc(p.id) + '"><div class="pl-h">' + (big ? '' : pic) + '<' + (big ? 'h2' : 'b') + ' class="pl-q">' + (big ? '' : '📊 ') + esc(p.q) + '</' + (big ? 'h2' : 'b') + '></div>' + (big ? pic : '') +
+      '<div role="group" class="pl-os' + (short ? ' two' : '') + '" aria-label="' + esc(p.q) + '">' + p.o.map(function (o, i) {
         var on = p.mine.indexOf(i) !== -1, pc = p.voters ? Math.round(p.n[i] / p.voters * 100) : 0, win = shut && top > 0 && p.n[i] === top;
-        return '<button type="button" class="pl-o' + (on ? ' on' : '') + (win ? ' win' : '') + '" data-poll="vote" data-i="' + i + '" aria-pressed="' + on + '"' + (shut ? ' disabled' : '') + '><i class="pl-bar" style="width:' + pc + '%"></i>' +
-          '<span class="pl-tick' + (p.multi ? ' sq' : '') + '">' + (on ? '✓' : '') + '</span><span class="pl-t">' + (win ? '🏆 ' : '') + esc(o) + '</span><span class="pl-n">' + p.n[i] + '</span></button>';
+        return '<button type="button" class="pl-o' + (on ? ' on' : '') + (win ? ' win' : '') + '" data-poll="vote" data-i="' + i + '" aria-pressed="' + on + '"' + (shut ? ' disabled' : '') + '>' +
+          '<span class="pl-tick' + (p.multi ? ' sq' : '') + '">' + (on ? '✓' : '') + '</span><span class="pl-t">' + (win ? '🏆 ' : '') + esc(o) + '</span><span class="pl-n">' + p.n[i] + '</span><i class="pl-bar"><i style="width:' + pc + '%"></i></i></button>';
       }).join('') + '</div>' +
-      '<div class="pl-ft"><span>' + esc(tf(p.voters === 1 ? '1 person voted' : '{n} people voted', { n: p.voters }) + ' · ' + ends(p)) + '</span>' + (big ? '' : '<button type="button" class="link small" data-poll="see">' + esc(tr('See votes')) + '</button>') + '</div></div>';
+      '<div class="pl-ft"><span>' + esc(who) + (p.aud !== 'all' ? ' · 🔒 ' + esc(p.aud === 'group' ? p.label : tr('Close family')) : '') + ' · ' + esc(tf(p.voters === 1 ? '1 person voted' : '{n} people voted', { n: p.voters }) + ' · ' + ends(p)) + '</span>' + (big ? '' : '<button type="button" class="link small" data-poll="see">' + esc(tr('See votes')) + '</button>') + '</div></div>';
   }
   function ready() { return P.list && P.me === (B().meId() || ''); }
   function head() { return '<div class="mstrip-h no-tr"><b>📊 ' + esc(tr('Family polls')) + '</b><button type="button" class="link small" data-poll="all">' + esc(tr('See all')) + '</button></div>'; }
@@ -146,12 +147,13 @@
       var opt = function (n) { return '<input class="pl-in" maxlength="80" aria-label="' + esc(tf('Answer {n}', { n: n })) + '" placeholder="' + esc(tf('Answer {n}', { n: n })) + '">'; };
       var sw = function (id, on, t, x) { return '<label class="pl-sw"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + '><span><b>' + esc(tr(t)) + '</b><small>' + esc(tr(x)) + '</small></span></label>'; };
       B().openSheet('<div class="no-tr" id="plNew"><h2 style="margin:0 36px 4px 0">📊 ' + esc(tr('Create a poll')) + '</h2>' +
-        '<label for="plQ">' + esc(tr('Your question')) + '</label><textarea id="plQ" rows="2" maxlength="200" placeholder="' + esc(tr('e.g. Where shall we meet for Eid?')) + '"></textarea>' +
+        '<label for="plQ">' + esc(tr('Your question')) + '</label><textarea id="plQ" rows="2" maxlength="200" placeholder="' + esc(tr('e.g. Where shall we meet for Eid?')) + '"></textarea><div id="plPic"></div>' +
         '<label>' + esc(tr('Answers')) + '</label><div id="plOpts">' + opt(1) + opt(2) + '</div><button type="button" class="btn light small" id="plAdd">＋ ' + esc(tr('Add an answer')) + '</button>' +
         '<label>' + esc(tr('Who can vote?')) + '</label><div class="chips">' + chip('aud', 'all', true, '🌍 ' + esc(tr('Everyone'))) + chip('aud', 'family', false, '👪 ' + esc(tr('My close family'))) + g.map(function (x) { return chip('aud', 'group:' + x.id, false, esc((x.emoji || '👨‍👩‍👧') + ' ' + x.name)); }).join('') + '</div>' +
         '<label>' + esc(tr('Closes after')) + '</label><div class="chips">' + [[1, '1 day'], [3, '3 days'], [7, '1 week'], [30, '1 month'], [0, 'No end']].map(function (x) { return chip('days', x[0], x[0] === 7, esc(tr(x[1]))); }).join('') + '</div>' +
         sw('plMulti', false, 'Allow more than one answer', 'Good for choosing dates') + sw('plNames', true, 'Show who voted', 'Switch off to show only the numbers') +
         '<div class="error small" id="plNErr" role="alert"></div><button type="button" class="btn ok qa-main" id="plGo">📊 ' + esc(tr('Ask the family')) + '</button></div>');
+      var pic = window.RMPic ? window.RMPic.field($('#plPic'), {}) : null;
       var box = $('#plNew'), more = function () { var n = $$('.pl-in', box).length; if (n >= 8) return null; $('#plOpts').insertAdjacentHTML('beforeend', opt(n + 1)); $('#plAdd').hidden = n + 1 >= 8; return $$('.pl-in', box)[n]; };
       $('#plAdd').onclick = function () { var x = more(); if (x) x.focus(); };
       $('#plOpts').onkeydown = function (e) { if (e.key !== 'Enter' || e.isComposing) return; e.preventDefault(); var l = $$('.pl-in', box), n = l[l.indexOf(e.target) + 1] || more(); if (n) n.focus(); };
@@ -163,8 +165,9 @@
       $('#plGo').onclick = function () {
         var q = $('#plQ').value.trim(), seen = {}, o = $$('.pl-in', box).map(function (x) { return x.value.replace(/\s+/g, ' ').trim(); }).filter(function (x) { var k = x.toLowerCase(); if (!x || seen[k]) return false; seen[k] = 1; return true; });
         var err = !q ? 'Please write your question.' : o.length < 2 ? 'Please write at least two different answers.' : ''; $('#plNErr').textContent = err ? tr(err) : ''; if (err) { (!q ? $('#plQ') : $$('.pl-in', box).filter(function (x) { return !x.value.trim(); })[0] || $$('.pl-in', box)[1]).focus(); return; }
-        B().busy(true, tr('Saving…'));
-        api('pollSave', { poll: { question: q, options: o, audience: aud, days: days, multi: $('#plMulti').checked ? 1 : 0, names: $('#plNames').checked ? 1 : 0 } }).then(function (r) {
+        var img = pic ? pic.value().data : ''; B().busy(true, tr('Saving…'));
+        api('pollSave', { poll: { photo_data: img, question: q, options: o, audience: aud, days: days, multi: $('#plMulti').checked ? 1 : 0, names: $('#plNames').checked ? 1 : 0 } }).then(function (r) {
+          if (pic) window.RMPic.keep(r.img, img);
           P.me = B().meId(); P.seq[r.id] = 1; put(r); P.keep = r.id; paint(); see(r.id); B().toast(tr('Your family can vote now ✓'));
         }).catch(function (e) { var x = $('#plNErr'); if (x) x.textContent = tr(oldText(e)); }).then(function () { B().busy(false); });
       };
@@ -203,14 +206,14 @@
   function css() {
     if ($('#plCss')) return;
     var s = document.createElement('style'); s.id = 'plCss';
-    s.textContent = '.pl-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:8px 0}#plOne .pl-card{border:0;padding:0;margin:0}.pl-by{font-size:14px;color:var(--muted);overflow-wrap:anywhere}#plOne .pl-by{padding-right:40px}.pl-q{display:block;font-size:18px;line-height:1.35;margin:4px 0 8px;overflow-wrap:anywhere}h2.pl-q{font-size:21px}' +
-      '.pl-o{position:relative;overflow:hidden;display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin:7px 0;padding:8px 12px;border:1.5px solid #cfd8e3;border-radius:12px;background:#fff;font:inherit;font-size:16px;line-height:1.3;color:inherit;text-align:left;cursor:pointer}.pl-o.on{border-color:var(--ok,#1a7f4b);font-weight:600}.pl-o:disabled{cursor:default;opacity:1;color:inherit}.pl-o.win{border-color:#d9a300}' +
-      '.pl-bar{position:absolute;left:0;top:0;bottom:0;background:#e3eefb;transition:width .35s}.pl-o.on .pl-bar{background:#d5f0e0}.pl-o.win .pl-bar{background:#fff0c2}.pl-o>span{position:relative}.pl-t{flex:1;min-width:0;overflow-wrap:anywhere}.pl-n{font-weight:700}' +
-      '.pl-tick{flex:none;width:24px;height:24px;border:2px solid #7d8ea3;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:15px;font-weight:700;color:#fff}.pl-tick.sq{border-radius:6px}.pl-o.on .pl-tick{background:var(--ok,#1a7f4b);border-color:var(--ok,#1a7f4b)}' +
-      '.pl-ft{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 10px;font-size:14px;color:var(--muted)}.pl-ft .link{min-height:40px}.pl-w{margin:10px 0}.pl-w b{font-size:15px;overflow-wrap:anywhere}.pl-w .pchip{cursor:default}.pl-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.pl-acts .btn{min-height:46px;flex:1 1 auto}' +
+    s.textContent = '.pl-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 14px 4px;margin:8px 0}#plOne .pl-card{border:0;padding:0;margin:0}.pl-h{display:flex;align-items:center;gap:10px}#plOne .pl-h{padding-right:40px}.pl-q{flex:1;min-width:0;display:block;font-size:17px;line-height:1.3;margin:0 0 2px;overflow-wrap:anywhere}h2.pl-q{font-size:21px;margin:0 0 6px}' +
+      '.pl-os.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(8.6em,100%),1fr));column-gap:18px;font-size:16px}.pl-o{position:relative;display:flex;align-items:center;gap:9px;width:100%;min-height:44px;margin:0;padding:4px 0 9px;border:0;background:none;font:inherit;font-size:16px;line-height:1.25;color:inherit;text-align:left;cursor:pointer}.pl-o.on{font-weight:600}.pl-o:disabled{cursor:default;opacity:1;color:inherit}.pl-o:focus-visible{outline:3px solid var(--brand);outline-offset:1px;border-radius:8px}' +
+      '.pl-bar{position:absolute;left:31px;right:0;bottom:4px;height:5px;border-radius:3px;background:#e8edf3;overflow:hidden}.pl-bar i{display:block;height:100%;border-radius:3px;background:#5b8fc9;transition:width .35s}.pl-o.on .pl-bar i{background:var(--ok,#1a7f4b)}.pl-o.win .pl-bar i{background:#e0a100}.pl-t{flex:1;min-width:0;overflow-wrap:anywhere}.pl-n{font-weight:700}' +
+      '.pl-tick{flex:none;box-sizing:border-box;width:22px;height:22px;border:2px solid #7d8ea3;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:14px;font-weight:700;color:#fff}.pl-tick.sq{border-radius:6px}.pl-o.on .pl-tick{background:var(--ok,#1a7f4b);border-color:var(--ok,#1a7f4b)}' +
+      '.pl-ft{display:flex;justify-content:space-between;align-items:center;gap:4px 10px;font-size:14px;line-height:1.3;color:var(--muted);min-height:44px}.pl-ft>span{min-width:0;overflow-wrap:anywhere}.pl-ft .link{flex:none;min-height:44px;font-size:14.5px}.pl-w{margin:10px 0}.pl-w b{font-size:15px;overflow-wrap:anywhere}.pl-w .pchip{cursor:default}.pl-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.pl-acts .btn{min-height:46px;flex:1 1 auto}' +
       '.pl-ask{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:8px 0}.pl-ask>div{flex:1 1 150px;min-width:0}.pl-ask b{display:block;font-size:16px}.pl-ask small{color:var(--muted)}.pl-ico{font-size:30px}' +
       '#plNew label{display:block;margin-top:14px;font-weight:600}#plQ,.pl-in{width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:12px;border:1.5px solid #cfd8e3;border-radius:12px}.pl-in{margin:6px 0 2px}#plNew .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.pl-c{min-height:44px;padding:8px 14px;font-size:15px;max-width:100%;overflow-wrap:anywhere}#plAdd{min-height:44px;margin-top:6px}#plAdd[hidden]{display:none}' +
-      '#plNew .pl-sw small{font-size:12.5px}#plNew .pl-sw{display:flex;gap:12px;align-items:center;min-height:48px;font-weight:400;cursor:pointer}.pl-sw input{flex:none;width:24px;height:24px;margin:0}.pl-sw b,.pl-sw small{display:block}.pl-sw small{color:var(--muted)}@media(prefers-reduced-motion:reduce){.pl-bar{transition:none}}';
+      '#plNew .pl-sw small{font-size:12.5px}#plNew .pl-sw{display:flex;gap:12px;align-items:center;min-height:48px;font-weight:400;cursor:pointer}.pl-sw input{flex:none;width:24px;height:24px;margin:0}.pl-sw b,.pl-sw small{display:block}.pl-sw small{color:var(--muted)}@media(prefers-reduced-motion:reduce){.pl-bar i{transition:none}}';
     document.head.appendChild(s);
   }
 
