@@ -8,7 +8,7 @@
 (function () {
   'use strict';
   var B = function () { return window.RM_BRIDGE || null; };
-  var K = { cfg: 'rm_spin_cfg_v1', cred: 'rm_spin_cred_v1', hide: 'rm_spin_hide_v1', wins: 'rm_spin_wins_v1' };
+  var K = { cfg: 'rm_spin_cfg_v1', cred: 'rm_spin_cred_v1', hide: 'rm_spin_hide_v1', wins: 'rm_spin_wins_v1', earned: 'rm_earned_v1' };
   var SP = { cfg: null, old: false, booted: false, spinning: false, rot: 0 };
   var COLORS = ['#1f3a5f', '#f08c00', '#2b8a3e', '#c2255c', '#1c7ed6', '#7048e8', '#0f8b8d', '#e8590c'];
   var REL = {
@@ -129,7 +129,8 @@
 
   /* ------------------------------ data ------------------------------ */
   function load() {
-    return B().api('spinState', { phone: myPhone() }).then(function (d) { SP.old = false; SP.cfg = d; lsSet(K.cfg, d); markUsed(d); return d; });
+    SP.at = Date.now();
+    return B().api('spinState', { phone: myPhone() }).then(function (d) { SP.old = false; if (d.earned) { lsSet(K.earned, d.earned); paintEarned(); } SP.cfg = d; lsSet(K.cfg, d); markUsed(d); return d; });
   }
   function markUsed(d) { if (d && d.mine && d.mine.used) d.mine.used.forEach(function (rid) { dropCred(rid); }); if (d && d.mine) lsSet(K.wins, d.mine.wins || []); }
 
@@ -162,6 +163,65 @@
       (n ? '' : '<button type="button" class="link" data-sp-hhide aria-label="Hide">✕</button>') + '</div>';
   }
   function paintHome() { var h = document.getElementById('rmSpinHome'); if (h) { h.innerHTML = homeInner(); try { B().translate(h); } catch (e) { /* ignore */ } } }
+
+  /* ------------------------------ RM_EARNED: "Who earned money" on Home ------------------------------ */
+  function earnedHtml() {
+    if (!B()) return '';
+    css();
+    if (SP.booted && Date.now() - (SP.at || 0) > 60000) load().then(paintHome).catch(function (e) { err(e); }); // back on Home: new prizes and payments
+    return '<div id="rmEarned">' + earnedInner() + '</div>';
+  }
+  function earnedInner() {
+    var l = lsGet(K.earned, []); if (!l.length) return '';
+    var me = B().meId(), sum = l.reduce(function (a, x) { return a + x.a; }, 0), few = 5, FROM = { w: '🍀 Lucky wheel', s: '🎤 Family story', t: '👑 Topper of the week', c: '⏳ Countdown prize' };
+    var row = function (x, i) {
+      var p = x.id && S().byId[x.id], due = x.a - x.p, self = p && x.id === me;
+      return '<button type="button" class="er-r' + (self ? ' self' : '') + '"' + (i >= few && !SP.earnAll ? ' hidden' : '') + (self ? ' data-er-mine' : p ? ' data-er-open="' + esc(x.id) + '"' : ' disabled') + '><span class="er-av">' + (p ? B().avatarInner(p) : esc(x.n.charAt(0).toUpperCase())) + '</span>' +
+        '<span class="er-g"><b>' + esc(p ? p.name : x.n) + (self ? ' (' + esc(tr('You')) + ')' : '') + '</b><small>' + x.k.split('').map(function (k) { return FROM[k] ? esc(tr(FROM[k])) : ''; }).filter(Boolean).join(' · ') + '</small></span>' +
+        '<span class="er-a"><b>' + rupee(x.a) + '</b>' + (x.p > 0 ? '<small class="ok">✅ ' + (due > 0 ? esc(tf('{a} paid', { a: rupee(x.p) })) : esc(tr('Paid'))) + '</small>' : '') + (due > 0 ? '<small>⏳ ' + (x.p > 0 ? esc(tf('{a} not paid yet', { a: rupee(due) })) : esc(tr('Not paid yet'))) + '</small>' : '') + '</span></button>';
+    };
+    return '<div class="er-card no-tr"><div class="er-h"><b>💰 ' + esc(tr('Who earned money')) + '</b><small>' + esc(tf('{n} members earned {a}', { n: l.length, a: rupee(sum) })) + '</small></div>' + l.map(row).join('') +
+      (l.length > few ? '<button type="button" class="btn light small er-all" data-er-all>' + esc(SP.earnAll ? tr('Show less') : tf('Show all {n} members', { n: l.length })) + '</button>' : '') + '<button type="button" class="btn light small er-all" data-er-mine>💰 ' + esc(tr('My earnings')) + ' ›</button></div>'; // RM_MYEARN
+  }
+  /* ------------------------------ RM_MYEARN: my own prizes and gifts, one line each ------------------------------ */
+  var ME = { d: null, me: '' };
+  function openEarnings() {
+    B().ensureMember(function () {
+      css(); var me = B().meId(); if (ME.me !== me) { ME.d = null; ME.me = me; }
+      if (B().navAs) B().navAs('earn', openEarnings);
+      B().openSheet('<div class="no-tr"><h2 style="margin:0 36px 8px 0">💰 ' + esc(tr('My earnings')) + '</h2><div id="myEarn">' + (ME.d ? myInner() : '<p class="muted">' + esc(tr('Loading…')) + '</p>') + '</div></div>');
+      $('#sheetContent').onclick = null;
+      B().socialApiSoft('spinMyEarnings', {}).then(function (d) { if (B().meId() !== me) return; ME.d = d; var h = document.getElementById('myEarn'); if (h) h.innerHTML = myInner(); })
+        .catch(function (e) { var h = document.getElementById('myEarn'); if (h && !ME.d) h.innerHTML = '<p class="muted">' + esc(/Unknown action/.test(e.message) ? tr('This page opens after the admin updates RootMap.') : /NOT_MEMBER/.test(e.message) ? tr('Please log out and log in again to see your earnings.') : tr(e.message)) + '</p>'; });
+    }, 'Log in to see your earnings.');
+  }
+  function myDay(v) { var d = new Date(String(v).length === 10 ? v + 'T12:00:00' : v); return v && !isNaN(d) ? d.toLocaleDateString(({ ml: 'ml-IN', hi: 'hi-IN', kn: 'kn-IN' })[document.documentElement.lang] || 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; }
+  function myInner() {
+    var d = ME.d, mine = lsGet(K.wins, []), NAME = { w: ['🍀', 'Lucky wheel'], s: ['🎤', 'Family story'], t: ['👑', 'Topper of the week'], c: ['⏳', 'Countdown prize'] };
+    var gave = d.l.reduce(function (a, x) { return a + (x.s === 'no' ? 0 : x.g); }, 0) + d.gifts.reduce(function (a, x) { return a + (x.s === 'received' ? x.n : 0); }, 0);
+    var row = function (ico, name, sub, amt, st, btn) { return '<div class="me-r"><span class="me-i">' + ico + '</span><span class="er-g"><b>' + esc(name) + '</b><small>' + esc(sub) + '</small><small class="me-s ' + st[0] + '">' + st[1] + ' ' + esc(st[2]) + '</small>' + (btn || '') + '</span><b class="me-n ' + st[0] + '">' + amt + '</b></div>'; };
+    var win = function (x) {
+      var due = Math.max(0, x.n - x.g), k = NAME[x.k], btn = '', st;
+      if (x.s === 'paid') st = ['ok', '✅', x.pd ? tf('Paid on {d}', { d: myDay(x.pd) }) : tr('Paid')];
+      else if (x.s === 'given') st = ['', '💚', tr('You gave all of it to the family')];
+      else if (x.s === 'no') st = ['no', '✕', tr('Not paid: the admin did not accept this member')];
+      else if (x.s === 'ready') { st = ['', '🎁', tr('Scratch the card to see your prize')]; btn = '<button type="button" class="btn ok" data-sc-open>' + esc(tr('Scratch now')) + '</button>'; }
+      else if (x.s === 'scratched') { st = ['', '⏳', tr('Not paid yet')]; btn = '<button type="button" class="btn ok" data-sc-open>' + esc(tr('Tell us where to send it')) + '</button>'; }
+      else {
+        st = ['', '⏳', x.s === 'check' ? tr('The admin checks the new member first') : x.to ? tf('Will be sent to {t}', { t: x.to }) : tr('Not paid yet')];
+        if (x.k === 'w' && !x.to) { if (mine.some(function (y) { return y.id === x.id; })) btn = '<button type="button" class="btn ok" data-sp-upi="' + esc(x.id) + '">💳 ' + esc(tr('Add UPI ID')) + '</button>'; else if (x.s === 'wait') st[2] = tr('Not paid yet. The admin will ask you for your UPI ID.'); }
+      }
+      var sub = (x.k === 'w' && x.who ? tf('For adding {n}', { n: x.who }) + ' · ' : '') + (x.k === 'c' ? tf('Started on {d}', { d: myDay(x.at) }) : myDay(x.at)) + (x.g && x.s !== 'given' && x.s !== 'no' ? ' · ' + tf('{a} given to the family', { a: rupee(x.g) }) : '');
+      return row(k[0], tr(k[0] + ' ' + k[1]).replace(/^\S+\s/, ''), sub, x.s === 'ready' ? '₹?' : x.s === 'given' ? rupee(x.n) : x.s === 'no' ? '<s>' + rupee(x.n) + '</s>' : '+' + rupee(due), st, btn);
+    };
+    var gift = function (x) { return row('🎁', x.t || tr('Sponsor the family'), myDay(x.at), rupee(x.n), x.s === 'received' ? ['ok', '✅', tr('Received. Thank you!')] : x.s === 'notfound' ? ['no', '✕', tr('The admin could not find this payment')] : ['', '⏳', tr('The admin is checking it')]); };
+    var box = function (t, n, c) { return '<div class="' + (c || '') + '"><small>' + esc(tr(t)) + '</small><b>' + rupee(n) + '</b></div>'; };
+    return '<div class="me-top">' + box('Earned', d.a) + box('Paid to you', d.p, 'ok') + box('Not paid yet', d.a - d.p) + '</div>' + (gave ? '<p class="me-gave">💚 ' + esc(tf('You gave {a} to the family. Thank you!', { a: rupee(gave) })) + '</p>' : '') +
+      (d.l.length ? '<h3 class="me-h">' + esc(tr('Money you won')) + '</h3>' + d.l.map(win).join('') : '<div class="okbox" style="margin-top:12px"><b>' + esc(tr('No prize yet')) + '</b><br>' + esc(tr('Add a missing family member and spin the wheel to try your luck.')) + '<br><button type="button" class="btn ok" data-sp-add style="margin-top:10px">＋ ' + esc(tr('Add & spin')) + '</button></div>') +
+      (d.gifts.length ? '<h3 class="me-h">' + esc(tr('Money you gave as a sponsor')) + '</h3>' + d.gifts.map(gift).join('') : '') +
+      '<p class="muted small" style="margin-top:14px">🔒 ' + esc(tr('Only you see this list. The Home card shows the family your total only.')) + '</p>';
+  }
+  function paintEarned() { var h = document.getElementById('rmEarned'); if (h) h.innerHTML = earnedInner(); }
 
   /* ------------------------------ add a member (the key to a spin) ------------------------------ */
   function contactsOk() { return 'contacts' in navigator && 'ContactsManager' in window; }
@@ -543,8 +603,8 @@
     var card = anchor.closest('.card') || anchor.parentNode;
     var box = document.getElementById('spAdmin');
     if (!box) { box = document.createElement('div'); box.id = 'spAdmin'; box.className = card.className || 'card'; card.parentNode.insertBefore(box, card); }
-    box.innerHTML = '<h3>🍀 <span>Lucky wheel rewards</span></h3><div id="spAdBody" class="small muted">' + esc(tr('Loading…')) + '</div>';
-    box.onclick = adminClick; box.onsubmit = adminSave;
+    box.innerHTML = '<h3>💸 <span>Pay rewards</span></h3><div id="spAdBody" class="small muted">' + esc(tr('Loading…')) + '</div>';
+    box.onclick = adminClick; box.onsubmit = adminSave; AD.tab = 'pay';
     if (window.RMSpin.topAdmin) window.RMSpin.topAdmin(card);
     B().api('spinAdminList', {}).then(function (d) { AD.d = d; paintAdmin(); }).catch(function (e) { $('#spAdBody').textContent = err(e); });
   }
@@ -556,7 +616,6 @@
     AD.by = by;
     var badge = function (s) { return s === 'approved' ? '<span class="sp-tag ok">✓ approved</span>' : s === 'rejected' ? '<span class="sp-tag bad">✗ rejected</span>' : s === 'missing' ? '<span class="sp-tag bad">request missing</span>' : '<span class="sp-tag">⏳ waiting</span>'; };
     var row = function (x) {
-      var up = x.upi ? 'upi://pay?pa=' + encodeURIComponent(x.upi) + '&pn=' + encodeURIComponent(x.name || 'Family') + '&am=' + encodeURIComponent(x.amount) + '&cu=INR&tn=' + encodeURIComponent(B().brand() + ' reward') : '';
       var wa = pkey(x.phone) ? 'https://wa.me/' + pkey(x.phone) + '?text=' + encodeURIComponent('Hi ' + (x.name || '') + ', we sent ' + rupee(x.amount) + ' to your UPI ' + (x.upi || '') + ' for adding ' + x.added_name + ' to ' + B().brand() + '. Thank you! Please keep adding missing members: ' + siteUrl()) : '';
       return '<li class="sp-arow' + (x.status === 'won' ? ' due' : '') + '"><div><b class="no-tr">' + esc(x.name) + '</b> · <a class="no-tr" href="tel:' + esc(digits(x.phone)) + '">' + esc(x.phone) + '</a> · <b>' + rupee(x.amount) + '</b> ' + (x.gave && x.status !== 'given' ? '<span class="sp-tag">+ ' + rupee(x.gave) + ' to the family</span> ' : '') +
         (x.status === 'paid' ? '<span class="sp-tag ok">💸 paid</span>' : x.status === 'rejected' ? '<span class="sp-tag bad">rejected</span>' : x.status === 'given' ? '<span class="sp-tag ok">💚 given to the family, do not pay</span>' : '<span class="sp-tag">to pay</span>') + '</div>' +
@@ -564,34 +623,49 @@
         ' · <span class="muted">#' + esc(x.seq) + ' · ' + esc(String(x.at).slice(0, 10)) + '</span></div>' +
         (x.dup_note ? '<div class="small sp-warn">⚠️ <span>Same name as</span> <span class="no-tr">' + esc(x.dup_note) + '</span></div>' : '') +
         '<div class="small">UPI: ' + (x.upi ? '<b class="no-tr">' + esc(x.upi) + '</b> <button type="button" class="link small" data-sp-copy="' + esc(x.upi) + '">Copy</button>' : '<span class="muted">' + esc(tr('not given yet')) + '</span>') + '</div>' +
-        '<div class="sp-abtns">' + (x.status === 'won' && up ? '<a class="btn ok small" href="' + esc(up) + '">💳 <span>Pay</span> ' + rupee(x.amount) + '</a>' : '') +
+        '<div class="sp-abtns">' + 
         (x.status === 'won' ? '<button type="button" class="btn light small" data-sp-set="paid" data-id="' + esc(x.id) + '">✓ <span>Mark paid</span></button><button type="button" class="btn danger small" data-sp-set="rejected" data-id="' + esc(x.id) + '">✗ <span>Reject</span></button>'
           : x.status === 'given' ? '' : '<button type="button" class="link small" data-sp-set="won" data-id="' + esc(x.id) + '">' + esc(tr('Undo')) + '</button>') +
         (x.status === 'paid' && wa ? '<a class="btn light small" target="_blank" rel="noopener" href="' + esc(wa) + '">💬 <span>Tell them</span></a>' : '') + '</div></li>';
     };
-    /** One line per person: everything for approved members in one payment. */
+    /* RM_PAY: three parts. Each person is one card, with everything for approved members in one payment. */
+    var cards = (AD.cards || []).filter(function (r) { return r.status !== 'rejected'; }), tab = AD.tab || 'pay', touch = /Android|iPhone|iPad/i.test(navigator.userAgent), sumOf = function (l) { return l.reduce(function (a, y) { return a + (Number(y.amount) || 0); }, 0); };
+    var kind = function (r) { return /^WEEK:/.test(r.story_id) ? '👑 Topper of the week' : '🎤 Family story'; };
+    var to = function (v) { return '<div class="py-to"><span>' + (v.indexOf('@') === -1 ? 'Mobile' : 'UPI') + '</span><b class="no-tr">' + esc(v) + '</b><button type="button" class="btn light small" data-sp-copy="' + esc(v) + '">📋 <span>Copy</span></button></div>'; };
+    var link = function (v, name, n) { return touch && v.indexOf('@') !== -1 ? '<a class="btn light small" href="' + esc('upi://pay?pa=' + encodeURIComponent(v) + '&pn=' + encodeURIComponent(name || 'Family') + '&am=' + encodeURIComponent(n) + '&cu=INR&tn=' + encodeURIComponent(B().brand() + ' reward')) + '">💳 <span>Open my UPI app</span></a>' : ''; };
+    var box = function (name, why, n, mid, btns, more) { return '<li class="py-c"><div class="py-h"><div><b class="no-tr">' + esc(name) + '</b><small>' + why + '</small></div><strong>' + rupee(n) + '</strong></div>' + mid + (btns ? '<div class="sp-abtns">' + btns + '</div>' : '') + (more ? '<details><summary>Details</summary>' + more + '</details>' : '') + '</li>'; };
     var person = function (g) {
-      var x = g.x, sum = g.l.reduce(function (a, y) { return a + (Number(y.amount) || 0); }, 0);
-      var up = g.upi && sum ? 'upi://pay?pa=' + encodeURIComponent(g.upi) + '&pn=' + encodeURIComponent(x.name || 'Family') + '&am=' + encodeURIComponent(sum) + '&cu=INR&tn=' + encodeURIComponent(B().brand() + ' reward') : '';
-      return '<li class="sp-arow due"><div><b class="no-tr">' + esc(x.name) + '</b> · <a class="no-tr" href="tel:' + esc(digits(x.phone)) + '">' + esc(x.phone) + '</a></div>' +
-        '<div><b>' + rupee(sum) + '</b> <span>to pay</span>' + (g.l.length > 1 ? ' <span class="muted no-tr">(' + g.l.map(function (y) { return rupee(y.amount); }).join(' + ') + ')</span>' : '') + (g.wait ? ' · <span class="muted">⏳ ' + rupee(g.wait) + ' <span>after you approve the member</span></span>' : '') + '</div>' +
-        '<div class="small">UPI: ' + (g.upi ? '<b class="no-tr">' + esc(g.upi) + '</b> <button type="button" class="link small" data-sp-copy="' + esc(g.upi) + '">Copy</button>' : '<span class="muted">' + esc(tr('not given yet')) + '</span>' + (B().adminAsk ? ' <button type="button" class="btn light small" data-sp-ask="' + esc(x.phone_key) + '">💬 <span>Ask</span></button>' : '') /* RM_ADM_ASK */) + '</div>' +
-        (sum ? '<div class="sp-abtns">' + (up ? '<a class="btn ok small" href="' + esc(up) + '">💳 <span>Pay</span> ' + rupee(sum) + '</a>' : '') + '<button type="button" class="btn light small" data-sp-payall="' + esc(x.phone_key) + '">✓ <span>Mark paid</span> ' + rupee(sum) + '</button></div>' : '') + '</li>';
+      var x = g.x, sum = sumOf(g.l), all = due.filter(function (y) { return y.phone_key === x.phone_key; });
+      return box(x.name, '🍀 <span>Lucky wheel</span> · <span>added</span> <span class="no-tr">' + esc((g.l.length ? g.l : all).map(function (y) { return y.added_name; }).join(', ')) + '</span>', sum || g.wait,
+        (g.upi && sum ? to(g.upi) : '') + (g.wait && sum ? '<p class="small muted">⏳ ' + rupee(g.wait) + ' more after you approve the other relatives they added.</p>' : ''),
+        (sum ? (g.upi ? link(g.upi, x.name, sum) : B().adminAsk ? '<button type="button" class="btn ok small" data-sp-ask="' + esc(x.phone_key) + '">💬 <span>Ask for the UPI ID</span></button>' : '') + '<button type="button" class="btn ' + (g.upi ? 'ok' : 'light') + ' small" data-sp-payall="' + esc(x.phone_key) + '">✓ <span>Mark paid</span> ' + rupee(sum) + '</button>' : ''),
+        '<ul class="plist">' + all.map(row).join('') + '</ul>');
     };
-    var was = $('[data-sp-wins]', host); if (was) AD.wins = was.open; // stays open after a tap on Mark paid or Reject
-    var spins = d.list.slice(0, AD.all ? 300 : 15);
-    host.className = 'small';
-    host.innerHTML = '<div class="sp-astats"><div><b>' + rupee(d.budget - d.left) + '</b><span>of ' + rupee(d.budget) + ' given</span></div><div><b>' + rupee(d.paid) + '</b><span>paid</span></div>' +
-      '<div><b>' + d.spins + '</b><span>spins</span></div><div><b>#' + (d.next ? d.next[0] : d.nextWinAt || '-') + '</b><span>' + 'next win' + (d.next ? ' ' + rupee(d.next[1]) : '') + ' (now #' + d.lastSeq + ')</span></div></div>' +
-      (d.prizes ? '<p class="muted no-tr">🔒 ' + esc(tr('Only you see this rule:')) + ' ' + d.prizes.map(function (x) { return x[0] + ' → ' + rupee(x[1]); }).join(' · ') + '</p>' + (d.left < 30 ? '<div class="warnbox small">⚠️ <span>Only a little money is left on the wheel:</span> <b>' + rupee(d.left) + '</b>. <span>Raise the budget to keep the prizes going.</span></div>' : '') +
-        '<form id="spAdF" class="sp-adf"><label><span>Total budget (₹)</span><input name="budget" type="number" inputmode="numeric" min="0" max="1000000" value="' + esc(d.budget) + '"></label><button class="btn ok small" type="submit">Save</button></form><div id="spAdE" class="error small"></div>' : '') +
-      '<p class="muted">' + esc(tr('Pay only after you approve the new member (Admin › To do). Rules and slices: Settings tab, SPIN_* rows.')) + ' ' + esc(tr('If the UPI app refuses the Pay button, tap Copy and pay to that UPI ID in the app.')) + (d.on ? '' : ' <b>SPIN = NO</b>') + '</p>' +
-      (d.prizes && ppl.length ? '<b>💸 <span>To pay, one line per person</span></b><ul class="plist">' + ppl.map(person).join('') + '</ul>' : '') +
-      (wins.length ? '<details' + (AD.wins || !d.prizes ? ' open' : '') + ' data-sp-wins><summary>' + esc(tr('Winners')) + ' (' + wins.length + ')</summary><ul class="plist">' + wins.map(row).join('') + '</ul></details>' : '<p class="muted">' + esc(tr('No winners yet.')) + '</p>') +
-      '<details' + (AD.all ? ' open' : '') + '><summary>' + esc(tr('All spins')) + '</summary><ul class="plist">' + spins.map(function (x) {
+    var cardBox = function (r) { return box(r.name, kind(r), r.amount, to(r.to || ''), link(r.to || '', r.name, r.amount) + '<button type="button" class="btn ok small" data-sc-set="paid" data-id="' + esc(r.id) + '">✓ <span>Mark paid</span> ' + rupee(r.amount) + '</button>', '<button type="button" class="link small" data-sc-set="rejected" data-id="' + esc(r.id) + '">Cancel card</button>'); };
+    var group = function (h, sub, l) { return l.length ? '<div class="py-g"><b>' + h + ' (' + l.length + ')</b><small>' + sub + '</small></div><ul class="py-l">' + l.join('') + '</ul>' : ''; };
+    var ready = ppl.filter(function (g) { return g.l.length && g.upi; }), ask = ppl.filter(function (g) { return g.l.length && !g.upi; }), wait = ppl.filter(function (g) { return !g.l.length && g.wait; }), cl = cards.filter(function (r) { return r.status === 'claimed'; }), sleep = cards.filter(function (r) { return r.status === 'ready' || r.status === 'scratched'; });
+    var topay = sumOf(cl) + ready.concat(ask).reduce(function (a, g) { return a + sumOf(g.l); }, 0), n = ready.length + ask.length + cl.length;
+    var old = wins.filter(function (x) { return x.status !== 'won'; }), cPaid = cards.filter(function (r) { return r.status === 'paid' || r.status === 'given'; }), paid = d.paid + (AD.cardPaid || 0), body;
+    if (tab === 'pay') body = (n ? '<p class="py-how">1. <span>Copy the UPI ID and pay in your UPI app.</span> 2. <span>Come back and tap</span> <b>Mark paid</b>.</p>' : '<div class="py-none">✅ <b>Nobody is waiting for money.</b></div>') +
+      group('💳 Ready to pay', 'You have their UPI ID or number', cl.map(cardBox).concat(ready.map(person))) + group('💬 Ask for the UPI ID', 'They won, but did not tell where to send it', ask.map(person)) +
+      (wait.length ? group('⏳ Check the relative first', 'Pay only after you approve who they added', wait.map(person)) + '<button type="button" class="btn light small py-w" data-sp-go="changes">🌳 <span>Open the people waiting for approval</span></button>' : '') +
+      (sleep.length ? '<details class="py-d"><summary>🎁 Scratch cards the winner still has to open (' + sleep.length + ')</summary>' + sleep.map(function (r) { return '<div class="py-s"><span><b class="no-tr">' + esc(r.name) + '</b> · ' + rupee(r.amount) + '<small>' + kind(r) + ' · ' + (r.status === 'ready' ? 'not opened yet' : 'opened, no number given yet') + '</small></span><button type="button" class="link small" data-sc-set="rejected" data-id="' + esc(r.id) + '">Cancel card</button></div>'; }).join('') + '</details>' : '');
+    else if (tab === 'paid') body = (cPaid.length || old.length ? '' : '<p class="muted">Nothing paid yet.</p>') + (cPaid.length ? '<div class="py-g"><b>🎁 Scratch cards (' + cPaid.length + ')</b></div>' + cPaid.map(function (r) {
+        return '<div class="py-s"><span><b class="no-tr">' + esc(r.name) + '</b> · ' + rupee(r.amount) + '<small>' + kind(r) + ' · ' + (r.status === 'given' ? '💚 given to the family' : '✅ paid ' + esc(String(r.paid_at || '').slice(0, 10))) + '</small></span>' + (r.status === 'paid' ? '<button type="button" class="link small" data-sc-set="claimed" data-id="' + esc(r.id) + '">Undo</button>' : '') + '</div>'; }).join('') : '') +
+      (old.length ? '<div class="py-g"><b>🍀 Lucky wheel (' + old.length + ')</b></div>' + old.map(function (x) { return '<details class="py-p"><summary><b class="no-tr">' + esc(x.name) + '</b> · ' + rupee(x.amount) + ' · ' + (x.status === 'paid' ? '✅ paid ' + esc(String(x.paid_at || '').slice(0, 10)) : x.status === 'given' ? '💚 given to the family' : '✗ rejected') + '</summary><ul class="plist">' + row(x) + '</ul></details>'; }).join('') : '') +
+      '<details class="py-d"' + (AD.all ? ' open' : '') + '><summary>' + esc(tr('All spins')) + ' (' + d.spins + ')</summary><ul class="plist">' + d.list.slice(0, AD.all ? 300 : 15).map(function (x) {
         return '<li class="small"><b class="no-tr">' + esc(x.name) + '</b> <span class="no-tr muted">' + esc(x.phone) + '</span> → <span class="no-tr">' + esc(x.added_name) + '</span> ' + badge(x.added_status) +
           ' · ' + (x.result === 'win' ? '🎉 ' + rupee(x.amount) : '—') + (x.seq ? ' · #' + esc(x.seq) : ' · ' + esc(tr('already won'))) + (x.dup_note ? ' ⚠️' : '') + '</li>';
       }).join('') + '</ul>' + (!AD.all && d.list.length > 15 ? '<button type="button" class="link small" data-sp-all>' + esc(tr('Show all')) + '</button>' : '') + '</details>';
+    else body = '<div class="py-g"><b>🍀 Lucky wheel money</b><small>' + rupee(d.budget - d.left) + ' of ' + rupee(d.budget) + ' is won, ' + rupee(d.left) + ' is left' + (d.on ? '' : ' · <b>The wheel is off (SPIN = NO)</b>') + '</small></div>' +
+      (d.prizes && d.left < 30 ? '<div class="warnbox small">⚠️ <span>Only a little money is left on the wheel:</span> <b>' + rupee(d.left) + '</b>. <span>Raise the budget to keep the prizes going.</span></div>' : '') +
+      (d.prizes ? '<form id="spAdF" class="sp-adf"><label><span>Total budget (₹)</span><input name="budget" type="number" inputmode="numeric" min="0" max="1000000" value="' + esc(d.budget) + '"></label><button class="btn ok small" type="submit">Save</button></form><div id="spAdE" class="error small"></div>' +
+        '<div class="py-g"><b>🔒 Which spin wins</b><small>Only you see this</small></div><p class="no-tr">' + d.prizes.map(function (x) { return 'Every ' + x[0] + (x[0] % 10 === 3 && x[0] !== 13 ? 'rd' : x[0] % 10 === 2 && x[0] !== 12 ? 'nd' : x[0] % 10 === 1 && x[0] !== 11 ? 'st' : 'th') + ' spin: <b>' + rupee(x[1]) + '</b>'; }).join('<br>') + '</p>' : '') +
+      '<p class="muted">' + d.spins + ' spins so far (now #' + d.lastSeq + '). Next win: #' + (d.next ? d.next[0] + ', ' + rupee(d.next[1]) : d.nextWinAt || '-') + '. To change the rule or the wheel, open the Settings tab of your Google Sheet, rows that start with SPIN_.</p>' +
+      '<div class="py-g"><b>Other rewards</b></div>' + [['topper', '👑 Topper of the week'], ['prize', '🏆 Prize with a countdown'], ['stories', '🎙️ Story scratch cards'], ['sponsor', '🎁 Sponsor the family']].map(function (x) { return '<button type="button" class="btn light small py-w" data-sp-go="' + x[0] + '">' + x[1] + ' ›</button>'; }).join('');
+    host.className = 'small py';
+    host.innerHTML = '<div class="py-top"><div><b>' + rupee(topay) + '</b><span>to pay</span></div><div class="ok"><b>' + rupee(paid) + '</b><span>paid</span></div><div><b>' + rupee(d.left) + '</b><span>left for the wheel</span></div></div>' +
+      '<div class="py-seg" role="tablist">' + [['pay', 'To pay' + (n ? ' (' + n + ')' : '')], ['paid', 'Paid'], ['set', '⚙️ Settings']].map(function (x) { return '<button type="button" role="tab" aria-selected="' + (tab === x[0]) + '" class="' + (tab === x[0] ? 'on' : '') + '" data-sp-tab="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' + body;
   }
   function adminSave(e) {
     e.preventDefault(); var f = e.target; if (f.id !== 'spAdF') return;
@@ -601,10 +675,12 @@
   }
   function adminClick(e) {
     var t;
+    if ((t = e.target.closest('[data-sp-tab]'))) { AD.tab = t.getAttribute('data-sp-tab'); paintAdmin(); return; }
+    if ((t = e.target.closest('[data-sp-go]'))) { B().adminPage(t.getAttribute('data-sp-go')); return; }
     if ((t = e.target.closest('[data-sp-payall]'))) {
       var g = AD.by[t.getAttribute('data-sp-payall')]; if (!g || !g.l.length) return;
       t.disabled = true;
-      B().api('spinAdminSet', { id: g.l[0].id, ids: g.l.map(function (y) { return y.id; }), status: 'paid' }).then(function () { B().toast(tr('Saved ✓')); return B().api('spinAdminList', {}).then(function (d) { AD.d = d; paintAdmin(); }); })
+      B().api('spinAdminSet', { id: g.l[0].id, ids: g.l.map(function (y) { return y.id; }), status: 'paid' }).then(function () { SP.at = 0; B().toast(tr('Saved ✓')); return B().api('spinAdminList', {}).then(function (d) { AD.d = d; paintAdmin(); }); })
         .catch(function (er) { t.disabled = false; B().toast(err(er), true); });
       return;
     }
@@ -618,7 +694,7 @@
       if (st === 'paid' && x && x.added_status !== 'approved' && !confirm(tr('The new member is not approved yet. Mark as paid anyway?'))) return;
       if (st === 'rejected' && !confirm(tr('Reject this reward? The money goes back to the budget.'))) return;
       t.disabled = true;
-      B().api('spinAdminSet', { id: id, status: st }).then(function () {
+      B().api('spinAdminSet', { id: id, status: st }).then(function () { SP.at = 0;
         AD.d.list.forEach(function (y) { if (y.id === id) { y.status = st; } });
         B().toast(tr('Saved ✓'));
         return B().api('spinAdminList', {}).then(function (d) { AD.d = d; paintAdmin(); });
@@ -632,6 +708,11 @@
     var st = document.createElement('style'); st.id = 'spCss';
     st.textContent = [
       '.sp-hcard{position:relative;display:flex;gap:12px;align-items:flex-start;background:linear-gradient(135deg,#fff7e6,#fff);border:1px solid #f3d9a4;border-radius:14px;padding:12px 14px;margin:10px 0}',
+      '.me-top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.me-top>div{border:1px solid var(--line);border-radius:12px;padding:9px 8px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;background:#f7f9fb}.me-top>div.ok{background:#effaf1;border-color:#b9e3c3}.me-top small{font-size:13px;color:#555}.me-top b{font-size:20px}.me-top .ok b{color:#1b5e33}.me-gave{margin:10px 0 0;font-size:14.5px;color:#1b5e33}.me-h{margin:18px 0 2px;font-size:16px}',
+      '.me-r{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line)}.me-h+.me-r{border-top:0}.me-i{flex:none;width:36px;height:36px;border-radius:50%;background:#eef2f6;display:flex;align-items:center;justify-content:center;font-size:18px}.me-r small{font-size:13.5px;color:#555;line-height:1.4}.me-r .me-s{color:#8a4b00;font-weight:600}.me-r .me-s.ok{color:#1b5e33}.me-r .me-s.no{color:#a32020}.me-r .btn{align-self:flex-start;min-height:44px;margin-top:6px}.me-n{flex:none;font-size:17px;color:var(--text)}.me-n.ok{color:#1b5e33}.me-n.no{color:#777;font-weight:400}',
+      '.er-card{background:linear-gradient(180deg,#effaf1,#fff 45%);border:1px solid #b9e3c3;border-radius:14px;padding:10px 12px;margin:8px 0}.er-h{display:flex;flex-direction:column;gap:1px;margin-bottom:4px}.er-h b{font-size:17px}.er-h small{color:var(--muted);font-size:13px}',
+      '.er-r{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;border:0;border-top:1px solid var(--line);background:none;font:inherit;color:var(--text);text-align:left;padding:7px 4px;cursor:pointer}.er-r[hidden]{display:none}.er-r:disabled{cursor:default;opacity:1;color:var(--text)}.er-r.self{background:#fff3bf;border-radius:10px}',
+      '.er-av{flex:none;width:40px;height:40px;border-radius:50%;background:#dbe4ee;color:var(--brand);font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden}.er-av img{width:100%;height:100%;object-fit:cover}.er-g{flex:1;min-width:0;display:flex;flex-direction:column}.er-g b{overflow-wrap:anywhere;font-size:15px;line-height:1.3}.er-r small{color:#555;font-size:12.5px}.er-a{flex:none;max-width:44%;display:flex;flex-direction:column;align-items:flex-end;text-align:right}.er-a b{font-size:18px;color:#1b5e33}.er-a small.ok{color:#1b5e33;font-weight:700}.er-all{width:100%;min-height:44px;margin-top:6px}',
       '.sp-hcard .big{font-size:34px;line-height:1}.sp-hspin{display:inline-block;animation:spWob 3s ease-in-out infinite}',
       '.sp-head{display:block;font-size:17px;padding-right:18px}',
       '.sp-more{margin:6px 0}.sp-more summary{font-weight:700;font-size:15px;color:var(--brand-2);cursor:pointer;padding:8px 0;min-height:28px}',
@@ -669,9 +750,14 @@
       '.sp-conf{position:fixed;inset:0;pointer-events:none;z-index:10000;overflow:hidden}.sp-conf span{position:absolute;top:-40px;animation:spFall 2.6s ease-in forwards}',
       '@keyframes spFall{to{transform:translateY(110vh) rotate(540deg)}}',
       '.sp-astats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0}.sp-astats div{background:#f1f3f5;border-radius:10px;padding:6px;text-align:center}',
-      '.sp-astats b{display:block;font-size:16px}.sp-astats span{font-size:11px;color:#666}@media (max-width:380px){.sp-astats{grid-template-columns:repeat(2,1fr)}}',
+      '.sp-astats b{display:block;font-size:16px}.sp-astats span{font-size:12.5px;color:#666}@media (max-width:380px){.sp-astats{grid-template-columns:repeat(2,1fr)}}',
+      '.py{color:var(--text)}.py-top{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 10px}.py-top div{background:#fff4e6;border-radius:12px;padding:9px 4px;text-align:center}.py-top div.ok{background:#e3f5ea}.py-top div:last-child{background:#f1f3f5}.py-top b{display:block;font-size:20px;line-height:1.2}.py-top span{font-size:12.5px;color:#555}',
+      '.py-seg{display:flex;background:#eef2f7;border-radius:12px;padding:3px;margin-bottom:8px}.py-seg button{flex:1;border:0;background:none;font:inherit;font-size:15px;color:#475467;border-radius:10px;padding:8px 4px;min-height:44px;cursor:pointer}.py-seg button.on{background:#fff;color:var(--brand);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.18)}.py-how{margin:6px 0;color:#475467;font-size:14px}',
+      '.py-g{display:flex;flex-direction:column;margin:16px 0 6px}.py-g b{font-size:16px}.py-g small{color:#5b6675;font-size:13px}.py-l{list-style:none;margin:0;padding:0}.py-c{border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin:0 0 9px;background:#fff}.py-h{display:flex;gap:10px;align-items:flex-start}.py-h>div{flex:1;min-width:0;display:flex;flex-direction:column}.py-h b{font-size:17px;overflow-wrap:anywhere}.py-h small{color:#5b6675;font-size:13px;overflow-wrap:anywhere}.py-h strong{font-size:22px;color:#1b5e33}',
+      '.py-to{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#f6f8fa;border-radius:10px;padding:6px 8px;margin-top:8px}.py-to span{color:#5b6675}.py-to b{flex:1;min-width:0;overflow-wrap:anywhere;font-size:15px}.py-c .sp-abtns .btn{flex:1 1 140px;min-height:44px}.py-c details{margin-top:8px}.py summary{cursor:pointer;color:var(--brand);padding:6px 0}.py-p{border-top:1px solid var(--line)}.py-p summary{color:var(--text);padding:11px 2px}.py .plist{list-style:none;padding-left:0;margin:4px 0}.py-w{width:100%;min-height:44px;margin:4px 0}.py-d{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}',
+      '.py-s{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:8px 2px}.py-s>span{flex:1;min-width:0}.py-s small{display:block;color:#5b6675;font-size:13px}.py-none{background:#e3f5ea;border-radius:12px;padding:14px;text-align:center;font-size:16px;margin:8px 0}',
       '.sp-arow.due{border-left:4px solid #f08c00;padding-left:8px}.sp-abtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}',
-      '.sp-tag{display:inline-block;font-size:11px;border-radius:999px;padding:0 7px;background:#fff3bf;color:#7a5b00}.sp-tag.ok{background:#d3f9d8;color:#2b8a3e}.sp-tag.bad{background:#ffe3e3;color:#c92a2a}',
+      '.sp-tag{display:inline-block;font-size:12.5px;border-radius:999px;padding:0 7px;background:#fff3bf;color:#7a5b00}.sp-tag.ok{background:#d3f9d8;color:#2b8a3e}.sp-tag.bad{background:#ffe3e3;color:#c92a2a}',
       '.sp-warn{color:#c92a2a}',
       '.sp-prizes{display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff9db;border:1px solid #ffe066;border-radius:12px;padding:9px 8px;margin:8px 0;font-size:14px;line-height:1.35;color:#5c4400;text-align:center}.sp-coins{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.sp-coins i{font-style:normal;font-weight:800;font-size:15px;background:#b84300;color:#fff;border-radius:999px;padding:2px 10px}.sp-prizes small{font-size:12.5px}',
       '.sp-adf{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:8px 0;color:var(--text)}.sp-adf label{flex:1 1 130px;margin:0}.sp-adf input,.sp-adf select{width:100%}',
@@ -689,6 +775,9 @@
     if ((t = e.target.closest('[data-sp-add]'))) { e.preventDefault(); e.stopPropagation(); var nw = !!W.el; openAdd({ of: t.getAttribute('data-sp-add') || '' }); if (nw && B().spinDrop) B().spinDrop(); return; }
     if ((t = e.target.closest('[data-sp-upi]'))) { e.preventDefault(); e.stopPropagation(); upiSheet(t.getAttribute('data-sp-upi')); return; }
     if ((t = e.target.closest('[data-sp-share]'))) { e.preventDefault(); e.stopPropagation(); B().waShare(shareText(parseInt(t.getAttribute('data-sp-share'), 10) || 0)); return; }
+    if ((t = e.target.closest('[data-er-mine]'))) { e.preventDefault(); e.stopPropagation(); openEarnings(); return; }
+    if ((t = e.target.closest('[data-er-open]'))) { e.preventDefault(); e.stopPropagation(); B().openPerson(t.getAttribute('data-er-open')); return; }
+    if ((t = e.target.closest('[data-er-all]'))) { e.preventDefault(); e.stopPropagation(); SP.earnAll = !SP.earnAll; paintEarned(); var ec = document.getElementById('rmEarned'); if (!SP.earnAll && ec && ec.getBoundingClientRect().top < 0) ec.scrollIntoView(); return; }
     if ((t = e.target.closest('[data-sp-bx]'))) { e.preventDefault(); var b2 = $('#spBanner'); if (b2) b2.remove(); return; }
     if ((t = e.target.closest('[data-sp-hhide]'))) { e.preventDefault(); e.stopPropagation(); lsSet(K.hide, Date.now() + 14 * 864e5); paintHome(); }
   }, true);
@@ -715,7 +804,7 @@
       if (document.getElementById('rmSpinHome')) paintHome(); else if (B().rerenderHome) B().rerenderHome();
     }).catch(function (e) { err(e); }).then(fromHash);
   }
-  window.RMSpin = { onApi: onApi, onQueue: onQueue, isOpen: isOpen, canAdd: function () { return live() && budgetLeft() > 0; }, homeHtml: homeHtml, adminTools: adminTools, open: function () { if (creds().length) openWheel(); else openAdd(); }, add: openAdd, wheel: openWheel, confetti: confetti, myPhone: myPhone, close: function () { closeWheel(true); },
+  window.RMSpin = { earnings: openEarnings, onApi: onApi, onQueue: onQueue, isOpen: isOpen, canAdd: function () { return live() && budgetLeft() > 0; }, homeHtml: homeHtml, earnedHtml: earnedHtml, stale: function () { SP.at = 0; }, payCards: function (d) { AD.cards = d.list; AD.cardPaid = d.paid; paintAdmin(); }, adminTools: adminTools, open: function () { if (creds().length) openWheel(); else openAdd(); }, add: openAdd, wheel: openWheel, confetti: confetti, myPhone: myPhone, close: function () { closeWheel(true); },
     luck: function () { return live() ? { spins: creds().length, left: budgetLeft(), recent: SP.cfg.recent || [], stories: SP.cfg.stories || [], top: SP.cfg.top || 0, card: SP.cfg.card || 0 } : null; }, // for the small guide cards (streaks.js)
     ageToYear: ageToYear, refresh: function () { return load().then(paintHome); } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { boot(0); }); else boot(0);
@@ -723,6 +812,27 @@
   /* ------------------------------ words in Malayalam, Hindi, Kannada (written by Claude, not checked by a native speaker) ------------------------------ */
   var WORDS = {
     '{n} is added!': ['{n} ചേർത്തു!', '{n} जुड़ गए!', '{n} ಸೇರಿಸಲಾಗಿದೆ!'],
+    'My earnings': ['എന്റെ വരുമാനം', 'मेरी कमाई', 'ನನ್ನ ಗಳಿಕೆ'], 'Earned': ['നേടിയത്', 'कमाया', 'ಗಳಿಸಿದ್ದು'], 'Paid to you': ['നിങ്ങൾക്ക് തന്നത്', 'आपको मिला', 'ನಿಮಗೆ ಪಾವತಿಸಿದ್ದು'],
+    'Money you won': ['നിങ്ങൾ നേടിയ പണം', 'आपका जीता हुआ पैसा', 'ನೀವು ಗೆದ್ದ ಹಣ'], 'Money you gave as a sponsor': ['സ്പോൺസറായി നിങ്ങൾ നൽകിയ പണം', 'प्रायोजक के रूप में आपका दिया पैसा', 'ಪ್ರಾಯೋಜಕರಾಗಿ ನೀವು ನೀಡಿದ ಹಣ'],
+    'Paid on {d}': ['{d}-ന് നൽകി', '{d} को भुगतान हुआ', '{d} ರಂದು ಪಾವತಿಸಲಾಗಿದೆ'], 'Started on {d}': ['{d}-ന് തുടങ്ങി', '{d} को शुरू हुआ', '{d} ರಂದು ಪ್ರಾರಂಭ'], 'For adding {n}': ['{n}-നെ ചേർത്തതിന്', '{n} को जोड़ने के लिए', '{n} ಅವರನ್ನು ಸೇರಿಸಿದ್ದಕ್ಕೆ'],
+    'You gave all of it to the family': ['മുഴുവനും കുടുംബത്തിന് നൽകി', 'आपने सब परिवार को दे दिया', 'ಎಲ್ಲವನ್ನೂ ಕುಟುಂಬಕ್ಕೆ ನೀಡಿದ್ದೀರಿ'], '{a} given to the family': ['{a} കുടുംബത്തിന് നൽകി', '{a} परिवार को दिए', '{a} ಕುಟುಂಬಕ್ಕೆ ನೀಡಲಾಗಿದೆ'],
+    'You gave {a} to the family. Thank you!': ['നിങ്ങൾ കുടുംബത്തിന് {a} നൽകി. നന്ദി!', 'आपने परिवार को {a} दिए। धन्यवाद!', 'ನೀವು ಕುಟುಂಬಕ್ಕೆ {a} ನೀಡಿದ್ದೀರಿ. ಧನ್ಯವಾದ!'],
+    'Not paid: the admin did not accept this member': ['നൽകിയില്ല: ഈ അംഗത്തെ അഡ്മിൻ അംഗീകരിച്ചില്ല', 'भुगतान नहीं: एडमिन ने इस सदस्य को स्वीकार नहीं किया', 'ಪಾವತಿಸಿಲ್ಲ: ಅಡ್ಮಿನ್ ಈ ಸದಸ್ಯರನ್ನು ಒಪ್ಪಲಿಲ್ಲ'],
+    'Scratch the card to see your prize': ['സമ്മാനം കാണാൻ കാർഡ് ഉരയ്ക്കുക', 'इनाम देखने के लिए कार्ड खुरचें', 'ಬಹುಮಾನ ನೋಡಲು ಕಾರ್ಡ್ ಉಜ್ಜಿ'], 'Scratch now': ['ഇപ്പോൾ ഉരയ്ക്കുക', 'अभी खुरचें', 'ಈಗ ಉಜ್ಜಿ'],
+    'The admin checks the new member first': ['അഡ്മിൻ ആദ്യം പുതിയ അംഗത്തെ പരിശോധിക്കും', 'एडमिन पहले नए सदस्य की जाँच करेंगे', 'ಅಡ್ಮಿನ್ ಮೊದಲು ಹೊಸ ಸದಸ್ಯರನ್ನು ಪರಿಶೀಲಿಸುತ್ತಾರೆ'], 'Will be sent to {t}': ['{t}-ലേക്ക് അയക്കും', '{t} पर भेजा जाएगा', '{t} ಗೆ ಕಳುಹಿಸಲಾಗುವುದು'],
+    'Not paid yet. The admin will ask you for your UPI ID.': ['ഇതുവരെ നൽകിയില്ല. അഡ്മിൻ നിങ്ങളുടെ UPI ID ചോദിക്കും.', 'अभी भुगतान नहीं हुआ। एडमिन आपसे UPI ID पूछेंगे।', 'ಇನ್ನೂ ಪಾವತಿಸಿಲ್ಲ. ಅಡ್ಮಿನ್ ನಿಮ್ಮ UPI ID ಕೇಳುತ್ತಾರೆ.'],
+    'Received. Thank you!': ['കിട്ടി. നന്ദി!', 'मिल गया। धन्यवाद!', 'ಸಿಕ್ಕಿದೆ. ಧನ್ಯವಾದ!'], 'The admin could not find this payment': ['ഈ പണം അഡ്മിന് കണ്ടെത്താനായില്ല', 'एडमिन को यह भुगतान नहीं मिला', 'ಅಡ್ಮಿನ್‌ಗೆ ಈ ಪಾವತಿ ಸಿಗಲಿಲ್ಲ'], 'The admin is checking it': ['അഡ്മിൻ പരിശോധിക്കുന്നു', 'एडमिन जाँच रहे हैं', 'ಅಡ್ಮಿನ್ ಪರಿಶೀಲಿಸುತ್ತಿದ್ದಾರೆ'],
+    'No prize yet': ['ഇതുവരെ സമ്മാനമില്ല', 'अभी कोई इनाम नहीं', 'ಇನ್ನೂ ಬಹುಮಾನವಿಲ್ಲ'], 'Add a missing family member and spin the wheel to try your luck.': ['വിട്ടുപോയ ഒരു കുടുംബാംഗത്തെ ചേർത്ത് ചക്രം കറക്കി ഭാഗ്യം പരീക്ഷിക്കൂ.', 'छूटे हुए सदस्य को जोड़ें और पहिया घुमाकर किस्मत आज़माएँ।', 'ಬಿಟ್ಟುಹೋದ ಸದಸ್ಯರನ್ನು ಸೇರಿಸಿ, ಚಕ್ರ ತಿರುಗಿಸಿ ಅದೃಷ್ಟ ಪರೀಕ್ಷಿಸಿ.'],
+    'Only you see this list. The Home card shows the family your total only.': ['ഈ പട്ടിക നിങ്ങൾ മാത്രമേ കാണൂ. ഹോമിലെ കാർഡിൽ കുടുംബം നിങ്ങളുടെ ആകെ തുക മാത്രം കാണും.', 'यह सूची केवल आप देखते हैं। होम कार्ड पर परिवार को केवल आपका कुल दिखता है।', 'ಈ ಪಟ್ಟಿ ನಿಮಗೆ ಮಾತ್ರ ಕಾಣುತ್ತದೆ. ಹೋಮ್ ಕಾರ್ಡ್‌ನಲ್ಲಿ ಕುಟುಂಬಕ್ಕೆ ನಿಮ್ಮ ಒಟ್ಟು ಮಾತ್ರ ಕಾಣುತ್ತದೆ.'],
+    'This page opens after the admin updates RootMap.': ['അഡ്മിൻ RootMap പുതുക്കിയ ശേഷം ഈ പേജ് തുറക്കും.', 'एडमिन के RootMap अपडेट करने के बाद यह पेज खुलेगा।', 'ಅಡ್ಮಿನ್ RootMap ನವೀಕರಿಸಿದ ನಂತರ ಈ ಪುಟ ತೆರೆಯುತ್ತದೆ.'], 'Please log out and log in again to see your earnings.': ['വരുമാനം കാണാൻ ലോഗ് ഔട്ട് ചെയ്ത് വീണ്ടും ലോഗിൻ ചെയ്യുക.', 'कमाई देखने के लिए लॉग आउट करके फिर लॉग इन करें।', 'ಗಳಿಕೆ ನೋಡಲು ಲಾಗ್ ಔಟ್ ಮಾಡಿ ಮತ್ತೆ ಲಾಗಿನ್ ಆಗಿ.'],
+    'Log in to see your earnings.': ['വരുമാനം കാണാൻ ലോഗിൻ ചെയ്യുക.', 'अपनी कमाई देखने के लिए लॉग इन करें।', 'ನಿಮ್ಮ ಗಳಿಕೆ ನೋಡಲು ಲಾಗಿನ್ ಮಾಡಿ.'],
+    'Who earned money': ['പണം നേടിയവർ', 'किसने पैसे कमाए', 'ಹಣ ಗಳಿಸಿದವರು'],
+    '{n} members earned {a}': ['{n} പേർ {a} നേടി', '{n} सदस्यों ने {a} कमाए', '{n} ಸದಸ್ಯರು {a} ಗಳಿಸಿದ್ದಾರೆ'],
+    'Show all {n} members': ['{n} പേരെയും കാണുക', 'सभी {n} सदस्य देखें', 'ಎಲ್ಲಾ {n} ಸದಸ್ಯರನ್ನು ನೋಡಿ'],
+    'Show less': ['ചുരുക്കുക', 'कम दिखाएँ', 'ಕಡಿಮೆ ತೋರಿಸಿ'], 'Paid': ['പണം നൽകി', 'भुगतान हुआ', 'ಪಾವತಿಸಲಾಗಿದೆ'], 'Not paid yet': ['പണം നൽകിയിട്ടില്ല', 'अभी भुगतान नहीं हुआ', 'ಇನ್ನೂ ಪಾವತಿಸಿಲ್ಲ'],
+    '{a} paid': ['{a} നൽകി', '{a} दिए गए', '{a} ಪಾವತಿಸಲಾಗಿದೆ'], '{a} not paid yet': ['{a} നൽകാനുണ്ട്', '{a} बाकी', '{a} ಬಾಕಿ'],
+    '🍀 Lucky wheel': ['🍀 ഭാഗ്യചക്രം', '🍀 लकी व्हील', '🍀 ಅದೃಷ್ಟ ಚಕ್ರ'], '🎤 Family story': ['🎤 കുടുംബ കഥ', '🎤 परिवार की कहानी', '🎤 ಕುಟುಂಬದ ಕಥೆ'],
+    '👑 Topper of the week': ['👑 ആഴ്ചയിലെ ടോപ്പർ', '👑 हफ़्ते के टॉपर', '👑 ವಾರದ ಟಾಪರ್'], '⏳ Countdown prize': ['⏳ കൗണ്ട്ഡൗൺ സമ്മാനം', '⏳ काउंटडाउन इनाम', '⏳ ಕೌಂಟ್‌ಡೌನ್ ಬಹುಮಾನ'],
     'Tap the wheel to spin': ['കറക്കാൻ ചക്രത്തിൽ തൊടൂ', 'घुमाने के लिए पहिए को छुएँ', 'ತಿರುಗಿಸಲು ಚಕ್ರವನ್ನು ಮುಟ್ಟಿ'],
     'Tap the wheel to spin again': ['വീണ്ടും കറക്കാൻ ചക്രത്തിൽ തൊടൂ', 'फिर घुमाने के लिए पहिए को छुएँ', 'ಮತ್ತೆ ತಿರುಗಿಸಲು ಚಕ್ರವನ್ನು ಮುಟ್ಟಿ'],
     'You have {n} spins': ['നിങ്ങൾക്ക് {n} കറക്കം ഉണ്ട്', 'आपके पास {n} स्पिन हैं', 'ನಿಮಗೆ {n} ಸುತ್ತುಗಳಿವೆ'],
@@ -964,10 +1074,10 @@
     } catch (e) { /* page still starting */ }
   }, 2500);
   document.addEventListener('click', function (e) {
-    var t = B() && e.target.closest && e.target.closest('[data-sc-rec],[data-sc-open],[data-sc-share],[data-sc-all],[data-sc-edit],[data-sc-give],[data-sc-no],[data-sc-top],[data-sc-set],[data-sc-copy]'); if (!t) return;
+    var t = B() && e.target.closest && e.target.closest('[data-sc-rec],[data-sc-open],[data-sc-share],[data-sc-all],[data-sc-edit],[data-sc-give],[data-sc-no],[data-sc-top],[data-sc-set],[data-sc-copy],[data-sc-pay]'); if (!t) return;
     e.preventDefault(); e.stopPropagation();
     var g = function (k) { return t.getAttribute('data-sc-' + k); };
-    if (g('copy') != null) copyUpi(g('copy')); else if (g('rec') != null) record(); else if (g('open') != null) openCard(); else if (g('share') != null) B().waShare(shareText()); else if (g('all') != null) reveal(); else if (g('edit') != null) payHtml(true); else adminTap(t);
+    if (g('pay') != null) B().adminPage('wheel'); else if (g('copy') != null) copyUpi(g('copy')); else if (g('rec') != null) record(); else if (g('open') != null) openCard(); else if (g('share') != null) B().waShare(shareText()); else if (g('all') != null) reveal(); else if (g('edit') != null) payHtml(true); else adminTap(t);
   }, true);
 
   /* ---- admin: inside each voice story, plus what is still to pay ---- */
@@ -986,6 +1096,7 @@
       (r.status === 'paid' ? '<button type="button" class="link small" data-sc-set="claimed" data-id="' + esc(r.id) + '">' + esc(tr('Undo')) + '</button>' : '') +
       (/^(ready|scratched|claimed)$/.test(r.status) ? '<button type="button" class="link small" data-sc-set="rejected" data-id="' + esc(r.id) + '">' + esc(tr('Cancel card')) + '</button>' : '') + '</div></div>';
   }
+  function payLink(l) { return '<button type="button" class="btn ok small py-w" data-sc-pay>💸 ' + l.length + (l.length > 1 ? ' rewards' : ' reward') + ' to pay: open Pay rewards ›</button>'; } // RM_PAY: money is paid in one place
   function adPaint() {
     var d = C.ad; if (!d) return;
     var stories = B().S.stories || [], live = d.list.filter(function (r) { return r.status !== 'rejected'; });
@@ -996,12 +1107,12 @@
         : '<b class="no-tr">' + esc(tr('Is this a genuine story?')) + '</b><small class="muted no-tr">' + esc(par ? tr('Told by or about their father or mother.') : tr('Check: a real person speaks, about a real person or event in the family, longer than a few words.')) + '</small>' +
           '<div class="sc-bt"><button type="button" class="btn small ok" data-sc-give="' + esc(id) + '">✓ ' + esc(tf('Genuine: give {n} to {p}', { n: rs(d.amount), p: first(from) })) + '</button><button type="button" class="btn small light" data-sc-no="' + esc(id) + '">✗ ' + esc(tr('Not genuine')) + '</button></div>';
     });
-    topPaint();
+    topPaint(); if (window.RMSpin.payCards) window.RMSpin.payCards(d); // RM_PAY
     var h = $('#admin-stories .st-admin'), b = $('#scSum'); if (!h) return;
     if (!b) { b = document.createElement('div'); b.id = 'scSum'; h.insertBefore(b, h.children[1] || null); }
     var due = d.list.filter(function (r) { return r.status === 'claimed'; });
     b.innerHTML = '<details class="sc-sum"' + (due.length || b.dataset.open ? ' open' : '') + '><summary>🎁 <b>' + esc(tr('Story scratch cards')) + '</b> · <span class="no-tr">' + rs(d.given) + ' ' + esc(tr('given')) + ' · ' + rs(d.paid) + ' ' + esc(tr('paid')) + (due.length ? ' · <b>' + due.length + ' ' + esc(tr('to pay')) + '</b>' : '') + '</span></summary>' +
-      due.map(payRow).join('') + '<form id="scSet" class="sc-set"><label><input type="checkbox" name="on"' + (d.on ? ' checked' : '') + '> ' + esc(tr('Give scratch cards')) + '</label><label>₹ <input name="amount" inputmode="numeric" value="' + esc(d.amount) + '" aria-label="' + esc(tr('Rupees on every new scratch card')) + '"></label><button type="submit" class="btn small light">' + esc(tr('Save')) + '</button></form><small class="muted">' + esc(tr('One card per person. The amount is used for new cards only.')) + '</small></details>';
+      (due.length ? payLink(due) : '') + '<form id="scSet" class="sc-set"><label><input type="checkbox" name="on"' + (d.on ? ' checked' : '') + '> ' + esc(tr('Give scratch cards')) + '</label><label>₹ <input name="amount" inputmode="numeric" value="' + esc(d.amount) + '" aria-label="' + esc(tr('Rupees on every new scratch card')) + '"></label><button type="submit" class="btn small ok">' + esc(tr('Save')) + '</button></form><small class="muted">' + esc(tr('One card per person. The amount is used for new cards only.')) + '</small></details>';
     $('#scSet').onsubmit = function (e) { e.preventDefault(); B().api('spinCardSave', { on: e.target.on.checked ? 1 : 0, amount: e.target.amount.value.trim() }).then(function (r) { C.ad = r; adPaint(); B().toast(tr('Saved ✓')); }).catch(function (er) { B().toast(tr(er.message), true); }); };
   }
   /** Admin > Tools: last week's best three; one tap gives the topper a scratch card. */
@@ -1018,7 +1129,8 @@
     else if (!t.open) body = '<p class="small no-tr">' + esc(tf('This week counts (Monday to Sunday). Come here on {d} to give {n} to the topper.', { d: day(t.next, 0), n: rs(t.amount) })) + '</p>';
     else body = '<p class="small no-tr">' + esc(tf('Last week, {a} to {b}', { a: day(t.week, 0), b: day(t.week, 6) })) + '</p>' + (t.given ? '<div class="okbox small no-tr">✓ ' + esc(tf('{n} was given to {p}.', { n: rs(t.amount), p: first(t.given) })) + '</div>' : !l.length ? '<p class="small muted">' + esc(tr('Nobody earned points last week.')) + '</p>' :
       l.map(function (x, i) { return '<div class="sc-row no-tr"><b>' + ['🥇', '🥈', '🥉'][i] + ' ' + esc(P(x[0]).name) + '</b> · ' + Number(x[1]).toLocaleString('en-IN') + ' ' + esc(tr('points')) + '<div class="sc-bt"><button type="button" class="btn small ' + (i ? 'light' : 'ok') + '" data-sc-top="' + esc(x[0]) + '">🎁 ' + esc(tf('Give {n}', { n: rs(t.amount) })) + '</button></div></div>'; }).join(''));
-    h.innerHTML = '<h3>👑 <span>Topper of the week</span></h3>' + body + rows.map(payRow).join('') +
+    var tdue = rows.filter(function (r) { return r.status === 'claimed'; }), trest = rows.filter(function (r) { return r.status !== 'claimed'; });
+    h.innerHTML = '<h3>👑 <span>Topper of the week</span></h3>' + body + (tdue.length ? payLink(tdue) : '') + (trest.length ? '<details class="py-d"><summary>Earlier toppers (' + trest.length + ')</summary>' + trest.map(payRow).join('') + '</details>' : '') +
       '<form id="scTopSet" class="sc-set"><label><input type="checkbox" name="on"' + (t.on ? ' checked' : '') + '> ' + esc(tr('Reward the topper')) + '</label><label>₹ <input name="amount" inputmode="numeric" value="' + esc(t.amount) + '" aria-label="' + esc(tr('Rupees for the topper of the week')) + '"></label><button type="submit" class="btn small light">' + esc(tr('Save')) + '</button></form>';
     $('#scTopSet').onsubmit = function (e) { e.preventDefault(); B().api('spinCardSave', { what: 'top', on: e.target.on.checked ? 1 : 0, amount: e.target.amount.value.trim() }).then(function (r) { C.ad = r; adPaint(); B().toast(tr('Saved ✓')); }).catch(function (er) { B().toast(tr(er.message), true); }); };
   }
@@ -1036,7 +1148,7 @@
       if (!sure(t, tr(no ? 'Sure? No reward for this story' : 'Sure? Tap again to give the card'))) return;
     } else if (st === 'rejected' && !sure(t, tr('Sure? Tap again to cancel'))) return;
     t.disabled = true;
-    B().api(give ? 'spinCardGive' : 'spinCardSet', give ? { story: give, no: no ? 1 : 0 } : { id: id, status: st }).then(function (d) { C.ad = d; adPaint(); B().toast(tr(no ? 'Saved ✓' : give ? 'Approved. The scratch card is on their phone now.' : 'Saved ✓')); }).catch(function (e) { t.disabled = false; B().toast(tr(e.message), true); adPaint(); });
+    B().api(give ? 'spinCardGive' : 'spinCardSet', give ? { story: give, no: no ? 1 : 0 } : { id: id, status: st }).then(function (d) { C.ad = d; if (window.RMSpin.stale) window.RMSpin.stale(); adPaint(); B().toast(tr(no ? 'Saved ✓' : give ? 'Approved. The scratch card is on their phone now.' : 'Saved ✓')); }).catch(function (e) { t.disabled = false; B().toast(tr(e.message), true); adPaint(); });
   }
 
   function css() {
