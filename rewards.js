@@ -48,6 +48,10 @@
     }).join('') + '</ol>';
   }
   /** A short true line about the prizes. The amounts and which spin wins are not shown (Ansar, Dec 23). Nothing when the budget is used up. */
+  /** RM_DAILY: rewards add up, the admin pays once in 24 hours. */
+  function waitHtml() { return '<div class="sp-wait no-tr"><b>⏳ ' + esc(tr('Your rewards add up. The admin pays once in 24 hours.')) + '</b><small>' + esc(tr('After that, please check your UPI app or wallet.')) + '</small></div>'; }
+  /** RM_FAIR: the wheel is luck, this is certain. */
+  function fairHtml() { var c = SP.cfg; return c && c.help ? '<div class="sp-fair no-tr">🌳 <b>' + esc(tf('At least {a} for every member the admin approves', { a: rupee(c.help) })) + '</b></div>' : ''; }
   function prizeHtml() {
     var c = SP.cfg; if (!c || !c.wins || !(c.left > 0)) return '';
     return '<div class="sp-prizes no-tr"><b>🎁 ' + esc(tr('Some spins win a surprise cash prize')) + '</b><small>' + esc(tr('Not every spin wins money, but every new member gives you points.')) + '</small></div>';
@@ -147,7 +151,7 @@
     if (w) {
       var due = wins.filter(function (x) { return x.status === 'won'; }), sum = (due.length ? due : wins).reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0); // what is on the way, or all of it once paid
       return '<div class="sp-hcard"><span class="big">🎉</span><div><b>' + esc(tr('You won')) + ' ' + rupee(sum) + '</b><div class="small muted">' +
-        esc(w.status === 'paid' ? tr('Paid to your UPI. Thank you! Share it and invite the family to try their luck.') : w.upi ? tr('The admin will check and send it to your UPI.') : tr('Add your UPI ID so the admin can send it.')) + '</div>' + (n ? '' : prizeHtml()) +
+        esc(w.status === 'paid' ? tr('Paid to your UPI. Thank you! Share it and invite the family to try their luck.') : w.upi ? tr('The admin will check and send it to your UPI.') : tr('Add your UPI ID so the admin can send it.')) + '</div>' + (due.length ? waitHtml() : '') + (n ? '' : fairHtml() + prizeHtml()) +
         '<div class="sp-hbtns">' + (n ? '<button type="button" class="btn ok small" data-spin-open>🍀 <span>Spin now</span>' + (n > 1 ? ' <b class="no-tr">×' + n + '</b>' : '') + '</button>' : '') +
         (!w.upi && w.status !== 'paid' ? '<button type="button" class="btn ok small" data-sp-upi="' + esc(w.id) + '">💳 <span>Add UPI ID</span></button>' : '') +
         (w.status === 'paid' ? '<button type="button" class="btn ok small" data-sp-share="2">📤 <span>Tell the family</span></button>' : '') +
@@ -157,7 +161,7 @@
     if (lsGet(K.hide, 0) > Date.now() && !n) return '';
     return '<div class="sp-hcard"><span class="big sp-hspin">🍀</span><div style="flex:1;min-width:0"><b class="sp-head">' + esc(tr(headline())) + '</b>' +
       '<div class="small">' + (left > 0 ? '<span class="sp-left">' + rupee(left) + ' ' + esc(tr('left')) + '</span>' : '') + '</div>' +
-      prizeHtml() + '<details class="sp-more"><summary>' + esc(tr('Want to know how?')) + '</summary>' + stepsHtml(n ? 2 : 1, true) + '</details>' + /* RM_AUDIT: the steps open with a tap */
+      fairHtml() + prizeHtml() + '<details class="sp-more"><summary>' + esc(tr('Want to know how?')) + '</summary>' + stepsHtml(n ? 2 : 1, true) + '</details>' + /* RM_AUDIT: the steps open with a tap */
       '<div class="sp-hbtns">' + (n ? '<button type="button" class="btn ok small" data-spin-open>🍀 <span>Spin now</span>' + (n > 1 ? ' <b class="no-tr">×' + n + '</b>' : '') + '</button>' : '') +
       '<button type="button" class="btn ' + (n ? 'light' : 'ok') + ' small" data-sp-add>＋ <span>Add & spin</span></button></div></div>' +
       (n ? '' : '<button type="button" class="link" data-sp-hhide aria-label="Hide">✕</button>') + '</div>';
@@ -173,7 +177,7 @@
   }
   function earnedInner() {
     var l = lsGet(K.earned, []); if (!l.length) return '';
-    var me = B().meId(), sum = l.reduce(function (a, x) { return a + x.a; }, 0), FROM = { w: '🍀 Lucky wheel', s: '🎤 Family story', t: '👑 Topper of the week', c: '⏳ Countdown prize' };
+    var me = B().meId(), sum = l.reduce(function (a, x) { return a + x.a; }, 0), FROM = { h: '🌳 Adding members', w: '🍀 Lucky wheel', s: '🎤 Family story', t: '👑 Topper of the week', c: '⏳ Countdown prize' };
     var row = function (x, i) {
       var p = x.id && S().byId[x.id], due = x.a - x.p, self = p && x.id === me;
       return '<button type="button" class="er-r' + (self ? ' self' : '') + '"' + (self ? ' data-er-mine' : p ? ' data-er-open="' + esc(x.id) + '"' : ' disabled') + '><span class="er-av">' + (p ? B().avatarInner(p) : esc(x.n.charAt(0).toUpperCase())) + '</span>' +
@@ -204,12 +208,12 @@
   }
   function myDay(v) { var d = new Date(String(v).length === 10 ? v + 'T12:00:00' : v); return v && !isNaN(d) ? d.toLocaleDateString(({ ml: 'ml-IN', hi: 'hi-IN', kn: 'kn-IN' })[document.documentElement.lang] || 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; }
   function myInner() {
-    var d = ME.d, mine = lsGet(K.wins, []), NAME = { w: ['🍀', 'Lucky wheel'], s: ['🎤', 'Family story'], t: ['👑', 'Topper of the week'], c: ['⏳', 'Countdown prize'] };
+    var d = ME.d, mine = lsGet(K.wins, []), NAME = { h: ['🌳', 'Adding members'], w: ['🍀', 'Lucky wheel'], s: ['🎤', 'Family story'], t: ['👑', 'Topper of the week'], c: ['⏳', 'Countdown prize'] };
     var gave = d.l.reduce(function (a, x) { return a + (x.s === 'no' ? 0 : x.g); }, 0) + d.gifts.reduce(function (a, x) { return a + (x.s === 'received' ? x.n : 0); }, 0);
     var row = function (ico, name, sub, amt, st, btn) { return '<div class="me-r"><span class="me-i">' + ico + '</span><span class="er-g"><b>' + esc(name) + '</b><small>' + esc(sub) + '</small><small class="me-s ' + st[0] + '">' + st[1] + ' ' + esc(st[2]) + '</small>' + (btn || '') + '</span><b class="me-n ' + st[0] + '">' + amt + '</b></div>'; };
     var win = function (x) {
       var due = Math.max(0, x.n - x.g), k = NAME[x.k], btn = '', st;
-      if (x.s === 'paid') st = ['ok', '✅', x.pd ? tf('Paid on {d}', { d: myDay(x.pd) }) : tr('Paid')];
+      if (x.s === 'paid') st = ['ok', '✅', x.pd ? tf('Paid on {d}. Please check your UPI app.', { d: myDay(x.pd) }) : tr('Paid')];
       else if (x.s === 'given') st = ['', '💚', tr('You gave all of it to the family')];
       else if (x.s === 'no') st = ['no', '✕', tr('Not paid: the admin did not accept this member')];
       else if (x.s === 'ready') { st = ['', '🎁', tr('Scratch the card to see your prize')]; btn = '<button type="button" class="btn ok" data-sc-open>' + esc(tr('Scratch now')) + '</button>'; }
@@ -223,10 +227,11 @@
     };
     /* RM_GIFTBACK: "Do you want to sponsor the family with it?" for every prize that is still to be paid, then for the money they have */
     var open = d.l.filter(function (x) { return x.n - x.g > 0 && !x.g && ['wait', 'check', 'scratched'].indexOf(x.s) !== -1; }), give = function (kind, name, l) { return l.length ? '<div class="sn-give" data-give="' + kind + '" data-t="' + esc(name) + '" data-ids="' + esc(l.map(function (x) { return x.id.replace(/^prize/, ''); }).join(',')) + '" data-a="' + l.reduce(function (a, x) { return a + x.n; }, 0) + '" data-phone="' + esc(myPhone()) + '"></div>' : ''; }, of = function (k) { return open.filter(function (x) { return k.indexOf(x.k) !== -1; }); };
-    var gives = give('spin', '🍀 Lucky wheel', of('w')) + of('st').map(function (x) { return give('card', NAME[x.k].join(' '), [x]); }).join('') + of('c').map(function (x) { return give('prize', NAME.c.join(' '), [x]); }).join('') + (d.p >= 10 ? '<div class="sn-give" data-give="paid" data-a="' + d.p + '"></div>' : '');
+    var gives = give('spin', '🍀 Lucky wheel', of('w')) + of('sth').map(function (x) { return give('card', NAME[x.k].join(' '), [x]); }).join('') + of('c').map(function (x) { return give('prize', NAME.c.join(' '), [x]); }).join('') + (d.p >= 10 ? '<div class="sn-give" data-give="paid" data-a="' + d.p + '"></div>' : '');
     var gift = function (x) { return row('🎁', x.t || tr('Sponsor the family'), myDay(x.at), rupee(x.n), x.s === 'received' ? ['ok', '✅', tr('Received. Thank you!')] : x.s === 'notfound' ? ['no', '✕', tr('The admin could not find this payment')] : ['', '⏳', tr('The admin is checking it')]); };
     var box = function (t, n, c) { return '<div class="' + (c || '') + '"><small>' + esc(tr(t)) + '</small><b>' + rupee(n) + '</b></div>'; };
-    return '<div class="me-top">' + box('Earned', d.a) + box('Paid to you', d.p, 'ok') + box('Not paid yet', d.a - d.p) + '</div>' + (gave ? '<p class="me-gave">💚 ' + esc(tf('You gave {a} to the family. Thank you!', { a: rupee(gave) })) + '</p>' : '') + gives +
+    var hp = d.help, fair = !hp ? '' : '<div class="me-fair"><b>🌳 ' + esc(tf('{n} approved members × {a} = {s}', { n: hp.n, a: rupee(hp.each), s: rupee(hp.n * hp.each) })) + '</b><small>' + esc(hp.due > 0 ? tf('You have {a} from the wheel and bonus so far. The admin adds {b} more.', { a: rupee(hp.w + hp.b), b: rupee(hp.due) }) : tr('You have at least this much already. Every new approved member adds more.')) + '</small></div>'; // RM_FAIR
+    return '<div class="me-top">' + box('Earned', d.a) + box('Paid to you', d.p, 'ok') + box('Not paid yet', d.a - d.p) + '</div>' + (d.a > d.p ? waitHtml() : '') + (gave ? '<p class="me-gave">💚 ' + esc(tf('You gave {a} to the family. Thank you!', { a: rupee(gave) })) + '</p>' : '') + fair + gives +
       (d.l.length ? '<h3 class="me-h">' + esc(tr('Money you won')) + '</h3>' + d.l.map(win).join('') : '<div class="okbox" style="margin-top:12px"><b>' + esc(tr('No prize yet')) + '</b><br>' + esc(tr('Add a missing family member and spin the wheel to try your luck.')) + '<br><button type="button" class="btn ok" data-sp-add style="margin-top:10px">＋ ' + esc(tr('Add & spin')) + '</button></div>') +
       (d.gifts.length ? '<h3 class="me-h">' + esc(tr('Money you gave as a sponsor')) + '</h3>' + d.gifts.map(gift).join('') : '') +
       '<p class="muted small" style="margin-top:14px">🔒 ' + esc(tr('Only you see this list. The Home card shows the family your total only.')) + '</p>';
@@ -263,7 +268,7 @@
     var rels = ['son', 'daughter', mp.gender === 'female' ? 'husband' : 'wife', 'father', 'mother', 'brother', 'sister'].filter(function (r) { return !((r === 'father' && S().byId[mp.father_id]) || (r === 'mother' && S().byId[mp.mother_id])); });
     if (rels.indexOf(st.rel) === -1) st.rel = '';
     var html = '<div class="sp"><h2 style="margin:0 36px 4px 0">🍀 <span>Add your family & try your luck</span></h2>' +
-      prizeHtml() + '<details class="sp-more"><summary>' + esc(tr('Want to know how?')) + '</summary>' + stepsHtml(1, true) + '</details>' +
+      fairHtml() + prizeHtml() + '<details class="sp-more"><summary>' + esc(tr('Want to know how?')) + '</summary>' + stepsHtml(1, true) + '</details>' +
       '<form id="spF" novalidate autocomplete="off">' +
       '<div class="sp-of"><button type="button" class="qa-pchip' + (mine ? ' on' : '') + '" data-sp-of="' + esc(self) + '">🙋 <span>' + esc(tr('My relative')) + '</span></button>' +
       '<button type="button" class="qa-pchip' + (mine ? '' : ' on') + '" data-sp-ofpick>👥 <span class="no-tr">' + esc(mine ? tr("Someone else's relative") : mp.name) + '</span>' + (mine ? '' : ' ✎') + '</button></div><div id="spOf"></div>' +
@@ -563,7 +568,7 @@
         (d.spin.upi ? '<div class="small no-tr">💸 ' + esc(tr('We will send it to {u} after the admin checks the new member.').replace('{u}', d.spin.upi)) + '</div><button type="button" class="link small" data-sp-upi="' + esc(d.spin.id) + '">' + esc(tr('Change UPI ID')) + '</button>'
           : '<div class="small">' + esc(tr('Type your UPI ID. The admin will check the new member and send the money.')) + '</div>' +
           '<form id="spUpiF" class="sp-upi"><input name="upi" placeholder="name@okaxis" autocapitalize="off" autocomplete="off" spellcheck="false"><button class="btn ok" type="submit">' + esc(tr('Send')) + '</button></form><div id="spUpiErr" class="error small"></div>') +
-        '<div class="small" style="margin-top:6px">' + esc(d.canWinAgain ? tr('To get more, please keep adding missing members.') : tr('Please keep adding missing members. Every new member makes our family tree stronger.')) + '</div></div>' + giveBox([d.spin], c.phone);
+        '<div class="small" style="margin-top:6px">' + esc(d.canWinAgain ? tr('To get more, please keep adding missing members.') : tr('Please keep adding missing members. Every new member makes our family tree stronger.')) + '</div></div>' + waitHtml() + giveBox([d.spin], c.phone);
     } else {
       out.innerHTML = '<div class="sp-lose"><div class="sp-big">⭐ ' + esc(tr('Well done! You earn points')) + '</div><div class="small">' +
         esc(budgetLeft() <= 0 ? tr('All rewards are given out now. Thank you for adding the family!') : tr('No money on this spin. You get points when the admin approves the new member.') + ' ' + tr('Add one more and try again!')) + '</div></div>';
@@ -585,7 +590,7 @@
       B().busy(true, tr('Sending…'));
       B().api('spinUpi', { spinId: spinId, phone: phone, upi: v }).then(function (r) {
         lsSet(K.wins, lsGet(K.wins, []).map(function (w) { if (w.status === 'won') w.upi = r.upi; return w; }));
-        f.outerHTML = '<div class="okbox small">✓ ' + esc(tr('Saved:')) + ' <b class="no-tr">' + esc(r.upi) + '</b>. ' + esc(tr('The admin will send it soon.')) + '</div>';
+        f.outerHTML = '<div class="okbox small">✓ ' + esc(tr('Saved:')) + ' <b class="no-tr">' + esc(r.upi) + '</b>. ' + esc(tr('The admin pays once in 24 hours.')) + '</div>';
         paintHome();
       }).catch(function (er) { E.textContent = err(er); }).finally(function () { B().busy(false); });
     };
@@ -623,6 +628,8 @@
     var wins = d.list.filter(function (x) { return x.result === 'win'; });
     var due = wins.filter(function (x) { return x.status === 'won'; });
     var by = {}, ppl = []; due.forEach(function (x) { var g = by[x.phone_key]; if (!g) ppl.push(g = by[x.phone_key] = { x: x, l: [], wait: 0 }); if (x.added_status === 'approved') g.l.push(x); else if (x.added_status !== 'rejected') g.wait += Number(x.amount) || 0; if (x.upi) g.upi = g.upi || x.upi; });
+    /* RM_DAILY: hours since the reward could be paid; relatives are told it takes 24 at most */
+    var hrs = function (v) { var t = Date.parse(v); return t ? Math.max(0, Math.floor((Date.now() - t) / 36e5)) : 0; }, age = function (g) { return g.l.reduce(function (a, y) { return Math.max(a, hrs(y.ok_at > y.at ? y.ok_at : y.at)); }, 0); }, late = function (h) { return ' · <span class="py-w8' + (h >= 24 ? ' late' : '') + '">' + (h >= 24 ? '⚠️ ' : '⏳ ') + (h < 1 ? 'new' : h < 48 ? 'waiting ' + h + ' h' : 'waiting ' + Math.floor(h / 24) + ' days') + '</span>'; };
     AD.by = by;
     var badge = function (s) { return s === 'approved' ? '<span class="sp-tag ok">✓ approved</span>' : s === 'rejected' ? '<span class="sp-tag bad">✗ rejected</span>' : s === 'missing' ? '<span class="sp-tag bad">request missing</span>' : '<span class="sp-tag">⏳ waiting</span>'; };
     var row = function (x) {
@@ -640,24 +647,29 @@
     };
     /* RM_PAY: three parts. Each person is one card, with everything for approved members in one payment. */
     var cards = (AD.cards || []).filter(function (r) { return r.status !== 'rejected'; }), tab = AD.tab || 'pay', touch = /Android|iPhone|iPad/i.test(navigator.userAgent), sumOf = function (l) { return l.reduce(function (a, y) { return a + (Number(y.amount) || 0); }, 0); };
-    var kind = function (r) { return /^WEEK:/.test(r.story_id) ? '👑 Topper of the week' : '🎤 Family story'; };
+    var kind = function (r) { return /^HELP:/.test(r.story_id) ? '🌳 Bonus for ' + esc(String(r.story_id).split(':')[2]) + ' members' : /^WEEK:/.test(r.story_id) ? '👑 Topper of the week' : '🎤 Family story'; };
     var to = function (v) { return '<div class="py-to"><span>' + (v.indexOf('@') === -1 ? 'Mobile' : 'UPI') + '</span><b class="no-tr">' + esc(v) + '</b><button type="button" class="btn light small" data-sp-copy="' + esc(v) + '">📋 <span>Copy</span></button></div>'; };
     var link = function (v, name, n) { return touch && v.indexOf('@') !== -1 ? '<a class="btn light small" href="' + esc('upi://pay?pa=' + encodeURIComponent(v) + '&pn=' + encodeURIComponent(name || 'Family') + '&am=' + encodeURIComponent(n) + '&cu=INR&tn=' + encodeURIComponent(B().brand() + ' reward')) + '">💳 <span>Open my UPI app</span></a>' : ''; };
     var box = function (name, why, n, mid, btns, more) { return '<li class="py-c"><div class="py-h"><div><b class="no-tr">' + esc(name) + '</b><small>' + why + '</small></div><strong>' + rupee(n) + '</strong></div>' + mid + (btns ? '<div class="sp-abtns">' + btns + '</div>' : '') + (more ? '<details><summary>Details</summary>' + more + '</details>' : '') + '</li>'; };
     var person = function (g) {
       var x = g.x, sum = sumOf(g.l), all = due.filter(function (y) { return y.phone_key === x.phone_key; });
-      return box(x.name, '🍀 <span>Lucky wheel</span> · <span>added</span> <span class="no-tr">' + esc((g.l.length ? g.l : all).map(function (y) { return y.added_name; }).join(', ')) + '</span>', sum || g.wait,
+      return box(x.name, '🍀 <span>Lucky wheel</span> · <span>added</span> <span class="no-tr">' + esc((g.l.length ? g.l : all).map(function (y) { return y.added_name; }).join(', ')) + '</span>' + (sum ? late(age(g)) : ''), sum || g.wait,
         (g.upi && sum ? to(g.upi) : '') + (g.wait && sum ? '<p class="small muted">⏳ ' + rupee(g.wait) + ' more after you approve the other relatives they added.</p>' : ''),
         (sum ? (g.upi ? link(g.upi, x.name, sum) : B().adminAsk ? '<button type="button" class="btn ok small" data-sp-ask="' + esc(x.phone_key) + '">💬 <span>Ask for the UPI ID</span></button>' : '') + '<button type="button" class="btn ' + (g.upi ? 'ok' : 'light') + ' small" data-sp-payall="' + esc(x.phone_key) + '">✓ <span>Mark paid</span> ' + rupee(sum) + '</button>' : ''),
         '<ul class="plist">' + all.map(row).join('') + '</ul>');
     };
-    var cardBox = function (r) { return box(r.name, kind(r), r.amount, to(r.to || ''), link(r.to || '', r.name, r.amount) + '<button type="button" class="btn ok small" data-sc-set="paid" data-id="' + esc(r.id) + '">✓ <span>Mark paid</span> ' + rupee(r.amount) + '</button>', '<button type="button" class="link small" data-sc-set="rejected" data-id="' + esc(r.id) + '">Cancel card</button>'); };
+    var cardBox = function (r) { return box(r.name, kind(r) + late(hrs(r.since || r.at)), r.amount, to(r.to || ''), link(r.to || '', r.name, r.amount) + '<button type="button" class="btn ok small" data-sc-set="paid" data-id="' + esc(r.id) + '">✓ <span>Mark paid</span> ' + rupee(r.amount) + '</button>', '<button type="button" class="link small" data-sc-set="rejected" data-id="' + esc(r.id) + '">Cancel card</button>'); };
     var group = function (h, sub, l) { return l.length ? '<div class="py-g"><b>' + h + ' (' + l.length + ')</b><small>' + sub + '</small></div><ul class="py-l">' + l.join('') + '</ul>' : ''; };
     var ready = ppl.filter(function (g) { return g.l.length && g.upi; }), ask = ppl.filter(function (g) { return g.l.length && !g.upi; }), wait = ppl.filter(function (g) { return !g.l.length && g.wait; }), cl = cards.filter(function (r) { return r.status === 'claimed'; }), sleep = cards.filter(function (r) { return r.status === 'ready' || r.status === 'scratched'; });
     var topay = sumOf(cl) + ready.concat(ask).reduce(function (a, g) { return a + sumOf(g.l); }, 0), n = ready.length + ask.length + cl.length;
     var old = wins.filter(function (x) { return x.status !== 'won'; }), cPaid = cards.filter(function (r) { return r.status === 'paid' || r.status === 'given'; }), paid = d.paid + (AD.cardPaid || 0), body;
-    if (tab === 'pay') body = (n ? '<p class="py-how">1. <span>Copy the UPI ID and pay in your UPI app.</span> 2. <span>Come back and tap</span> <b>Mark paid</b>.</p>' : '<div class="py-none">✅ <b>Nobody is waiting for money.</b></div>') +
-      group('💳 Ready to pay', 'You have their UPI ID or number', cl.map(cardBox).concat(ready.map(person))) + group('💬 Ask for the UPI ID', 'They won, but did not tell where to send it', ask.map(person)) +
+    var H = AD.help, hl = H && H.on ? H.list : [], hs = hl.reduce(function (a, x) { return a + x.due; }, 0), hsleep = sleep.filter(function (r) { return /^HELP:/.test(r.story_id); }); sleep = sleep.filter(function (r) { return hsleep.indexOf(r) === -1; }); // RM_FAIR
+    var give = !hl.length ? '' : '<div class="py-g"><b>🌳 Thank the helpers (' + hl.length + ')</b><small>At least ' + rupee(H.each) + ' for every approved member. Wheel wins are counted already.</small></div>' + (hs > H.left ? '<div class="warnbox small">⚠️ This needs ' + rupee(hs) + ', the budget has ' + rupee(H.left) + ' left. Raise it in Settings.</div>' : '') +
+      '<div class="py-hl">' + hl.map(function (x) { return '<div class="py-s"><span><b class="no-tr">' + esc(x.name) + '</b><small>' + x.n + ' × ' + rupee(H.each) + ' = ' + rupee(x.n * H.each) + ', won ' + rupee(x.w + x.b) + '</small></span><button type="button" class="btn light small" data-hp-give="' + esc(x.id) + '">Give ' + rupee(x.due) + '</button></div>'; }).join('') + '</div>' +
+      (hl.length > 1 ? '<button type="button" class="btn ok small py-w" data-hp-give="*">🌳 Give to all ' + hl.length + ': ' + rupee(hs) + '</button>' : '') + '<p class="muted">They see it at once. Those whose UPI ID you have move to "Ready to pay".</p>';
+    var waitUpi = hsleep.map(function (r) { var q = S().byId[r.person_id] || {}, ph = pkey(q.phone), msg = 'Hi ' + String(r.name).split(/\s+/)[0] + ', thank you for adding family members to ' + B().brand() + '! Your bonus is ' + rupee(r.amount) + '. Open this and tell us your UPI ID or Google Pay number: ' + location.origin + location.pathname + '#card'; return '<div class="py-s"><span><b class="no-tr">' + esc(r.name) + '</b> · ' + rupee(r.amount) + '<small>' + kind(r) + '</small></span><a class="btn light small" target="_blank" rel="noopener" href="' + esc('https://wa.me/' + (ph || '') + '?text=' + encodeURIComponent(msg)) + '">💬 Ask</a><button type="button" class="link small" data-sc-set="rejected" data-id="' + esc(r.id) + '">Cancel</button></div>'; }).join('');
+    if (tab === 'pay') body = give + (hl.length && !n ? '' : n ? '<p class="py-how">1. <span>Copy the UPI ID and pay in your UPI app.</span> 2. <span>Come back and tap</span> <b>Mark paid</b>. <span>Relatives are told that you pay once in 24 hours, and they get a message when you tap it.</span></p>' : '<div class="py-none">✅ <b>Nobody is waiting for money.</b></div>') +
+      group('💳 Ready to pay', 'You have their UPI ID or number', cl.map(function (r) { return [hrs(r.since || r.at), r, cardBox]; }).concat(ready.map(function (g) { return [age(g), g, person]; })).sort(function (a, b) { return b[0] - a[0]; }).map(function (x) { return x[2](x[1]); })) + group('💬 Ask for the UPI ID', 'They won, but did not tell where to send it', ask.map(person)) + (waitUpi ? '<div class="py-g"><b>🌳 Bonus given, no UPI ID yet (' + hsleep.length + ')</b><small>They can type it in RootMap. Send them a reminder.</small></div>' + waitUpi : '') +
       (wait.length ? group('⏳ Check the relative first', 'Pay only after you approve who they added', wait.map(person)) + '<button type="button" class="btn light small py-w" data-sp-go="changes">🌳 <span>Open the people waiting for approval</span></button>' : '') +
       (sleep.length ? '<details class="py-d"><summary>🎁 Scratch cards the winner still has to open (' + sleep.length + ')</summary>' + sleep.map(function (r) { return '<div class="py-s"><span><b class="no-tr">' + esc(r.name) + '</b> · ' + rupee(r.amount) + '<small>' + kind(r) + ' · ' + (r.status === 'ready' ? 'not opened yet' : 'opened, no number given yet') + '</small></span><button type="button" class="link small" data-sc-set="rejected" data-id="' + esc(r.id) + '">Cancel card</button></div>'; }).join('') + '</details>' : '');
     else if (tab === 'paid') body = (cPaid.length || old.length ? '' : '<p class="muted">Nothing paid yet.</p>') + (cPaid.length ? '<div class="py-g"><b>🎁 Scratch cards (' + cPaid.length + ')</b></div>' + cPaid.map(function (r) {
@@ -672,6 +684,7 @@
       (d.prizes ? '<form id="spAdF" class="sp-adf"><label><span>Total budget (₹)</span><input name="budget" type="number" inputmode="numeric" min="0" max="1000000" value="' + esc(d.budget) + '"></label><button class="btn ok small" type="submit">Save</button></form><div id="spAdE" class="error small"></div>' +
         '<div class="py-g"><b>🔒 Which spin wins</b><small>Only you see this</small></div><p class="no-tr">' + d.prizes.map(function (x) { return 'Every ' + x[0] + (x[0] % 10 === 3 && x[0] !== 13 ? 'rd' : x[0] % 10 === 2 && x[0] !== 12 ? 'nd' : x[0] % 10 === 1 && x[0] !== 11 ? 'st' : 'th') + ' spin: <b>' + rupee(x[1]) + '</b>'; }).join('<br>') + '</p>' : '') +
       '<p class="muted">' + d.spins + ' spins so far (now #' + d.lastSeq + '). Next win: #' + (d.next ? d.next[0] + ', ' + rupee(d.next[1]) : d.nextWinAt || '-') + '. To change the rule or the wheel, open the Settings tab of your Google Sheet, rows that start with SPIN_.</p>' +
+      (H ? '<div class="py-g"><b>🌳 Bonus for helpers</b><small>Every approved member brings at least this much. It comes out of the total budget above.</small></div><form id="spHelpF" class="sp-adf"><label><span>For each approved member (₹)</span><input name="amount" type="number" inputmode="numeric" min="1" max="5000" value="' + esc(H.each) + '"></label><label class="py-ck"><input type="checkbox" name="on"' + (H.on ? ' checked' : '') + '> <span>On</span></label><button class="btn ok small" type="submit">Save</button></form>' : '') +
       '<div class="py-g"><b>Other rewards</b></div>' + [['topper', '👑 Topper of the week'], ['prize', '🏆 Prize with a countdown'], ['stories', '🎙️ Story scratch cards'], ['sponsor', '🎁 Sponsor the family']].map(function (x) { return '<button type="button" class="btn light small py-w" data-sp-go="' + x[0] + '">' + x[1] + ' ›</button>'; }).join('');
     host.className = 'small py';
     host.innerHTML = '<div class="py-top"><div><b>' + rupee(topay) + '</b><span>to pay</span></div><div class="ok"><b>' + rupee(paid) + '</b><span>paid</span></div><div><b>' + rupee(d.left) + '</b><span>left for the wheel</span></div></div>' +
@@ -679,7 +692,9 @@
       (tab !== 'set' && window.RMSponsor && window.RMSponsor.askWinners && (wins.length || cards.length) ? '<div class="py-g"><b>💚 Ask winners to sponsor the family</b><small>' + (tab === 'pay' ? 'Ask before you pay: then they can leave a share with you.' : 'They have the money: they can send back a share by UPI.') + '</small></div><button type="button" class="btn light small py-w" data-sponsor="askwin">📲 <span>Send the question on WhatsApp</span></button>' : '');
   }
   function adminSave(e) {
-    e.preventDefault(); var f = e.target; if (f.id !== 'spAdF') return;
+    e.preventDefault(); var f = e.target;
+    if (f.id === 'spHelpF') { B().api('spinCardSave', { what: 'help', on: f.on.checked ? 1 : 0, amount: f.amount.value.trim() }).then(function (d) { AD.cards = d.list; AD.help = d.help; SP.at = 0; paintAdmin(); B().toast(tr('Saved ✓')); }).catch(function (er) { B().toast(err(er), true); }); return; } // RM_FAIR
+    if (f.id !== 'spAdF') return;
     B().busy(true, tr('Saving…'));
     B().api('spinAdminSave', { budget: f.budget.value.trim() === '' ? 'empty' : f.budget.value }).then(function (d) { AD.d = d; paintAdmin(); B().toast(tr('Saved ✓')); load().then(paintHome, function () { /* later */ }); })
       .catch(function (er) { $('#spAdE').textContent = err(er); }).finally(function () { B().busy(false); });
@@ -687,6 +702,13 @@
   function adminClick(e) {
     var t;
     if ((t = e.target.closest('[data-sp-tab]'))) { AD.tab = t.getAttribute('data-sp-tab'); paintAdmin(); return; }
+    if ((t = e.target.closest('[data-hp-give]'))) { // RM_FAIR
+      var hid = t.getAttribute('data-hp-give'), hids = hid === '*' ? AD.help.list.map(function (x) { return x.id; }) : [hid];
+      if (!t.dataset.sure) { t.dataset.sure = 1; t.textContent = 'Sure? Tap again'; return; }
+      t.disabled = true;
+      B().api('spinHelpGive', { ids: hids }).then(function (d) { AD.cards = d.list; AD.cardPaid = d.paid; AD.help = d.help; SP.at = 0; paintAdmin(); B().toast(tr('Saved ✓')); return B().api('spinAdminList', {}).then(function (x) { AD.d = x; paintAdmin(); }); }).catch(function (er) { B().toast(err(er), true); paintAdmin(); });
+      return;
+    }
     if ((t = e.target.closest('[data-sp-go]'))) { B().adminPage(t.getAttribute('data-sp-go')); return; }
     if ((t = e.target.closest('[data-sp-payall]'))) {
       var g = AD.by[t.getAttribute('data-sp-payall')]; if (!g || !g.l.length) return;
@@ -722,6 +744,8 @@
       '.me-top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.me-top>div{border:1px solid var(--line);border-radius:12px;padding:9px 8px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;background:#f7f9fb}.me-top>div.ok{background:#effaf1;border-color:#b9e3c3}.me-top small{font-size:13px;color:#555}.me-top b{font-size:20px}.me-top .ok b{color:#1b5e33}.me-gave{margin:10px 0 0;font-size:14.5px;color:#1b5e33}.me-h{margin:18px 0 2px;font-size:16px}',
       '.me-r{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line)}.me-h+.me-r{border-top:0}.me-i{flex:none;width:36px;height:36px;border-radius:50%;background:#eef2f6;display:flex;align-items:center;justify-content:center;font-size:18px}.me-r small{font-size:13.5px;color:#555;line-height:1.4}.me-r .me-s{color:#8a4b00;font-weight:600}.me-r .me-s.ok{color:#1b5e33}.me-r .me-s.no{color:#a32020}.me-r .btn{align-self:flex-start;min-height:44px;margin-top:6px}.me-n{flex:none;font-size:17px;color:var(--text)}.me-n.ok{color:#1b5e33}.me-n.no{color:#777;font-weight:400}',
       '.er-card{background:linear-gradient(180deg,#effaf1,#fff 45%);border:1px solid #b9e3c3;border-radius:14px;padding:10px 12px;margin:8px 0}.er-h{display:flex;flex-direction:column;gap:1px;margin-bottom:4px}.er-h b{font-size:17px}.er-h small{color:var(--muted);font-size:13px}',
+      '.sp-fair,.me-fair{margin:8px 0;padding:8px 12px;border-radius:12px;background:#ebfbee;color:#1b5e33;font-size:15px;line-height:1.35}.me-fair small{display:block;margin-top:2px;font-size:13.5px;color:#33543f}.py-hl .py-s .btn{flex:none}.py-ck{display:flex;align-items:center;gap:8px;min-height:44px}.py-ck input{width:22px;height:22px}',
+      '.sp-wait{margin:8px 0;padding:8px 12px;border-radius:12px;background:#e7f1fb;color:#1f3a5f;font-size:14.5px;line-height:1.35;text-align:left}.sp-wait b,.sp-wait small{display:block}.sp-wait small{font-size:13.5px;margin-top:2px}.py-w8{white-space:nowrap}.py-w8.late{color:#b42318;font-weight:700}',
       '.er-fs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:4px 0}.er-fs::-webkit-scrollbar{display:none}.er-f{flex:0 0 74px;min-width:0;display:flex;flex-direction:column;align-items:center;border:0;border-radius:12px;background:none;padding:4px 2px;font:inherit;line-height:1.25;color:var(--text);cursor:pointer}.er-f:disabled{opacity:1;color:var(--text);cursor:default}.er-f.self{background:#fff3bf}.er-f small{max-width:100%;margin-top:3px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.er-f b{font-size:16px;color:#1b5e33}.er-f>span:last-child{font-size:12px;color:#6b4a00;text-align:center}.er-f>span.ok{color:#1b5e33}.er-bt{display:flex;gap:8px}.er-bt .er-all{flex:1;margin-bottom:0}#rmEarned .sn-give:not(:empty){display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;padding:8px 12px 4px}#rmEarned .sn-give b,#rmEarned .sn-give p{flex:1 1 100%}#rmEarned .sn-give small{display:none}#rmEarned .sn-give .btn{flex:1 1 60%;width:auto;margin:4px 0}#rmEarned .sn-give .sn-later{margin:0}',
       '.er-r{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;border:0;border-top:1px solid var(--line);background:none;font:inherit;color:var(--text);text-align:left;padding:7px 4px;cursor:pointer}.er-r[hidden]{display:none}.er-r:disabled{cursor:default;opacity:1;color:var(--text)}.er-r.self{background:#fff3bf;border-radius:10px}',
       '.er-av{flex:none;width:40px;height:40px;border-radius:50%;background:#dbe4ee;color:var(--brand);font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden}.er-av img{width:100%;height:100%;object-fit:cover}.er-g{flex:1;min-width:0;display:flex;flex-direction:column}.er-g b{overflow-wrap:anywhere;font-size:15px;line-height:1.3}.er-r small{color:#555;font-size:12.5px}.er-a{flex:none;max-width:44%;display:flex;flex-direction:column;align-items:flex-end;text-align:right}.er-a b{font-size:18px;color:#1b5e33}.er-a small.ok{color:#1b5e33;font-weight:700}.er-all{width:100%;min-height:44px;margin-top:6px}',
@@ -794,6 +818,7 @@
     if ((t = e.target.closest('[data-sp-hhide]'))) { e.preventDefault(); e.stopPropagation(); lsSet(K.hide, Date.now() + 14 * 864e5); paintHome(); }
   }, true);
   function fromHash() {
+    if (/^#earn$/.test(location.hash)) { history.replaceState(null, '', location.pathname + location.search); openEarnings(); return; } // RM_DAILY: from the message "was sent to you"
     if (!/[#&]spin\b/.test(location.hash)) return;
     history.replaceState(null, '', location.pathname + location.search);
     var wait = function (n) { // let the language / login screens go first
@@ -816,7 +841,7 @@
       if (document.getElementById('rmSpinHome')) paintHome(); else if (B().rerenderHome) B().rerenderHome();
     }).catch(function (e) { err(e); }).then(fromHash);
   }
-  window.RMSpin = { earnings: openEarnings, onApi: onApi, onQueue: onQueue, isOpen: isOpen, canAdd: function () { return live() && budgetLeft() > 0; }, homeHtml: homeHtml, earnedHtml: earnedHtml, stale: function () { SP.at = 0; }, payCards: function (d) { AD.cards = d.list; AD.cardPaid = d.paid; paintAdmin(); }, adminTools: adminTools, open: function () { if (creds().length) openWheel(); else openAdd(); }, add: openAdd, wheel: openWheel, confetti: confetti, myPhone: myPhone, close: function () { closeWheel(true); },
+  window.RMSpin = { waitHtml: waitHtml, earnings: openEarnings, onApi: onApi, onQueue: onQueue, isOpen: isOpen, canAdd: function () { return live() && budgetLeft() > 0; }, homeHtml: homeHtml, earnedHtml: earnedHtml, stale: function () { SP.at = 0; }, payCards: function (d) { AD.cards = d.list; AD.help = d.help; AD.cardPaid = d.paid; paintAdmin(); }, adminTools: adminTools, open: function () { if (creds().length) openWheel(); else openAdd(); }, add: openAdd, wheel: openWheel, confetti: confetti, myPhone: myPhone, close: function () { closeWheel(true); },
     luck: function () { return live() ? { spins: creds().length, left: budgetLeft(), recent: SP.cfg.recent || [], stories: SP.cfg.stories || [], top: SP.cfg.top || 0, card: SP.cfg.card || 0 } : null; }, // for the small guide cards (streaks.js)
     ageToYear: ageToYear, refresh: function () { return load().then(paintHome); } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { boot(0); }); else boot(0);
@@ -839,6 +864,19 @@
     'This page opens after the admin updates RootMap.': ['അഡ്മിൻ RootMap പുതുക്കിയ ശേഷം ഈ പേജ് തുറക്കും.', 'एडमिन के RootMap अपडेट करने के बाद यह पेज खुलेगा।', 'ಅಡ್ಮಿನ್ RootMap ನವೀಕರಿಸಿದ ನಂತರ ಈ ಪುಟ ತೆರೆಯುತ್ತದೆ.'], 'Please log out and log in again to see your earnings.': ['വരുമാനം കാണാൻ ലോഗ് ഔട്ട് ചെയ്ത് വീണ്ടും ലോഗിൻ ചെയ്യുക.', 'कमाई देखने के लिए लॉग आउट करके फिर लॉग इन करें।', 'ಗಳಿಕೆ ನೋಡಲು ಲಾಗ್ ಔಟ್ ಮಾಡಿ ಮತ್ತೆ ಲಾಗಿನ್ ಆಗಿ.'],
     'Log in to see your earnings.': ['വരുമാനം കാണാൻ ലോഗിൻ ചെയ്യുക.', 'अपनी कमाई देखने के लिए लॉग इन करें।', 'ನಿಮ್ಮ ಗಳಿಕೆ ನೋಡಲು ಲಾಗಿನ್ ಮಾಡಿ.'],
     'Show details': ['വിശദമായി കാണൂ', 'विवरण देखें', 'ವಿವರ ನೋಡಿ'],
+    'Your rewards add up. The admin pays once in 24 hours.': ['നിങ്ങളുടെ സമ്മാനങ്ങൾ ഒരുമിച്ച് കൂട്ടും. അഡ്മിൻ 24 മണിക്കൂറിൽ ഒരിക്കൽ പണം അയക്കും.', 'आपके इनाम जुड़ते रहते हैं। एडमिन 24 घंटे में एक बार भुगतान करते हैं।', 'ನಿಮ್ಮ ಬಹುಮಾನಗಳು ಒಟ್ಟುಗೂಡುತ್ತವೆ. ಅಡ್ಮಿನ್ 24 ಗಂಟೆಗೊಮ್ಮೆ ಹಣ ಕಳುಹಿಸುತ್ತಾರೆ.'],
+    'After that, please check your UPI app or wallet.': ['അതിനുശേഷം നിങ്ങളുടെ UPI ആപ്പ് അല്ലെങ്കിൽ വാലറ്റ് നോക്കൂ.', 'उसके बाद अपना UPI ऐप या वॉलेट देखें।', 'ನಂತರ ನಿಮ್ಮ UPI ಆ್ಯಪ್ ಅಥವಾ ವಾಲೆಟ್ ನೋಡಿ.'],
+    'The admin pays once in 24 hours.': ['അഡ്മിൻ 24 മണിക്കൂറിൽ ഒരിക്കൽ പണം അയക്കും.', 'एडमिन 24 घंटे में एक बार भुगतान करते हैं।', 'ಅಡ್ಮಿನ್ 24 ಗಂಟೆಗೊಮ್ಮೆ ಹಣ ಕಳುಹಿಸುತ್ತಾರೆ.'],
+    'Paid on {d}. Please check your UPI app.': ['{d}-ന് പണം അയച്ചു. നിങ്ങളുടെ UPI ആപ്പ് നോക്കൂ.', '{d} को भुगतान हुआ। अपना UPI ऐप देखें।', '{d} ರಂದು ಪಾವತಿಸಲಾಗಿದೆ. ನಿಮ್ಮ UPI ಆ್ಯಪ್ ನೋಡಿ.'],
+    'At least {a} for every member the admin approves': ['അഡ്മിൻ അംഗീകരിക്കുന്ന ഓരോ അംഗത്തിനും കുറഞ്ഞത് {a}', 'एडमिन जिस हर सदस्य को मंज़ूर करे, उसके लिए कम से कम {a}', 'ಅಡ್ಮಿನ್ ಒಪ್ಪಿದ ಪ್ರತಿ ಸದಸ್ಯರಿಗೆ ಕನಿಷ್ಠ {a}'],
+    '🌳 Adding members': ['🌳 അംഗങ്ങളെ ചേർത്തതിന്', '🌳 सदस्य जोड़ने के लिए', '🌳 ಸದಸ್ಯರನ್ನು ಸೇರಿಸಿದ್ದಕ್ಕೆ'],
+    '{n} approved members × {a} = {s}': ['അംഗീകരിച്ച {n} അംഗങ്ങൾ × {a} = {s}', '{n} मंज़ूर सदस्य × {a} = {s}', 'ಒಪ್ಪಿದ {n} ಸದಸ್ಯರು × {a} = {s}'],
+    'You have {a} from the wheel and bonus so far. The admin adds {b} more.': ['ചക്രത്തിൽ നിന്നും ബോണസായും ഇതുവരെ {a} കിട്ടി. അഡ്മിൻ {b} കൂടി തരും.', 'व्हील और बोनस से अब तक {a} मिले। एडमिन {b} और देंगे।', 'ಚಕ್ರ ಮತ್ತು ಬೋನಸ್‌ನಿಂದ ಇದುವರೆಗೆ {a} ಬಂದಿದೆ. ಅಡ್ಮಿನ್ ಇನ್ನೂ {b} ಕೊಡುತ್ತಾರೆ.'],
+    'You have at least this much already. Every new approved member adds more.': ['ഇത്രയും നിങ്ങൾക്ക് ഇതിനകം കിട്ടി. അംഗീകരിക്കുന്ന ഓരോ പുതിയ അംഗവും ഇത് കൂട്ടും.', 'इतना आपको मिल चुका है। हर नया मंज़ूर सदस्य इसे बढ़ाता है।', 'ಇಷ್ಟು ನಿಮಗೆ ಈಗಾಗಲೇ ಬಂದಿದೆ. ಒಪ್ಪಿದ ಪ್ರತಿ ಹೊಸ ಸದಸ್ಯರಿಂದ ಇದು ಹೆಚ್ಚುತ್ತದೆ.'],
+    'Thank you! {a} bonus for adding {n} members': ['നന്ദി! {n} അംഗങ്ങളെ ചേർത്തതിന് {a} ബോണസ്', 'धन्यवाद! {n} सदस्य जोड़ने के लिए {a} बोनस', 'ಧನ್ಯವಾದ! {n} ಸದಸ್ಯರನ್ನು ಸೇರಿಸಿದ್ದಕ್ಕೆ {a} ಬೋನಸ್'],
+    'It will be sent to {t}': ['{t}-ലേക്ക് അയക്കും', '{t} पर भेजा जाएगा', '{t} ಗೆ ಕಳುಹಿಸಲಾಗುತ್ತದೆ'],
+    'Thank you for adding the family!': ['കുടുംബത്തെ ചേർത്തതിന് നന്ദി!', 'परिवार को जोड़ने के लिए धन्यवाद!', 'ಕುಟುಂಬವನ್ನು ಸೇರಿಸಿದ್ದಕ್ಕೆ ಧನ್ಯವಾದ!'],
+    'Your bonus for {n} members': ['{n} അംഗങ്ങൾക്കുള്ള നിങ്ങളുടെ ബോണസ്', '{n} सदस्यों के लिए आपका बोनस', '{n} ಸದಸ್ಯರಿಗಾಗಿ ನಿಮ್ಮ ಬೋನಸ್'],
     'Who earned money': ['പണം നേടിയവർ', 'किसने पैसे कमाए', 'ಹಣ ಗಳಿಸಿದವರು'],
     '{n} members earned {a}': ['{n} പേർ {a} നേടി', '{n} सदस्यों ने {a} कमाए', '{n} ಸದಸ್ಯರು {a} ಗಳಿಸಿದ್ದಾರೆ'],
     'Show all {n} members': ['{n} പേരെയും കാണുക', 'सभी {n} सदस्य देखें', 'ಎಲ್ಲಾ {n} ಸದಸ್ಯರನ್ನು ನೋಡಿ'],
@@ -984,6 +1022,7 @@
     if (s === 'start') return btn('data-sc-rec', '🎁', amt() ? tf('Get {n} for a genuine family story', { n: rs(amt()) }) : tr('Get a surprise scratch card'), tr(amt() ? 'Ask your father, mother or any elder to tell it' : "Record your father's or mother's story"));
     if (s === 'waiting') return line('⏳', tr('The admin is listening to your story. Your surprise scratch card comes next.'));
     if (s === 'ready') return btn('data-sc-open', '🎁', tr('Your scratch card is ready!'), tr('Tap to scratch'));
+    if (c && c.kind === 'help' && (s === 'scratched' || s === 'claimed')) return btn('data-sc-open', '🌳', tf('Thank you! {a} bonus for adding {n} members', { a: rs(c.amount), n: c.n }), s === 'claimed' ? tf('It will be sent to {t}', { t: c.to }) : tr('Tell us where to send it'));
     if (s === 'scratched') return btn('data-sc-open', '💰', tf('You won {n}!', { n: rs(c.amount) }), tr('Tell us where to send it'));
     if (s === 'claimed') return btn('data-sc-open', '💸', tf('{n} is on the way', { n: rs(c.amount) }), c.to);
     return btn('data-sc-share', '✅', tf('{n} was sent to you. Thank you!', { n: rs(c.amount) }), tr('Tell the family'));
@@ -1008,7 +1047,8 @@
       $('#sheetContent').onclick = null;
       foil();
     } else {
-      B().openSheet('<div class="sc" id="sc"><h2 class="no-tr">🎁 ' + esc(tr('Your scratch card')) + '</h2><div class="sc-box no-tr"><div class="sc-in"><small>' + esc(tr('You won')) + '</small><b>' + rs(c.amount) + '</b><span>🎉 🎉 🎉</span></div></div><div id="scPay"></div></div>');
+      var hb = c.kind === 'help';
+      B().openSheet('<div class="sc" id="sc"><h2 class="no-tr">' + (hb ? '🌳 ' + esc(tr('Thank you for adding the family!')) : '🎁 ' + esc(tr('Your scratch card'))) + '</h2><div class="sc-box no-tr"><div class="sc-in"><small>' + esc(hb ? tf('Your bonus for {n} members', { n: c.n }) : tr('You won')) + '</small><b>' + rs(c.amount) + '</b><span>🎉 🎉 🎉</span></div></div><div id="scPay"></div></div>');
       $('#sheetContent').onclick = null;
       payHtml();
     }
@@ -1054,7 +1094,7 @@
     if (c.status === 'given') { h.innerHTML = '<div class="okbox no-tr">💚 ' + esc(tf('You gave {a} to the family. Thank you!', { a: rs(c.amount) })) + '</div>'; return; }
     var give = c.gave ? '<p class="no-tr">💚 ' + esc(tf('You gave {a} to the family. Thank you!', { a: rs(c.gave) })) + '</p>' : '<div class="sn-give no-tr" data-give="card" data-ids="' + esc(c.id) + '" data-a="' + esc(c.amount) + '"></div>'; // RM_GIFT
     if (c.status === 'claimed' && !edit) {
-      h.innerHTML = '<div class="okbox no-tr">✓ ' + esc(tf('The admin will send {n} to {t}', { n: rs(c.amount), t: c.to })) + '</div><button type="button" class="link" data-sc-edit>' + esc(tr('Change the number')) + '</button>' + shareBtn() + give; return;
+      h.innerHTML = '<div class="okbox no-tr">✓ ' + esc(tf('The admin will send {n} to {t}', { n: rs(c.amount), t: c.to })) + '</div>' + (window.RMSpin.waitHtml ? window.RMSpin.waitHtml() : '') + '<button type="button" class="link" data-sc-edit>' + esc(tr('Change the number')) + '</button>' + shareBtn() + give; return;
     }
     var ph = String((window.RMSpin.myPhone && window.RMSpin.myPhone()) || '').replace(/\D/g, '').slice(-10);
     h.innerHTML = '<form id="scF" class="no-tr" novalidate><label for="scTo"><b>' + esc(tf('Where shall we send {n}?', { n: rs(c.amount) })) + '</b><small>' + esc(tr('Your Google Pay / PhonePe mobile number, or UPI ID')) + '</small></label>' +
@@ -1068,7 +1108,8 @@
     };
   }
   function shareBtn() { return '<button type="button" class="btn light" data-sc-share>📤 <span class="no-tr">' + esc(tr('Tell the family')) + '</span></button>'; }
-  function shareText() { if (C.d && C.d.card && C.d.card.kind === 'top') return '👑 I was the topper of the week on ' + B().brand() + ' and won ' + rs(C.d.card.amount) + '! 🎉\n\nOpen it every day, add missing relatives, chat and play. Can you beat me?\n\n👉 ' + location.origin + location.pathname;
+  function shareText() { if (C.d && C.d.card && C.d.card.kind === 'help') return '🌳 I added ' + C.d.card.n + ' family members on ' + B().brand() + ' and got a bonus! 🎉\n\nAdd your missing relatives too, everyone counts.\n\n👉 ' + location.origin + location.pathname;
+    if (C.d && C.d.card && C.d.card.kind === 'top') return '👑 I was the topper of the week on ' + B().brand() + ' and won ' + rs(C.d.card.amount) + '! 🎉\n\nOpen it every day, add missing relatives, chat and play. Can you beat me?\n\n👉 ' + location.origin + location.pathname;
     return '🎁 I recorded a story from my parents on ' + B().brand() + ' and got a surprise scratch card! 🎉\n\nSit with your father or mother, press the red button and let them speak.\n\n👉 ' + (window.RMStory.link ? window.RMStory.link() : location.origin + location.pathname); }
 
   /* ---- a card that is ready opens by itself, once a day, at a free moment ---- */
@@ -1083,6 +1124,7 @@
       if (C.me !== me) { var k = lsGet(KC, {}); C.me = me; C.d = k.me === me ? k.d : null; C.at = 0; }
       if (Date.now() - C.at > (state() === 'waiting' ? 90000 : 600000)) load();
       var day = new Date().toDateString() + (C.d && C.d.card && C.d.card.kind === 'top' ? C.d.card.id : ''), link = /^#card\b/.test(location.hash);
+      if (link && C.at && C.d && C.d.card && C.d.card.kind === 'help' && /^(scratched|claimed)$/.test(state()) && $('#sheet').classList.contains('hidden') && !document.querySelector('.hm-intro')) { history.replaceState(null, '', location.pathname + location.search); openCard(); return; } // RM_FAIR: from the message
       if (state() === 'ready' && C.at && (link || lsGet(KP, '') !== day) && free()) { lsSet(KP, day); if (link) history.replaceState(null, '', location.pathname + location.search); openCard(); }
     } catch (e) { /* page still starting */ }
   }, 2500);
@@ -1114,7 +1156,7 @@
     var d = C.ad; if (!d) return;
     var stories = B().S.stories || [], live = d.list.filter(function (r) { return r.status !== 'rejected'; });
     Array.prototype.forEach.call(document.querySelectorAll('[data-sc-story]'), function (e) {
-      var id = e.getAttribute('data-sc-story'), from = e.getAttribute('data-from'), c = live.filter(function (r) { return r.story_id === id; })[0], had = live.filter(function (r) { return r.person_id === from && !/^WEEK:/.test(r.story_id); })[0], no = d.list.some(function (r) { return r.story_id === id && r.status === 'rejected'; }), p = P(from), x = stories.filter(function (y) { return y.id === id; })[0] || {};
+      var id = e.getAttribute('data-sc-story'), from = e.getAttribute('data-from'), c = live.filter(function (r) { return r.story_id === id; })[0], had = live.filter(function (r) { return r.person_id === from && !/^(WEEK|HELP):/.test(r.story_id); })[0], no = d.list.some(function (r) { return r.story_id === id && r.status === 'rejected'; }), p = P(from), x = stories.filter(function (y) { return y.id === id; })[0] || {};
       var par = p && ([p.father_id, p.mother_id].indexOf(x.teller_id) !== -1 || [p.father_id, p.mother_id].indexOf(x.about_id) !== -1) && (x.teller_id || x.about_id);
       e.innerHTML = c ? payRow(c) : no ? '<small class="muted no-tr">✗ ' + esc(tr('No reward for this story.')) + '</small>' + (d.on && p && !had ? '<button type="button" class="link small" data-sc-give="' + esc(id) + '">' + esc(tr('It is genuine after all')) + '</button>' : '') : had ? '<small class="muted no-tr">🎁 ' + esc(tf('{n} already has a scratch card.', { n: first(from) })) + '</small>' : !d.on ? '' : !p ? '<small class="muted">🎁 ' + esc(tr('No scratch card: this person was not logged in.')) + '</small>'
         : '<b class="no-tr">' + esc(tr('Is this a genuine story?')) + '</b><small class="muted no-tr">' + esc(par ? tr('Told by or about their father or mother.') : tr('Check: a real person speaks, about a real person or event in the family, longer than a few words.')) + '</small>' +
