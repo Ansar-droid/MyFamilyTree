@@ -53,6 +53,7 @@
       if (d.prize) d.prize.at = Date.now(); // RM_PRIZE
       ST.d = d; ST.day = today(); lsSet(K.data, d);
       paint();
+      if (d.first && d.me) lsSet('rm_streak_first_v1', { day: today(), me: d.me.id }); // RM_DAY: kept, in case the page closes before the card is shown
       if (d.on && d.me) gained(before, d);
       return d;
     }).catch(function (e) { if (/Unknown action/.test(e.message)) { ST.old = true; paint(); } });
@@ -76,19 +77,16 @@
       var m = mine();
       if (gotToday() || (live() && !myId()) || ++n > 3000) { clearInterval(ST.due); ST.due = null; return; }
       if (!m || !calm(true) || vis('#sheet') || (B().popBusy && B().popBusy()) || Date.now() - T0 < 1200) return;
-      var known = m.td.v && ST.d.today === today(), g = known ? null : guess(m);
-      if (!known && !g) { if (ST.day && n % 24 === 1) load(2); return; } // the count does not have today yet
+      if (ST.day !== today()) return; // RM_DAY: wait for the script, no guessing
+      if (!(m.td.v && ST.d.today === today())) { if (n % 24 === 1) load(2); return; } // the count does not have today yet
       clearInterval(ST.due); ST.due = null;
       lsSet(K.got, { day: today(), me: m.id });
-      if (g) ST.pred = g.n;
-      showDay(m, g);
+      showDay(m);
     }, 200);
   }
-  /** The answer of the server takes some seconds. Someone who was here yesterday sees today's points at once: the rule is the same as on the server. */
-  function guess(m) {
-    var y = ST.prev; if (!y || !y.v || y.id !== m.id || y.day !== new Date(Date.now() + 19800000 - 864e5).toISOString().slice(0, 10)) return null;
-    var s = m.s + 1, n = loginPts({ s: s }); return { s: s, n: n, t: m.t + n };
-  }
+  /** RM_DAY: did the script count today's visit just now, on this phone? On a second phone or browser the points are in the total already. */
+  function firstNow(m) { var f = lsGet('rm_streak_first_v1', {}); return f.day === today() && f.me === m.id; }
+  function totals(m) { return tf('This week: {w} · In all: {t}', { w: nf(m.w), t: nf(m.t) }); }
   /** index.html calls this before each request: a new member is signed with this phone's login, so the points reach the right person. */
   function sign(body) {
     if (body.action !== 'submitRequest' || body.me) return;
@@ -427,15 +425,15 @@
     '<path d="M19 58q41 14 82 0" fill="none" stroke="#ffd43b" stroke-width="4" stroke-dasharray="7 6"/><g fill="#ffd43b" stroke="#e0a100" stroke-width="1.5"><ellipse cx="46" cy="20" rx="10" ry="6"/><ellipse cx="72" cy="20" rx="10" ry="6"/><ellipse cx="59" cy="15" rx="10" ry="6"/></g><rect x="29" y="20" width="62" height="10" rx="5" fill="#e08a55"/></svg>';
   function showReward(m) {
     css();
-    var n = loginPts(m), z = mile(m), from = Math.max(0, m.t - n), up = m.ahead && P(m.ahead[0]) ? m.ahead : null, next = shown(ST.d.week).filter(function (x) { return x[0] !== m.id; })[0];
+    var n = loginPts(m), z = mile(m), now = firstNow(m), from = now ? Math.max(0, m.t - n) : m.t, up = m.ahead && P(m.ahead[0]) ? m.ahead : null, next = shown(ST.d.week).filter(function (x) { return x[0] !== m.id; })[0];
     var race = up ? '<div class="rk-race"><button type="button" class="rk-who" data-rk-open="' + esc(up[0]) + '">' + av(up[0]) + '<span class="rk-g no-tr"><small>' + esc(tr('Just above you this week')) + '</small><b>' + esc(P(up[0]).name) + '</b><small>' + esc(pts(up[1])) + '</small></span></button>' +
         '<div class="rk-who self">' + av(m.id) + '<span class="rk-g no-tr"><b>' + esc(tr('You')) + (m.rw ? ' · #' + m.rw : '') + '</b><small>' + esc(pts(m.w)) + '</small></span></div>' +
         '<p class="no-tr">🎯 ' + esc(tf('Only {p} more points to beat {n}. You can do it!', { p: nf(up[1] - m.w + 1), n: first(up[0]) })) + '</p></div>'
       : m.rw === 1 ? '<div class="rk-race"><p class="no-tr">👑 <b>' + esc(tr('You are on top this week! 👑').replace(/\s*👑/, '')) + '</b>' + (next ? '<br>' + esc(tf('{n} is just behind you. Stay ahead!', { n: first(next[0]) })) : '') + '</p></div>' : '';
     B().openSheet('<div id="rkGot" class="no-tr"><div class="rk-gday">🔥 ' + esc(z ? tf('{n} days in a row! +{p} bonus 🎉', { n: z[0], p: z[1] }) : m.s > 1 ? tf('Day {n}! Welcome back', { n: m.s }) : tr('Welcome! Your streak starts today')) + '</div>' + week(m) +
-      '<h2>' + esc(tf('You got {n} points for logging in today!', { n: '\u0001' })).replace('\u0001', '<span class="rk-gn">+' + n + '</span>') + '</h2>' +
+      '<h2>' + (now ? esc(tf('You got {n} points for logging in today!', { n: '\u0001' })).replace('\u0001', '<span class="rk-gn">+' + n + '</span>') : esc(tf("Today's {n} points for logging in are already counted ✓", { n: n }))) + '</h2>' +
       '<div class="rk-pot' + (still() ? '' : ' go') + '">' + (still() ? '' : [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { return '<i style="--i:' + i + ';--x:' + [-58, 44, -26, 62, -44, 20, -8, 52][i] + 'px"></i>'; }).join('')) + POT + '</div>' +
-      '<div class="rk-gtot"><b id="rkGt">' + nf(from) + '</b><small>' + esc(tr('points in your kitty')) + '</small></div>' +
+      '<div class="rk-gtot"><b id="rkGt">' + nf(from) + '</b><small>' + esc(tr('points in your kitty')) + '</small></div><div class="small muted">' + esc(totals(m)) + '</div>' +
       (ST.extra ? '<div class="small muted">' + esc(tf('+{n} since your last visit', { n: nf(ST.extra) })) + '</div>' : '') + race +
       '<button type="button" class="btn ok rk-wide rk-start" data-streak-open="how">⭐ ' + esc(tr('Start earning more points')) + '</button>' +
       '<div class="small muted rk-tom">' + esc(m.s > 1 ? tr('Come back tomorrow to keep it going') : tr('Come back tomorrow for day 2')) + '</div></div>');
@@ -462,7 +460,7 @@
     x.innerHTML = '<button type="button" class="rk-px" aria-label="' + esc(tr('Close')) + '">✕</button><b class="rk-ph">' + esc(n ? '✅ ' + tf('You earned {n} points', { n: nf(n) }) : '✅ ' + tr('Sent to the admin')) + '</b>' +
       l.map(function (c) { return '<span class="rk-pl"><i>' + c[1] + '</i><span>' + esc(tr(c[0] === 'try' ? 'You opened something new' : c[2])) + '</span><b>+' + nf(w.by[c[0]]) + '</b></span>'; }).join('') +
       (w.wait ? '<span class="rk-pl"><i>⏳</i><span>' + esc(tr('After the admin approves')) + '</span><b>+' + nf(w.wait) + '</b></span>' : '') +
-      '<span class="rk-pt">🏺 ' + esc(tf('{n} points in all', { n: nf(m.t) })) + (m.s ? ' &nbsp;·&nbsp; 🔥 ' + esc(tf('{n}-day streak', { n: m.s })) : '') + '</span>';
+      '<span class="rk-pt">🏺 ' + esc(totals(m)) + (m.s ? ' &nbsp;·&nbsp; 🔥 ' + esc(tf('{n}-day streak', { n: m.s })) : '') + '</span>';
     x._w = w; x.onclick = function () { x.remove(); };
     document.body.appendChild(x); setTimeout(function () { x.remove(); }, 7000);
   }
@@ -509,15 +507,14 @@
     G.on = true; G.k = o.k; clearTimeout(ST.popT);
     ST.popT = setTimeout(function () { unslide(); G.on = false; if (o.k !== 'bye') G.due = Date.now() + 60000; }, 40000); // nobody touched it: come back a little later
   }
-  /** Card 1: today's points drop into the kitty. g = worked out here because the server has not answered yet. */
-  function showDay(m, g) {
-    var s = g ? g.s : m.s, n = g ? g.n : loginPts(m), t = g ? g.t : m.t, z = ST.d.miles.filter(function (y) { return y[0] === s; })[0];
-    guideCard({ k: 'day', h: z ? tf('{n} days in a row! +{p} bonus 🎉', { n: z[0], p: z[1] }) : s > 1 ? '🔥 ' + tf('{n} days in a row', { n: s }) : tr('Welcome! Your streak starts today'), t: Math.max(0, t - n), body: 'data-rk-full',
-      pic: '<span class="rk-pot' + (still() ? '' : ' go') + '">' + (still() ? '' : [0, 1, 2, 3, 4].map(function (i) { return '<i style="--i:' + i + ';--x:' + [-26, 18, -12, 24, 4][i] + 'px"></i>'; }).join('')) + POT + '</span>',
-      title: esc(tf('You got {n} points for logging in today!', { n: '\u0001' })).replace('\u0001', '<span class="rk-gn">+' + n + '</span>'), line: g ? tr('Come back tomorrow to keep it going') : dayLine(m),
+  /** Card 1: today's points drop into the kitty, or (second phone or browser today) a quiet "already counted". RM_DAY */
+  function showDay(m) {
+    var s = m.s, n = loginPts(m), t = m.t, now = firstNow(m), z = now && ST.d.miles.filter(function (y) { return y[0] === s; })[0];
+    guideCard({ k: 'day', h: z ? tf('{n} days in a row! +{p} bonus 🎉', { n: z[0], p: z[1] }) : s > 1 ? '🔥 ' + tf('{n} days in a row', { n: s }) : tr('Welcome! Your streak starts today'), t: now ? Math.max(0, t - n) : t, body: 'data-rk-full',
+      pic: '<span class="rk-pot' + (still() || !now ? '' : ' go') + '">' + (still() || !now ? '' : [0, 1, 2, 3, 4].map(function (i) { return '<i style="--i:' + i + ';--x:' + [-26, 18, -12, 24, 4][i] + 'px"></i>'; }).join('')) + POT + '</span>',
+      title: now ? esc(tf('You got {n} points for logging in today!', { n: '\u0001' })).replace('\u0001', '<span class="rk-gn">+' + n + '</span>') : esc(tf("Today's {n} points for logging in are already counted ✓", { n: n })), line: totals(m) + '. ' + dayLine(m),
       a: 'data-rk-next', btn: tr('Get more points'), other: '<button type="button" class="btn light" data-streak-open="how">' + esc(tr('All tasks')) + '</button>' });
-    G.day = !!g;
-    var k = $('#rkGk'); if (k) { k.innerHTML = '🏺 <span>' + nf(Math.max(0, t - n)) + '</span>'; setTimeout(function () { countUp(k.querySelector('span'), t - n, t, 1000); }, 600); }
+    var k = now && $('#rkGk'); if (k) { k.innerHTML = '🏺 <span>' + nf(Math.max(0, t - n)) + '</span>'; setTimeout(function () { countUp(k.querySelector('span'), t - n, t, 1000); }, 600); }
   }
   function dayLine(m) { return m.ahead && P(m.ahead[0]) ? '🎯 ' + tf('Only {p} more points to beat {n}. You can do it!', { p: nf(m.ahead[1] - m.w + 1), n: first(m.ahead[0]) }) : m.rw === 1 ? tr('You are on top this week! 👑') : tr('Come back tomorrow to keep it going'); }
   /** The server answered while card 1 is open: now the person just above is known too. */
@@ -879,6 +876,8 @@
     "Earn more points": ["കൂടുതൽ പോയിന്റ് നേടൂ", "और अंक कमाएँ", "ಇನ್ನಷ್ಟು ಅಂಕ ಗಳಿಸಿ"],
     "Start earning more points": ["കൂടുതൽ പോയിന്റ് നേടാൻ തുടങ്ങൂ", "और अंक कमाना शुरू करें", "ಇನ್ನಷ್ಟು ಅಂಕ ಗಳಿಸಲು ಆರಂಭಿಸಿ"],
     "You got {n} points for logging in today!": ["ഇന്ന് ലോഗിൻ ചെയ്തതിന് നിങ്ങൾക്ക് {n} പോയിന്റ് കിട്ടി!", "आज लॉग इन करने पर आपको {n} अंक मिले!", "ಇಂದು ಲಾಗಿನ್ ಮಾಡಿದ್ದಕ್ಕೆ ನಿಮಗೆ {n} ಅಂಕ ಸಿಕ್ಕಿದೆ!"],
+    "This week: {w} · In all: {t}": ["ഈ ആഴ്ച: {w} · ആകെ: {t}", "इस हफ़्ते: {w} · कुल: {t}", "ಈ ವಾರ: {w} · ಒಟ್ಟು: {t}"],
+    "Today's {n} points for logging in are already counted ✓": ["ഇന്ന് ലോഗിൻ ചെയ്തതിന്റെ {n} പോയിന്റ് നേരത്തേ ചേർത്തിട്ടുണ്ട് ✓", "आज लॉग इन करने के {n} अंक पहले ही जुड़ चुके हैं ✓", "ಇಂದು ಲಾಗಿನ್ ಆಗಿದ್ದಕ್ಕೆ {n} ಅಂಕಗಳು ಈಗಾಗಲೇ ಸೇರಿವೆ ✓"],
     "You earned {n} points": ["നിങ്ങൾക്ക് {n} പോയിന്റ് കിട്ടി", "आपको {n} अंक मिले", "ನಿಮಗೆ {n} ಅಂಕಗಳು ಸಿಕ್ಕವು"],
     "Sent to the admin": ["അഡ്മിന് അയച്ചു", "एडमिन को भेजा गया", "ಅಡ್ಮಿನ್‌ಗೆ ಕಳುಹಿಸಲಾಗಿದೆ"],
     "You opened something new": ["നിങ്ങൾ പുതിയ ഒന്ന് തുറന്നു", "आपने कुछ नया खोला", "ನೀವು ಹೊಸದೊಂದನ್ನು ತೆರೆದಿರಿ"],
