@@ -75,6 +75,7 @@
     var n = 0;
     ST.due = setInterval(function () {
       var m = mine();
+      if (quiet() && m) lsSet(K.got, { day: today(), me: m.id }); // RM_HOME3: no points card for them
       if (gotToday() || (live() && !myId()) || ++n > 3000) { clearInterval(ST.due); ST.due = null; return; }
       if (!m || !calm(true) || vis('#sheet') || (B().popBusy && B().popBusy()) || Date.now() - T0 < 1200) return;
       if (ST.day !== today()) return; // RM_DAY: wait for the script, no guessing
@@ -156,26 +157,20 @@
   }
 
   /* ------------------------------ Home ------------------------------ */
-  function homeTop() { if (!B()) return ''; css(); return '<div id="rkTop">' + topInner() + '</div>'; }
-  function homeBoard() { return B() ? '<div id="rkBoard">' + boardInner() + '</div>' : ''; }
-  function topInner() {
-    if (!live()) return '';
-    var m = mine();
-    if (!m) {
-      if (myId()) { if (Date.now() - ST.fix > 15000) { ST.fix = Date.now(); soon(1200); } return ''; } // logged in, my numbers are on their way
-      return '<div class="rk-card rk-top"><div class="rk-row"><span class="rk-fire">🔥</span><div class="rk-g"><b>' + esc(tr('Start your daily streak')) + '</b><div class="small muted">' + esc(tr('Come every day, chat and add family to earn points.')) + '</div></div>' +
-        '<button type="button" class="btn ok small" data-rk-join>' + esc(tr('Log in')) + '</button></div></div>';
-    }
-    var st = steps(m), left = st.filter(function (x) { return !x.ok; }).length;
-    return '<div class="rk-card rk-top"><button type="button" class="rk-row rk-tap" data-streak-open="me"><span class="rk-fire' + (m.s ? '' : ' off') + '">🔥<b class="no-tr">' + m.s + '</b></span>' +
-      '<span class="rk-g"><b class="no-tr">' + esc(tf('{n}-day streak', { n: m.s })) + '</b>' + week(m) + '</span>' +
-      '<span class="rk-r no-tr"><b>' + nf(m.w) + '</b><small>' + esc(tr('points this week')) + (m.rw ? ' · #' + m.rw : '') + '</small></span></button>' +
-      '<div class="rk-steps">' + st.map(function (x) {
-        return x.ok || !x.a ? '<div class="rk-step ok"><i>✓</i><span class="no-tr">' + esc(x.t) + '</span></div>'
-          : '<button type="button" class="rk-step" ' + x.a + '><i>' + x.i + '</i><span class="no-tr">' + esc(x.t) + '</span><em class="no-tr">+' + x.p + '</em></button>';
-      }).join('') + '</div>' +
-      '<div class="rk-foot small no-tr">' + esc(left ? tf('Finish all 3 today: +{n} bonus', { n: ST.d.pts.all3 }) : tr('All 3 done today. See you tomorrow! 🎉')) + '</div>' +
-      '<button type="button" class="rk-go" data-streak-open="how"><span class="rk-kit" id="rkKit">🏺</span><span class="rk-g"><b>' + esc(tr('Earn more points')) + '</b><small class="no-tr">' + esc(tf('You have {n} points in all', { n: nf(m.t) })) + '</small></span><i>›</i></button></div>'; // who to beat is in the leaderboard right below
+  function homeTop() { return ''; } // RM_HOME3: my streak is in the same card as the leaderboard
+  function quiet() { return !!lsGet('rm_quiet_v1', 0); } // RM_HOME3: "Hide points" on Home (home.js): no cards about points either
+  function homeBoard() { if (B()) css(); return B() ? '<div id="rkBoard">' + boardInner() + '</div>' : ''; }
+  /** RM_HOME3, first line of the card: my streak, my place and points, and who is next to beat. */
+  function meRow(tab, m) {
+    if (!m) return myId() ? '' : '<div class="rk-row"><span class="rk-fire">🔥</span><div class="rk-g"><b>' + esc(tr('Start your daily streak')) + '</b><small>' + esc(tr('Come every day, chat and add family to earn points.')) + '</small></div><button type="button" class="btn ok small" data-rk-join>' + esc(tr('Log in')) + '</button></div>';
+    var r = race3(tab, m);
+    return '<button type="button" class="rk-row rk-tap no-tr" data-streak-open="me"><span class="rk-fire' + (m.s ? '' : ' off') + '">🔥<b>' + m.s + '</b></span><span class="rk-g"><span class="rk-l1"><b>' + (r.p ? '#' + r.r + ' · ' : '') + esc(pts(r.p)) + '</b><small class="rk-sd">' + esc(tf('{n}-day streak', { n: m.s })) + '</small></span><small>' + esc(r.t) + '</small>' + (r.up ? '<span class="rk-lb" aria-hidden="true"><i style="width:' + r.pct + '%"></i></span>' : '') + '</span></button>';
+  }
+  /** One thing to do next, from today's 3 steps. */
+  function nextStep(m) {
+    var st = steps(m), done = st.filter(function (x) { return x.ok; }).length, x = st.filter(function (y) { return !y.ok && y.a; })[0], dots = '<span class="rk-3" aria-hidden="true">' + st.map(function (y) { return '<i class="' + (y.ok ? 'on' : '') + '"></i>'; }).join('') + '</span>';
+    if (!x) return '<div class="rk-nx done no-tr"><span class="rk-ni">✅</span><span class="rk-g"><b>' + esc(tr('All 3 done today. See you tomorrow! 🎉')) + '</b></span></div>';
+    return '<button type="button" class="rk-nx no-tr" ' + x.a + '><span class="rk-ni">' + x.i + '</span><span class="rk-g"><b>' + esc(x.t) + '</b><small>' + dots + esc(tf('{n} of 3 done today', { n: done })) + '</small></span><em>+' + x.p + '</em></button>';
   }
   /** "12 more points to pass Shabana", or that nobody is above. */
   function above(m) {
@@ -188,35 +183,27 @@
   }
   /** "The topper on Sunday night gets ₹50" (Rewards.gs, TOP_AMOUNT). */
   function topPrize() { var lk = window.RMSpin && window.RMSpin.luck && window.RMSpin.luck(); return lk && lk.top ? '<div class="rk-line no-tr">👑 <b>' + esc(tf('The topper on Sunday night gets {a}', { a: '₹' + nf(lk.top) })) + '</b></div>' : ''; }
+  /** RM_HOME3: my streak and the leaderboard in one card. The top 10 stand in two rows of five small faces. */
   function boardInner() {
     if (!live()) return '';
-    var wk = shown(ST.d.week), tab = ST.homeTab === 'all' || !wk.length ? 'all' : 'week', l = shown(ST.d[tab]), m = mine();
-    if (!l.length) return '';
-    var lad = m ? ladder(tab, m) : ''; // RM_LADDER
-    return '<div class="rk-card rk-board"><div class="rk-h"><b>🏆 <span>' + esc(tr('Leaderboard')) + '</span></b><span class="rk-seg">' +
-      ['week', 'all'].map(function (k) { return k === 'week' && !wk.length ? '' : '<button type="button" class="' + (k === tab ? 'on' : '') + '" data-rk-home="' + k + '">' + esc(tr(k === 'week' ? 'This week' : 'All time')) + '</button>'; }).join('') + '</span></div>' +
-      '<div class="rk-pod">' + l.slice(0, 3).map(function (x, i) {
-        return '<button type="button" class="rk-p p' + (i + 1) + (m && x[0] === m.id ? ' self' : '') + '" data-rk-open="' + esc(x[0]) + '"><span class="rk-m">' + medal(i) + '</span>' + av(x[0]) + '<b class="no-tr">' + esc(first(x[0])) + '</b><small class="no-tr">' + esc(pts(x[1])) + (x[2] > 1 ? ' · 🔥' + x[2] : '') + '</small></button>';
-      }).join('') + '</div>' + lad + topPrize() +
-      '<div class="rk-acts">' + (m ? beat(tab, m) : '') + '<button type="button" class="btn light small" data-streak-open="week">' + esc(tr('See all')) + '</button><button type="button" class="btn light small" data-rk-share="board" aria-label="' + esc(tr('Share')) + '">📤' + (m ? '' : ' <span>' + esc(tr('Share')) + '</span>') + '</button></div></div>';
+    var wk = shown(ST.d.week), tab = ST.homeTab === 'all' || !wk.length ? 'all' : 'week', l = shown(ST.d[tab]).slice(0, 10), m = mine();
+    if (!m && myId() && Date.now() - ST.fix > 15000) { ST.fix = Date.now(); soon(1200); } // logged in, my numbers are on their way
+    var row = meRow(tab, m); if (!l.length && !row) return '';
+    return '<div class="rk-card rk-one">' + row +
+      (l.length ? '<div class="rk-h"><b>🏆 <span>' + esc(tr(l.length > 9 ? 'Top 10' : 'Leaderboard')) + '</span></b><span class="rk-seg">' +
+        ['week', 'all'].map(function (k) { return k === 'week' && !wk.length ? '' : '<button type="button" class="' + (k === tab ? 'on' : '') + '" data-rk-home="' + k + '">' + esc(tr(k === 'week' ? 'This week' : 'All time')) + '</button>'; }).join('') + '</span></div>' +
+        '<div class="rk-ten no-tr">' + l.map(function (x, i) {
+          var self = m && x[0] === m.id;
+          return '<button type="button" class="rk-c' + (i < 3 ? ' p' + (i + 1) : '') + (self ? ' self' : '') + '" ' + (self ? 'data-streak-open="me"' : 'data-rk-open="' + esc(x[0]) + '"') + ' aria-label="' + esc('#' + (i + 1) + ' ' + P(x[0]).name + ', ' + pts(x[1])) + '"><span class="rk-cv">' + av(x[0]) + '<i>' + (i + 1) + '</i></span><b>' + esc(self ? tr('You') : first(x[0])) + '</b><small>' + nf(x[1]) + '</small></button>';
+        }).join('') + '</div>' : '') + (m ? nextStep(m) : '') + (l.length ? topPrize() : '') +
+      '<div class="rk-ft">' + (l.length ? '<button type="button" data-streak-open="week">' + esc(tr('See all')) + '</button>' : '') + '<button type="button" data-streak-open="how">' + esc(tr('Earn more points')) + '</button><button type="button" class="q" data-hm="quiet">' + esc(tr('Hide points')) + '</button></div></div>';
   }
-  /** RM_LADDER: me between the one just above (to beat) and the one I just passed, from the real points of everybody on the board. */
-  function ladder(tab, m) {
-    var k = tab === 'all' ? 1 : 2, mineP = tab === 'all' ? m.t : m.w, d = ST.d.who || {}, l = Object.keys(d).filter(function (id) { return id !== m.id && P(id) && !B().isDeceased(P(id)); }).map(function (id) { return [id, d[id][k]]; });
-    var above = l.filter(function (x) { return x[1] > mineP; }).sort(function (a, b) { return a[1] - b[1]; }), below = l.filter(function (x) { return x[1] < mineP; }).sort(function (a, b) { return b[1] - a[1]; });
-    var up = above[0], down = below[0], n = mineP > 0 ? below.length : 0, rank = above.length + 1;
-    var row = function (id, r, p, cls, tag) { return '<button type="button" class="rk-lr ' + cls + '" ' + (cls === 'self' ? 'data-streak-open="me"' : 'data-rk-open="' + esc(id) + '"') + '><span class="rk-no">#' + r + '</span>' + av(id) + '<span class="rk-g"><b>' + esc(cls === 'self' ? tr('You') : first(id)) + '</b>' + (tag ? '<small>' + esc(tag) + '</small>' : '') + '</span><em>' + nf(p) + '</em></button>'; };
-    var said = !mineP ? tr('Open, chat or add a relative to get on the board.') : n === 0 ? '' : n === 1 ? tr('You have passed 1 relative so far 👏') : tf('You have passed {n} relatives so far 👏', { n: nf(n) });
-    var gap = up ? up[1] - mineP + 1 : 0, pct = up ? Math.max(6, Math.min(96, Math.round(mineP * 100 / up[1]))) : 100;
-    return '<div class="rk-lad no-tr"><div class="rk-said">' + (said ? '<b>' + esc(said) + '</b>' : '') + '</div>' +
-      (up ? row(up[0], rank - 1 - above.filter(function (x) { return x[1] === up[1]; }).length + 1, up[1], 'up', tr('Next to beat')) : '') +
-      row(m.id, rank, mineP, 'self', up ? tf('{p} more points to beat {n}', { p: nf(gap), n: first(up[0]) }) : tr('Nobody is ahead of you 👑')) + (up ? '<div class="rk-lb" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' : '') +
-      (down && mineP > 0 && !up ? row(down[0], rank + l.filter(function (x) { return x[1] === mineP; }).length + 1, down[1], 'down', tr('Just behind you')) : '') +
-      '</div>';
-  }
-  function beat(tab, m) { // the same person as in the ladder
-    var k = tab === 'all' ? 1 : 2, p = tab === 'all' ? m.t : m.w, d = ST.d.who || {}, id = Object.keys(d).filter(function (x) { return x !== m.id && P(x) && !B().isDeceased(P(x)) && d[x][k] > p; }).sort(function (a, b) { return d[a][k] - d[b][k]; })[0];
-    return id ? '<button type="button" class="btn ok small rk-beat no-tr" data-streak-open="how">💪 ' + esc(tf('Beat {n}', { n: first(id) })) + '</button>' : '';
+  /** RM_LADDER in one line: my place and who is next to beat, from the real points of everybody on the board. */
+  function race3(tab, m) {
+    var k = tab === 'all' ? 1 : 2, p = tab === 'all' ? m.t : m.w, d = ST.d.who || {}, l = Object.keys(d).filter(function (id) { return id !== m.id && P(id) && !B().isDeceased(P(id)); }).map(function (id) { return [id, d[id][k]]; });
+    var above = l.filter(function (x) { return x[1] > p; }).sort(function (a, b) { return a[1] - b[1]; }), up = p ? above[0] : null;
+    return { p: p, r: above.length + 1, up: up, pct: up ? Math.max(6, Math.min(96, Math.round(p * 100 / up[1]))) : 0,
+      t: !p ? tr('Open, chat or add a relative to get on the board.') : up ? tf('{p} more points to beat {n}', { p: nf(up[1] - p + 1), n: first(up[0]) }) : tr('Nobody is ahead of you 👑') };
   }
 
   /* ------------------------------ RM_PRIZE: the admin's cash prize with a countdown ------------------------------ */
@@ -234,8 +221,8 @@
     var top = (z.top || []).filter(function (x) { return P(x[0]) && !B().isDeceased(P(x[0])); })[0];
     var st = z.g === 'story' ? tr('The admin listens to every story and chooses the best one.') : !top ? tr('Nobody has started yet. Be the first!') : top[0] === me ? tf('You are leading with {p}. Stay ahead!', { p: unit(top[1]) }) : tf('{n} is leading with {p}.', { n: first(top[0]), p: unit(top[1]) }) + (me ? ' ' + tf('You have {p}.', { p: unit(z.me || 0) }) : '');
     return '<div class="rk-card rk-prize"><div class="rk-pz"><span class="rk-pa no-tr">' + a + '</span><div class="rk-g"><b class="no-tr">' + esc(tr(G2[0])) + '</b><small class="no-tr">' + esc(tf('Until {d}, midnight', { d: B().fmtDate ? B().fmtDate(z.end + 'T12:00:00') : z.end })) + '</small></div></div>' +
-      '<div class="rk-cd no-tr" role="timer" aria-live="off">' + clock(left) + '</div><p class="no-tr">' + esc(st) + '</p>' +
-      '<button type="button" class="btn rk-pb no-tr" ' + (me || z.g === 'add' ? G2[1] : 'data-rk-join') + '>' + esc(tr(me || z.g === 'add' ? G2[2] : 'Log in and take part')) + ' ›</button></div>';
+      '<p class="no-tr">' + esc(st) + '</p><div class="rk-pzb"><div class="rk-cd no-tr" role="timer" aria-live="off">' + clock(left) + '</div>' +
+      '<button type="button" class="btn rk-pb no-tr" ' + (me || z.g === 'add' ? G2[1] : 'data-rk-join') + '>' + esc(tr(me || z.g === 'add' ? G2[2] : 'Log in and take part')) + '</button></div></div>';
   }
   function clock(ms) {
     var s = Math.max(0, Math.floor(ms / 1000)), p = [[Math.floor(s / 86400), 'days'], [Math.floor(s / 3600) % 24, 'hours'], [Math.floor(s / 60) % 60, 'min']]; if (!still()) p.push([s % 60, 'sec']);
@@ -267,15 +254,14 @@
   function paint() {
     if (!B()) return;
     css(); var pz = $('#rkPrize'); if (pz) pz.innerHTML = prizeInner();
-    var a = $('#rkTop'), b = $('#rkBoard');
-    if (a) a.innerHTML = topInner();
+    var b = $('#rkBoard');
     if (b) b.innerHTML = boardInner();
-    if (!a && live()) { try { B().rerenderHome(); } catch (e) { /* not on Home */ } }
+    if (!b && live() && !quiet()) { try { B().rerenderHome(); } catch (e) { /* not on Home */ } }
     try { B().renderMeChip(); } catch (e2) { /* ignore */ }
     if ($('#rkSheet')) sheetBody();
     var pr = $('#rkProf'); if (pr) pr.outerHTML = profile(pr.getAttribute('data-id')) || '';
   }
-  function chip(id) { var m = mine(); return m && m.id === id && m.s > 0 ? '<span class="rk-chip">🔥' + m.s + '</span>' : ''; }
+  function chip(id) { var m = !quiet() && mine(); return m && m.id === id && m.s > 0 ? '<span class="rk-chip">🔥' + m.s + '</span>' : ''; }
 
   /* ------------------------------ on every profile ------------------------------ */
   function profile(id) {
@@ -443,6 +429,7 @@
   }
   /** RM_GAIN: later points. One card says what gave them ("Family polls +3"), what still waits for the admin, and the total. Never two cards at once. */
   function earned(a, m) {
+    if (quiet()) return;
     var w = ST.won && ST.won.id === m.id ? ST.won : { id: m.id, by: {}, wait: 0 }, more = Math.max(0, (m.wait || 0) - (a.wait || 0));
     CAT.forEach(function (c) { var k = c[0], n = (m.c[k] || 0) - ((a.c || {})[k] || 0); if (n > 0 && k !== 'visit' && k !== 'streak') w.by[k] = (w.by[k] || 0) + n; }); // the visit has its own card
     w.wait += more; ST.won = w; clearInterval(ST.wonT);
@@ -620,7 +607,7 @@
     }));
   }
   function guideNext() {
-    var m = mine(); G.due = 0; G.on = false; if ((!m && myId()) || !ST.d || !ST.d.max) return; // "most cards a day" = 0 switches the guide off
+    var m = mine(); G.due = 0; G.on = false; if (quiet() || (!m && myId()) || !ST.d || !ST.d.max) return; // "most cards a day" = 0 switches the guide off
     var g = gGet(), all = guideList(m), l = all.filter(function (x) { return !g.seen[x.k]; }), c = l[0], up = m && G.t0 ? m.t - G.t0 : 0; G.t0 = 0;
     if (!c && !G.run && all.length) { g.seen = {}; c = all[0]; } // everything was offered already: start again from the best one
     if (G.run >= 6 || !c) {
@@ -691,7 +678,7 @@
   }
   /** Called after someone moves around: sometimes shows a card. force = tests. */
   function maybe(force) {
-    if (!force && (G.due || G.on)) return false; // the guide goes first
+    if (!force && (quiet() || G.due || G.on)) return false; // the guide goes first
     if (!calm()) return false;
     var c = lsGet(K.cards, {}), now = Date.now(); if (c.day !== today()) c = { day: today(), n: 0 };
     if (!force) {
@@ -832,8 +819,13 @@
       '.rk-plus{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h) + 96px);z-index:60;box-sizing:border-box;width:min(340px,calc(100vw - 24px));display:flex;flex-direction:column;gap:6px;background:#fff;color:#1f2937;border:2px solid #2b8a3e;box-shadow:0 8px 24px rgba(0,0,0,.3);font-size:15.5px;border-radius:16px;padding:11px 14px;cursor:pointer;animation:rkPlus 7s ease-out forwards}.rk-ph{font-size:18px;color:#1b6e33;padding-right:34px;line-height:1.25}.rk-pl{display:flex;align-items:center;gap:9px;line-height:1.3}.rk-pl i{font-style:normal;width:22px;text-align:center}.rk-pl span{flex:1;min-width:0}.rk-pl b{color:#b84300}.rk-pt{border-top:1px solid #e5e7eb;padding-top:7px;font-size:14px;color:#4b5563}.rk-px{position:absolute;right:2px;top:2px;width:44px;height:44px;border:0;background:none;font-size:16px;color:#4b5563;cursor:pointer}.sheet:not(.hidden)~.rk-guide{display:none}.rk-go .rk-g small{display:block;font-size:13px;opacity:.95}.rk-two{line-height:1.6}.rk-top .rk-r small{display:block;white-space:normal;max-width:84px;margin-left:auto}@keyframes rkPlus{0%{transform:translate(-50%,20px);opacity:0}4%{transform:translate(-50%,0);opacity:1}95%{transform:translate(-50%,0);opacity:1}100%{transform:translate(-50%,-14px);opacity:0}}',
       '.rk-ad{display:flex;align-items:center;gap:10px;margin:6px 0;color:var(--text)}.rk-ad span{flex:1}.rk-ad input,.rk-ad select{width:84px;flex:none}',
       '@media (max-width:340px){.rk-week i{min-width:16px;height:17px;font-size:12.5px}.rk-r b{font-size:17px}}@media (max-width:320px){.rk-week{gap:1px}.rk-week i{min-width:15px;height:18px;font-size:12.5px;padding:0}.rk-r small{font-size:12.5px}}',
-      '.rk-board{border-color:#ffe08a;background:linear-gradient(180deg,#fffbea,#fff 45%)}.rk-p{padding:7px 4px 6px}.rk-p .rk-av{width:46px;height:46px}.rk-p.self{box-shadow:0 0 0 2.5px #e8590c inset}.rk-lad{margin-top:8px}.rk-said b{display:block;font-size:16.5px;text-align:center;margin:2px 0 6px;color:#1b5e33}',
-      '.rk-lr{display:flex;align-items:center;gap:9px;width:100%;border:0;background:none;font:inherit;color:var(--text);text-align:left;padding:5px 10px;min-height:48px;cursor:pointer;border-radius:12px}.rk-lr .rk-av{width:36px;height:36px;font-size:15px}.rk-lr em{font-style:normal;font-weight:800;font-size:16px}.rk-lr .rk-no{width:auto;min-width:28px;font-size:15px}.rk-lr.up{background:#f6f8fa}.rk-lr.self{background:#e8590c;background:linear-gradient(90deg,#c2410c,#d9480f);color:#fff;margin-top:5px;box-shadow:0 3px 10px rgba(217,72,15,.3)}.rk-lr.self small{color:#fff;font-size:14px}.rk-lr.self .rk-av{width:44px;height:44px;box-shadow:0 0 0 2px #fff}.rk-lr.down{background:#f6f8fa;margin-top:5px}',
+      '.rk-one{border-color:#ffd8a8;background:linear-gradient(180deg,#fff7ec,#fff 40%)}.rk-one .rk-h{margin-top:6px;padding-top:5px;border-top:1px solid #f3e3cf;flex-wrap:nowrap}',
+      '.rk-ten{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px 2px;margin-top:6px}.rk-c{display:flex;flex-direction:column;align-items:center;min-width:0;border:0;border-radius:12px;background:none;padding:4px 1px 3px;font:inherit;line-height:1.2;color:var(--text);cursor:pointer}.rk-c b{max-width:100%;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rk-c small{font-size:12.5px;color:#555}.rk-cv{position:relative;display:block;margin-bottom:4px}.rk-cv .rk-av{width:40px;height:40px;font-size:16px}.rk-cv i{position:absolute;left:-7px;top:-3px;min-width:18px;height:18px;padding:0 3px;box-sizing:border-box;border-radius:9px;background:#5b6472;color:#fff;font:700 12px/18px inherit;font-style:normal;font-size:12px;line-height:18px;text-align:center}',
+      '.rk-c.p1 .rk-av{box-shadow:0 0 0 3px #f2b705}.rk-c.p2 .rk-av{box-shadow:0 0 0 3px #a9b4c0}.rk-c.p3 .rk-av{box-shadow:0 0 0 3px #cd8a52}.rk-c.p1 .rk-cv i{background:#f2b705;color:#3b2a00}.rk-c.p2 .rk-cv i{background:#a9b4c0;color:#1f2937}.rk-c.p3 .rk-cv i{background:#a8622a}.rk-c.self{background:#c2410c;color:#fff}.rk-c.self small{color:#fff}',
+      '.rk-l1{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 8px}.rk-one .rk-l1 b{font-size:17px}.rk-one .rk-l1 .rk-sd{color:#8a4b12;font-weight:600}.rk-one .rk-row .rk-g small{font-size:13.5px}.rk-one .rk-lb{display:block;margin:3px 0 0;height:5px}',
+      '.rk-nx{display:flex;align-items:center;gap:10px;box-sizing:border-box;width:100%;min-height:50px;margin-top:8px;padding:6px 12px;border:0;border-radius:12px;background:#c2410c;color:#fff;font:inherit;text-align:left;cursor:pointer}.rk-nx b{font-size:15.5px;line-height:1.25}.rk-nx small{color:#fff;font-size:13px}.rk-nx em{font-style:normal;font-weight:800;font-size:18px}.rk-ni{flex:none;font-size:22px}.rk-nx.done{background:#ebfbee;color:#2b6a3a;cursor:default}.rk-3{display:inline-flex;gap:3px;margin-right:6px}.rk-3 i{width:8px;height:8px;border-radius:50%;border:1.5px solid #fff;box-sizing:border-box}.rk-3 i.on{background:#fff}',
+      '.rk-one .rk-line{margin:6px 0 0;padding:4px 8px;font-size:13.5px}.rk-ft{display:flex;flex-wrap:wrap;justify-content:space-between;margin:2px -6px -8px}.rk-ft button{border:0;background:none;color:var(--brand);font:inherit;font-size:14.5px;font-weight:600;min-height:44px;padding:0 8px;cursor:pointer}.rk-ft .q{color:#5b6472;font-weight:500}',
+      '.rk-pzb{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px}.rk-pzb .rk-cd{flex:1 1 170px;margin:0;gap:4px}.rk-pzb .rk-pb{flex:1 1 120px;width:auto;min-height:46px;font-size:15.5px;padding:4px 10px}.rk-pzb .rk-cd b{font-size:18px}.rk-pzb .rk-cd span{padding:4px 1px}.rk-prize:not(.done) .rk-pa{font-size:24px;padding:9px 10px}.rk-prize p{margin:6px 0 8px}',
       '.rk-lb{height:7px;border-radius:4px;background:#fbe3d6;margin:6px 4px 0;overflow:hidden}.rk-lb i{display:block;height:100%;border-radius:4px;background:#d9480f}.rk-board .rk-acts .btn{margin:0;min-height:44px;flex:0 1 auto}.rk-board .rk-acts .rk-beat,.rk-board .rk-acts .btn:first-child{flex:1 1 auto;font-size:15.5px}',
       '.rk-prize{position:relative;overflow:hidden;border:0;color:#fff;background:linear-gradient(135deg,#0f4c3a,#137a56)}.rk-prize:before{content:"";position:absolute;right:-40px;top:-50px;width:150px;height:150px;border-radius:50%;background:rgba(255,212,59,.18)}.rk-prize small{color:#e6f5ee;font-size:14px}.rk-pz{position:relative;display:flex;align-items:center;gap:12px}.rk-pa{flex:none;font-size:32px;font-weight:800;line-height:1;color:#3b2a00;background:#ffd43b;border-radius:14px;padding:12px 12px}.rk-pz b{font-size:18px;line-height:1.25}.rk-prize p{margin:8px 0;font-size:15px;line-height:1.4}.rk-pb{width:100%;min-height:48px;background:#ffd43b;color:#3b2a00;font-size:17px;font-weight:700;border:0;margin:0}.rk-prize.done .rk-g b{font-size:17px}',
       '.rk-cd{position:relative;display:flex;gap:6px;margin-top:10px}.rk-cd span{flex:1;background:rgba(0,0,0,.25);border-radius:10px;padding:6px 2px;text-align:center}.rk-cd b{display:block;font-size:23px;line-height:1.1;font-variant-numeric:tabular-nums}.rk-cd small{font-size:12.5px}',
@@ -842,11 +834,14 @@
     document.head.appendChild(st);
   }
 
-  window.RMStreak = { sign: sign, onApi: onApi, homeTop: homeTop, homeBoard: homeBoard, homePrize: homePrize, profile: profile, chip: chip, live: live, guides: function () { return !ST.old && !(ST.d && !ST.d.on); }, adminTools: adminTools, open: open, refresh: function () { return load(true); }, _card: maybe, _guide: guideNext, _reward: function () { var m = mine(); if (m) showReward(m); }, _calm: calm, _hide: unslide, tips: tips, _words: function () { return WORDS; } };
+  window.RMStreak = { quiet: quiet, sign: sign, onApi: onApi, homeTop: homeTop, homeBoard: homeBoard, homePrize: homePrize, profile: profile, chip: chip, live: live, guides: function () { return !ST.old && !(ST.d && !ST.d.on); }, adminTools: adminTools, open: open, refresh: function () { return load(true); }, _card: maybe, _guide: guideNext, _reward: function () { var m = mine(); if (m) showReward(m); }, _calm: calm, _hide: unslide, tips: tips, _words: function () { return WORDS; } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { boot(0); }); else setTimeout(function () { boot(0); }, 0);
 
   /* ------------------------------ words in Malayalam, Hindi, Kannada (written by Claude, not checked by a native speaker) ------------------------------ */
   var WORDS = {
+    'Top 10': ['ആദ്യ 10 പേർ', 'टॉप 10', 'ಟಾಪ್ 10'],
+    'Hide points': ['പോയിന്റ് മറയ്ക്കൂ', 'अंक छिपाएँ', 'ಅಂಕ ಮರೆಮಾಡಿ'],
+    '{n} of 3 done today': ['ഇന്ന് 3-ൽ {n} കഴിഞ്ഞു', 'आज 3 में से {n} पूरे', 'ಇಂದು 3ರಲ್ಲಿ {n} ಮುಗಿದಿದೆ'],
     'Next to beat': ['അടുത്തതായി മറികടക്കേണ്ടത്', 'अब इन्हें पीछे छोड़ें', 'ಮುಂದೆ ಇವರನ್ನು ಹಿಂದಿಕ್ಕಿ'],
     'You': ['നിങ്ങൾ', 'आप', 'ನೀವು'],
     'Just behind you': ['തൊട്ടു പിന്നിൽ', 'ठीक आपके पीछे', 'ನಿಮ್ಮ ಹಿಂದೆಯೇ'],
@@ -1122,9 +1117,9 @@
   function hidden() { var h = lsGet(KX, {}); return h.day === today() ? h.k || [] : []; } // closed with ✕ today
   /** The order for one screen: a different kind each time, never the same card twice. */
   function plan(place) {
-    var src = { win: wins(), top: toppers(), on: online(), story: stories(), add: helpers(), feat: features(place), spon: sponsors(place) };
+    var calmH = lsGet('rm_quiet_v1', 0), src = { win: calmH ? [] : wins(), top: calmH ? [] : toppers(), on: online(), story: stories(), add: helpers(), feat: features(place), spon: sponsors(place) };
     if (src.spon.length) src.feat = src.feat.filter(function (x) { return x.k !== 'feat-sponsor'; }); // the named card asks already
-    var turnOf = { mem: ['spon', 'win', 'feat', 'top', 'feat', 'story', 'feat', 'on', 'feat', 'win', 'feat', 'add', 'feat'], people: ['win', 'feat', 'on', 'feat', 'top', 'feat', 'story', 'feat', 'win', 'add'], tree: ['feat', 'win', 'add', 'story'], browse: ['win', 'top', 'story', 'add'], strip: ['win', 'top', 'story'], chat: ['win', 'on', 'feat', 'top', 'feat'] }[place], out = [], any = true, no = hidden();
+    var turnOf = { mem: ['spon', 'win', 'feat', 'top', 'feat', 'story', 'feat', 'on', 'feat', 'win', 'feat', 'add', 'feat'], people: ['win', 'feat', 'on', 'feat', 'top', 'feat', 'story', 'feat', 'win', 'add'], tree: ['feat', 'win', 'add', 'story'], browse: ['win', 'top', 'story', 'add'], chat: ['win', 'on', 'feat', 'top', 'feat'] }[place], out = [], any = true, no = hidden();
     while (any && out.length < 12) { any = false; turnOf.forEach(function (k) { var x = src[k].shift(); if (x) { if (no.indexOf(x.k) === -1) out.push(x); any = true; } }); }
     return out;
   }
@@ -1166,26 +1161,12 @@
       put('people', h, nth(rows, cols * 3, cols * 6, 6), 'li', late);
     },
     tree: function (late) {
-      strip();
       var h = $('#FamilyNav'), home = h && $('.hm-home', h); if (!h) return;
-      if (home) { var a = $('.hm-mems', home), kids = Array.prototype.slice.call(home.children), i = kids.indexOf(a), b = kids[i + 5]; if (i !== -1) put('tree', h, b ? [a, b] : [a], '', late); return; }
+      if (home) { var a = $('.hm-row', home), kids = Array.prototype.slice.call(home.children), i = kids.indexOf(a), b = kids[i + 5]; if (i !== -1) put('tree', h, b ? [a, b] : [a], '', late); return; }
       put('browse', h, Array.prototype.slice.call(h.querySelectorAll('.nsec')).slice(2, 3), '', late);
     },
     chat: function () { var h = $('#ibBody'), u = h && $('.gh-hero', h) && h.querySelector('.nlist'); if (!u) return; var n = u.children.length, end = h.lastElementChild; put('chat', h, n > 11 ? nth(u.children, 3, 8, 3) : n > 5 ? [u.children[2], u.children[n - 1]] : end !== u ? [u, end] : [u], n > 5 ? 'li' : ''); }
   };
-  /** Small tiles inside the row of memories on Home. */
-  function strip() {
-    var h = $('#FamilyNav .hm-mems'); if (!h || $('.rf-tile', h)) return;
-    var l = plan('strip'), pics = Array.prototype.filter.call(h.children, function (x) { return !x.matches('.add'); }), i = 0;
-    [1, 3, 6].forEach(function (n) {
-      var el = pics[n - 1], o = l[i]; if (!el || !o) return; i++;
-      var p = P(o.id), b = document.createElement('button'); b.type = 'button'; b.className = 'hm-mem rf-tile no-tr rf-' + o.c; b.setAttribute('data-rf', o.k); 
-      b.innerHTML = '<span class="hm-pic"><span class="rf-av">' + (p ? B().avatarInner(p) : '🎉') + '</span><b>' + esc(o.c === 'top' && o.k.indexOf('top') === 0 ? '👑 ' + (first(o.id)) : o.t) + '</b></span><small>' + esc(o.b || o.h) + '</small>';
-      if (o.a) { var m = o.a.match(/^([\w-]+)(?:="([^"]*)")?/); b.setAttribute(m[1], m[2] || ''); } else b.setAttribute('data-rk-open', o.id);
-      h.insertBefore(b, el.nextSibling);
-    });
-    if (i) css();
-  }
   function safe(k, late) { try { if (B() && B().ready()) AT[k](late); } catch (e) { console.warn('feed card: ' + e.message); } }
   function watch(sel, k) {
     var h = $(sel); if (!h || seen.indexOf(h) !== -1) return; seen.push(h);
