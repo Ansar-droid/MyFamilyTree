@@ -61,14 +61,18 @@
   function dropCred(rid) { lsSet(K.cred, creds().filter(function (x) { return x.rid !== rid; })); }
 
   /* W.pend: people added on this page whose save is still on its way: {op, name, rid, want}. W.soon: the wheel opens in a moment. */
-  var W = { el: null, pend: [], soon: 0, cur: null, demo: false };
+  var W = { el: null, pend: [], soon: 0, cur: null, demo: false, adm: [] }; // adm: spins of the admin, for fun (RM_ADMIN_SPIN)
   function isStandIn(p) { return !!p && p.placeholder === 'YES'; } // "Father of X", made only to link brothers and sisters: not a person somebody added
   function canSpin(rq) { return !!rq && rq.type === 'add_person' && !isStandIn(rq.person); }
   /** queueSave() calls this the moment somebody is added, before the server has answered: the wheel is on the screen at once. */
   function onQueue(op, rq, saved) {
     if (!canSpin(rq)) return;
     var name = (rq.person && rq.person.name) || '';
-    if (isAdmin()) { adminBar(name); return; }
+    if (isAdmin()) { // RM_ADMIN_SPIN: spins like everyone, no money, nothing is counted
+      var a = { name: name }; W.adm.push(a);
+      if (saved && saved.catch) saved.catch(function () { W.adm = W.adm.filter(function (x) { return x !== a; }); if (W.el && !SP.spinning) note(tf('{n} could not be saved, so there is no spin for it yet.', { n: name }), true); });
+      soon(); return;
+    }
     if (!pkey(rq.submitter && rq.submitter.phone)) return;
     var p = { op: op, name: name };
     W.pend.push(p);
@@ -85,7 +89,7 @@
     if (!SP.cfg && !SP.old) { load().then(function () { if (live()) soon(); }).catch(function (e) { err(e); }); return; }
     if (!live() || budgetLeft() <= 0) return;
     clearTimeout(W.soon);
-    W.soon = setTimeout(function () { W.soon = 0; if (W.pend.length || creds().length) openWheel(); else done(); }, 350);
+    W.soon = setTimeout(function () { W.soon = 0; if (W.adm.length) openWheel('', true); else if (W.pend.length || creds().length) openWheel(); else done(); }, 350);
   }
   function isOpen() { return !!(W.el || W.soon); }
   function done() { if (B().spinDone) B().spinDone(); }
@@ -109,11 +113,6 @@
   }
   /** Small bar at the bottom, only when the wheel cannot open by itself. */
   function banner(name) { bar('🍀', tr('You unlocked a spin!'), (name ? name + ' · ' : '') + tr('Try your luck'), 'data-spin-open', tr('Spin now'), 20000); }
-  /** The admin gets no spins. Say so, or it looks as if the wheel is broken. */
-  function adminBar(name) {
-    if (!live()) return;
-    bar('🍀', tr('You are the admin, so there is no spin for you'), tr('Relatives see the wheel now.'), 'data-sp-demo', tr('See it'), 9000);
-  }
   function bar(ico, title, sub, attr, btn, ms) {
     css();
     var old = $('#spBanner'); if (old) old.remove();
@@ -179,7 +178,7 @@
   function openAdd(pre) {
     if (!B() || !B().ready()) return;
     css();
-    if (isAdmin()) { B().toast(tr('The lucky wheel is for relatives. You are the admin.')); }
+    if (isAdmin()) { B().toast(tr('No payment for admin.') + ' ' + tr('You still get points for adding people.')); }
     closeWheel(true);
     B().ensureMember(function () { formSheet(pre || {}); }, 'spin');
   }
@@ -377,7 +376,7 @@
   function closeWheel(quiet) {
     clearTimeout(W.soon); W.soon = 0; clearTimeout(W.slow);
     if (!W.el) return;
-    W.el.remove(); W.el = null; W.demo = false; W.pend.forEach(function (p) { p.want = false; }); W.cur = null;
+    W.el.remove(); W.el = null; W.demo = false; W.adm = []; W.pend.forEach(function (p) { p.want = false; }); W.cur = null;
     if (!SP.playing) SP.spinning = false;
     if (!quiet) done();
   }
@@ -390,12 +389,12 @@
   /** Before and between spins. */
   function paintWheel() {
     if (!W.el || SP.spinning) return;
-    var n = count(), up = W.demo ? { name: '' } : nextUp(), left = budgetLeft(), T = $('#spTitle'), sub = $('#spSub'), st = $('#spStage');
+    var n = W.demo ? W.adm.length : count(), up = W.demo ? W.adm[0] || null : nextUp(), left = budgetLeft(), T = $('#spTitle'), sub = $('#spSub'), st = $('#spStage');
     st.classList.toggle('ready', !!up); st.setAttribute('aria-label', tr('Tap the wheel to spin'));
     $('#spHub').textContent = up ? '👆' : '🌳';
     if (!SP.after) {
       T.innerHTML = up && up.name ? '🎉 ' + esc(tf('{n} is added!', { n: up.name })) : '🍀 ' + esc(tr('Try your luck'));
-      sub.textContent = W.demo ? tr('This is only a preview for the admin. Nothing is counted or paid.') : n > 1 ? tf('You have {n} spins', { n: n }) : up ? tr('You unlocked a spin!') : tr('Add a missing family member to unlock your spin.');
+      sub.textContent = W.demo && up ? tr('You unlocked a spin!') + ' ' + tr('No payment for admin.') : n > 1 ? tf('You have {n} spins', { n: n }) : up ? tr('You unlocked a spin!') : tr('Add a missing family member to unlock your spin.');
       $('#spFoot').innerHTML = (up ? '' : '<button type="button" class="btn ok sp-go" data-sp-add>＋ ' + esc(tr('Add & spin')) + '</button>') + prizeHtml() +
         '<div class="small muted sp-rules">' + (left > 0 ? rupee(left) + ' ' + esc(tr('left')) : esc(tr('All rewards are given out now. Thank you for adding the family!'))) + (SP.cfg.funNote && funNote() ? '<br>' + esc(funNote()) : '') + '</div>' +
         '<details class="sp-more"><summary>' + esc(tr('Want to know how?')) + '</summary>' + stepsHtml(up ? 2 : 1, true) + '</details>' + (up ? '<button type="button" class="link sp-later" data-sp-close>' + esc(tr(W.demo ? 'Close' : 'Later')) + '</button>' : '');
@@ -413,7 +412,7 @@
   /** Tap or swipe on the wheel. */
   function tap() {
     if (SP.spinning || !W.el) return;
-    if (W.demo) { startFree(); demoStop(); return; }
+    if (W.demo) { if (!W.adm.length) return; $('#spOut').innerHTML = ''; W.el.classList.remove('sp-has'); startFree(); demoStop(); return; }
     var up = nextUp(); if (!up) return;
     $('#spOut').innerHTML = ''; W.el.classList.remove('sp-has');
     startFree();
@@ -431,9 +430,17 @@
     SP.rot = end % 360;
     setTimeout(then, 4700);
   }
+  /** RM_ADMIN_SPIN: any slice, only for fun. */
   function demoStop() {
-    var i = slices().map(function (x) { return x[1]; }).indexOf('lose');
-    setTimeout(function () { if (!W.el) return; landOn(Math.max(0, i), function () { SP.spinning = false; paintWheel(); }); }, 600);
+    var l = slices(), i = Math.floor(Math.random() * l.length), up = W.adm[0], box = W.el;
+    setTimeout(function () { if (W.el !== box) return; landOn(i, function () { if (W.el !== box) return; SP.spinning = false; W.adm = W.adm.filter(function (x) { return x !== up; }); adminResult(l[i][1] === 'win'); }); }, 600);
+  }
+  function adminResult(gift) {
+    var named = B().meId && B().meId(); SP.after = true; W.el.classList.add('sp-has');
+    $('#spTitle').innerHTML = '🍀 ' + esc(tr('Try your luck')); $('#spSub').textContent = '';
+    $('#spOut').innerHTML = '<div class="sp-lose"><div class="sp-big">' + (gift ? '🎁 ' + esc(tr('You landed on a gift!')) : '⭐ ' + esc(tr('Well done!'))) + '</div><div class="small"><b>' + esc(tr('No payment for admin.')) + '</b> ' + esc(tr(named ? 'You get your points for adding this person.' : 'Log in with your own name to get points for adding people.')) + '</div></div>';
+    $('#spFoot').innerHTML = '<div class="sp-acts"><button type="button" class="btn ok" data-sp-close>✓ ' + esc(tr('Continue')) + '</button><button type="button" class="btn light" data-sp-add>＋ ' + esc(tr('Add another member')) + '</button></div>';
+    paintWheel();
   }
   function funNote() {
     var shows = slices().filter(function (s) { return s[1] === 'show'; }).map(function (s) { return s[0]; });
@@ -641,7 +648,7 @@
       '.sp-ov{position:fixed;inset:0;z-index:9990;background:rgba(10,20,40,.72);overflow-y:auto;overscroll-behavior:contain;display:flex;padding:12px;animation:spIn .25s ease-out}@keyframes spIn{from{opacity:0}to{opacity:1}}',
       '.sp-wheelbox{position:relative;text-align:center;margin:auto;width:min(440px,100%);background:#fff;color:var(--text);border-radius:20px;padding:16px 16px calc(14px + env(safe-area-inset-bottom));box-shadow:0 20px 60px rgba(0,0,0,.4)}',
       '.sp-wheelbox h2{margin:4px 44px 2px;font-size:21px;line-height:1.25;overflow-wrap:anywhere}.sp-sub{font-size:15px;color:#51606f;margin:0 0 6px}.sp-x{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;border-radius:50%;background:#eef1f5;color:#1f2937;font-size:18px;cursor:pointer;z-index:3}',
-      '.sp-stage{position:relative;width:min(78vw,320px,48vh);width:min(78vw,320px,48dvh);margin:10px auto 4px;aspect-ratio:1;border-radius:50%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;transition:width .3s;outline-offset:6px}',
+      '.sp-ov .sp-stage{outline:none}.sp-ov .sp-stage:focus-visible .sp-hub{box-shadow:0 0 0 4px #ffd43b}.sp-stage{position:relative;width:min(78vw,320px,48vh);width:min(78vw,320px,48dvh);margin:10px auto 4px;aspect-ratio:1;border-radius:50%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;transition:width .3s;outline-offset:6px}',
       '.sp-stage.ready{cursor:pointer;animation:spPulse 1.6s ease-in-out infinite}@keyframes spPulse{0%,100%{box-shadow:0 0 0 0 rgba(240,140,0,.55)}50%{box-shadow:0 0 0 14px rgba(240,140,0,.12)}}.sp-has .sp-stage{width:min(56vw,220px,30vh)}',
       '.sp-hub{position:absolute;left:50%;top:50%;width:26%;height:26%;margin:-13% 0 0 -13%;border-radius:50%;background:#fff;border:4px solid #1f3a5f;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:32px;z-index:2;pointer-events:none}.sp-has .sp-hub{font-size:24px}.ready .sp-hub{animation:spTap 1.1s ease-in-out infinite}@keyframes spTap{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}',
       '.sp-hint{font-size:20px;font-weight:800;color:#a84300;min-height:28px;margin:12px 0 6px}.sp-hint:empty{display:none}.sp-later{display:inline-block;padding:10px 24px;font-size:16px;min-height:44px}.sp-wheelbox .sp-more summary{font-size:14px;padding:6px 0;min-height:24px}',
@@ -676,7 +683,6 @@
     if (!B() || !e.target || !e.target.closest) return;
     var t;
     if (e.target.closest('[data-sp-close]')) { e.preventDefault(); e.stopPropagation(); closeWheel(); return; }
-    if (e.target.closest('[data-sp-demo]')) { e.preventDefault(); e.stopPropagation(); openWheel('', true); return; }
     if ((t = e.target.closest('[data-spin-open]'))) { e.preventDefault(); e.stopPropagation(); var bn = $('#spBanner'); if (bn) bn.remove(); if (creds().length) openWheel(); else openAdd(); return; }
     if ((t = e.target.closest('[data-sp-add]'))) { e.preventDefault(); e.stopPropagation(); var nw = !!W.el; openAdd({ of: t.getAttribute('data-sp-add') || '' }); if (nw && B().spinDrop) B().spinDrop(); return; }
     if ((t = e.target.closest('[data-sp-upi]'))) { e.preventDefault(); e.stopPropagation(); upiSheet(t.getAttribute('data-sp-upi')); return; }
@@ -707,7 +713,7 @@
       if (document.getElementById('rmSpinHome')) paintHome(); else if (B().rerenderHome) B().rerenderHome();
     }).catch(function (e) { err(e); }).then(fromHash);
   }
-  window.RMSpin = { onApi: onApi, onQueue: onQueue, isOpen: isOpen, canAdd: function () { return live() && budgetLeft() > 0 && !isAdmin(); }, homeHtml: homeHtml, adminTools: adminTools, open: function () { if (creds().length) openWheel(); else openAdd(); }, add: openAdd, wheel: openWheel, confetti: confetti, myPhone: myPhone,
+  window.RMSpin = { onApi: onApi, onQueue: onQueue, isOpen: isOpen, canAdd: function () { return live() && budgetLeft() > 0; }, homeHtml: homeHtml, adminTools: adminTools, open: function () { if (creds().length) openWheel(); else openAdd(); }, add: openAdd, wheel: openWheel, confetti: confetti, myPhone: myPhone,
     luck: function () { return live() ? { spins: creds().length, left: budgetLeft(), recent: SP.cfg.recent || [], stories: SP.cfg.stories || [], top: SP.cfg.top || 0, card: SP.cfg.card || 0 } : null; }, // for the small guide cards (streaks.js)
     ageToYear: ageToYear, refresh: function () { return load().then(paintHome); } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { boot(0); }); else boot(0);
@@ -728,6 +734,11 @@
     '{n} could not be saved, so there is no spin for it yet.': ['{n} സേവ് ആയില്ല, അതിനാൽ ഇപ്പോൾ കറക്കമില്ല.', '{n} सेव नहीं हुए, इसलिए अभी स्पिन नहीं है।', '{n} ಉಳಿಸಲಾಗಲಿಲ್ಲ, ಆದ್ದರಿಂದ ಈಗ ಸುತ್ತು ಇಲ್ಲ.'],
     'The internet is slow. Your spin is safe: you can spin as soon as it is saved.': ['ഇന്റർനെറ്റ് പതുക്കെയാണ്. നിങ്ങളുടെ കറക്കം സുരക്ഷിതമാണ്: സേവ് ആയാൽ ഉടൻ കറക്കാം.', 'इंटरनेट धीमा है। आपका स्पिन सुरक्षित है: सेव होते ही घुमा सकते हैं।', 'ಇಂಟರ್ನೆಟ್ ನಿಧಾನವಾಗಿದೆ. ನಿಮ್ಮ ಸುತ್ತು ಸುರಕ್ಷಿತವಾಗಿದೆ: ಉಳಿಸಿದ ತಕ್ಷಣ ತಿರುಗಿಸಬಹುದು.'],
     'You are the admin, so there is no spin for you': ['നിങ്ങൾ അഡ്മിൻ ആയതിനാൽ നിങ്ങൾക്ക് കറക്കമില്ല', 'आप एडमिन हैं, इसलिए आपके लिए स्पिन नहीं है', 'ನೀವು ಅಡ್ಮಿನ್, ಆದ್ದರಿಂದ ನಿಮಗೆ ಸುತ್ತು ಇಲ್ಲ'],
+    'No payment for admin.': ['അഡ്മിന് പണം ഇല്ല.', 'एडमिन के लिए भुगतान नहीं।', 'ಅಡ್ಮಿನ್‌ಗೆ ಹಣ ಇಲ್ಲ.'],
+    'You landed on a gift!': ['നിങ്ങൾക്ക് സമ്മാനം വന്നു!', 'पहिया इनाम पर रुका!', 'ಚಕ್ರ ಉಡುಗೊರೆಯ ಮೇಲೆ ನಿಂತಿತು!'],
+    'You get your points for adding this person.': ['ഈ ആളെ ചേർത്തതിന് നിങ്ങൾക്ക് പോയിന്റ് കിട്ടും.', 'इन्हें जोड़ने के लिए आपको अंक मिलेंगे।', 'ಇವರನ್ನು ಸೇರಿಸಿದ್ದಕ್ಕೆ ನಿಮಗೆ ಅಂಕಗಳು ಸಿಗುತ್ತವೆ.'],
+    'You still get points for adding people.': ['ആളുകളെ ചേർത്താൽ പോയിന്റ് കിട്ടും.', 'लोगों को जोड़ने पर आपको अंक मिलते हैं।', 'ಜನರನ್ನು ಸೇರಿಸಿದರೆ ಅಂಕಗಳು ಸಿಗುತ್ತವೆ.'],
+    'Log in with your own name to get points for adding people.': ['ആളുകളെ ചേർക്കുമ്പോൾ പോയിന്റ് കിട്ടാൻ നിങ്ങളുടെ പേരിൽ ലോഗിൻ ചെയ്യൂ.', 'लोगों को जोड़ने पर अंक पाने के लिए अपने नाम से लॉग इन करें।', 'ಜನರನ್ನು ಸೇರಿಸಿ ಅಂಕ ಪಡೆಯಲು ನಿಮ್ಮ ಹೆಸರಿನಲ್ಲಿ ಲಾಗಿನ್ ಆಗಿ.'],
     'Relatives see the wheel now.': ['ബന്ധുക്കൾ ചേർക്കുമ്പോൾ ചക്രം കാണും.', 'रिश्तेदारों को इस समय पहिया दिखता है।', 'ಸಂಬಂಧಿಕರಿಗೆ ಈಗ ಚಕ್ರ ಕಾಣುತ್ತದೆ.'],
     'See it': ['കാണൂ', 'देखें', 'ನೋಡಿ'],
     'This is only a preview for the admin. Nothing is counted or paid.': ['ഇത് അഡ്മിന് കാണാൻ മാത്രം. ഒന്നും എണ്ണുകയോ പണം നൽകുകയോ ഇല്ല.', 'यह केवल एडमिन के देखने के लिए है। न गिना जाएगा, न पैसे मिलेंगे।', 'ಇದು ಅಡ್ಮಿನ್ ನೋಡಲು ಮಾತ್ರ. ಏನೂ ಎಣಿಕೆಯಾಗುವುದಿಲ್ಲ, ಹಣವೂ ಇಲ್ಲ.'],
