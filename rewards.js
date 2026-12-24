@@ -141,7 +141,7 @@
   }
   function homeInner() {
     if (!live() || isAdmin()) return '';
-    var n = creds().length, wins = lsGet(K.wins, []), left = budgetLeft();
+    var n = creds().length, wins = lsGet(K.wins, []).filter(function (x) { return x.status !== 'given' && x.status !== 'rejected'; }) /* RM_GIFT */, left = budgetLeft();
     var w = wins.filter(function (x) { return x.status === 'won' && !x.upi; })[0] || wins.filter(function (x) { return x.status === 'won'; })[0] || wins[0];
     if (w) {
       var due = wins.filter(function (x) { return x.status === 'won'; }), sum = (due.length ? due : wins).reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0); // what is on the way, or all of it once paid
@@ -150,7 +150,7 @@
         '<div class="sp-hbtns">' + (n ? '<button type="button" class="btn ok small" data-spin-open>🍀 <span>Spin now</span>' + (n > 1 ? ' <b class="no-tr">×' + n + '</b>' : '') + '</button>' : '') +
         (!w.upi && w.status !== 'paid' ? '<button type="button" class="btn ok small" data-sp-upi="' + esc(w.id) + '">💳 <span>Add UPI ID</span></button>' : '') +
         (w.status === 'paid' ? '<button type="button" class="btn ok small" data-sp-share="2">📤 <span>Tell the family</span></button>' : '') +
-        '<button type="button" class="btn light small" data-sp-add>＋ <span>Add missing members</span></button></div></div></div>';
+        '<button type="button" class="btn light small" data-sp-add>＋ <span>Add missing members</span></button></div>' + giveBox(due.filter(function (x) { return !x.gave; }), myPhone()) + '</div></div>';
     }
     if (left <= 0 && !n) return '';
     if (lsGet(K.hide, 0) > Date.now() && !n) return '';
@@ -493,7 +493,7 @@
         (d.spin.upi ? '<div class="small no-tr">💸 ' + esc(tr('We will send it to {u} after the admin checks the new member.').replace('{u}', d.spin.upi)) + '</div><button type="button" class="link small" data-sp-upi="' + esc(d.spin.id) + '">' + esc(tr('Change UPI ID')) + '</button>'
           : '<div class="small">' + esc(tr('Type your UPI ID. The admin will check the new member and send the money.')) + '</div>' +
           '<form id="spUpiF" class="sp-upi"><input name="upi" placeholder="name@okaxis" autocapitalize="off" autocomplete="off" spellcheck="false"><button class="btn ok" type="submit">' + esc(tr('Send')) + '</button></form><div id="spUpiErr" class="error small"></div>') +
-        '<div class="small" style="margin-top:6px">' + esc(d.canWinAgain ? tr('To get more, please keep adding missing members.') : tr('Please keep adding missing members. Every new member makes our family tree stronger.')) + '</div></div>';
+        '<div class="small" style="margin-top:6px">' + esc(d.canWinAgain ? tr('To get more, please keep adding missing members.') : tr('Please keep adding missing members. Every new member makes our family tree stronger.')) + '</div></div>' + giveBox([d.spin], c.phone);
     } else {
       out.innerHTML = '<div class="sp-lose"><div class="sp-big">⭐ ' + esc(tr('Well done! You earn points')) + '</div><div class="small">' +
         esc(budgetLeft() <= 0 ? tr('All rewards are given out now. Thank you for adding the family!') : tr('No money on this spin. You get points when the admin approves the new member.') + ' ' + tr('Add one more and try again!')) + '</div></div>';
@@ -504,6 +504,8 @@
     paintWheel();
     if (won) wireUpi(d.spin.id, c.phone);
   }
+  /** RM_GIFT: "Do you want to sponsor the family with it?" sponsor.js fills it; without the new Sponsor.gs it stays empty. */
+  function giveBox(l, phone) { if (!l.length) return ''; var sum = l.reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0); return '<div class="sn-give no-tr" data-give="spin" data-ids="' + esc(l.map(function (x) { return x.id; }).join(',')) + '" data-a="' + esc(sum) + '" data-phone="' + esc(phone) + '"></div>'; }
   function wireUpi(spinId, phone) {
     var f = $('#spUpiF'); if (!f) return;
     f.onsubmit = function (e) {
@@ -556,15 +558,15 @@
     var row = function (x) {
       var up = x.upi ? 'upi://pay?pa=' + encodeURIComponent(x.upi) + '&pn=' + encodeURIComponent(x.name || 'Family') + '&am=' + encodeURIComponent(x.amount) + '&cu=INR&tn=' + encodeURIComponent(B().brand() + ' reward') : '';
       var wa = pkey(x.phone) ? 'https://wa.me/' + pkey(x.phone) + '?text=' + encodeURIComponent('Hi ' + (x.name || '') + ', we sent ' + rupee(x.amount) + ' to your UPI ' + (x.upi || '') + ' for adding ' + x.added_name + ' to ' + B().brand() + '. Thank you! Please keep adding missing members: ' + siteUrl()) : '';
-      return '<li class="sp-arow' + (x.status === 'won' ? ' due' : '') + '"><div><b class="no-tr">' + esc(x.name) + '</b> · <a class="no-tr" href="tel:' + esc(digits(x.phone)) + '">' + esc(x.phone) + '</a> · <b>' + rupee(x.amount) + '</b> ' +
-        (x.status === 'paid' ? '<span class="sp-tag ok">💸 paid</span>' : x.status === 'rejected' ? '<span class="sp-tag bad">rejected</span>' : '<span class="sp-tag">to pay</span>') + '</div>' +
+      return '<li class="sp-arow' + (x.status === 'won' ? ' due' : '') + '"><div><b class="no-tr">' + esc(x.name) + '</b> · <a class="no-tr" href="tel:' + esc(digits(x.phone)) + '">' + esc(x.phone) + '</a> · <b>' + rupee(x.amount) + '</b> ' + (x.gave && x.status !== 'given' ? '<span class="sp-tag">+ ' + rupee(x.gave) + ' to the family</span> ' : '') +
+        (x.status === 'paid' ? '<span class="sp-tag ok">💸 paid</span>' : x.status === 'rejected' ? '<span class="sp-tag bad">rejected</span>' : x.status === 'given' ? '<span class="sp-tag ok">💚 given to the family, do not pay</span>' : '<span class="sp-tag">to pay</span>') + '</div>' +
         '<div class="small"><span>Added</span>: ' + (x.result_id ? '<button type="button" class="link small no-tr" data-open="' + esc(x.result_id) + '">' + esc(x.added_name) + '</button>' : '<b class="no-tr">' + esc(x.added_name) + '</b>') + ' ' + badge(x.added_status) +
         ' · <span class="muted">#' + esc(x.seq) + ' · ' + esc(String(x.at).slice(0, 10)) + '</span></div>' +
         (x.dup_note ? '<div class="small sp-warn">⚠️ <span>Same name as</span> <span class="no-tr">' + esc(x.dup_note) + '</span></div>' : '') +
         '<div class="small">UPI: ' + (x.upi ? '<b class="no-tr">' + esc(x.upi) + '</b> <button type="button" class="link small" data-sp-copy="' + esc(x.upi) + '">Copy</button>' : '<span class="muted">' + esc(tr('not given yet')) + '</span>') + '</div>' +
         '<div class="sp-abtns">' + (x.status === 'won' && up ? '<a class="btn ok small" href="' + esc(up) + '">💳 <span>Pay</span> ' + rupee(x.amount) + '</a>' : '') +
         (x.status === 'won' ? '<button type="button" class="btn light small" data-sp-set="paid" data-id="' + esc(x.id) + '">✓ <span>Mark paid</span></button><button type="button" class="btn danger small" data-sp-set="rejected" data-id="' + esc(x.id) + '">✗ <span>Reject</span></button>'
-          : '<button type="button" class="link small" data-sp-set="won" data-id="' + esc(x.id) + '">' + esc(tr('Undo')) + '</button>') +
+          : x.status === 'given' ? '' : '<button type="button" class="link small" data-sp-set="won" data-id="' + esc(x.id) + '">' + esc(tr('Undo')) + '</button>') +
         (x.status === 'paid' && wa ? '<a class="btn light small" target="_blank" rel="noopener" href="' + esc(wa) + '">💬 <span>Tell them</span></a>' : '') + '</div></li>';
     };
     /** One line per person: everything for approved members in one payment. */
@@ -713,7 +715,7 @@
       if (document.getElementById('rmSpinHome')) paintHome(); else if (B().rerenderHome) B().rerenderHome();
     }).catch(function (e) { err(e); }).then(fromHash);
   }
-  window.RMSpin = { onApi: onApi, onQueue: onQueue, isOpen: isOpen, canAdd: function () { return live() && budgetLeft() > 0; }, homeHtml: homeHtml, adminTools: adminTools, open: function () { if (creds().length) openWheel(); else openAdd(); }, add: openAdd, wheel: openWheel, confetti: confetti, myPhone: myPhone,
+  window.RMSpin = { onApi: onApi, onQueue: onQueue, isOpen: isOpen, canAdd: function () { return live() && budgetLeft() > 0; }, homeHtml: homeHtml, adminTools: adminTools, open: function () { if (creds().length) openWheel(); else openAdd(); }, add: openAdd, wheel: openWheel, confetti: confetti, myPhone: myPhone, close: function () { closeWheel(true); },
     luck: function () { return live() ? { spins: creds().length, left: budgetLeft(), recent: SP.cfg.recent || [], stories: SP.cfg.stories || [], top: SP.cfg.top || 0, card: SP.cfg.card || 0 } : null; }, // for the small guide cards (streaks.js)
     ageToYear: ageToYear, refresh: function () { return load().then(paintHome); } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { boot(0); }); else boot(0);
@@ -844,6 +846,7 @@
   function state() {
     if (!B() || !storiesOn() || C.off) return '';
     var d = mine(); if (!d) return '';
+    if (d.card && d.card.status === 'given') return ''; // RM_GIFT: nothing left to do here
     if (d.card) return d.card.status === 'paid' && Date.now() - Date.parse(d.card.paid_at) > 7 * 864e5 ? '' : d.card.status;
     return !d.on ? '' : d.waiting ? 'waiting' : 'start';
   }
@@ -925,12 +928,14 @@
   function payHtml(edit) {
     var h = $('#scPay'), c = C.d && C.d.card; if (!h || !c) return;
     if (c.status === 'paid') { h.innerHTML = '<div class="okbox no-tr">✅ ' + esc(tf('{n} was sent to you. Thank you!', { n: rs(c.amount) })) + '</div>' + shareBtn(); return; }
+    if (c.status === 'given') { h.innerHTML = '<div class="okbox no-tr">💚 ' + esc(tf('You gave {a} to the family. Thank you!', { a: rs(c.amount) })) + '</div>'; return; }
+    var give = c.gave ? '<p class="no-tr">💚 ' + esc(tf('You gave {a} to the family. Thank you!', { a: rs(c.gave) })) + '</p>' : '<div class="sn-give no-tr" data-give="card" data-ids="' + esc(c.id) + '" data-a="' + esc(c.amount) + '"></div>'; // RM_GIFT
     if (c.status === 'claimed' && !edit) {
-      h.innerHTML = '<div class="okbox no-tr">✓ ' + esc(tf('The admin will send {n} to {t}', { n: rs(c.amount), t: c.to })) + '</div><button type="button" class="link" data-sc-edit>' + esc(tr('Change the number')) + '</button>' + shareBtn(); return;
+      h.innerHTML = '<div class="okbox no-tr">✓ ' + esc(tf('The admin will send {n} to {t}', { n: rs(c.amount), t: c.to })) + '</div><button type="button" class="link" data-sc-edit>' + esc(tr('Change the number')) + '</button>' + shareBtn() + give; return;
     }
     var ph = String((window.RMSpin.myPhone && window.RMSpin.myPhone()) || '').replace(/\D/g, '').slice(-10);
     h.innerHTML = '<form id="scF" class="no-tr" novalidate><label for="scTo"><b>' + esc(tf('Where shall we send {n}?', { n: rs(c.amount) })) + '</b><small>' + esc(tr('Your Google Pay / PhonePe mobile number, or UPI ID')) + '</small></label>' +
-      '<input id="scTo" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="98xxxxxxxx" value="' + (/^[6-9]\d{9}$/.test(ph) ? ph : '') + '"><div id="scE" class="error small" role="alert"></div><button type="submit" class="btn ok">💸 ' + esc(tr('Send it here')) + '</button></form>';
+      '<input id="scTo" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="98xxxxxxxx" value="' + (/^[6-9]\d{9}$/.test(ph) ? ph : '') + '"><div id="scE" class="error small" role="alert"></div><button type="submit" class="btn ok">💸 ' + esc(tr('Send it here')) + '</button></form>' + give;
     $('#scF').onsubmit = function (e) {
       e.preventDefault();
       var v = $('#scTo').value.replace(/\s+/g, ''), d = v.replace(/^\+?91(?=\d{10}$)/, '').replace(/^0(?=\d{10}$)/, '');
@@ -975,7 +980,7 @@
   function copyUpi(v) { (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(function () { B().toast(tr('Copied.')); }, function () { prompt('UPI', v); }); }
   function payRow(r) {
     var upi = r.to && r.to.indexOf('@') !== -1, link = upi ? 'upi://pay?pa=' + encodeURIComponent(r.to) + '&pn=' + encodeURIComponent(r.name) + '&am=' + encodeURIComponent(r.amount) + '&cu=INR&tn=' + encodeURIComponent(B().brand() + ' story reward') : '';
-    var st = { ready: '🎁 ' + tr('Card not opened yet'), scratched: '⏳ ' + tr('Opened, number not given yet'), claimed: '💳 ' + tr('To pay'), paid: '✅ ' + tr('Paid'), rejected: '✗ ' + tr('Cancelled') }[r.status];
+    var st = { ready: '🎁 ' + tr('Card not opened yet'), scratched: '⏳ ' + tr('Opened, number not given yet'), claimed: '💳 ' + tr('To pay'), paid: '✅ ' + tr('Paid'), rejected: '✗ ' + tr('Cancelled'), given: '💚 given to the family, do not pay' }[r.status] + (r.gave && r.status !== 'given' ? ' · 💚 ' + rs(r.gave) + ' goes to the family' : '');
     return '<div class="sc-row' + (r.status === 'claimed' ? ' due' : '') + '"><div class="no-tr"><b>' + esc(r.name) + '</b> · ' + rs(r.amount) + ' · ' + esc(st) + (r.to ? '<br>' + (upi ? 'UPI: ' : '📱 ') + '<b>' + esc(r.to) + '</b> <button type="button" class="link small" data-sc-copy="' + esc(r.to) + '">' + esc(tr('Copy')) + '</button>' : '') + '</div><div class="sc-bt">' +
       (r.status === 'claimed' ? (link ? '<a class="btn small ok" href="' + esc(link) + '">💳 ' + esc(tr('Pay')) + '</a>' : '') + '<button type="button" class="btn small ' + (link ? 'light' : 'ok') + '" data-sc-set="paid" data-id="' + esc(r.id) + '">✓ ' + esc(tr('Mark as paid')) + '</button>' : '') +
       (r.status === 'paid' ? '<button type="button" class="link small" data-sc-set="claimed" data-id="' + esc(r.id) + '">' + esc(tr('Undo')) + '</button>' : '') +
