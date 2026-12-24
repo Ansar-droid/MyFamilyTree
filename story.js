@@ -62,10 +62,81 @@
   /* ------------------------------ whose story ------------------------------ */
   var RANK = ['Great-grandmother', 'Great-grandfather', 'Grandmother', 'Grandfather', 'Mother', 'Father', 'Mother-in-law', 'Father-in-law', 'Aunt', 'Uncle'];
   /** Living elders of the person on this phone, oldest generation first: [{id, rel}] */
-  function elders() {
+  function elders(all) { // RM_LIVING: only relatives who are surely with us are named; all = also the ones we are not sure about
     var me = B().meId(); if (!me) return [];
-    return B().connectedOf(me).filter(function (x) { var p = P(x.id); return p && RANK.indexOf(x.rel) !== -1 && !B().isDeceased(p) && !B().isPh(p); })
+    return B().connectedOf(me).filter(function (x) { var p = P(x.id); return p && RANK.indexOf(x.rel) !== -1 && !B().isDeceased(p) && !B().isPh(p) && !gone()[x.id] && (all || living(x.id, x.rel)); })
       .sort(function (a, b) { return RANK.indexOf(a.rel) - RANK.indexOf(b.rel); }).slice(0, 9);
+  }
+
+  /** RM_LIVING: reported on this phone as passed away; not named again while the admin looks at it. */
+  function gone() { try { return JSON.parse(localStorage.getItem('rm_story_gone_v1') || '{}') || {}; } catch (e) { return {}; } }
+  /** Surely living: written down as living (or logged in here), at most 100 years old. A great-grandparent whose own child has passed away is only named after somebody checks. */
+  function living(id, rel) {
+    var p = P(id); if (!p || B().isDeceased(p) || B().isPh(p) || gone()[id]) return false;
+    if (p.is_living !== 'YES' && !B().hasJoined(id)) return false;
+    var y = parseInt(p.birth_date, 10); if (y > 1000 && new Date().getFullYear() - y > 100) return false;
+    if (rel == null) { var r = B().connectedOf(B().meId() || '').filter(function (x) { return x.id === id; })[0]; rel = r ? r.rel : ''; }
+    return !(/^Great/.test(rel) && !okd()[id] && ((S().childrenOf || {})[id] || []).some(function (c) { var k = P(c.id || c); return k && B().isDeceased(k); }));
+  }
+  function okd() { try { return JSON.parse(localStorage.getItem('rm_story_ok_v1') || '{}') || {}; } catch (e) { return {}; } }
+  /** Who to ask today: father and mother first, then the husband's / wife's parents, then grandparents, then aunts and uncles. Another one each day. */
+  function next() {
+    var l = elders(), day = Math.floor(Date.now() / 864e5), g = [/^(Father|Mother)$/, /-in-law$/, /^Grand/, /^Great/, /./];
+    for (var i = 0; i < g.length; i++) { var m = l.filter(function (x) { return g[i].test(x.rel); }); if (m.length) return m[day % m.length]; }
+    return null;
+  }
+  /** "Someone else?": choose a living elder, or tell us gently that somebody is no longer here. */
+  var WH = { mark: false, ask: '' };
+  function openWho() {
+    if (B().navAs) B().navAs('rmswho', openWho);
+    B().openSheet('<div class="rms" id="rmsWho"></div>'); WH.mark = false; WH.ask = ''; paintWho();
+    $('#sheetContent').onclick = function (e) {
+      var t = e.target.closest('[data-w]'); if (!t) return; var k = t.getAttribute('data-w'), id = t.getAttribute('data-id');
+      if (k === 'go') { if (!living(id)) { WH.ask = ''; return; } openFor(id); return; }
+      if (k === 'other') { openFor(''); return; }
+      if (k === 'mark') WH.mark = !WH.mark;
+      if (k === 'ask') WH.ask = id;
+      if (k === 'no') WH.ask = '';
+      if (k === 'yes' || k === 'gone') {
+        var w = B().deWhoRead('rmsW'); if (w.err) { $('#rmsWE').textContent = tr(w.err); return; }
+        var o = k === 'gone' ? gone() : okd(); o[id] = Date.now(); try { localStorage.setItem(k === 'gone' ? 'rm_story_gone_v1' : 'rm_story_ok_v1', JSON.stringify(o)); } catch (e2) { /* full */ }
+        if (k === 'gone' || P(id).is_living !== 'YES') B().deEdit(id, { is_living: k === 'gone' ? 'NO' : 'YES' }, w.who);
+        B().toast(tr(k === 'gone' ? 'Thank you for telling us. We will not ask this again.' : 'Thank you!')); WH.ask = ''; refreshCard();
+      }
+      paintWho();
+    };
+  }
+  function paintWho() {
+    var h = $('#rmsWho'); if (!h) return; var all = elders(true), yes = all.filter(function (x) { return living(x.id, x.rel); }), un = all.filter(function (x) { return !living(x.id, x.rel); });
+    var face = function (x) { return av(x.id) + '<span class="rms-wn"><b>' + esc(P(x.id).name) + '</b><small>' + esc(tr(x.rel)) + '</small></span>'; };
+    var quiet = function (x) { return '<div class="rms-wa"><p>' + esc(tf('Has {n} passed away?', { n: first(x.id) })) + '</p>' + '<button type="button" class="btn small" data-w="gone" data-id="' + esc(x.id) + '">' + esc(tr('Yes, passed away')) + '</button><button type="button" class="btn small light" data-w="no">' + esc(tr('No')) + '</button></div>'; };
+    h.innerHTML = '<div class="rms-main no-tr"><div class="rms-hd"><span class="rms-duo">👵👴</span><h2>' + esc(tr('Who can tell a story?')) + '</h2></div>' +
+      yes.map(function (x) { return WH.mark ? '<div class="rms-wr">' + face(x) + (WH.ask === x.id ? '' : '<button type="button" class="btn small light" data-w="ask" data-id="' + esc(x.id) + '">🕯️ ' + esc(tr('Passed away')) + '</button>') + '</div>' + (WH.ask === x.id ? quiet(x) : '')
+        : '<button type="button" class="rms-wr" data-w="go" data-id="' + esc(x.id) + '">' + face(x) + '<i>🎙️</i></button>'; }).join('') +
+      (yes.length ? '' : '<p>' + esc(tr('Sit with any elder of the family and let them speak.')) + '</p>') + '<button type="button" class="rms-wr" data-w="other"><span class="rms-av x">🔍</span><span class="rms-wn"><b>' + esc(tr('Someone else')) + '</b></span><i>›</i></button>' +
+      (un.length ? '<div class="rms-l">' + esc(tr('We are not sure about these relatives')) + '</div>' + un.map(function (x) { return '<div class="rms-wr w2">' + face(x) + '<span class="rms-w2"><button type="button" class="btn small light" data-w="yes" data-id="' + esc(x.id) + '">🙂 ' + esc(tr('With us')) + '</button><button type="button" class="btn small light" data-w="ask" data-id="' + esc(x.id) + '">🕯️ ' + esc(tr('Passed away')) + '</button></span></div>' + (WH.ask === x.id ? quiet(x) : ''); }).join('') : '') +
+      B().deWhoHtml('rmsW') + '<div class="error small" id="rmsWE"></div>' +
+      (yes.length ? '<button type="button" class="rms-link" data-w="mark">' + esc(tr(WH.mark ? 'Back to the list' : 'Is someone here no longer with us?')) + '</button>' : '') + '</div>';
+    B().translate(h);
+  }
+  /** A child sits with grandfather and holds the mic; his story rises as small pictures. Drawn here, no picture to load. */
+  function scene() {
+    var gf = '#f1c7a0', dk = '#6b4a33';
+    return '<svg class="rms-sc" viewBox="0 0 320 128" aria-hidden="true"><rect width="320" height="128" fill="#fdebd0"/><circle cx="262" cy="34" r="60" fill="#fff6e3"/><path d="M0 108H320V128H0Z" fill="#e9c79a"/><ellipse cx="150" cy="113" rx="122" ry="10" fill="#b5533c"/><ellipse cx="150" cy="113" rx="106" ry="6.5" fill="none" stroke="#f3d9b1" stroke-width="1.6" stroke-dasharray="5 4"/>' +
+      '<g stroke="#8a5a3a" stroke-width="3" fill="none"><path d="M36 108V44"/><path d="M26 108H46"/></g><path d="M22 46 28 24H44L50 46Z" fill="#f4b942"/>' +
+      // armchair and grandfather
+      '<path d="M176 112V56Q176 36 200 36H222Q244 36 244 58V112Z" fill="#7a3b2e"/><path d="M182 74Q182 44 202 44H220Q236 44 236 62V88H182Z" fill="#96503f"/>' +
+      '<path d="M186 108V84Q186 66 208 66Q231 66 231 86V108Z" fill="#fbfaf5"/><path d="M184 90H226Q230 90 230 98V110H172Q172 92 184 90Z" fill="#f0ece0"/><path d="M172 104H186V113H168Q168 106 172 104Z" fill="' + dk + '"/>' +
+      '<g class="rms-gf"><circle cx="206" cy="52" r="13.5" fill="' + gf + '"/><path d="M193 54Q193 74 206 75 219 74 219 54 212 61 206 60 199 61 193 54Z" fill="#fff"/><path d="M192.500 49Q192 35 206 35 220 35 219.500 49 206 44 192.500 49Z" fill="#fff" stroke="#d8cdb6"/><path d="M198 51q2-2 4 0M208 51q2-2 4 0" stroke="#3a2a20" stroke-width="1.500" fill="none" stroke-linecap="round"/><path d="M202 60q4 3 8 0" stroke="#b05a48" stroke-width="1.600" fill="none" stroke-linecap="round"/></g>' +
+      '<path d="M190 84Q178 88 170 80" stroke="#fbfaf5" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="169" cy="79" r="4.200" fill="' + gf + '"/>' +
+      '<path d="M174 88H188V112H174ZM230 84H246V112H230Z" fill="#6a3125"/>' +
+      // child on the rug
+      '<path d="M98 112Q96 82 114 82 131 82 130 112Z" fill="#2f8f83"/><path d="M90 113Q92 101 114 102 136 101 139 113Z" fill="#335c81"/>' +
+      '<circle cx="114" cy="69" r="13" fill="#f3cda8"/><path d="M101 68Q99 53 114 53 129 53 127 67 122 60 114 61 106 61 101 68Z" fill="#33241b"/><path d="M104 57Q106 50 114 50 122 50 124 57 114 53 104 57Z" fill="#fff"/><circle cx="114" cy="69" r="1.500" fill="#33241b"/><circle cx="121" cy="69" r="1.500" fill="#33241b"/><path d="M114 75q4 3 7 0" stroke="#b05a48" stroke-width="1.600" fill="none" stroke-linecap="round"/>' +
+      '<path d="M122 92Q134 94 143 85" stroke="#2f8f83" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="144" cy="84" r="4" fill="#f3cda8"/><g transform="rotate(28 146 78)"><rect x="143.500" y="72" width="5" height="13" rx="2" fill="#444"/><rect x="141.500" y="62" width="9" height="13" rx="4.500" fill="#d62f2f"/></g>' +
+      '<g class="rms-wv" fill="none" stroke="#d62f2f" stroke-width="2.200" stroke-linecap="round"><path d="M158 63q3 4 1 9"/><path d="M164 59q5 7 2 15"/></g>' +
+      // the story
+      '<g class="rms-st"><path d="M250 6H300Q312 6 312 18V38Q312 50 300 50H262L246 58 249 47Q240 45 240 36V18Q240 6 250 6Z" fill="#fff" stroke="#ecd3a8"/><g class="s1"><path d="M250 28 259 20 268 28V40H250Z" fill="#e07a5f"/><path d="M247 29 259 18 271 29" fill="none" stroke="#8a3d2a" stroke-width="2.500"/></g><g class="s2"><path d="M281 41V31" stroke="#7a5230" stroke-width="3"/><circle cx="281" cy="25" r="8.500" fill="#4a9d5f"/></g><path class="s3" d="M300 34q-7-5-5-9 2.500-4 5 0 2.500-4 5 0 2 4-5 9Z" fill="#d62f2f"/></g></svg>';
   }
 
   /* ------------------------------ recorder (also for other features: window.RMStory.recorder) ------------------------------ */
@@ -444,17 +515,16 @@
   /* ------------------------------ Home card, floating mic, links ------------------------------ */
   function cardHtml() {
     if (!on()) return '';
-    var l = elders().filter(function (x) { return /mother|father/i.test(x.rel); }), day = Math.floor(Date.now() / 864e5), who = l.length ? l[day % l.length] : null;
-    var w = Q.wait.length;
+    var who = next(), w = Q.wait.length;
     return '<div class="rms-cardw"><div class="rms-card" data-rms-open="' + (who ? esc(who.id) : '') + '" role="button" tabindex="0">' +
-      '<div class="rms-cf">' + (l.length ? [who].concat(l.filter(function (x) { return x !== who; })).slice(0, 3).map(function (x) { return av(x.id); }).join('') : '<span class="rms-duo">👵👴</span>') + '</div>' +
+      scene() + '<div class="rms-cr">' + (who ? '<div class="rms-cf">' + av(who.id) + '</div>' : '') +
       '<div class="rms-ct"><b class="no-tr">' + esc(who ? tf('Help {n} tell a story', { n: first(who.id) }) : tr('Help your elders tell their story')) + '</b>' +
       '<small class="no-tr">' + esc(w ? tr('A story is not sent yet') : (who ? tr(who.rel) + ' · ' : '') + tr('Sit beside them and press the mic')) + '</small></div>' +
-      '<span class="rms-cm">' + MIC + '</span></div>' + cardNote('home') + listenHtml() + '</div>';
+      '<span class="rms-cm">' + MIC + '</span></div></div>' + (B().meId() ? '<button type="button" class="rms-ce no-tr" data-rms-who>' + esc(tr('Ask someone else')) + ' ›</button>' : '') + cardNote('home') + listenHtml() + '</div>';
   }
   function refreshCard() { waiting().then(function () { if (on() && $('.rms-cardw')) { var c = $('.rms-cardw'), x = document.createElement('div'); x.innerHTML = cardHtml(); c.replaceWith(x.firstChild); } }); }
   function openFor(teller) { open(''); if (!Q.open) return; if (P(teller)) { Q.teller = teller; retell(); } }
-  document.addEventListener('click', function (e) { var c = e.target.closest && e.target.closest('[data-rms-open]'); if (c) openFor(c.getAttribute('data-rms-open')); });
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-rms-who]')) { openWho(); return; } var c = e.target.closest && e.target.closest('[data-rms-open]'); if (c) openFor(c.getAttribute('data-rms-open')); });
   document.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-rms-open]')) { e.preventDefault(); openFor(e.target.getAttribute('data-rms-open')); } });
   document.addEventListener('visibilitychange', function () { if (Q.state === 'rec' && Q.rec) { if (document.hidden) snapshot(); else Q.rec.relock(); } });
   /** The floating mic moves up when a card slides in over it, instead of disappearing behind it. */
@@ -643,6 +713,16 @@
     "Who were their husband or wife and children?": ["അവരുടെ ഭർത്താവ് അല്ലെങ്കിൽ ഭാര്യ, മക്കൾ ആരൊക്കെയാണ്?", "उनके पति या पत्नी और बच्चे कौन थे?", "ಅವರ ಗಂಡ ಅಥವಾ ಹೆಂಡತಿ ಮತ್ತು ಮಕ್ಕಳು ಯಾರು?"],
     "Where did they live, and what work did they do?": ["അവർ എവിടെയാണ് താമസിച്ചിരുന്നത്? എന്ത് ജോലിയാണ് ചെയ്തിരുന്നത്?", "वे कहाँ रहते थे और क्या काम करते थे?", "ಅವರು ಎಲ್ಲಿ ವಾಸಿಸುತ್ತಿದ್ದರು, ಯಾವ ಕೆಲಸ ಮಾಡುತ್ತಿದ್ದರು?"],
     "Tell us one thing they always said or did.": ["അവർ എപ്പോഴും പറയാറുള്ള അല്ലെങ്കിൽ ചെയ്യാറുള്ള ഒരു കാര്യം പറയൂ.", "कोई एक बात बताइए जो वे हमेशा कहते या करते थे।", "ಅವರು ಯಾವಾಗಲೂ ಹೇಳುತ್ತಿದ್ದ ಅಥವಾ ಮಾಡುತ್ತಿದ್ದ ಒಂದು ವಿಷಯ ಹೇಳಿ."],
+    "Ask someone else": ["മറ്റൊരാളോട് ചോദിക്കാം", "किसी और से पूछें", "ಬೇರೆಯವರನ್ನು ಕೇಳಿ"],
+    "Who can tell a story?": ["ആർക്കാണ് കഥ പറയാൻ കഴിയുക?", "कहानी कौन सुना सकता है?", "ಯಾರು ಕಥೆ ಹೇಳಬಹುದು?"],
+    "Sit with any elder of the family and let them speak.": ["കുടുംബത്തിലെ ഒരു മുതിർന്ന ആളുടെ അടുത്തിരിക്കൂ, അവർ സംസാരിക്കട്ടെ.", "परिवार के किसी बड़े के पास बैठें और उन्हें बोलने दें।", "ಕುಟುಂಬದ ಹಿರಿಯರ ಪಕ್ಕ ಕುಳಿತು ಅವರು ಮಾತನಾಡಲು ಬಿಡಿ."],
+    "We are not sure about these relatives": ["ഇവരെക്കുറിച്ച് ഞങ്ങൾക്ക് ഉറപ്പില്ല", "इन रिश्तेदारों के बारे में हमें पक्का नहीं पता", "ಈ ಸಂಬಂಧಿಕರ ಬಗ್ಗೆ ನಮಗೆ ಖಚಿತವಿಲ್ಲ"],
+    "With us": ["നമ്മോടൊപ്പമുണ്ട്", "हमारे साथ हैं", "ನಮ್ಮೊಂದಿಗಿದ್ದಾರೆ"],
+    "Is someone here no longer with us?": ["ഇവരിൽ ആരെങ്കിലും മരണപ്പെട്ടിട്ടുണ്ടോ?", "क्या इनमें से कोई अब हमारे बीच नहीं हैं?", "ಇವರಲ್ಲಿ ಯಾರಾದರೂ ಈಗ ನಮ್ಮೊಂದಿಗಿಲ್ಲವೇ?"],
+    "Has {n} passed away?": ["{n} മരണപ്പെട്ടോ?", "क्या {n} का निधन हो गया है?", "{n} ನಿಧನರಾಗಿದ್ದಾರೆಯೇ?"],
+    "Yes, passed away": ["അതെ, മരണപ്പെട്ടു", "हाँ, निधन हो गया", "ಹೌದು, ನಿಧನರಾಗಿದ್ದಾರೆ"],
+    "Back to the list": ["പട്ടികയിലേക്ക് മടങ്ങാം", "सूची पर वापस", "ಪಟ್ಟಿಗೆ ಹಿಂತಿರುಗಿ"],
+    "Thank you for telling us. We will not ask this again.": ["അറിയിച്ചതിന് നന്ദി. ഇനി ഇത് ചോദിക്കില്ല.", "बताने के लिए धन्यवाद। हम यह दोबारा नहीं पूछेंगे।", "ತಿಳಿಸಿದ್ದಕ್ಕೆ ಧನ್ಯವಾದ. ಇದನ್ನು ಮತ್ತೆ ಕೇಳುವುದಿಲ್ಲ."],
     "Help your elders tell their story": ["വീട്ടിലെ മുതിർന്നവരുടെ കഥ കേൾക്കാം", "अपने बड़ों को उनकी कहानी सुनाने में मदद करें", "ನಿಮ್ಮ ಹಿರಿಯರಿಗೆ ಅವರ ಕಥೆ ಹೇಳಲು ಸಹಾಯ ಮಾಡಿ"],
     "Help {n} tell a story": ["{n} ഒരു കഥ പറയട്ടെ", "{n} को कहानी सुनाने में मदद करें", "{n} ಅವರಿಗೆ ಕಥೆ ಹೇಳಲು ಸಹಾಯ ಮಾಡಿ"],
     "Help your grandmother, grandfather, mother or father tell a story.": ["മുത്തശ്ശിയോ മുത്തച്ഛനോ അമ്മയോ അച്ഛനോ ഒരു കഥ പറയട്ടെ.", "अपनी दादी, नानी, दादा, नाना, माँ या पिता को कहानी सुनाने में मदद करें।", "ನಿಮ್ಮ ಅಜ್ಜಿ, ಅಜ್ಜ, ತಾಯಿ ಅಥವಾ ತಂದೆಗೆ ಕಥೆ ಹೇಳಲು ಸಹಾಯ ಮಾಡಿ."],
@@ -786,7 +866,10 @@
     '.rms-pl.in{box-shadow:none;padding:8px 2px 2px;margin:0}.rms-pl.in .bar{height:14px;border-radius:7px;cursor:pointer}.rms-ch button{display:flex;gap:8px;width:100%;border:0;border-top:1px solid #f3e8da;background:none;font:inherit;font-size:15px;color:inherit;text-align:left;padding:10px 2px;min-height:44px;cursor:pointer}.rms-ch span{min-width:0;overflow-wrap:anywhere}.rms-ch i{font-style:normal;font-weight:700;color:#a52a2a;font-variant-numeric:tabular-nums}.rms-link.stop{color:#b42318;font-size:14px}.rms-b.red{width:100%;background:#d62f2f;color:#fff;margin-top:14px}' +
     '.rms-adm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#f7f4ef;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:14px}.rms-adm>div{flex:1 1 180px}.rms-adm.open{background:#eefaf3}' +
     '.rms-ty{text-align:center;padding:12vh 8px 0}.rms-ty>div{font-size:64px}.rms-ty p{font-size:17px;line-height:1.45}.rms-ty .rms-b{width:100%;background:#25d366;color:#073b1c;margin-top:18px}.rms-spin{display:inline-block;width:18px;height:18px;border:3px solid #e7d9c6;border-top-color:#d62f2f;border-radius:50%;animation:rmsS .8s linear infinite;vertical-align:-3px}@keyframes rmsS{to{transform:rotate(360deg)}}' +
-    '.rms-card{display:flex;align-items:center;gap:12px;margin:10px 0;padding:14px;border-radius:18px;background:linear-gradient(135deg,#8e2430,#c9503f);color:#fff;cursor:pointer;box-shadow:0 4px 14px rgba(160,50,40,.25)}.rms-cf{display:flex;flex:0 0 auto}.rms-cf .rms-av{width:44px;height:44px;border:2px solid #fff;font-size:18px}.rms-cf .rms-av+.rms-av{margin-left:-20px}.rms-ct{flex:1;min-width:0}.rms-ct b{display:block;font-size:17px;line-height:1.25}.rms-ct small{display:block;font-size:14px;margin-top:2px;opacity:.95}' +
+    '.rms-card{margin:10px 0 0;border-radius:18px;overflow:hidden;background:linear-gradient(135deg,#8e2430,#b8402f);color:#fff;cursor:pointer;box-shadow:0 4px 14px rgba(160,50,40,.25)}.rms-sc{display:block;width:100%;max-height:230px;background:#fdebd0}.rms-cr{display:flex;align-items:center;gap:12px;padding:12px 14px}.rms-ce{display:block;margin:0 0 6px auto;border:0;background:none;color:#8e2430;font:inherit;font-size:15px;font-weight:600;min-height:40px;padding:4px 6px;cursor:pointer}' +
+    '.rms-gf{transform-box:fill-box;transform-origin:50% 100%;animation:rmsNod 3.6s ease-in-out 6}.rms-wv path{animation:rmsWv 1.8s ease-in-out 12}.rms-wv path+path{animation-delay:.25s}.rms-st>g,.rms-st>.s3{transform-box:fill-box;transform-origin:50% 100%;animation:rmsUp 7.2s ease-out 3}.rms-st>.s2{animation-delay:.7s}.rms-st>.s3{animation-delay:1.4s}@keyframes rmsNod{0%,100%{transform:none}50%{transform:rotate(-4deg)}}@keyframes rmsWv{0%,100%{opacity:1}50%{opacity:.2}}@keyframes rmsUp{0%{opacity:0;transform:translateY(6px) scale(.6)}12%,92%{opacity:1;transform:none}100%{opacity:0}}@media (prefers-reduced-motion:reduce){.rms-sc *{animation:none!important}}' +
+    '.rms-wr{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:6px 8px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:var(--text);text-align:left;box-sizing:border-box}button.rms-wr{cursor:pointer}.rms-wr i{font-style:normal;font-size:22px}.rms-wn{flex:1;min-width:0;overflow-wrap:anywhere}.rms-wn b,.rms-wn small{display:block}.rms-wn small{color:var(--muted);font-size:14px}.rms-w2{display:flex;gap:6px}.rms-wr.w2{flex-wrap:wrap}.rms-wr.w2 .rms-wn{flex:1 1 60%}.rms-wr.w2 .rms-w2{width:100%;padding-bottom:6px}.rms-w2 .btn{flex:1}.rms-wr .btn,.rms-wa .btn{margin:0;min-height:42px}.rms-wa{background:#f6f3ee;border-radius:12px;padding:10px 12px;margin:6px 0}.rms-wa p{margin:0 0 8px}.rms-wa .btn{margin-right:8px}' +
+    '.rms-cf{display:flex;flex:0 0 auto}.rms-cf .rms-av{width:44px;height:44px;border:2px solid #fff;font-size:18px}.rms-cf .rms-av+.rms-av{margin-left:-20px}.rms-ct{flex:1;min-width:0}.rms-ct b{display:block;font-size:17px;line-height:1.25}.rms-ct small{display:block;font-size:14px;margin-top:2px;opacity:.95}' +
     '.rms-cm{width:54px;height:54px;border-radius:50%;background:#fff;color:#d62f2f;display:flex;align-items:center;justify-content:center;flex:0 0 auto}.rms-cm svg{width:28px;height:28px}.st-fab svg{width:26px;height:26px;flex:0 0 auto}' +
     '@media(max-height:620px){.rms-main{padding-top:8px}.rms-mic{width:76px;height:76px}.rms-mic svg{width:38px;height:38px}.rms-sub{display:none}.rms-f{padding:5px 4px}.rms-av{width:42px;height:42px;font-size:18px}.rms-qb{min-height:60px}.rms-qb p{font-size:17px}}' +
     '@media(prefers-reduced-motion:reduce){.rms-time i,.rms-spin{animation:none}}';
@@ -799,6 +882,6 @@
     fromLink(75); window.addEventListener('hashchange', function () { fromLink(10); });
     waiting().then(function (l) { if (l.length) refreshCard(); });
   }
-  window.RMStory = { open: open, openFor: openFor, openList: openList, profile: profile, cardHtml: cardHtml, refreshCard: refreshCard, adminRow: adminRow, recorder: recorder, micHelpHtml: micHelpHtml, canRecord: canRecord, link: storyUrl };
+  window.RMStory = { sure: living, next: function () { var x = next(); return x ? x.id : ''; }, open: open, openFor: openFor, openList: openList, profile: profile, cardHtml: cardHtml, refreshCard: refreshCard, adminRow: adminRow, recorder: recorder, micHelpHtml: micHelpHtml, canRecord: canRecord, link: storyUrl };
   boot(100);
 })();
