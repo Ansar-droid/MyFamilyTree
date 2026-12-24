@@ -35,16 +35,19 @@
     var part = function (f) { try { return f() || ''; } catch (e) { console.warn('home card: ' + e.message); return ''; } };
     var b = B();
     return '<div class="welcome hm-home">' + [
-      b.broadcastHtml, streak, board, prizeCard, b.newsCardHtml, /* RM_HOME2: streak first, then the leaderboard, news on top */
+      b.broadcastHtml, streak, board, prizeCard, function () { return window.RMSpin && window.RMSpin.earnedHtml ? window.RMSpin.earnedHtml() : ''; }, /* RM_EARNED */ b.newsCardHtml, /* RM_HOME2: streak first, then the leaderboard, news on top */
       function () { return window.RMSponsor ? window.RMSponsor.homeHtml() : ''; }, /* RM_SPONSOR_HOME, up here since RM_SPONSOR_CARD */
       function () { return window.RMPoll && window.RMPoll.topHtml ? window.RMPoll.topHtml() : ''; }, /* RM_POLL_TOP: questions waiting for an answer */ b.ftpPlayCardHtml, family, function () { return strip(true); }, function () { return window.RMPush && window.RMPush.goldHtml ? window.RMPush.goldHtml() : ''; }, /* RM_GOLD_HOME: one line */ whatsNew, function () { return window.RMPoll ? window.RMPoll.homeHtml() : ''; }, /* RM_POLL_HOME */
       memories, dates, missing, online, remember, story,
-      game, function () { return window.RMSpin ? window.RMSpin.homeHtml() : ''; }, playOther,
-      function () { return window.RMShop ? window.RMShop.homeHtml() : ''; },
-      b.pulseHtml
+      function () { return window.RMSpin ? window.RMSpin.homeHtml() : ''; },
+      function () { // RM_UX10: a shorter Home; one tap opens the rest
+        var l = [game, playOther, function () { return window.RMShop ? window.RMShop.homeHtml() : ''; }, b.pulseHtml].map(part).join('');
+        return l ? '<details class="hm-fold"' + (H.fold ? ' open' : '') + '><summary>' + esc(tr('More on Home')) + ' <small>' + esc(tr('Family game, business, progress')) + '</small></summary>' + l + '</details>' : '';
+      }
     ].map(part).join('') + '</div>';
   }
 
+  document.addEventListener('toggle', function (e) { if (e.target.classList && e.target.classList.contains('hm-fold')) H.fold = e.target.open; }, true);
   function streak() { return window.RMStreak ? window.RMStreak.homeTop() : ''; }
   function board() { return window.RMStreak ? window.RMStreak.homeBoard() : ''; }
   function prizeCard() { return window.RMStreak && window.RMStreak.homePrize ? window.RMStreak.homePrize() : ''; }
@@ -69,7 +72,7 @@
   function family() {
     var me = B().meId(); if (!me) return B().myFamilyHtml();
     var joined = S().mfJoinedAt && Date.now() - S().mfJoinedAt < 120000;
-    if (lsGet(K.fam, 1) || joined) {
+    if (lsGet(K.fam, 0) || joined) {
       return '<div class="hm-fam"><button type="button" class="hm-tog" data-hm="fam" aria-expanded="true"><span>Hide</span> <i>⌃</i></button>' + B().myFamilyHtml() + '</div>';
     }
     var l = near(), need = [{ id: me }].concat(l).filter(function (x) { return B().mfMissing(x.id) > 0; }).length;
@@ -180,7 +183,7 @@
     var x = t.closest('[data-hm]');
     if (x) {
       var k = x.getAttribute('data-hm');
-      if (k === 'fam') { lsSet(K.fam, lsGet(K.fam, 1) ? 0 : 1); if (!lsGet(K.fam, 1)) S().mfJoinedAt = 0; B().rerenderHome(); }
+      if (k === 'fam') { lsSet(K.fam, $('.hm-fam') ? 0 : 1); if (!lsGet(K.fam, 0)) S().mfJoinedAt = 0; B().rerenderHome(); }
       else if (k === 'still') { lsSet(K.still, lsGet(K.still, 0) ? 0 : 1); H.pos = 0; B().rerenderHome(); }
       else if (k === 'intro') play();
       else if (k === 'mem') B().openMemoryForm();
@@ -434,7 +437,8 @@
       '.hm-row{display:flex;align-items:center;gap:6px;margin:10px 0}',
       '.hm-strip{flex:1 1 auto;min-width:0;display:flex;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 26px),transparent)}.hm-strip::-webkit-scrollbar{display:none}',
       '.hm-set{flex:0 0 auto;min-width:100%;display:flex;gap:8px;justify-content:space-between;padding:2px 8px 2px 0;box-sizing:border-box}.hm-set:first-child{padding-left:8px}.hm-set .qbtn{flex:0 0 auto;min-height:44px;font-size:15px;padding:7px 15px}',
-      '.hm-pause{flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--muted);font-size:11px;cursor:pointer}',
+      '.hm-pause{flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--muted);font-size:12.5px;cursor:pointer}',
+      '.hm-fold{margin:10px 0}.hm-fold>summary{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;min-height:52px;padding:8px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;font-weight:700;cursor:pointer;list-style:none}.hm-fold>summary::-webkit-details-marker{display:none}.hm-fold>summary::after{content:"⌄";margin-left:auto;font-size:22px;color:var(--muted)}.hm-fold[open]>summary::after{transform:rotate(180deg)}.hm-fold small{font-weight:400;color:var(--muted);font-size:13px}',
       '.hm-new{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:0 0 4px;padding:8px 14px;border:0;border-radius:12px;background:#fff6dd;color:#6b4a00;font:inherit;font-weight:600;text-align:left;cursor:pointer}.hm-new span{flex:1}.hm-new small{display:block;font-weight:500;font-size:13px}.hm-new i{font-style:normal}',
       '.hm-mems{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.hm-mems::-webkit-scrollbar{display:none}.hm-mem{flex:0 0 auto;width:132px;border:0;background:none;padding:0;font:inherit;text-align:left;cursor:pointer;color:inherit}',
       '.mem-photo{overflow:hidden}.hm-kb{animation:var(--kb,hmKb1) 9s ease-in-out 2 alternate}@keyframes hmKb1{to{transform:scale(1.14) translate(-3%,-2.500%)}}@keyframes hmKb2{to{transform:scale(1.14) translate(3%,2%)}}@keyframes hmKb3{from{transform:scale(1.13)}to{transform:none}}@media(prefers-reduced-motion:reduce){.hm-kb{animation:none}}',
@@ -469,6 +473,7 @@
 
   /* ------------------------------ words in Malayalam, Hindi, Kannada (written by Claude, not checked by a native speaker) ------------------------------ */
   var WORDS = {
+    'More on Home': ['കൂടുതൽ കാണുക', 'और देखें', 'ಇನ್ನಷ್ಟು ನೋಡಿ'], 'Family game, business, progress': ['കുടുംബ കളി, ബിസിനസ്, പുരോഗതി', 'पारिवारिक खेल, व्यवसाय, प्रगति', 'ಕುಟುಂಬ ಆಟ, ವ್ಯವಹಾರ, ಪ್ರಗತಿ'],
     'Your relation': ['നിങ്ങളുടെ ബന്ധം', 'आपका रिश्ता', 'ನಿಮ್ಮ ಸಂಬಂಧ'],
     'Added by': ['ചേർത്തത്', 'जोड़ने वाले', 'ಸೇರಿಸಿದವರು'],
     'Not connected to the family yet': ['കുടുംബവുമായി ഇതുവരെ ബന്ധിപ്പിച്ചിട്ടില്ല', 'अभी परिवार से जोड़ा नहीं गया', 'ಇನ್ನೂ ಕುಟುಂಬಕ್ಕೆ ಜೋಡಿಸಿಲ್ಲ'],
