@@ -60,13 +60,16 @@
 
   /* ------------------------------ RM_GIFT: a winner gives the prize to the family ------------------------------ */
   var G = null; // the prize on the screen now
-  function gaveIt(ids) { var i = info(); return i && i.mine && i.mine.filter(function (x) { return x.src && x.s !== 'notfound' && ids.split(',').some(function (z) { return x.src.replace(/^\w+:/, '').split(',').indexOf(z) !== -1; }); })[0]; }
+  function gaveIt(ids) { var i = info(); return ids && i && i.mine && i.mine.filter(function (x) { return x.src && x.s !== 'notfound' && ids.split(',').some(function (z) { return x.src.replace(/^\w+:/, '').split(',').indexOf(z) !== -1; }); })[0]; }
   /** rewards.js and streaks.js leave an empty box where a prize is shown; the question goes in here. Children and an old Apps Script: it stays empty. */
   function gives() {
     $$('.sn-give').forEach(function (el) {
       var i = info(), a = +el.getAttribute('data-a'), h = '', g = gaveIt(el.getAttribute('data-ids'));
-      if (on() && i.gifts && a > 0) h = g ? '<p>💚 ' + esc(tf('You gave {a} to the family. Thank you!', { a: rs(g.a) }) + (g.pz > g.a ? ' ' + tf('The admin sends you {b}.', { b: rs(g.pz - g.a) }) : '')) + '</p>'
-        : '<b>💚 ' + esc(tr('Do you want to sponsor the family with your prize?')) + '</b><small>' + esc(tr('Give all of it or a part, to make the family happy. Only if you wish.')) + '</small><button type="button" class="btn light" data-sponsor="give">' + esc(tr('Yes, choose how much')) + '</button>';
+      var k = el.getAttribute('data-give'), t = el.getAttribute('data-t');
+      if (k === 'paid' || k === 'go') { // RM_GIFTBACK: the card on Home and "My earnings"
+        if (on() && i.gifts && a > 0 && !paidLately() && !open24() && (get().back || 0) < Date.now()) h = '<b>💚 ' + esc(tr('Do you want to sponsor the family with your prize?')) + '</b><small>' + esc(k === 'paid' ? tf('You received {a}. You can give a part of it back to make the family happy. Only if you wish.', { a: rs(a) }) : tr('Give all of it or a part, to make the family happy. Only if you wish.')) + '</small><button type="button" class="btn light" data-sponsor="' + (k === 'paid' ? 'give' : 'mywin') + '">' + esc(tr('Yes, choose how much')) + '</button><button type="button" class="link sn-later" data-sponsor="noback">' + esc(tr('Not now')) + '</button>';
+      } else if (on() && i.gifts && a > 0) h = (t && !g ? '<small>' + esc(tr(t)) + ' · ' + rs(a) + '</small>' : '') + (g ? '<p>💚 ' + esc(tf('You gave {a} to the family. Thank you!', { a: rs(g.a) }) + (g.pz > g.a ? ' ' + tf('The admin sends you {b}.', { b: rs(g.pz - g.a) }) : '')) + '</p>'
+        : '<b>💚 ' + esc(tr('Do you want to sponsor the family with your prize?')) + '</b><small>' + esc(tr('Give all of it or a part, to make the family happy. Only if you wish.')) + '</small><button type="button" class="btn light" data-sponsor="give">' + esc(tr('Yes, choose how much')) + '</button>');
       if (el._h !== h) { css(); el.innerHTML = h; el._h = h; }
     });
   }
@@ -79,7 +82,24 @@
     });
     return l;
   }
+  /** RM_GIFTBACK: the prize was paid already, so nothing can be kept back: they choose a share and pay it like every sponsor. */
+  function backOpen(g) {
+    var l = info().acts, first = l.filter(function (a) { return a.card === 'game'; })[0] || l[0];
+    css(); B().openSheet('<div class="no-tr sn" id="snGive"><h2 style="margin:0 36px 4px 0">💚 ' + esc(tr('Sponsor the family with your prize')) + '</h2><p style="margin:0 0 8px">' + esc(tf('You received {a}. How much would you like to give? You send it to the admin with your UPI app in the next step.', { a: rs(g.a) })) + '</p>' +
+      '<div class="sn-shs" role="radiogroup">' + shares(g.a).filter(function (x) { return x.v >= 10; }).map(function (x) { return '<label class="sn-sh"><input type="radio" name="snPct" value="' + x.p + '" data-v="' + x.v + '"><b>' + x.p + '%</b><span>💚 ' + esc(tf('{a} to the family', { a: rs(x.v) })) + '<small>' + esc(tf('{b} stays with you', { b: rs(g.a - x.v) })) + '</small></span></label>'; }).join('') + '</div>' +
+      '<label for="snFor"><b>' + esc(tr('What should it be used for?')) + '</b></label><select id="snFor">' + l.map(function (a) { return '<option value="' + esc(a.id) + '"' + (a === first ? ' selected' : '') + '>' + esc(a.e + ' ' + tr(a.t)) + '</option>'; }).join('') + '</select><div class="error small" id="snErr" role="alert"></div>' +
+      '<button type="button" class="btn ok sn-wide" data-sponsor="back">' + esc(tr('Continue')) + '</button><button type="button" class="btn light sn-wide" data-sponsor="noback">' + esc(tr('Not now')) + '</button></div>');
+  }
+  function back() {
+    var c = $('input[name=snPct]:checked');
+    if (!c) { $('#snErr').textContent = tr('Please choose how much you want to give.'); $('.sn-shs').scrollIntoView({ block: 'center' }); $('.sn-shs').classList.add('need'); return; }
+    start($('#snFor').value, +c.getAttribute('data-v'));
+  }
+  function askWinners() {
+    B().waShare('💚 *' + tr('Do you want to sponsor the family with your prize?') + '*\n\n' + tr('Did you win a prize in RootMap? You can give all of it or a part (100%, 85%, 75%, 60% or 50%) to make our family happy. Only if you wish. For 18 and above.') + '\n\n👉 ' + url('mywin'));
+  }
   function giveOpen(g) {
+    if (g.k === 'paid') { backOpen(g); return; }
     G = g; if (window.RMSpin && window.RMSpin.close) window.RMSpin.close();
     if (!me()) { var go = function () { load().then(function () { if (on() && !gaveIt(g.ids)) giveOpen(g); }).catch(function (e) { B().toast(msg(e), true); }); }, t = 'Log in once, so the admin knows who is sponsoring.'; if (B().openLogin) B().openLogin({ then: go, msg: tr(t) }); else B().ensureMember(go, t); return; }
     var l = info().acts, first = l.filter(function (a) { return a.card === 'game'; })[0] || l.filter(function (a) { return a.id === 'any'; })[0] || l[0], b = function (n, c, t) { return '<button type="button" class="btn ' + c + ' sn-wide" data-sponsor="gave" data-named="' + n + '">💚 ' + esc(tr(t)) + '</button>'; };
@@ -258,7 +278,9 @@
   function link() { var m = location.hash.match(/^#sponsor(?:=([\w-]+))?(?=&|$)/); if (!m) return; D.want = { id: m[1] || '', at: Date.now() }; window.RM_SPONSOR_LINK = true; }
   function goLink() {
     var w = D.want; if (B().playing() || (D.run && Date.now() - w.at < 20000)) return;
-    D.want = null; if (/^#sponsor/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); open();
+    D.want = null; if (/^#sponsor/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+    if (w.id === 'mywin' && window.RMSpin && window.RMSpin.earnings) { load().catch(function () { /* the list opens anyway */ }); window.RMSpin.earnings(); return; } // RM_GIFTBACK
+    open();
     if (w.id && me()) load().then(function () { if (act(w.id) && $('#snBody')) choose(w.id); }, function () { /* open() shows why */ });
   }
   function copy(v, say) {
@@ -382,6 +404,8 @@
     e.preventDefault(); e.stopPropagation();
     var k = t.getAttribute('data-sponsor'), p = get().pay;
     if (k === 'give') { var gb = t.closest('.sn-give'); giveOpen({ k: gb.getAttribute('data-give'), ids: gb.getAttribute('data-ids'), a: +gb.getAttribute('data-a'), phone: gb.getAttribute('data-phone') || '' }); return; }
+    if (k === 'back') { back(); return; } if (k === 'askwin') { askWinners(); return; } if (k === 'mywin') { window.RMSpin.earnings(); return; }
+    if (k === 'noback') { put({ back: Date.now() + 30 * DAY }); gives(); if ($('#snGive')) B().closeSheet(); return; }
     if (k === 'gave') { gave(+t.getAttribute('data-named')); return; } if (k === 'keep') { B().closeSheet(); return; }
     if (k === 'ungive') { if (B().confirmInline(t, tr('Tap again to get the money'))) cancel(t.getAttribute('data-id')); return; }
     if (k === 'open') open(); else if (k === 'act') choose(t.getAttribute('data-id')); else if (k === 'admin') { if (B().isAdmin()) admin(); }
@@ -405,7 +429,7 @@
     if ($('#snCss')) return; var s = document.createElement('style'); s.id = 'snCss';
     s.textContent = 'body:has(#sheet:not(.hidden) .sn) :is(.rk-pop,#chatPop,#spBanner,#rpAsk,.jn-nudge){display:none!important}' + // nothing may cover the payment steps; it comes back when this is closed
       '.sn-home{position:relative;display:flex;gap:12px;background:#f1f8ee;border:1px solid #cfe5c6;border-radius:16px;padding:12px 44px 12px 14px;margin:10px 0}.sn-home b{display:block;font-size:17px;line-height:1.3}.sn-home .sn-for{font-size:15px}.sn-home .sn-q{margin:8px 0 0;font-weight:700}.sn-home .sn-ty{margin-top:6px;color:#14532d}.sn-home .sn-ty b{display:inline;font-size:14px}.sn-g{flex:1;min-width:0;overflow-wrap:anywhere}.sn-g small,.sn-box>small{display:block;font-size:14px;line-height:1.4;color:var(--muted)}.sn-ic{flex:none;font-size:28px;line-height:1.2}' +
-      '.sn-give:empty{display:none}.sn-give{margin-top:10px;padding:10px 12px;border:1px solid #cfe5c6;border-radius:14px;background:#f1f8ee;color:#14532d;text-align:left}.sn-give b{display:block;font-size:16px;line-height:1.35}.sn-give small,.rk-prize .sn-give small{display:block;font-size:14px;line-height:1.4;color:#33543f}.sn-give p{margin:0;font-weight:600}.sn-give .btn{width:100%;min-height:46px;margin-top:8px;white-space:normal}' +
+      '.sn-give:empty{display:none}.sn-give{margin-top:10px;padding:10px 12px;border:1px solid #cfe5c6;border-radius:14px;background:#f1f8ee;color:#14532d;text-align:left}.sn-give b{display:block;font-size:16px;line-height:1.35}.sn-give small,.rk-prize .sn-give small{display:block;font-size:14px;line-height:1.4;color:#33543f}.sn-give p{margin:0;font-weight:600}.sn-give .sn-later{display:block;margin:2px auto 0;min-height:44px}.sn-give .btn{width:100%;min-height:46px;margin-top:8px;white-space:normal}' +
       '.sn-shs{display:grid;gap:8px;margin:8px 0 14px}.sn-shs.need .sn-sh{border-color:#c0392b}.sn-sh{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 12px;border:1.5px solid #cfd8e3;border-radius:12px;background:#fff;color:#14213d;font-size:16px;cursor:pointer;margin:0}.sn-sh input{width:22px;height:22px;flex:none;margin:0}.sn-sh b{flex:none;min-width:56px;font-size:19px}.sn-sh span{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}.sn-sh small{display:block;font-weight:400;font-size:14px;color:var(--muted)}.sn-sh:has(:checked){background:#d5f0e0;border-color:var(--ok)}.sn-pay{margin:8px 0;padding:8px 10px;border-radius:10px;background:#fff3cd;color:#4d3800;font-weight:700}#snFor{width:100%;min-height:48px;font-size:16px;margin:6px 0}' +
       '.sn-x{position:absolute;right:0;top:0;width:44px;height:44px;border:0;background:none;font-size:18px;color:var(--muted);cursor:pointer}.sn-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.sn-btns .btn{min-height:44px}.sn h3{margin:14px 0 4px}.sn-gr{font-weight:700;margin:12px 0 4px}' +
       '.sn-act{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;margin:6px 0;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:#fff;color:inherit;font:inherit;text-align:left;cursor:pointer}.sn-act b{display:block;font-size:16px;line-height:1.3}.sn-act i{font-style:normal;color:#11663a;white-space:nowrap}.sn-go{font-size:22px;color:var(--muted)}' +
@@ -420,6 +444,11 @@
 
   /* ------------------------------ words in Malayalam, Hindi, Kannada (written by Claude, not checked by a native speaker) ------------------------------ */
   var WORDS = {
+    'You received {a}. You can give a part of it back to make the family happy. Only if you wish.': ['നിങ്ങൾക്ക് {a} ലഭിച്ചു. കുടുംബത്തിന്റെ സന്തോഷത്തിനായി അതിൽ ഒരു ഭാഗം തിരികെ നൽകാം. ഇഷ്ടമെങ്കിൽ മാത്രം.', 'आपको {a} मिले। परिवार की खुशी के लिए आप इसका कुछ हिस्सा वापस दे सकते हैं। केवल आपकी इच्छा हो तो।', 'ನಿಮಗೆ {a} ಸಿಕ್ಕಿದೆ. ಕುಟುಂಬದ ಸಂತೋಷಕ್ಕಾಗಿ ಅದರ ಒಂದು ಭಾಗವನ್ನು ಮರಳಿ ಕೊಡಬಹುದು. ನಿಮಗೆ ಇಷ್ಟವಿದ್ದರೆ ಮಾತ್ರ.'],
+    'You received {a}. How much would you like to give? You send it to the admin with your UPI app in the next step.': ['നിങ്ങൾക്ക് {a} ലഭിച്ചു. എത്ര നൽകാൻ ആഗ്രഹിക്കുന്നു? അടുത്ത ഘട്ടത്തിൽ UPI ആപ്പ് വഴി അഡ്മിന് അയയ്ക്കാം.', 'आपको {a} मिले। आप कितना देना चाहेंगे? अगले कदम में आप इसे UPI ऐप से एडमिन को भेजेंगे।', 'ನಿಮಗೆ {a} ಸಿಕ್ಕಿದೆ. ಎಷ್ಟು ಕೊಡಲು ಬಯಸುವಿರಿ? ಮುಂದಿನ ಹಂತದಲ್ಲಿ UPI ಆ್ಯಪ್ ಮೂಲಕ ಅಡ್ಮಿನ್‌ಗೆ ಕಳುಹಿಸಿ.'],
+    '{b} stays with you': ['{b} നിങ്ങളുടെ കൈയിൽ', '{b} आपके पास रहेंगे', '{b} ನಿಮ್ಮ ಬಳಿ ಇರುತ್ತದೆ'],
+    'Not now': ['ഇപ്പോൾ വേണ്ട', 'अभी नहीं', 'ಈಗ ಬೇಡ'],
+    'Did you win a prize in RootMap? You can give all of it or a part (100%, 85%, 75%, 60% or 50%) to make our family happy. Only if you wish. For 18 and above.': ['RootMap-ൽ സമ്മാനം നേടിയോ? നമ്മുടെ കുടുംബത്തിന്റെ സന്തോഷത്തിനായി മുഴുവനോ ഒരു ഭാഗമോ (100%, 85%, 75%, 60% അല്ലെങ്കിൽ 50%) നൽകാം. ഇഷ്ടമെങ്കിൽ മാത്രം. 18 വയസ്സും അതിനു മുകളിലുമുള്ളവർക്ക്.', 'क्या आपने RootMap में इनाम जीता? हमारे परिवार की खुशी के लिए आप पूरा या कुछ हिस्सा (100%, 85%, 75%, 60% या 50%) दे सकते हैं। केवल आपकी इच्छा हो तो। 18 और उससे ऊपर के लिए।', 'RootMap ನಲ್ಲಿ ಬಹುಮಾನ ಗೆದ್ದಿದ್ದೀರಾ? ನಮ್ಮ ಕುಟುಂಬದ ಸಂತೋಷಕ್ಕಾಗಿ ಪೂರ್ತಿ ಅಥವಾ ಒಂದು ಭಾಗ (100%, 85%, 75%, 60% ಅಥವಾ 50%) ಕೊಡಬಹುದು. ನಿಮಗೆ ಇಷ್ಟವಿದ್ದರೆ ಮಾತ್ರ. 18 ಮತ್ತು ಮೇಲ್ಪಟ್ಟವರಿಗೆ.'],
     'Do you want to sponsor the family with your prize?': ['നിങ്ങളുടെ സമ്മാനം കൊണ്ട് കുടുംബത്തെ സ്പോൺസർ ചെയ്യണോ?', 'क्या आप अपने इनाम से परिवार को स्पॉन्सर करना चाहेंगे?', 'ನಿಮ್ಮ ಬಹುಮಾನದಿಂದ ಕುಟುಂಬಕ್ಕೆ ಪ್ರಾಯೋಜಕರಾಗಲು ಬಯಸುವಿರಾ?'],
     'Give all of it or a part, to make the family happy. Only if you wish.': ['കുടുംബത്തിന്റെ സന്തോഷത്തിനായി മുഴുവനോ ഒരു ഭാഗമോ നൽകാം. ഇഷ്ടമെങ്കിൽ മാത്രം.', 'परिवार की खुशी के लिए पूरा या कुछ हिस्सा दें। केवल आपकी इच्छा हो तो।', 'ಕುಟುಂಬದ ಸಂತೋಷಕ್ಕಾಗಿ ಪೂರ್ತಿ ಅಥವಾ ಒಂದು ಭಾಗ ಕೊಡಿ. ನಿಮಗೆ ಇಷ್ಟವಿದ್ದರೆ ಮಾತ್ರ.'],
     'Yes, choose how much': ['അതെ, എത്രയെന്ന് തിരഞ്ഞെടുക്കാം', 'हाँ, कितना देना है चुनें', 'ಹೌದು, ಎಷ್ಟು ಎಂದು ಆರಿಸಿ'],
@@ -552,5 +581,5 @@
     'Hide this for a month': ['ഒരു മാസത്തേക്ക് മറയ്ക്കൂ', 'एक महीने के लिए छिपाएँ', 'ಒಂದು ತಿಂಗಳು ಮರೆಮಾಡಿ'],
     'You can sponsor a family activity': ['ഒരു കുടുംബ പരിപാടി സ്പോൺസർ ചെയ്യാം', 'आप परिवार की कोई गतिविधि स्पॉन्सर कर सकते हैं', 'ನೀವು ಕುಟುಂಬದ ಚಟುವಟಿಕೆಗೆ ಪ್ರಾಯೋಜಕರಾಗಬಹುದು']
   };
-  window.RMSponsor = { open: open, homeHtml: homeHtml, tipOk: tipOk, feedOk: feedOk, news: news, asked: asked, adminTools: adminTools, by: byCard, _qr: qrMake };
+  window.RMSponsor = { askWinners: askWinners, open: open, homeHtml: homeHtml, tipOk: tipOk, feedOk: feedOk, news: news, asked: asked, adminTools: adminTools, by: byCard, _qr: qrMake };
 })();
