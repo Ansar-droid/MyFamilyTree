@@ -1,12 +1,12 @@
 /* RootMap · New Home + opening animation · Dec 23
- * Home order (Dec 24): streak, leaderboard, the admin's prize, news, then Play my family tree, Your family (show / hide), a moving strip of quick buttons, then a feed that starts with
- * Memories and shows one feature per card. Right after login, and on the first open of the day, a short animation shows what is new.
+ * Home order (RM_HOME3, Dec 24 evening): the family album, one card with my streak and the top 10, the admin's prize, dates, who earned money, then Play my family tree, Your family (show / hide),
+ * a moving strip of quick buttons, then a feed with one feature per card. "Hide points" folds everything about points and money into one line, on this phone. Right after login, and on the first open of the day, a short animation shows what is new.
  * Loaded after index.html's main script; talks to it through window.RM_BRIDGE. If this file is missing, index.html shows the old Home.
  */
 (function () {
   'use strict';
   var B = function () { return window.RM_BRIDGE; };
-  var K = { tip: 'rm_home_tip_v1', fam: 'rm_home_fam_v1', still: 'rm_home_still_v1', seen: 'rm_home_seen_v1', hush: 'rm_home_hush_v1' };
+  var K = { tip: 'rm_home_tip_v1', fam: 'rm_home_fam_v1', still: 'rm_home_still_v1', seen: 'rm_home_seen_v1', hush: 'rm_home_hush_v1', quiet: 'rm_quiet_v1' };
   var H = { on: null, want: 0, pos: 0, holdTo: 0, hover: false, raf: 0, last: 0 };
   var CAME_FOR = /[#&?]\w/.test(location.hash); // opened from a link to a person, a game, a memory…: go straight there, no animation
 
@@ -35,11 +35,12 @@
     var part = function (f) { try { return f() || ''; } catch (e) { console.warn('home card: ' + e.message); return ''; } };
     var b = B();
     return '<div class="welcome hm-home">' + [
-      b.broadcastHtml, streak, board, prizeCard, function () { return window.RMSpin && window.RMSpin.earnedHtml ? window.RMSpin.earnedHtml() : ''; }, /* RM_EARNED */ /* RM_NO_NEWS: the news card is not shown any more (Ansar, Dec 24) */
+      b.broadcastHtml, album, /* RM_HOME3 */ function () { return window.RMPoll && window.RMPoll.topHtml ? window.RMPoll.topHtml() : ''; }, /* RM_POLL_TOP: questions waiting for an answer */
+      quiet() ? quietLine : board, quiet() ? none : prizeCard, dates, function () { return !quiet() && window.RMSpin && window.RMSpin.earnedHtml ? window.RMSpin.earnedHtml() : ''; }, /* RM_EARNED */ /* RM_NO_NEWS: the news card is not shown any more (Ansar, Dec 24) */
       function () { return window.RMSponsor ? window.RMSponsor.homeHtml() : ''; }, /* RM_SPONSOR_HOME, up here since RM_SPONSOR_CARD */
-      function () { return window.RMPoll && window.RMPoll.topHtml ? window.RMPoll.topHtml() : ''; }, /* RM_POLL_TOP: questions waiting for an answer */ b.ftpPlayCardHtml, family, function () { return strip(true); }, function () { return window.RMPush && window.RMPush.goldHtml ? window.RMPush.goldHtml() : ''; }, /* RM_GOLD_HOME: one line */ whatsNew, function () { return window.RMPoll ? window.RMPoll.homeHtml() : ''; }, /* RM_POLL_HOME */
-      memories, dates, missing, online, remember, story,
-      function () { return window.RMSpin ? window.RMSpin.homeHtml() : ''; },
+      b.ftpPlayCardHtml, family, function () { return strip(true); }, function () { return window.RMPush && window.RMPush.goldHtml ? window.RMPush.goldHtml() : ''; }, /* RM_GOLD_HOME: one line */ whatsNew, function () { return window.RMPoll ? window.RMPoll.homeHtml() : ''; }, /* RM_POLL_HOME */
+      missing, online, remember, story,
+      function () { return !quiet() && window.RMSpin ? window.RMSpin.homeHtml() : ''; },
       function () { // RM_UX10: a shorter Home; one tap opens the rest
         var l = [game, playOther, function () { return window.RMShop ? window.RMShop.homeHtml() : ''; }, b.pulseHtml].map(part).join('');
         return l ? '<details class="hm-fold"' + (H.fold ? ' open' : '') + '><summary>' + esc(tr('More on Home')) + ' <small>' + esc(tr('Family game, business, progress')) + '</small></summary>' + l + '</details>' : '';
@@ -48,7 +49,10 @@
   }
 
   document.addEventListener('toggle', function (e) { if (e.target.classList && e.target.classList.contains('hm-fold')) H.fold = e.target.open; }, true);
-  function streak() { return window.RMStreak ? window.RMStreak.homeTop() : ''; }
+  /** RM_HOME3: relatives who do not play for points hide them on this phone. Their points still count. */
+  function quiet() { return !!lsGet(K.quiet, 0); }
+  function none() { return ''; }
+  function quietLine() { return '<button type="button" class="hm-quiet" data-hm="quiet"><span>🏆 <span>Points and prizes are hidden</span></span><b>Show</b></button>'; }
   function board() { return window.RMStreak ? window.RMStreak.homeBoard() : ''; }
   function prizeCard() { return window.RMStreak && window.RMStreak.homePrize ? window.RMStreak.homePrize() : ''; }
   /** RM_FAMPIC: the family on the "Your family" card. Our own drawing (no real people, nothing to load): grandparents, parents and children before their house. */
@@ -108,15 +112,62 @@
   }
   function whatsNew() { return '<button type="button" class="hm-new" data-hm="intro">✨ <span>What is new in the family<small>🎁 Rewards and recognition</small></span> <i>▶</i></button>'; }
 
-  function memories() {
-    var l = (S().memories || []).slice(0, 10);
-    var add = '<button type="button" class="hm-mem add" data-hm="mem"><span class="hm-pic">📷</span><small>Share a memory</small></button>';
-    return '<div class="mstrip-h"><b>📸 <span>Family memories</span></b>' + (l.length ? '<button type="button" class="link small" data-nav-act="memories">See all</button>' : '') + '</div>' +
-      '<div class="hm-mems" id="hmMems">' + l.map(function (m) { // RM_MEMSTRIP: glides from right to left; a tap opens the same post in Memories
-        var who = (m.tagged_ids || []).filter(P)[0] || (P(m.about_id) ? m.about_id : ''), cap = String(m.caption || '').replace(/\s+/g, ' ').trim();
-        return '<button type="button" class="hm-mem" data-hm-mem="' + esc(m.id) + '"><span class="hm-pic mthumb">' + B().memTileInner(m) + '</span><small class="no-tr">' + esc(who ? first(who) : cap || m.uploader_name || '') + '</small></button>';
-      }).join('') + add + '</div>';
+  /* ------------------------------ RM_HOME3: the family album ------------------------------
+   * The newest memories as printed photos under a string of lights. One is in front, the next one slides in by itself; swipe or tap to go on, tap the front one to open it. */
+  var A = { id: '', hold: 0, next: Date.now() + 5000, swiped: 0, x: null, shown: false };
+  function memList() { return (S().memories || []).slice(0, 10); }
+  function ago(iso) {
+    var t = new Date(iso).getTime(); if (!t) return '';
+    var m = Math.max(0, (Date.now() - t) / 60000), u = m < 60 ? ['minute', m] : m < 1440 ? ['hour', m / 60] : m < 43200 ? ['day', m / 1440] : m < 525600 ? ['month', m / 43200] : ['year', m / 525600];
+    try { return new Intl.RelativeTimeFormat(B().lang(), { numeric: 'auto' }).format(-Math.floor(u[1]), u[0]); } catch (e) { return ''; }
   }
+  /** Where a photo lies when number c is in front: front, right, left, or waiting behind. */
+  function spot(i, c, n) { var d = (i - c + n) % n; return d === 0 ? 'p0' : d === 1 ? 'pr' : d === n - 1 ? 'pl' : d === 2 ? 'pb' : 'px'; }
+  function lights() {
+    var o = ''; for (var s = 0; s < 3; s++) [0.18, 0.5, 0.82].forEach(function (t, k) { o += '<i style="left:' + ((s + t) * 33.333).toFixed(1) + '%;top:' + (3 + 17 * Math.sin(Math.PI * t)).toFixed(0) + 'px;animation-delay:-' + ((s * 3 + k) * 0.7 % 2.8).toFixed(1) + 's"></i>'; });
+    return '<div class="hm-lights" aria-hidden="true"><svg viewBox="0 0 300 24" preserveAspectRatio="none"><path d="M0 2Q50 40 100 2 150 40 200 2 250 40 300 2" vector-effect="non-scaling-stroke"/></svg>' + o + '</div>';
+  }
+  function album() {
+    var l = memList(), n = l.length, c = 0, stop = lsGet(K.still, 0) || calmMotion();
+    l.forEach(function (m, i) { if (m.id === A.id) c = i; }); A.id = n ? l[c].id : '';
+    var add = '<button type="button" class="hm-alb-add" data-hm="mem">＋ <span>Share a memory</span></button>', head = '<div class="hm-alb-h"><b>📸 <span>Family memories</span></b>' + (n ? '<button type="button" data-nav-act="memories">See all</button>' : '') + '</div>';
+    if (!n) return '<section class="hm-alb" id="hmAlb">' + lights() + head + '<div class="hm-pile none"><button type="button" class="hm-pol p0" data-hm="mem"><span class="hm-pp">📷</span><span class="hm-pc"><b class="no-tr">' + esc(tr('Hang the first photo here')) + '</b></span></button></div><div class="hm-alb-f">' + add + '</div></section>';
+    var fresh = Date.now() - 2 * 864e5, first1 = !A.shown; A.shown = true;
+    return '<section class="hm-alb' + (first1 && !stop ? ' in' : '') + (stop ? ' still' : '') + '" id="hmAlb">' + lights() + head + '<div class="hm-pile">' + l.map(function (m, i) {
+      var who = (m.tagged_ids || []).filter(P)[0] || (P(m.about_id) ? m.about_id : ''), cap = String(m.caption || '').replace(/\s+/g, ' ').trim(), pic = m.thumb_url || m.photo_url, s = spot(i, c, n);
+      var by = m.uploader_name ? String(m.uploader_name).split(/\s+/)[0] : '', t = (pic && cap) || (who ? P(who).name : '') || (pic ? '' : by), inner = B().memTileInner(m);
+      if (s === 'px') inner = inner.replace('<img src=', '<img data-src='); // loads when its turn comes
+      return '<button type="button" class="hm-pol ' + s + '" data-hm-pol="' + esc(m.id) + '"' + (s === 'p0' ? '' : ' tabindex="-1" aria-hidden="true"') + ' style="--t:' + [-1.6, 1.4, -0.8, 2, -2.2][i % 5] + 'deg"><span class="hm-pp">' + inner + (Date.parse(m.created_at) > fresh ? '<em class="no-tr">' + esc(tr('New')) + '</em>' : '') + '</span><span class="hm-pc no-tr">' + (t ? '<b>' + esc(t) + '</b>' : '') + '<small>' + esc([by, ago(m.created_at)].filter(Boolean).join(' · ')) + '</small></span></button>';
+    }).join('') + '</div><div class="hm-dots" aria-hidden="true">' + (n > 1 ? l.map(function (m, i) { return '<i class="' + (i === c ? 'on' : '') + '"></i>'; }).join('') : '') + '</div>' +
+      '<div class="hm-alb-f">' + add + '<span class="hm-alb-l no-tr">' + likes(l[c]) + '</span>' + (n > 1 && !calmMotion() ? '<button type="button" class="hm-alb-b" data-hm="still" aria-label="' + esc(tr(stop ? 'Move the photos' : 'Stop the moving photos')) + '">' + (stop ? '▶' : '❚❚') + '</button>' : '') + '</div></section>';
+  }
+  /** The likes and the comments of the photo in front. A tap on the thumb likes it right here (index.html handles data-like). */
+  function likes(m) {
+    var on = false; try { on = !!JSON.parse(localStorage.getItem('ft_likes_v1') || '{}')[m.id]; } catch (e) { /* ignore */ }
+    return '<button type="button" class="hm-alb-b' + (on ? ' liked' : '') + '" data-like="' + esc(m.id) + '" aria-label="' + esc(tr('Like')) + '"><span class="ic">👍</span> <span>' + (m.likes || 0) + '</span></button>' + (m.comment_count ? '<button type="button" class="hm-alb-b" data-mem-open="' + esc(m.id) + '" aria-label="' + esc(tr('Comments')) + '">💬 ' + m.comment_count + '</button>' : '');
+  }
+  function toMem(id) {
+    var box = $('#hmAlb'); if (!box) return;
+    var l = memList(), n = l.length, c = -1; l.forEach(function (m, i) { if (m.id === id) c = i; }); if (c < 0) return;
+    var cards = box.querySelectorAll('.hm-pol'); if (cards.length !== n) { B().rerenderHome(); return; }
+    A.id = id; A.next = Date.now() + 4800; box.classList.remove('in');
+    Array.prototype.forEach.call(cards, function (e, i) {
+      var s = spot(i, c, n), im = s !== 'px' && e.querySelector('img[data-src]'); if (im) { im.src = im.getAttribute('data-src'); im.removeAttribute('data-src'); }
+      e.className = 'hm-pol ' + s; if (s === 'p0') { e.removeAttribute('tabindex'); e.removeAttribute('aria-hidden'); } else { e.tabIndex = -1; e.setAttribute('aria-hidden', 'true'); }
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('.hm-dots i'), function (e, i) { e.className = i === c ? 'on' : ''; });
+    $('.hm-alb-l', box).innerHTML = likes(l[c]);
+  }
+  function stepMem(d) { var l = memList(), n = l.length, c = 0; if (n < 2) return; l.forEach(function (m, i) { if (m.id === A.id) c = i; }); toMem(l[(c + d + n) % n].id); }
+  document.addEventListener('pointerdown', function (e) { var p = e.target.closest && e.target.closest('#hmAlb'); if (!p) return; A.hold = Date.now() + 8000; A.x = e.target.closest('.hm-pile') ? e.clientX : null; }, { passive: true });
+  document.addEventListener('pointerup', function (e) { if (A.x == null) return; var d = e.clientX - A.x; A.x = null; if (Math.abs(d) > 32) { A.swiped = Date.now(); stepMem(d < 0 ? 1 : -1); } }, { passive: true });
+  document.addEventListener('pointercancel', function () { A.x = null; }, { passive: true });
+  document.addEventListener('focusin', function (e) { if (e.target.closest && e.target.closest('#hmAlb') && e.target.matches(':focus-visible')) A.hold = Date.now() + 8000; });
+  setInterval(function () { // goes on only while the photos can be seen
+    if (!B() || Date.now() < A.next || Date.now() < A.hold || document.hidden || H.on || lsGet(K.still, 0) || calmMotion() || vis('#sheet')) return;
+    var p = $('#hmAlb .hm-pile'); if (!p) return; var r = p.getBoundingClientRect();
+    if (r.width && r.top > -r.height / 2 && r.bottom < window.innerHeight + r.height / 2) stepMem(1);
+  }, 400);
 
   /** Birthdays, anniversaries and family events of the next days. */
   function dates() {
@@ -184,7 +235,8 @@
     if (x) {
       var k = x.getAttribute('data-hm');
       if (k === 'fam') { lsSet(K.fam, $('.hm-fam') ? 0 : 1); if (!lsGet(K.fam, 0)) S().mfJoinedAt = 0; B().rerenderHome(); }
-      else if (k === 'still') { lsSet(K.still, lsGet(K.still, 0) ? 0 : 1); H.pos = 0; B().rerenderHome(); }
+      else if (k === 'still') { lsSet(K.still, lsGet(K.still, 0) ? 0 : 1); H.pos = 0; A.next = Date.now() + 2500; B().rerenderHome(); }
+      else if (k === 'quiet') { lsSet(K.quiet, quiet() ? 0 : 1); B().rerenderHome(); try { B().renderMeChip(); } catch (er) { /* ignore */ } var qz = $('.hm-quiet') || $('#rkBoard'); if (qz) qz.scrollIntoView({ block: 'center' }); B().toast(tr(quiet() ? 'Points are hidden on this phone. They still count.' : 'Points and prizes are shown again.')); }
       else if (k === 'intro') play();
       else if (k === 'mem') B().openMemoryForm();
       else if (k === 'game') window.RMGame.open();
@@ -192,7 +244,7 @@
       else if (k === 'home') { S().navTrail = []; S().mainId = B().meId() || B().defaultRoot(); B().rerenderHome(); var f = $('#FamilyNav'); if (f) f.scrollTop = 0; }
       return;
     }
-    if ((x = t.closest('[data-hm-mem]'))) { B().showMemory(x.getAttribute('data-hm-mem')); return; }
+    if ((x = t.closest('[data-hm-pol]'))) { if (Date.now() - A.swiped < 450) return; var pid = x.getAttribute('data-hm-pol'); if (pid === A.id) B().showMemory(pid); else { A.hold = Date.now() + 8000; toMem(pid); } return; }
     if ((x = t.closest('[data-hm-chat]'))) { B().openChatWith(x.getAttribute('data-hm-chat')); return; }
     if ((x = t.closest('[data-hm-rem]'))) { var id = x.getAttribute('data-hm-rem'); B().ensureMember(function () { B().openMemorialChat(id); }, 'Pick your own name once, so they can greet you.'); return; }
     if ((x = t.closest('[data-hm-write]'))) { B().openMemoryForm({ about: x.getAttribute('data-hm-write'), kind: 'memory' }); return; }
@@ -224,31 +276,14 @@
     if (H.go && !H.raf) { H.last = 0; H.raf = requestAnimationFrame(glide); }
   }, 400);
 
-  /* ------------------------------ the row of memories, and the slow zoom on photos ------------------------------ */
-  var M = { pos: 0, holdTo: Date.now() + 3000, raf: 0, last: 0, el: null, back: false };
-  function memHold(ms) { M.holdTo = Math.max(M.holdTo, Date.now() + ms); }
-  ['pointerdown', 'touchstart', 'touchmove', 'wheel', 'focusin', 'pointermove'].forEach(function (n) { document.addEventListener(n, function (e) { if (e.target.closest && e.target.closest('#hmMems')) memHold(n === 'pointermove' ? 1500 : 7000); }, { capture: true, passive: true }); });
-  function memRow() {
-    var s = $('#hmMems'); if (!s || lsGet(K.still, 0) || calmMotion() || H.on || document.hidden || vis('#sheet') || s.scrollWidth < s.clientWidth + 20) return null;
-    var r = s.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < window.innerHeight ? s : null;
-  }
-  function drift(now) {
-    M.raf = 0; var s = M.go; if (!s || !s.isConnected) return;
-    var dt = Math.min(60, now - (M.last || now)), end = s.scrollWidth - s.clientWidth; M.last = now;
-    if (M.el !== s) { M.el = s; s.scrollLeft = M.pos; }
-    if (Date.now() < M.holdTo) M.pos = s.scrollLeft;
-    else if (M.back) { M.back = false; M.pos = 0; s.scrollTo({ left: 0, behavior: 'smooth' }); memHold(3500); } // at the end: wait, go back to the newest one, start again
-    else { M.pos = Math.min(end, M.pos + dt * 0.03); s.scrollLeft = M.pos; if (M.pos >= end - 1) { M.back = true; memHold(2500); } }
-    M.raf = requestAnimationFrame(drift);
-  }
+  /* ------------------------------ the slow zoom on photos in Memories ------------------------------ */
   /** Photos that come into view zoom in and out slowly, once, and then rest (RM_ZOOM). Videos stay still. */
   var seenIO = window.IntersectionObserver ? new IntersectionObserver(function (l) {
     l.forEach(function (e) { e.target.classList.toggle('hm-kb', e.isIntersecting && !lsGet(K.still, 0)); });
   }, { threshold: 0.4 }) : null;
   setInterval(function () {
     if (!B() || document.hidden) return;
-    M.go = memRow(); if (M.go && !M.raf) { M.last = 0; M.raf = requestAnimationFrame(drift); }
-    if (seenIO && !calmMotion()) { css(); Array.prototype.forEach.call(document.querySelectorAll('.hm-mem .hm-pic>img:only-child,#memFeed .mem-photo>img'), function (i, n) { if (i._kb) return; i._kb = 1; i.style.setProperty('--kb', 'hmKb' + (n % 3 + 1)); seenIO.observe(i); }); }
+    if (seenIO && !calmMotion()) { css(); Array.prototype.forEach.call(document.querySelectorAll('#memFeed .mem-photo>img'), function (i, n) { if (i._kb) return; i._kb = 1; i.style.setProperty('--kb', 'hmKb' + (n % 3 + 1)); seenIO.observe(i); }); }
   }, 500);
 
   /* ------------------------------ opening animation ------------------------------ */
@@ -440,9 +475,19 @@
       '.hm-pause{flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--muted);font-size:12.5px;cursor:pointer}',
       '.hm-fold{margin:10px 0}.hm-fold>summary{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;min-height:52px;padding:8px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;font-weight:700;cursor:pointer;list-style:none}.hm-fold>summary::-webkit-details-marker{display:none}.hm-fold>summary::after{content:"⌄";margin-left:auto;font-size:22px;color:var(--muted)}.hm-fold[open]>summary::after{transform:rotate(180deg)}.hm-fold small{font-weight:400;color:var(--muted);font-size:13px}',
       '.hm-new{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:0 0 4px;padding:8px 14px;border:0;border-radius:12px;background:#fff6dd;color:#6b4a00;font:inherit;font-weight:600;text-align:left;cursor:pointer}.hm-new span{flex:1}.hm-new small{display:block;font-weight:500;font-size:13px}.hm-new i{font-style:normal}',
-      '.hm-mems{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.hm-mems::-webkit-scrollbar{display:none}.hm-mem{flex:0 0 auto;width:132px;border:0;background:none;padding:0;font:inherit;text-align:left;cursor:pointer;color:inherit}',
+      '.hm-alb{position:relative;margin:2px 0 10px;padding:34px 0 12px;border-radius:20px;overflow:hidden;color:#fff;background:radial-gradient(120% 70% at 50% 45%,rgba(255,196,110,.30),rgba(255,196,110,0) 70%),linear-gradient(165deg,#1b2f52,#23504f 62%,#2c6353)}',
+      '.hm-lights{position:absolute;left:0;right:0;top:0;height:30px;pointer-events:none}.hm-lights svg{position:absolute;left:0;top:0;width:100%;height:24px}.hm-lights path{fill:none;stroke:rgba(255,255,255,.45);stroke-width:1.5}.hm-lights i{position:absolute;width:9px;height:11px;margin-left:-4px;border-radius:50% 50% 55% 55%;background:#ffe08a;box-shadow:0 0 10px 3px rgba(255,205,96,.75);animation:hmTwk 2.8s ease-in-out infinite}@keyframes hmTwk{0%,100%{opacity:1}50%{opacity:.45}}',
+      '.hm-alb-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 6px 0 14px}.hm-alb-h>b{font-size:18px}.hm-alb-h button{border:0;background:none;color:#ffe9b8;font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 10px;cursor:pointer}',
+      '.hm-pile{position:relative;height:270px;touch-action:pan-y;-webkit-user-select:none;user-select:none}.hm-pol{position:absolute;left:50%;top:6px;width:206px;margin-left:-103px;box-sizing:border-box;padding:8px 8px 7px;border:0;border-radius:5px;background:#fffdf7;color:#2b2620;font:inherit;text-align:center;box-shadow:0 10px 24px rgba(0,0,0,.35);cursor:pointer;transition:transform .8s cubic-bezier(.25,.8,.3,1),opacity .6s;will-change:transform}',
+      '.hm-pp{position:relative;display:flex;align-items:center;justify-content:center;height:188px;overflow:hidden;border-radius:2px;background:#e9e4d8;font-size:54px}.hm-pp img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;pointer-events:none;-webkit-user-drag:none}.hm-pp .qt{font-size:17px;line-height:1.4;padding:14px}.hm-pp .tile-ig{width:30px;height:30px;color:#fff;font-size:15px}.hm-pp em{position:absolute;left:6px;top:6px;padding:2px 9px;border-radius:20px;background:#c2410c;color:#fff;font-style:normal;font-size:12.5px;font-weight:700}',
+      '.hm-pc{display:block;min-height:40px;padding-top:6px;line-height:1.3}.hm-pc b,.hm-pc small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hm-pc b{font-size:15px}.hm-pc small{font-size:13px;color:#6a5f50}',
+      '.hm-pol.p0{z-index:4;transform:rotate(var(--t))}.hm-pol.pr{z-index:3;transform:translateX(56%) translateY(8px) rotate(8deg) scale(.82)}.hm-pol.pl{z-index:2;transform:translateX(-56%) translateY(8px) rotate(-8deg) scale(.82)}.hm-pol.pb{z-index:1;opacity:0;transform:translateX(70%) translateY(10px) rotate(12deg) scale(.7)}.hm-pol.px{z-index:0;opacity:0;visibility:hidden;transform:scale(.7)}.hm-pol.pr .hm-pp,.hm-pol.pl .hm-pp{filter:brightness(.82)}.hm-pol.pr,.hm-pol.pl{transition-delay:.04s}',
+      '.hm-alb:not(.still) .p0 .hm-pp img{animation:hmLife 6s ease-in-out both}@keyframes hmLife{from{transform:scale(1)}to{transform:scale(1.12)}}.hm-alb.in .hm-pol.p0,.hm-alb.in .hm-pol.pr,.hm-alb.in .hm-pol.pl{animation:hmDrop .7s backwards cubic-bezier(.2,.9,.3,1.15)}.hm-alb.in .hm-pol.p0{animation-delay:.25s}@keyframes hmDrop{from{opacity:0;transform:translateY(-120px) rotate(-14deg)}}',
+      '.hm-dots{display:flex;justify-content:center;gap:6px;height:6px;margin:4px 0 8px}.hm-dots i{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.38);transition:width .4s,background .4s}.hm-dots i.on{width:20px;background:#ffd43b}',
+      '.hm-alb-f{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 12px}.hm-alb-l{display:flex;gap:8px}.hm-alb-b{min-width:44px;min-height:44px;padding:0 11px;border:1px solid rgba(255,255,255,.4);border-radius:22px;background:rgba(0,0,0,.18);color:#fff;font:inherit;font-size:15px;cursor:pointer}.hm-alb-b.liked{background:#ffe9b8;color:#3b2a00;font-weight:700}.hm-alb-add{flex:1 1 auto;min-height:44px;padding:4px 14px;border:0;border-radius:22px;background:#ffd43b;color:#33270a;font:inherit;font-size:15.5px;font-weight:700;cursor:pointer}',
+      '.hm-quiet{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;margin:8px 0;padding:6px 14px;border:1px dashed #c4ccd6;border-radius:14px;background:none;color:#4b5563;font:inherit;font-size:15px;text-align:left;cursor:pointer}.hm-quiet b{color:var(--brand)}',
+      '@media (min-width:700px){.hm-pile{height:330px}.hm-pol{width:270px;margin-left:-135px}.hm-pp{height:246px}.hm-alb-f{max-width:520px;margin:0 auto}}@media (prefers-reduced-motion:reduce){.hm-lights i,.hm-alb .hm-pp img,.hm-alb.in .hm-pol{animation:none!important}.hm-pol{transition:none}}',
       '.mem-photo{overflow:hidden}.hm-kb{animation:var(--kb,hmKb1) 9s ease-in-out 2 alternate}@keyframes hmKb1{to{transform:scale(1.14) translate(-3%,-2.500%)}}@keyframes hmKb2{to{transform:scale(1.14) translate(3%,2%)}}@keyframes hmKb3{from{transform:scale(1.13)}to{transform:none}}@media(prefers-reduced-motion:reduce){.hm-kb{animation:none}}',
-      '.hm-mem .hm-pic{display:flex;align-items:center;justify-content:center;position:relative;width:132px;height:132px;border-radius:14px;overflow:hidden;background:#eef2f7}.hm-mem small{display:block;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}.hm-mem.add .hm-pic{font-size:34px;border:2px dashed #b9c8da;background:#f7fafd;box-sizing:border-box}',
       '.hm-card{position:relative;display:flex;gap:12px;align-items:flex-start;margin:10px 0;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.hm-card b{font-size:17px;line-height:1.25;overflow-wrap:anywhere}.hm-card small{display:block;color:var(--muted);font-size:14px;margin-top:2px}.hm-card p{margin:6px 0 0;font-size:15px}',
       '.hm-btns{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}.hm-btns .btn{min-height:42px}.hm-mini{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 12px 0 6px;border:1px solid var(--line);border-radius:999px;background:#fff;font:inherit;font-size:14px;cursor:pointer;color:inherit}',
       '.hm-ico{position:relative;flex:0 0 auto;width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:30px;background:#fff}.hm-ico em{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:#d93636;color:#fff;font:700 12px/20px inherit;font-style:normal;text-align:center}',
@@ -492,6 +537,16 @@
     'You': ['നിങ്ങൾ', 'आप', 'ನೀವು'],
     'Number {n} this week': ['ഈ ആഴ്ച {n}-ാം സ്ഥാനം', 'इस हफ़्ते नंबर {n}', 'ಈ ವಾರ {n}ನೇ ಸ್ಥಾನ'],
     'What is new in the family': ['കുടുംബത്തിലെ പുതിയ വിശേഷങ്ങൾ', 'परिवार में नया क्या है', 'ಕುಟುಂಬದಲ್ಲಿ ಹೊಸದೇನು'],
+    'New': ['പുതിയത്', 'नया', 'ಹೊಸದು'],
+    'Like': ['ഇഷ്ടം', 'पसंद', 'ಇಷ್ಟ'],
+    'Comments': ['കമന്റുകൾ', 'टिप्पणियाँ', 'ಕಾಮೆಂಟ್‌ಗಳು'],
+    'Show': ['കാണിക്കൂ', 'दिखाएँ', 'ತೋರಿಸಿ'],
+    'Hang the first photo here': ['ആദ്യത്തെ ഫോട്ടോ ഇവിടെ തൂക്കൂ', 'पहली तस्वीर यहाँ लगाएँ', 'ಮೊದಲ ಫೋಟೋ ಇಲ್ಲಿ ಹಾಕಿ'],
+    'Move the photos': ['ഫോട്ടോകൾ നീക്കൂ', 'तस्वीरें चलाएँ', 'ಫೋಟೋಗಳನ್ನು ಚಲಿಸಿ'],
+    'Stop the moving photos': ['ഫോട്ടോകൾ നിർത്തൂ', 'तस्वीरें रोकें', 'ಫೋಟೋಗಳನ್ನು ನಿಲ್ಲಿಸಿ'],
+    'Points and prizes are hidden': ['പോയിന്റും സമ്മാനങ്ങളും മറച്ചിരിക്കുന്നു', 'अंक और इनाम छिपे हैं', 'ಅಂಕ ಮತ್ತು ಬಹುಮಾನ ಮರೆಮಾಡಲಾಗಿದೆ'],
+    'Points are hidden on this phone. They still count.': ['ഈ ഫോണിൽ പോയിന്റ് മറച്ചു. പോയിന്റ് തുടർന്നും കൂടും.', 'इस फ़ोन पर अंक छिपा दिए गए। वे जुड़ते रहेंगे।', 'ಈ ಫೋನಿನಲ್ಲಿ ಅಂಕ ಮರೆಮಾಡಲಾಗಿದೆ. ಅಂಕಗಳು ಸೇರುತ್ತಲೇ ಇರುತ್ತವೆ.'],
+    'Points and prizes are shown again.': ['പോയിന്റും സമ്മാനങ്ങളും വീണ്ടും കാണിക്കുന്നു.', 'अंक और इनाम फिर दिख रहे हैं।', 'ಅಂಕ ಮತ್ತು ಬಹುಮಾನ ಮತ್ತೆ ತೋರಿಸಲಾಗಿದೆ.'],
     'Family memories': ['കുടുംബ ഓർമ്മകൾ', 'परिवार की यादें', 'ಕುಟುಂಬದ ನೆನಪುಗಳು'],
     'Share a memory': ['ഒരു ഓർമ്മ പങ്കുവെക്കൂ', 'एक याद साझा करें', 'ಒಂದು ನೆನಪು ಹಂಚಿಕೊಳ್ಳಿ'],
     '{n} is online now': ['{n} ഇപ്പോൾ ഓൺലൈനിലുണ്ട്', '{n} अभी ऑनलाइन हैं', '{n} ಈಗ ಆನ್‌ಲೈನ್‌ನಲ್ಲಿದ್ದಾರೆ'],
