@@ -1612,6 +1612,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
           <!-- rewards.js, streaks.js and push.js fill these by their id -->
           <div class="panel adm-sec" id="spAdmin"></div>
           <div class="panel adm-sec" id="scTop"></div>
+          <div class="panel adm-sec" id="wkAdmin"></div><!-- RM_WEEK -->
           <div class="panel adm-sec" id="rkPrizeAd"></div>
           <div class="panel adm-sec" id="rkAdmin"></div>
           <div class="panel adm-sec" id="rpAdmin"></div>
@@ -2205,7 +2206,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
       (window.RMPoll ? tile('data-poll="all"', '🗳️', 'Family polls') : '') /* RM_POLL_MORE */ + (stOn() ? tile('data-mo="story"', '🎙️', 'Tell a story') : '') + tile('data-shop-open', '🛍️', 'Family Business') /* RM_SHOP_MORE */ + tile('data-mo="ask"', '🤖', 'Ask about the family') +
       head('Fun and rewards') + tile('data-game-open', '🎮', 'Know Your Family') /* RM_GAME_MORE */ + tile('data-spin-open', '🍀', 'Try your luck') /* RM_SPIN_MORE */ +
       (window.RMStreak && window.RMStreak.live() ? tile('data-streak-open', '🔥', 'Streak & leaderboard') : '') /* RM_STREAK_MORE */ + (window.RMSponsor ? tile('data-sponsor="open"', '🎁', 'Sponsor the family') : '') /* RM_SPONSOR_MORE */ +
-      head('For me') + (window.RMSpin ? tile('data-er-mine', '💰', 'My earnings') : '') /* RM_MYEARN */ + tile('data-mt="mine"', '📝', 'My submissions', b('#mineBadge')) + (botOn() ? tile('data-mo="bot"', '👋', 'Help me fill my details') : '') + (window.RMPush ? tile('data-push-open', '⏰', 'Phone reminders') : '') /* RM_PUSH_MORE */ +
+      head('For me') + (window.RMSpin ? tile('data-er-mine', '👛', 'My wallet') + (window.RMWeek && window.RMWeek.plan() ? tile('data-wk="how"', window.RMWeek.inf() ? '📣' : '📋', window.RMWeek.inf() ? 'Influencers' : 'Weekly rewards') : '') /* RM_WEEK */ : '') /* RM_MYEARN */ + tile('data-mt="mine"', '📝', 'My submissions', b('#mineBadge')) + (botOn() ? tile('data-mo="bot"', '👋', 'Help me fill my details') : '') + (window.RMPush ? tile('data-push-open', '⏰', 'Phone reminders') : '') /* RM_PUSH_MORE */ +
       head('Settings') + tile('data-mo="big"', '🔎', document.documentElement.classList.contains('big-text') ? 'Normal text size' : 'Bigger text') /* RM_UX */ + tile('data-mo="lang"', '🌐', 'Language') + tile('data-mo="refresh"', '⟳', 'Refresh') +
       '</div><div class="up-ver no-tr">' + esc(trText('This version')) + ': ' + esc(upWhen(UP.mine)) + '<br><button type="button" class="link" data-mo="update">' + esc(trText('Check for a new version')) + '</button>' +
       (admin ? '' : '<br><button type="button" class="link" data-mo="admin">🔑 ' + esc(trText('Admin login')) + '</button>') + '</div>'); // RM_UPDATE
@@ -8326,7 +8327,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
         '<div class="acct"><span class="av' + (isOnline(p.id) ? ' on' : '') + '">' + avatarInner(p) + '</span><div><b class="no-tr" style="font-size:18px">' + esc(p.name) + '</b>' +
         '<div class="small muted no-tr">' + esc(whoDesc(p)) + '</div><div class="small"><b class="no-tr">' + followersOf(p.id).length + '</b> <span>followers</span> · <b class="no-tr">' + followingOf(p.id).length + '</b> <span>following</span></div></div></div>' +
         '<div class="acct-btns"><button type="button" class="btn" data-acc="profile">👤 <span>My profile</span></button>' +
-        (window.RMSpin ? '<button type="button" class="btn light" data-er-mine>💰 <span>My earnings</span></button>' : '') + // RM_MYEARN
+        (window.RMSpin ? '<button type="button" class="btn light" data-er-mine>👛 <span>My wallet</span></button>' : '') + // RM_MYEARN
         '<button type="button" class="btn light" data-acc="pw">🔐 <span>Mobile login & password</span></button>' +
         '<button type="button" class="btn light" data-acc="inbox">🔔 <span>Notifications</span></button>' +
         (window.RMPush ? '<button type="button" class="btn light" data-push-open>⏰ <span>Phone reminders</span></button>' : '') + // RM_PUSH_ACCOUNT
@@ -9020,6 +9021,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
     { k: 'idcheck', i: '🧑‍🤝‍🧑', t: 'New members: family check', d: 'Who said a relative is wrong', w: 'joined photos wrong name', s: ['idCheckPanel'], r: function () { renderAdminTools('id'); } },
     { k: 'unlink', i: '📵', t: 'Unlink a lost phone', d: 'Logs out every phone of a person', w: 'remove password stolen changed wrong name', s: ['unlinkPanel'], r: function () { renderAdminTools('unlink'); } },
     { k: 'wheel', i: '💸', t: 'Pay rewards', d: 'Who gets money, who is paid, wheel budget', w: 'lucky wheel rewards spin upi pay money prize winners payments scratch card', s: ['spAdmin'], r: admSpin },
+    { k: 'week', i: '📋', t: 'Weekly rewards and influencers', d: 'Check, settle on Monday, influencers, levels', w: 'whatsapp group questions feedback influencer invite link likes full profile monday money levels settle fake duplicate 500 spin', s: ['wkAdmin'], r: function () { if (window.RMWeek) window.RMWeek.adminTools(); } }, // RM_WEEK
     { k: 'topper', i: '👑', t: 'Topper of the week', d: 'Give last week\'s reward', w: 'leaderboard scratch card pay money week', s: ['scTop'], r: admSpin },
     { k: 'prize', i: '🏆', t: 'Prize with a countdown', d: 'Start it, choose the winner', w: '500 rupees money last day points', s: ['rkPrizeAd'], r: admStreak },
     { k: 'points', i: '🔥', t: 'Streaks and points', d: 'How many points for what', w: 'leaderboard daily', s: ['rkAdmin'], r: admStreak },
@@ -9036,7 +9038,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
     { k: 'export', i: '💾', t: 'Export / backup', d: 'Save a copy of the tree', w: 'csv gedcom download', s: ['exportPanel'] },
     { k: 'out', i: '🚪', t: 'Log out of admin', d: 'On this phone or computer', w: 'passcode', go: 'out' }
   ];
-  var ADM_GROUPS = [['People and login', ['login', 'idcheck', 'unlink']], ['Family tree records', ['fix', 'merge', 'marriage', 'export']], ['Rewards and money', ['wheel', 'topper', 'prize', 'points', 'sponsor']],
+  var ADM_GROUPS = [['People and login', ['login', 'idcheck', 'unlink']], ['Family tree records', ['fix', 'merge', 'marriage', 'export']], ['Rewards and money', ['week', 'wheel', 'topper', 'prize', 'points', 'sponsor']],
     ['Messages and alerts', ['cast', 'push', 'gold', 'mail']], ['Stories and chats', ['stories', 'about', 'mc', 'bot']], ['This device', ['out']]];
   function admP(k) { return ADM_PAGES.filter(function (p) { return p.k === k; })[0]; }
   function admOn() { return !!(S.me && S.me.isAdmin); }
@@ -9044,10 +9046,11 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   /** Every admin answer that passes api(): keep only the numbers that To do and Tools show. */
   function admSee(action, d) {
     if (!d || typeof d !== 'object') return; var s = admSum(), n = function (l, f) { return (l || []).filter(f); }, rs = function (l) { return l.reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0); };
-    if (/^spinAdmin(List|Save)$/.test(action) && d.list) { var due = n(d.list, function (x) { return x.result === 'win' && x.status === 'won' && x.added_status === 'approved'; }), who = {}; due.forEach(function (x) { who[x.phone_key] = 1; }); s.spin = { n: Object.keys(who).length, rs: rs(due), low: d.prizes && d.left < 30 ? 1 : 0, left: d.left, on: d.on ? 1 : 0 }; }
+    if (/^spinAdmin(List|Save)$/.test(action) && d.list) { var due = n(d.list, function (x) { return x.result === 'win' && x.status === 'won' && x.added_status === 'approved'; }), who = {}; due.forEach(function (x) { who[x.phone_key] = 1; }); s.spin = { n: Object.keys(who).length, rs: rs(due), low: d.prizes && !d.pts && d.left < 30 ? 1 : 0, left: d.left, on: d.on ? 1 : 0 }; }
     else if (/^spin(Card(List|Give|Set|Save)|TopGive|HelpGive)$/.test(action) && d.list) {
       var cl = n(d.list, function (x) { return x.status === 'claimed'; }), wk = function (x) { return /^WEEK:/.test(x.story_id); }, t = d.top || {};
-      s.card = { n: n(cl, function (x) { return !wk(x); }).length, rs: rs(cl) /* RM_PAY */, top: n(cl, wk).length, give: t.on && t.open && !t.given && (t.list || []).some(function (x) { return S.byId[x[0]]; }) ? 1 : 0, on: t.on ? 1 : 0, help: d.help && d.help.list ? d.help.list.length : 0 /* RM_FAIR */ };
+      s.card = { n: n(cl, function (x) { return !wk(x); }).length, rs: rs(cl) /* RM_PAY */, top: n(cl, wk).length, give: t.on && t.open && !t.given && (t.list || []).some(function (x) { return S.byId[x[0]]; }) ? 1 : 0, on: t.on ? 1 : 0, help: d.help && d.help.list ? d.help.list.length : 0 /* RM_FAIR */, wk: d.week || 0 /* RM_WEEK */ };
+    } else if (/^spinWeek(Admin|Settle|Skip|Save)$/.test(action) && d.open) { s.card = s.card || {}; s.card.wk = d.open.length; s.card.won = d.on ? 1 : 0;
     } else if (/^sponsorAdmin/.test(action) && Array.isArray(d.list)) s.sp = { n: n(d.list, function (x) { return x.s === 'said'; }).length, on: d.on ? 1 : 0 };
     else if (/^push(AdminGet|AdminSave|GoldCheck)$/.test(action) && 'timerOk' in d) s.push = { ok: d.timerOk ? 1 : 0, on: d.on ? 1 : 0, p: d.people, gold: d.gold && d.gold.on ? 1 : 0, bad: d.gold && d.gold.on && d.gold.last && d.gold.last.at && !d.gold.last.ok ? 1 : 0 };
     else if (/^streak(Admin(Get|Save)|Prize(Save|Win))$/.test(action) && 'on' in d) { var z = d.prize || {}; s.st = { on: d.on ? 1 : 0, pz: z.on ? 1 : 0, win: z.on && z.over && !z.win ? 1 : 0, pay: z.on && z.over && z.win && z.paid === 0 ? 1 : 0, rs: z.amount || 0 }; }
@@ -9061,7 +9064,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
     var stories = d.newStoryCount || 0;
     return [['changes', S.adminReqCount == null ? d.pendingCount || 0 : S.adminReqCount, 'Check and approve'], ['login', (d.pwHelp || []).length, 'They cannot log in'], ['mem', d.pendingMemoryCount || 0, 'Photos and words for the feed'],
       ['stories', stories, stories + ' to hear'], ['about', d.newProfileCount || 0, 'What they said in the memorial chat'],
-      ['sponsor', (s.sp || {}).n || 0, 'Payments and given prizes to check'], ['wheel', (sp.n || 0) + (c.n || 0) + (c.top || 0) + (c.help || 0), ((sp.rs || 0) + (c.rs || 0) ? m((sp.rs || 0) + (c.rs || 0)) + ' to pay' : '') + (c.help ? ((sp.rs || 0) + (c.rs || 0) ? ', ' : '') + c.help + ' helpers to thank' : '')], ['topper', c.give || 0, 'Give last week\'s reward'],
+      ['sponsor', (s.sp || {}).n || 0, 'Payments and given prizes to check'], ['wheel', (sp.n || 0) + (c.n || 0) + (c.top || 0) + (c.help || 0), ((sp.rs || 0) + (c.rs || 0) ? m((sp.rs || 0) + (c.rs || 0)) + ' to pay' : '') + (c.help ? ((sp.rs || 0) + (c.rs || 0) ? ', ' : '') + c.help + ' helpers to thank' : '')], ['week', c.wk || 0, 'Last week is over: check and settle it'], /* RM_WEEK */ ['topper', c.give || 0, 'Give last week\'s reward'],
       ['prize', (st.win || 0) + (st.pay || 0), st.win ? 'The last day is over: choose the winner of ' + m(st.rs) : 'Pay ' + m(st.rs) + ' to the winner']].filter(function (x) { return x[1] > 0; });
   }
   /** Not urgent, but something does not work until it is done. */
@@ -9079,7 +9082,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   }
   function admRow(k, small, chip) { var p = admP(k); return '<button type="button" class="adm-r" data-adm="' + k + '"><i>' + p.i + '</i><span><b>' + p.t + '</b><small>' + esc(small || p.d) + '</small></span>' + (chip || '') + '<u>›</u></button>'; }
   function admPaintTodo() {
-    var l = admTodo(), w = admWarn(), n = l.reduce(function (a, x) { return a + x[1]; }, 0), have = l.map(function (x) { return x[0]; }), rest = ['changes', 'login', 'mem', 'stories', 'about', 'sponsor', 'wheel', 'topper', 'prize'].filter(function (k) { return have.indexOf(k) === -1; });
+    var l = admTodo(), w = admWarn(), n = l.reduce(function (a, x) { return a + x[1]; }, 0), have = l.map(function (x) { return x[0]; }), rest = ['changes', 'login', 'mem', 'stories', 'about', 'sponsor', 'week', 'wheel', 'topper', 'prize'].filter(function (k) { return have.indexOf(k) === -1; });
     var open = $('#admRest') && $('#admRest').open, h = l.length ? '<div class="adm-sum"><h2>' + (n === 1 ? '1 thing needs you' : n + ' things need you') + '</h2><p class="muted small">Tap one to open it.</p></div><div class="adm-card">' + l.map(function (x) { return admRow(x[0], x[2], '<em class="n">' + x[1] + '</em>'); }).join('') + '</div>'
       : '<div class="adm-card adm-done"><div>✅</div><b>All done. Nothing is waiting.</b></div>';
     if (!(member() && S.byId[member().id])) h = '<div class="adm-card adm-me"><button type="button" class="adm-r" data-adm-me><i>👤</i><span><b>Log in with your own name</b><small>Then your points count and relatives can message you</small></span><u>›</u></button></div>' + h; // RM_UX10
@@ -9090,7 +9093,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   function admPaintTools() {
     var q = norm($('#admFind').value).trim().split(/\s+/).filter(String), s = admSum(), todo = {}; admTodo().forEach(function (x) { todo[x[0]] = x[1]; });
     var on = function (v) { return v === undefined ? '' : '<em class="' + (v ? 'on">On' : '">Off') + '</em>'; }, x = function (o, k) { return s[o] ? s[o][k] : undefined; }, wrong = (S.data.memberChecks || []).filter(function (c) { return /✗/.test(c.check); }).length;
-    var state = { wheel: on(x('spin', 'on')), topper: on(x('card', 'on')), prize: on(x('st', 'pz')), points: on(x('st', 'on')), sponsor: on(x('sp', 'on')), push: on(x('push', 'on')), gold: on(x('push', 'gold')), mc: on(S.data.memorialChat !== false), bot: on(S.data.helperBot !== false), stories: on(stOn()), idcheck: wrong ? '<em>' + wrong + ' to check</em>' : '' };
+    var state = { week: on(x('card', 'won')), wheel: on(x('spin', 'on')), topper: on(x('card', 'on')), prize: on(x('st', 'pz')), points: on(x('st', 'on')), sponsor: on(x('sp', 'on')), push: on(x('push', 'on')), gold: on(x('push', 'gold')), mc: on(S.data.memorialChat !== false), bot: on(S.data.helperBot !== false), stories: on(stOn()), idcheck: wrong ? '<em>' + wrong + ' to check</em>' : '' };
     var h = ADM_GROUPS.map(function (g) {
       var l = g[1].map(admP).filter(function (p) { var t = norm(p.t + ' ' + p.d + ' ' + (p.w || '') + ' ' + g[0]); return q.every(function (w) { return t.indexOf(w) !== -1; }); });
       return l.length ? '<div class="adm-g"><div class="adm-gh">' + g[0] + '</div><div class="adm-card">' + l.map(function (p) { return admRow(p.k, '', todo[p.k] ? '<em class="n">' + todo[p.k] + '</em>' : state[p.k] || ''); }).join('') + '</div></div>' : '';
@@ -13510,7 +13513,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   Object.assign(window.RM_BRIDGE, { groupsAll: groupsAll, siteUrl: siteUrl, openLogin: openLogin }); // RM_POLL_BRIDGE
   Object.assign(window.RM_BRIDGE, { navAs: navAs, back: navBack }); // RM_NAV_BRIDGE
   Object.assign(window.RM_BRIDGE, { showMemory: showMemory, relTo: relTo, deEdit: deEdit, deWhoHtml: deWhoHtml, deWhoRead: deWhoRead }); // RM_HOME2_BRIDGE
-  Object.assign(window.RM_BRIDGE, { adminAsk: admAsk, adminPage: admOpen }); // RM_ADM_BRIDGE
+  Object.assign(window.RM_BRIDGE, { adminAsk: admAsk, adminPage: admOpen, openComplete: openComplete, openMemory: openMemoryForm /* RM_WEEK */ }); // RM_ADM_BRIDGE
   // exposed for automated tests only
   window.__ft = { toGedcom: toGedcom, siblingsOf: function (id) { return siblingsOf(S.byId[id]); }, state: S, openMemoryForm: openMemoryForm, openMemory: openMemory, ask: function (q) { return answerQuestion(q).html; } };
 
@@ -13520,14 +13523,15 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   </script>
   <script src="chatfiles.js?v=20261223" defer></script><!-- RM_CHATFILE_JS -->
   <script src="shop.js?v=20261224u" defer></script><!-- RM_SHOP_JS -->
-  <script src="rewards.js?v=20261224zk" defer></script><!-- RM_SPIN_JS -->
-  <script src="streaks.js?v=20261224zj" defer></script><!-- RM_STREAK_JS -->
+  <script src="rewards.js?v=20261225a" defer></script><!-- RM_SPIN_JS -->
+  <script src="weekly.js?v=20261226a" defer></script><!-- RM_WEEK_JS: after rewards.js -->
+  <script src="streaks.js?v=20261225a" defer></script><!-- RM_STREAK_JS -->
   <script src="push.js?v=20261224g" defer></script><!-- RM_PUSH_JS -->
   <script src="game.js?v=20261224spin" defer></script><!-- RM_GAME_JS -->
   <script src="pictures.js?v=20261224" defer></script><!-- RM_PIC_JS: before polls.js -->
   <script src="polls.js?v=20261224v" defer></script><!-- RM_POLL_JS -->
   <script src="sponsor.js?v=20261224zh" defer></script><!-- RM_SPONSOR_JS -->
-  <script src="home.js?v=20261224zj" defer></script><!-- RM_HOME_JS -->
+  <script src="home.js?v=20261225a" defer></script><!-- RM_HOME_JS -->
   <script src="story.js?v=20261224h" defer></script><!-- RM_STORY_JS -->
 </body>
 </html>
