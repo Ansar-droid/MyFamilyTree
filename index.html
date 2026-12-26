@@ -6705,7 +6705,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
     var fol = isFollowing(id);
     return '<div class="socrow" data-socrow="' + esc(id) + '"><div class="sccounts">' + counts + '</div><div class="scbtns">' +
       '<button type="button" class="btn small ' + (fol ? 'light' : 'ok') + '" data-soc="follow" data-id="' + esc(id) + '">' + (fol ? '✓ Following' : '＋ Follow') + '</button>' +
-      (isDeceased(p) ? '' : '<button type="button" class="btn small light" data-soc="message" data-id="' + esc(id) + '">💬 Message</button>') + '</div></div>';
+      (isDeceased(p) ? '' : '<button type="button" class="btn small light" data-soc="message" data-id="' + esc(id) + '">💬 Message</button>') + (window.RMFamWa ? window.RMFamWa.personHtml(id) : '') /* RM_NUM */ + '</div></div>';
   }
   function refreshSocialUi(id) {
     $$('[data-socrow="' + id + '"]').forEach(function (el) {
@@ -13553,9 +13553,12 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   <script src="tasks.js?v=20261226c_pic" defer></script><!-- RM_GAP_JS -->
   <script src="daily.js?v=20261226a" defer></script><!-- RM_CHAL_JS -->
   <script src="perf.js?v=20261226b" defer></script><!-- RM_PERF_JS -->
-  <script src="roots.js?v=20261226b_pic" defer></script><!-- RM_ROOTS_JS -->
-  <script src="easy.js?v=20261226b" defer></script><!-- RM_LESS_JS -->
+  <script src="roots.js?v=20261226c" defer></script><!-- RM_ROOTS_JS -->
+  <script src="easy.js?v=20261226c" defer></script><!-- RM_LESS_JS -->
   <script src="insta.js?v=20261226a" defer></script><!-- RM_INSTA_JS -->
+  <script src="rootplay.js?v=20261226a" defer></script><!-- RM_ROOTPLAY -->
+  <script src="smart.js?v=20261226a" defer></script><!-- RM_SMART -->
+  <script src="family-wa.js?v=20261226a" defer></script><!-- RM_NUM -->
   <script src="music.js?v=20261226a" defer></script><!-- RM_MUSIC -->
   <script src="points.js?v=20261226b" defer></script><!-- RM_FLY_JS: before streaks.js -->
   <script src="streaks.js?v=20261226z" defer></script><!-- RM_STREAK_JS -->
@@ -13564,7 +13567,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   <script src="pictures.js?v=20261224" defer></script><!-- RM_PIC_JS: before polls.js -->
   <script src="polls.js?v=20261224v" defer></script><!-- RM_POLL_JS -->
   <script src="sponsor.js?v=20261226a_pic" defer></script><!-- RM_SPONSOR_JS -->
-  <script src="home.js?v=20261226l" defer></script><!-- RM_HOME_JS -->
+  <script src="home.js?v=20261226m" defer></script><!-- RM_HOME_JS -->
   <script src="story.js?v=20261224h_pic" defer></script><!-- RM_STORY_JS -->
 </body>
 </html>
