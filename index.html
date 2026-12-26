@@ -1613,6 +1613,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
           <div class="panel adm-sec" id="spAdmin"></div>
           <div class="panel adm-sec" id="scTop"></div>
           <div class="panel adm-sec" id="wkAdmin"></div><!-- RM_WEEK -->
+          <div class="panel adm-sec" id="bdAdmin"></div><!-- RM_BDAY -->
           <div class="panel adm-sec" id="rkPrizeAd"></div>
           <div class="panel adm-sec" id="rkAdmin"></div>
           <div class="panel adm-sec" id="rpAdmin"></div>
@@ -2202,11 +2203,11 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
     var head = function (h) { return '<div class="more-h">' + esc(trText(h)) + '</div>'; }; // RM_UX10: four groups instead of 20 equal buttons
     navAs('more', function () { openMoreSheet(); }); openSheet('<h2 style="margin:0 36px 4px 0">☰ <span>More</span></h2><div class="qa-grid more-grid">' +
       (admin ? tile('data-mt="admin"', '✅', 'Admin', b('#adminBadge')) : '') +
-      head('Our family') + tile('data-mo="play"', '▶', 'Play family tree') + tile('data-mt="stats"', '📊', 'Dashboard') + tile('data-mt="live"', '🟢', 'Active now', b('#liveBadge')) + tile('data-mo="events"', '📅', 'Events') +
+      head('Our family') + tile('data-mo="play"', '▶', 'Play family tree') + tile('data-mt="stats"', '📊', 'Dashboard') + tile('data-mt="live"', '🟢', 'Active now', b('#liveBadge')) + tile('data-mo="events"', '📅', 'Events') + (window.RMBday ? tile('data-bd="list"', '🎂', 'Birthdays') : '') /* RM_BDAY */ +
       (window.RMPoll ? tile('data-poll="all"', '🗳️', 'Family polls') : '') /* RM_POLL_MORE */ + (stOn() ? tile('data-mo="story"', '🎙️', 'Tell a story') : '') + tile('data-shop-open', '🛍️', 'Family Business') /* RM_SHOP_MORE */ + tile('data-mo="ask"', '🤖', 'Ask about the family') +
-      head('Fun and rewards') + tile('data-game-open', '🎮', 'Know Your Family') /* RM_GAME_MORE */ + tile('data-spin-open', '🍀', 'Try your luck') /* RM_SPIN_MORE */ +
+      head(window.RMWeek && window.RMWeek.sees && window.RMWeek.sees() ? 'Fun and rewards' : 'Fun') /* RM_ONLY */ + tile('data-game-open', '🎮', 'Know Your Family') /* RM_GAME_MORE */ + (window.RMWeek && window.RMWeek.sees && window.RMWeek.sees() ? tile('data-spin-open', '🍀', 'Try your luck') : '') /* RM_SPIN_MORE */ +
       (window.RMStreak && window.RMStreak.live() ? tile('data-streak-open', '🔥', 'Streak & leaderboard') : '') /* RM_STREAK_MORE */ + (window.RMSponsor ? tile('data-sponsor="open"', '🎁', 'Sponsor the family') : '') /* RM_SPONSOR_MORE */ +
-      head('For me') + (window.RMSpin ? tile('data-er-mine', '👛', 'My wallet') + (window.RMWeek && window.RMWeek.plan() ? tile('data-wk="how"', window.RMWeek.inf() ? '📣' : '📋', window.RMWeek.inf() ? 'Influencers' : 'Weekly rewards') : '') /* RM_WEEK */ : '') /* RM_MYEARN */ + tile('data-mt="mine"', '📝', 'My submissions', b('#mineBadge')) + (botOn() ? tile('data-mo="bot"', '👋', 'Help me fill my details') : '') + (window.RMPush ? tile('data-push-open', '⏰', 'Phone reminders') : '') /* RM_PUSH_MORE */ +
+      head('For me') + (window.RMSpin ? (window.RMWeek && window.RMWeek.sees && window.RMWeek.sees() ? tile('data-er-mine', '👛', 'My wallet') : '') + (window.RMWeek && window.RMWeek.inf() ? tile('data-wk="how"', '📣', 'Influencers') : '') /* RM_WEEK */ : '') /* RM_MYEARN */ + tile('data-mt="mine"', '📝', 'My submissions', b('#mineBadge')) + (botOn() ? tile('data-mo="bot"', '👋', 'Help me fill my details') : '') + (window.RMPush ? tile('data-push-open', '⏰', 'Phone reminders') : '') /* RM_PUSH_MORE */ +
       head('Settings') + tile('data-mo="big"', '🔎', document.documentElement.classList.contains('big-text') ? 'Normal text size' : 'Bigger text') /* RM_UX */ + tile('data-mo="lang"', '🌐', 'Language') + tile('data-mo="refresh"', '⟳', 'Refresh') +
       '</div><div class="up-ver no-tr">' + esc(trText('This version')) + ': ' + esc(upWhen(UP.mine)) + '<br><button type="button" class="link" data-mo="update">' + esc(trText('Check for a new version')) + '</button>' +
       (admin ? '' : '<br><button type="button" class="link" data-mo="admin">🔑 ' + esc(trText('Admin login')) + '</button>') + '</div>'); // RM_UPDATE
@@ -4097,7 +4098,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
       '<div class="small muted"><span>' + esc((goal - n) + ' more to reach ' + goal) + '</span> 🎯</div></div>' +
       '<div class="cbar"><i style="width:' + Math.max(4, Math.round((n - prevGoal) * 100 / Math.max(1, goal - prevGoal))) + '%"></i></div>';
     var top = (S.data.topContributors || []).slice(0, 3);
-    if (top.length && !(window.RMStreak && window.RMStreak.live())) /* RM_STREAK_TOP: the leaderboard replaces this line */ html += '<div class="ptop"><span class="small muted">🏆 <span>Top helpers</span></span> ' + top.map(function (t, i) { return '<span class="tchip no-tr">' + ['🥇', '🥈', '🥉'][i] + ' ' + esc(t.name) + ' <b>' + t.count + '</b></span>'; }).join('') + '</div>';
+    if (top.length && !window.RMStreak) /* RM_STREAK_TOP: the leaderboard replaces this line */ html += '<div class="ptop"><span class="small muted">🏆 <span>Top helpers</span></span> ' + top.map(function (t, i) { return '<span class="tchip no-tr">' + ['🥇', '🥈', '🥉'][i] + ' ' + esc(t.name) + ' <b>' + t.count + '</b></span>'; }).join('') + '</div>';
     return html + '</div>';
   }
   function openNewPeople() {
@@ -8327,7 +8328,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
         '<div class="acct"><span class="av' + (isOnline(p.id) ? ' on' : '') + '">' + avatarInner(p) + '</span><div><b class="no-tr" style="font-size:18px">' + esc(p.name) + '</b>' +
         '<div class="small muted no-tr">' + esc(whoDesc(p)) + '</div><div class="small"><b class="no-tr">' + followersOf(p.id).length + '</b> <span>followers</span> · <b class="no-tr">' + followingOf(p.id).length + '</b> <span>following</span></div></div></div>' +
         '<div class="acct-btns"><button type="button" class="btn" data-acc="profile">👤 <span>My profile</span></button>' +
-        (window.RMSpin ? '<button type="button" class="btn light" data-er-mine>👛 <span>My wallet</span></button>' : '') + // RM_MYEARN
+        (window.RMSpin && window.RMWeek && window.RMWeek.sees && window.RMWeek.sees() ? '<button type="button" class="btn light" data-er-mine>👛 <span>My wallet</span></button>' : '') + // RM_MYEARN
         '<button type="button" class="btn light" data-acc="pw">🔐 <span>Mobile login & password</span></button>' +
         '<button type="button" class="btn light" data-acc="inbox">🔔 <span>Notifications</span></button>' +
         (window.RMPush ? '<button type="button" class="btn light" data-push-open>⏰ <span>Phone reminders</span></button>' : '') + // RM_PUSH_ACCOUNT
@@ -9021,7 +9022,8 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
     { k: 'idcheck', i: '🧑‍🤝‍🧑', t: 'New members: family check', d: 'Who said a relative is wrong', w: 'joined photos wrong name', s: ['idCheckPanel'], r: function () { renderAdminTools('id'); } },
     { k: 'unlink', i: '📵', t: 'Unlink a lost phone', d: 'Logs out every phone of a person', w: 'remove password stolen changed wrong name', s: ['unlinkPanel'], r: function () { renderAdminTools('unlink'); } },
     { k: 'wheel', i: '💸', t: 'Pay rewards', d: 'Who gets money, who is paid, wheel budget', w: 'lucky wheel rewards spin upi pay money prize winners payments scratch card', s: ['spAdmin'], r: admSpin },
-    { k: 'week', i: '📋', t: 'Weekly rewards and influencers', d: 'Check, settle on Monday, influencers, levels', w: 'whatsapp group questions feedback influencer invite link likes full profile monday money levels settle fake duplicate 500 spin', s: ['wkAdmin'], r: function () { if (window.RMWeek) window.RMWeek.adminTools(); } }, // RM_WEEK
+    { k: 'week', i: '📋', t: 'Weekly rewards and influencers', d: 'Check, settle on Monday, influencers, levels', w: 'awards topper likes time stories corrections whatsapp group questions feedback influencer invite link likes full profile monday money levels settle fake duplicate 500 spin', s: ['wkAdmin'], r: function () { if (window.RMWeek) window.RMWeek.adminTools(); } }, // RM_WEEK
+    { k: 'bdays', i: '🎂', t: 'Birthdays', d: 'Approve many birthdays with one tap', w: 'date of birth dob birthday wish approve', s: ['bdAdmin'], r: function () { if (window.RMBday) window.RMBday.adminTools(); } }, // RM_BDAY
     { k: 'topper', i: '👑', t: 'Topper of the week', d: 'Give last week\'s reward', w: 'leaderboard scratch card pay money week', s: ['scTop'], r: admSpin },
     { k: 'prize', i: '🏆', t: 'Prize with a countdown', d: 'Start it, choose the winner', w: '500 rupees money last day points', s: ['rkPrizeAd'], r: admStreak },
     { k: 'points', i: '🔥', t: 'Streaks and points', d: 'How many points for what', w: 'leaderboard daily', s: ['rkAdmin'], r: admStreak },
@@ -9038,7 +9040,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
     { k: 'export', i: '💾', t: 'Export / backup', d: 'Save a copy of the tree', w: 'csv gedcom download', s: ['exportPanel'] },
     { k: 'out', i: '🚪', t: 'Log out of admin', d: 'On this phone or computer', w: 'passcode', go: 'out' }
   ];
-  var ADM_GROUPS = [['People and login', ['login', 'idcheck', 'unlink']], ['Family tree records', ['fix', 'merge', 'marriage', 'export']], ['Rewards and money', ['week', 'wheel', 'topper', 'prize', 'points', 'sponsor']],
+  var ADM_GROUPS = [['People and login', ['login', 'idcheck', 'unlink']], ['Family tree records', ['bdays', 'fix', 'merge', 'marriage', 'export']], ['Rewards and money', ['week', 'wheel', 'topper', 'prize', 'points', 'sponsor']],
     ['Messages and alerts', ['cast', 'push', 'gold', 'mail']], ['Stories and chats', ['stories', 'about', 'mc', 'bot']], ['This device', ['out']]];
   function admP(k) { return ADM_PAGES.filter(function (p) { return p.k === k; })[0]; }
   function admOn() { return !!(S.me && S.me.isAdmin); }
@@ -10280,7 +10282,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
    ["Notifications", "അറിയിപ്പുകൾ", "सूचनाएँ", "ಅಧಿಸೂಚನೆಗಳು"],
    ["My family", "എന്റെ കുടുംബം", "मेरा परिवार", "ನನ್ನ ಕುಟುಂಬ"],
    ["Admin mode on", "അഡ്മിൻ മോഡ് ഓൺ", "एडमिन मोड चालू", "ಅಡ್ಮಿನ್ ಮೋಡ್ ಆನ್"],
-   ["Home", "ഹോം", "होम", "ಮುಖಪುಟ"], ["Our family", "നമ്മുടെ കുടുംബം", "हमारा परिवार", "ನಮ್ಮ ಕುಟುಂಬ"], ["Fun and rewards", "കളിയും സമ്മാനവും", "मज़ा और इनाम", "ಆಟ ಮತ್ತು ಬಹುಮಾನ"], ["For me", "എനിക്കായി", "मेरे लिए", "ನನಗಾಗಿ"], ["Settings", "ക്രമീകരണങ്ങൾ", "सेटिंग्स", "ಸೆಟ್ಟಿಂಗ್‌ಗಳು"], ["Show the passcode", "പാസ്‌കോഡ് കാണിക്കുക", "पासकोड दिखाएँ", "ಪಾಸ್‌ಕೋಡ್ ತೋರಿಸಿ"],
+   ["Home", "ഹോം", "होम", "ಮುಖಪುಟ"], ["Our family", "നമ്മുടെ കുടുംബം", "हमारा परिवार", "ನಮ್ಮ ಕುಟುಂಬ"], ["Fun", "വിനോദം", "मज़ा", "ಮೋಜು"], ["Fun and rewards", "കളിയും സമ്മാനവും", "मज़ा और इनाम", "ಆಟ ಮತ್ತು ಬಹುಮಾನ"], ["For me", "എനിക്കായി", "मेरे लिए", "ನನಗಾಗಿ"], ["Settings", "ക്രമീകരണങ്ങൾ", "सेटिंग्स", "ಸೆಟ್ಟಿಂಗ್‌ಗಳು"], ["Show the passcode", "പാസ്‌കോഡ് കാണിക്കുക", "पासकोड दिखाएँ", "ಪಾಸ್‌ಕೋಡ್ ತೋರಿಸಿ"],
    ["Admin login", "അഡ്മിൻ ലോഗിൻ", "एडमिन लॉगिन", "ಅಡ್ಮಿನ್ ಲಾಗಿನ್"],
    ["Not you? Switch", "നിങ്ങളല്ലേ? മാറ്റുക", "आप नहीं? बदलें", "ನೀವಲ್ಲವೇ? ಬದಲಿಸಿ"],
    ["Tap again to unlink this phone", "ഈ ഫോൺ വേർപെടുത്താൻ വീണ്ടും ടാപ്പ് ചെയ്യുക", "यह फ़ोन हटाने के लिए फिर टैप करें", "ಈ ಫೋನ್ ಬೇರ್ಪಡಿಸಲು ಮತ್ತೆ ಟ್ಯಾಪ್ ಮಾಡಿ"],
@@ -13513,7 +13515,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   Object.assign(window.RM_BRIDGE, { groupsAll: groupsAll, siteUrl: siteUrl, openLogin: openLogin }); // RM_POLL_BRIDGE
   Object.assign(window.RM_BRIDGE, { navAs: navAs, back: navBack }); // RM_NAV_BRIDGE
   Object.assign(window.RM_BRIDGE, { showMemory: showMemory, relTo: relTo, deEdit: deEdit, deWhoHtml: deWhoHtml, deWhoRead: deWhoRead }); // RM_HOME2_BRIDGE
-  Object.assign(window.RM_BRIDGE, { adminAsk: admAsk, adminPage: admOpen, openComplete: openComplete, openMemory: openMemoryForm /* RM_WEEK */ }); // RM_ADM_BRIDGE
+  Object.assign(window.RM_BRIDGE, { adminAsk: admAsk, adminPage: admOpen, openComplete: openComplete, openMemory: openMemoryForm /* RM_WEEK */, queueSave: queueSave, sender: qaWho, phoneOk: phoneFull, siteUrl: siteUrl /* RM_BDAY */ }); // RM_ADM_BRIDGE
   // exposed for automated tests only
   window.__ft = { toGedcom: toGedcom, siblingsOf: function (id) { return siblingsOf(S.byId[id]); }, state: S, openMemoryForm: openMemoryForm, openMemory: openMemory, ask: function (q) { return answerQuestion(q).html; } };
 
@@ -13523,15 +13525,16 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   </script>
   <script src="chatfiles.js?v=20261223" defer></script><!-- RM_CHATFILE_JS -->
   <script src="shop.js?v=20261224u" defer></script><!-- RM_SHOP_JS -->
-  <script src="rewards.js?v=20261225a" defer></script><!-- RM_SPIN_JS -->
-  <script src="weekly.js?v=20261226a" defer></script><!-- RM_WEEK_JS: after rewards.js -->
-  <script src="streaks.js?v=20261225a" defer></script><!-- RM_STREAK_JS -->
-  <script src="push.js?v=20261224g" defer></script><!-- RM_PUSH_JS -->
-  <script src="game.js?v=20261224spin" defer></script><!-- RM_GAME_JS -->
+  <script src="rewards.js?v=20261226c" defer></script><!-- RM_SPIN_JS -->
+  <script src="weekly.js?v=20261226c" defer></script><!-- RM_WEEK_JS: after rewards.js -->
+  <script src="birthday.js?v=20261226b" defer></script><!-- RM_BDAY_JS -->
+  <script src="streaks.js?v=20261226c" defer></script><!-- RM_STREAK_JS -->
+  <script src="push.js?v=20261226c" defer></script><!-- RM_PUSH_JS -->
+  <script src="game.js?v=20261226c" defer></script><!-- RM_GAME_JS -->
   <script src="pictures.js?v=20261224" defer></script><!-- RM_PIC_JS: before polls.js -->
   <script src="polls.js?v=20261224v" defer></script><!-- RM_POLL_JS -->
   <script src="sponsor.js?v=20261224zh" defer></script><!-- RM_SPONSOR_JS -->
-  <script src="home.js?v=20261225a" defer></script><!-- RM_HOME_JS -->
+  <script src="home.js?v=20261226c" defer></script><!-- RM_HOME_JS -->
   <script src="story.js?v=20261224h" defer></script><!-- RM_STORY_JS -->
 </body>
 </html>
