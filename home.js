@@ -35,6 +35,7 @@
     var part = function (f) { try { return f() || ''; } catch (e) { console.warn('home card: ' + e.message); return ''; } };
     var b = B();
     return '<div class="welcome hm-home">' + [
+      function () { return window.RMWeek && window.RMWeek.whoHtml ? window.RMWeek.whoHtml() : ''; }, /* RM_CLEAR: logged in as an influencer */
       b.broadcastHtml, album, /* RM_HOME3 */ function () { return window.RMPoll && window.RMPoll.topHtml ? window.RMPoll.topHtml() : ''; }, /* RM_POLL_TOP: questions waiting for an answer */
       quiet() && sees() ? quietLine : board, quiet() ? none : prizeCard, function () { return !(quiet() && sees()) && window.RMWeek ? window.RMWeek.homeHtml() : ''; }, /* RM_WEEK */ dates, channel, function () { return !quiet() && window.RMSpin && window.RMSpin.earnedHtml ? window.RMSpin.earnedHtml() : ''; }, /* RM_EARNED */ /* RM_NO_NEWS: the news card is not shown any more (Ansar, Dec 24) */
       function () { return window.RMSponsor ? window.RMSponsor.homeHtml() : ''; }, /* RM_SPONSOR_HOME, up here since RM_SPONSOR_CARD */
