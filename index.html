@@ -2204,7 +2204,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
     navAs('more', function () { openMoreSheet(); }); openSheet('<h2 style="margin:0 36px 4px 0">☰ <span>More</span></h2><div class="qa-grid more-grid">' +
       (admin ? tile('data-mt="admin"', '✅', 'Admin', b('#adminBadge')) : '') +
       head('Our family') + tile('data-mo="play"', '▶', 'Play family tree') + tile('data-mt="stats"', '📊', 'Dashboard') + tile('data-mt="live"', '🟢', 'Active now', b('#liveBadge')) + tile('data-mo="events"', '📅', 'Events') + (window.RMBday ? tile('data-bd="list"', '🎂', 'Birthdays') : '') /* RM_BDAY */ +
-      (window.RMPoll ? tile('data-poll="all"', '🗳️', 'Family polls') : '') /* RM_POLL_MORE */ + (stOn() ? tile('data-mo="story"', '🎙️', 'Tell a story') : '') + tile('data-shop-open', '🛍️', 'Family Business') /* RM_SHOP_MORE */ + tile('data-mo="ask"', '🤖', 'Ask about the family') + (window.RMHome ? tile('data-wa-ch', '📢', 'WhatsApp channel') : '') /* RM_CHANNEL */ +
+      (window.RMPoll ? tile('data-poll="all"', '🗳️', 'Family polls') : '') /* RM_POLL_MORE */ + (stOn() ? tile('data-mo="story"', '🎙️', 'Tell a story') : '') + tile('data-shop-open', '🛍️', 'Family Business') /* RM_SHOP_MORE */ + tile('data-mo="ask"', '🤖', 'Ask about the family') + (window.RMHome && window.RMHome.followTiles ? window.RMHome.followTiles(tile) : '') /* RM_CHANNEL */ +
       head(window.RMWeek && window.RMWeek.sees && window.RMWeek.sees() ? 'Fun and rewards' : 'Fun') /* RM_ONLY */ + tile('data-game-open', '🎮', 'Know Your Family') /* RM_GAME_MORE */ + (window.RMWeek && window.RMWeek.sees && window.RMWeek.sees() ? tile('data-spin-open', '🍀', 'Try your luck') : '') /* RM_SPIN_MORE */ +
       (window.RMStreak && window.RMStreak.live() ? tile('data-streak-open', '🔥', 'Streak & leaderboard') : '') /* RM_STREAK_MORE */ + (window.RMSponsor ? tile('data-sponsor="open"', '🎁', 'Sponsor the family') : '') /* RM_SPONSOR_MORE */ +
       head('For me') + (window.RMSpin ? (window.RMWeek && window.RMWeek.sees && window.RMWeek.sees() ? tile('data-er-mine', '👛', 'My wallet') : '') + (window.RMWeek && window.RMWeek.inf() ? tile('data-wk="how"', '📣', 'Influencers') : '') /* RM_WEEK */ : '') /* RM_MYEARN */ + tile('data-mt="mine"', '📝', 'My submissions', b('#mineBadge')) + (botOn() ? tile('data-mo="bot"', '👋', 'Help me fill my details') : '') + (window.RMPush ? tile('data-push-open', '⏰', 'Phone reminders') : '') /* RM_PUSH_MORE */ +
@@ -13526,7 +13526,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   <script src="chatfiles.js?v=20261223" defer></script><!-- RM_CHATFILE_JS -->
   <script src="shop.js?v=20261224u" defer></script><!-- RM_SHOP_JS -->
   <script src="rewards.js?v=20261226c" defer></script><!-- RM_SPIN_JS -->
-  <script src="weekly.js?v=20261226c" defer></script><!-- RM_WEEK_JS: after rewards.js -->
+  <script src="weekly.js?v=20261226d" defer></script><!-- RM_WEEK_JS: after rewards.js -->
   <script src="birthday.js?v=20261226b" defer></script><!-- RM_BDAY_JS -->
   <script src="streaks.js?v=20261226c" defer></script><!-- RM_STREAK_JS -->
   <script src="push.js?v=20261226c" defer></script><!-- RM_PUSH_JS -->
@@ -13534,7 +13534,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   <script src="pictures.js?v=20261224" defer></script><!-- RM_PIC_JS: before polls.js -->
   <script src="polls.js?v=20261224v" defer></script><!-- RM_POLL_JS -->
   <script src="sponsor.js?v=20261224zh" defer></script><!-- RM_SPONSOR_JS -->
-  <script src="home.js?v=20261226d" defer></script><!-- RM_HOME_JS -->
+  <script src="home.js?v=20261226g" defer></script><!-- RM_HOME_JS -->
   <script src="story.js?v=20261224h" defer></script><!-- RM_STORY_JS -->
 </body>
 </html>
