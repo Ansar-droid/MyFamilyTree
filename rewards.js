@@ -59,7 +59,10 @@
     if (!c || !c.wins || !(c.left > 0)) return '';
     return '<div class="sp-prizes no-tr"><b>🎁 ' + esc(tr('Some spins win a surprise cash prize')) + '</b><small>' + esc(tr('Not every spin wins money, but every new member gives you points.')) + '</small></div>';
   }
-  function live() { return !!(SP.cfg && SP.cfg.on && !SP.old); }
+  /** RM_ONLY: only a logged-in influencer sees rewards, points and streaks (weekly.js decides). */
+  function sees() { return !!(window.RMWeek && window.RMWeek.sees && window.RMWeek.sees()); }
+  function ready() { return !!(SP.cfg && SP.cfg.on && !SP.old); }
+  function live() { return ready() && sees(); }
   function budgetLeft() { return pts() ? 1 : SP.cfg ? SP.cfg.left : 0; }
 
   /* ------------------------------ spins earned ("credits") ------------------------------ */
@@ -73,7 +76,7 @@
   function canSpin(rq) { return !!rq && rq.type === 'add_person' && !isStandIn(rq.person); }
   /** queueSave() calls this the moment somebody is added, before the server has answered: the wheel is on the screen at once. */
   function onQueue(op, rq, saved) {
-    if (!canSpin(rq)) return;
+    if (!canSpin(rq) || !sees()) return; // RM_ONLY: no wheel for the others
     var name = (rq.person && rq.person.name) || '';
     if (isAdmin()) { // RM_ADMIN_SPIN: spins like everyone, no money, nothing is counted
       var a = { name: name }; W.adm.push(a);
@@ -180,7 +183,7 @@
     return '<div id="rmEarned">' + earnedInner() + '</div>';
   }
   function earnedInner() {
-    var l = lsGet(K.earned, []); if (!l.length) return '';
+    var l = lsGet(K.earned, []); if (!l.length || !sees()) return '';
     var me = B().meId(), sum = l.reduce(function (a, x) { return a + x.a; }, 0), FROM = { p: '📋 Weekly rewards', b: '🎡 Weekly spin', h: '🌳 Adding members', w: '🍀 Lucky wheel', s: '🎤 Family story', t: '👑 Topper of the week', c: '⏳ Countdown prize' };
     var row = function (x, i) {
       var p = x.id && S().byId[x.id], due = x.a - x.p, self = p && x.id === me;
@@ -236,7 +239,7 @@
     var box = function (t, n, c) { return '<div class="' + (c || '') + '"><small>' + esc(tr(t)) + '</small><b>' + rupee(n) + '</b></div>'; };
     var hp = d.help, fair = !hp ? '' : '<div class="me-fair"><b>🌳 ' + esc(tf('{n} approved members × {a} = {s}', { n: hp.n, a: rupee(hp.each), s: rupee(hp.n * hp.each) })) + '</b><small>' + esc(hp.due > 0 ? tf('You have {a} from the wheel and bonus so far. The admin adds {b} more.', { a: rupee(hp.w + hp.b), b: rupee(hp.due) }) : tr('You have at least this much already. Every new approved member adds more.')) + (hp.over ? '<br>' + esc(tr('For members sent before the weekly rewards started.')) : '') + '</small></div>'; // RM_FAIR
     return '<div class="me-top">' + box('Earned', d.a) + box('Paid to you', d.p, 'ok') + box('Coming on Monday', d.a - d.p) + '</div>' + (d.a > d.p ? waitHtml() : '') + (gave ? '<p class="me-gave">💚 ' + esc(tf('You gave {a} to the family. Thank you!', { a: rupee(gave) })) + '</p>' : '') + fair + gives +
-      (d.l.length ? '<h3 class="me-h">' + esc(tr('Money you won')) + '</h3>' + d.l.map(win).join('') : '<div class="okbox" style="margin-top:12px"><b>' + esc(tr('No prize yet')) + '</b><br>' + esc(tr(window.RMWeek && window.RMWeek.live() ? window.RMWeek.inf() === 1 ? 'Join as an influencer to earn money every week.' : 'Complete profiles with photo, birth year and place. Full profiles earn money every week.' : 'Add a missing family member and spin the wheel to try your luck.')) + '<br>' + (window.RMWeek && window.RMWeek.live() ? '<button type="button" class="btn ok" data-wk="list" style="margin-top:10px">📋 ' + esc(tr('Complete a profile')) + '</button>' : '<button type="button" class="btn ok" data-sp-add style="margin-top:10px">＋ ' + esc(tr('Add & spin')) + '</button>') + '</div>') +
+      (d.l.length ? '<h3 class="me-h">' + esc(tr('Money you won')) + '</h3>' + d.l.map(win).join('') : '<div class="okbox" style="margin-top:12px"><b>' + esc(tr('No prize yet')) + '</b>' + (!sees() ? '</div>' : '<br>' + esc(tr(window.RMWeek && window.RMWeek.live() ? window.RMWeek.inf() === 1 ? 'Join as an influencer to earn money every week.' : 'Complete profiles with photo, birth year and place. Full profiles earn money every week.' : 'Add a missing family member and spin the wheel to try your luck.')) + '<br>' + (window.RMWeek && window.RMWeek.live() ? '<button type="button" class="btn ok" data-wk="list" style="margin-top:10px">📋 ' + esc(tr('Complete a profile')) + '</button>' : '<button type="button" class="btn ok" data-sp-add style="margin-top:10px">＋ ' + esc(tr('Add & spin')) + '</button>') + '</div>')) +
       (d.gifts.length ? '<h3 class="me-h">' + esc(tr('Money you gave as a sponsor')) + '</h3>' + d.gifts.map(gift).join('') : '') +
       '<p class="muted small" style="margin-top:14px">🔒 ' + esc(tr('Only you see this list. The Home card shows the family your total only.')) + '</p>';
   }
@@ -257,7 +260,7 @@
   function openAdd(pre) {
     if (!B() || !B().ready()) return;
     css();
-    if (isAdmin()) { B().toast(tr('No payment for admin.') + ' ' + tr('You still get points for adding people.')); }
+    if (isAdmin() && sees()) { B().toast(tr('No payment for admin.') + ' ' + tr('You still get points for adding people.')); }
     closeWheel(true);
     B().ensureMember(function () { formSheet(pre || {}); }, 'spin');
   }
@@ -271,8 +274,8 @@
     var spouses = (S().unionsOf[me] || []).map(function (x) { return x.spouseId; }).filter(function (s) { return S().byId[s]; });
     var rels = ['son', 'daughter', mp.gender === 'female' ? 'husband' : 'wife', 'father', 'mother', 'brother', 'sister'].filter(function (r) { return !((r === 'father' && S().byId[mp.father_id]) || (r === 'mother' && S().byId[mp.mother_id])); });
     if (rels.indexOf(st.rel) === -1) st.rel = '';
-    var html = '<div class="sp"><h2 style="margin:0 36px 4px 0">🍀 <span>Add your family & try your luck</span></h2>' +
-      fairHtml() + prizeHtml() + '<details class="sp-more"><summary>' + esc(tr('Want to know how?')) + '</summary>' + stepsHtml(1, true) + '</details>' +
+    var html = '<div class="sp"><h2 style="margin:0 36px 4px 0">' + (sees() ? '🍀 <span>Add your family & try your luck</span>' : '➕ <span class="no-tr">' + esc(tr('Add a missing family member')) + '</span>') + '</h2>' +
+      (sees() ? fairHtml() + prizeHtml() + '<details class="sp-more"><summary>' + esc(tr('Want to know how?')) + '</summary>' + stepsHtml(1, true) + '</details>' : '') +
       '<form id="spF" novalidate autocomplete="off">' +
       '<div class="sp-of"><button type="button" class="qa-pchip' + (mine ? ' on' : '') + '" data-sp-of="' + esc(self) + '">🙋 <span>' + esc(tr('My relative')) + '</span></button>' +
       '<button type="button" class="qa-pchip' + (mine ? '' : ' on') + '" data-sp-ofpick>👥 <span class="no-tr">' + esc(mine ? tr("Someone else's relative") : mp.name) + '</span>' + (mine ? '' : ' ✎') + '</button></div><div id="spOf"></div>' +
@@ -284,12 +287,12 @@
       '<div id="spDup"></div>' +
       '<div class="grid2"><div><label>' + esc(tr('Their mobile')) + ' <span class="muted">(' + esc(tr('optional')) + ')</span></label><input name="phone" type="tel" inputmode="tel" placeholder="98xxxxxxxx"></div>' +
       '<div><label>' + esc(tr('Age or year of birth')) + '</label><input name="age" inputmode="numeric" placeholder="' + esc(tr('e.g. 34 or 1990')) + '"><div id="spAgeHint" class="small muted"></div></div></div>' +
-      '<div class="qa-who"><div class="small"><b>' + esc(tr('About you')) + '</b> <span class="muted">(' + esc(tr('for the reward')) + ')</span></div><div class="grid2">' +
+      '<div class="qa-who"><div class="small"><b>' + esc(tr('About you')) + '</b>' + (sees() ? ' <span class="muted">(' + esc(tr('for the reward')) + ')</span>' : '') + '</div><div class="grid2">' +
       '<div><label>' + esc(tr('Your name')) + ' *</label><input name="sub_name" autocomplete="name" value="' + esc(who.name && who.name !== 'Admin' ? who.name : sp0.name) + '"></div>' +
       '<div><label>' + esc(tr('Your mobile')) + ' *</label><input name="sub_phone" type="tel" autocomplete="tel" value="' + esc(who.phone && who.phone !== '-' ? who.phone : '') + '"></div></div></div>' +
-      '<div class="small muted sp-rules">' + esc(ruleText()) + '</div>' +
+      '<div class="small muted sp-rules">' + (sees() ? esc(ruleText()) : '') + '</div>' +
       '<div id="spErr" class="error small"></div>' +
-      '<button class="btn ok qa-main" type="submit">🍀 <span>Add & spin</span></button></form></div>';
+      '<button class="btn ok qa-main" type="submit">' + (sees() ? '🍀 <span>Add & spin</span>' : '➕ <span class="no-tr">' + esc(tr('Add')) + '</span>') + '</button></form></div>';
     B().openSheet(html);
     var f = $('#spF');
 
@@ -380,7 +383,7 @@
       var ph = f.phone.value.trim(), subName = f.sub_name.value.trim(), subPh = f.sub_phone.value.trim();
       if (ph && !pkey(ph)) return say('Their mobile number looks wrong. Type 10 digits or leave it empty.', f.phone);
       if (!subName) return say('Please type your name.', f.sub_name);
-      if (!pkey(subPh)) return say('Please type your 10-digit mobile number (for the reward).', f.sub_phone);
+      if (!pkey(subPh)) return say(sees() ? 'Please type your 10-digit mobile number (for the reward).' : 'Please type your 10-digit mobile number.', f.sub_phone);
       if (ph && pkey(ph) === pkey(subPh)) return say('Type their own mobile number, not yours (or leave it empty).', f.phone);
       var person = { name: name, gender: c.gender, is_living: 'YES', father_id: c.father_id || '', mother_id: c.mother_id || '' };
       if (a.year) person.birth_date = a.year;
@@ -554,6 +557,7 @@
   }
   /** kind: 0 = spun, 1 = won (money on the way), 2 = money received (Ansar, Dec 21: "I received an amount through RootMap…"). */
   function shareText(kind) {
+    if (window.RMWeek && window.RMWeek.inviteText) return window.RMWeek.inviteText(); // RM_ONLY: others do not see rewards, so the message is an invitation with my own link
     var b = B().brand(), link = siteUrl() + '#spin';
     if (pts()) return '🌳 ' + b + ': complete our family tree and earn every week!\n\n1️⃣ Add a relative, or complete a profile: photo, birth year, place\n2️⃣ Spin the wheel for points when you add someone\n3️⃣ Join as an influencer and earn every week, settled every Monday\n\n👉 ' + spinLink(); // RM_WEEK
     link = spinLink(); // spin.html: WhatsApp shows the RootMap wheel picture, then it opens the wheel
@@ -854,6 +858,8 @@
 
   /* ------------------------------ words in Malayalam, Hindi, Kannada (written by Claude, not checked by a native speaker) ------------------------------ */
   var WORDS = {
+    'Please type your 10-digit mobile number.': ['നിങ്ങളുടെ 10 അക്ക മൊബൈൽ നമ്പർ നൽകൂ.', 'अपना 10 अंकों का मोबाइल नंबर लिखें।', 'ನಿಮ್ಮ 10 ಅಂಕಿಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಬರೆಯಿರಿ.'],
+    'Add': ['ചേർക്കൂ', 'जोड़ें', 'ಸೇರಿಸಿ'],
     '{n} is added!': ['{n} ചേർത്തു!', '{n} जुड़ गए!', '{n} ಸೇರಿಸಲಾಗಿದೆ!'],
     'Your rewards add up. Payments are settled every Monday.': ['നിങ്ങളുടെ സമ്മാനങ്ങൾ ഒരുമിച്ച് കൂട്ടും. എല്ലാ തിങ്കളാഴ്ചയും പണം നൽകും.', 'आपके इनाम जुड़ते रहते हैं। भुगतान हर सोमवार को होता है।', 'ನಿಮ್ಮ ಬಹುಮಾನಗಳು ಒಟ್ಟಾಗುತ್ತವೆ. ಪ್ರತಿ ಸೋಮವಾರ ಪಾವತಿ ಆಗುತ್ತದೆ.'],
     'Payments are settled every Monday.': ['എല്ലാ തിങ്കളാഴ്ചയും പണം നൽകും.', 'भुगतान हर सोमवार को होता है।', 'ಪ್ರತಿ ಸೋಮವಾರ ಪಾವತಿ ಆಗುತ್ತದೆ.'],
@@ -1030,9 +1036,11 @@
     if (d.card) return d.card.status === 'paid' && Date.now() - Date.parse(d.card.paid_at) > 7 * 864e5 ? '' : d.card.status;
     return !d.on ? '' : d.waiting ? 'waiting' : 'start';
   }
+  /** RM_ONLY: only a logged-in influencer sees rewards, points and streaks (weekly.js decides). */
+  function sees() { return !!(window.RMWeek && window.RMWeek.sees && window.RMWeek.sees()); }
   /** Small line inside the story screens and under the Home card. */
   function cardNote(k) {
-    var s = state(); if (!s) return '';
+    var s = state(); if (!s || !sees()) return '';
     css();
     var c = C.d.card, btn = function (a, i, t, sub) { return '<button type="button" class="sc-n" ' + a + '><i>' + i + '</i><span class="no-tr"><b>' + esc(t) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span><em>›</em></button>'; };
     var line = function (i, t) { return '<div class="sc-n"><i>' + i + '</i><span class="no-tr"><b>' + esc(t) + '</b></span></div>'; };
@@ -1129,7 +1137,7 @@
     };
   }
   function shareBtn() { return '<button type="button" class="btn light" data-sc-share>📤 <span class="no-tr">' + esc(tr('Tell the family')) + '</span></button>'; }
-  function shareText() { if (C.d && C.d.card && /^(week|big)$/.test(C.d.card.kind)) return '📋 I helped our family on ' + B().brand() + ' and earned a weekly reward! 🎉\n\nJoin as an influencer and earn too.\n\n👉 ' + location.origin + location.pathname; // RM_WEEK
+  function shareText() { if (window.RMWeek && window.RMWeek.inviteText) return window.RMWeek.inviteText(); /* RM_ONLY */ if (C.d && C.d.card && /^(week|big)$/.test(C.d.card.kind)) return '📋 I helped our family on ' + B().brand() + ' and earned a weekly reward! 🎉\n\nJoin as an influencer and earn too.\n\n👉 ' + location.origin + location.pathname; // RM_WEEK
     if (C.d && C.d.card && C.d.card.kind === 'help') return '🌳 I added ' + C.d.card.n + ' family members on ' + B().brand() + ' and got a bonus! 🎉\n\nAdd your missing relatives too, everyone counts.\n\n👉 ' + location.origin + location.pathname;
     if (C.d && C.d.card && C.d.card.kind === 'top') return '👑 I was the topper of the week on ' + B().brand() + ' and won ' + rs(C.d.card.amount) + '! 🎉\n\nOpen it every day, add missing relatives, chat and play. Can you beat me?\n\n👉 ' + location.origin + location.pathname;
     return '🎁 I recorded a story from my parents on ' + B().brand() + ' and got a surprise scratch card! 🎉\n\nSit with your father or mother, press the red button and let them speak.\n\n👉 ' + (window.RMStory.link ? window.RMStory.link() : location.origin + location.pathname); }
@@ -1147,7 +1155,7 @@
       if (Date.now() - C.at > (state() === 'waiting' ? 90000 : 600000)) load();
       var day = new Date().toDateString() + (C.d && C.d.card && C.d.card.kind === 'top' ? C.d.card.id : ''), link = /^#card\b/.test(location.hash);
       if (link && C.at && C.d && C.d.card && /^(help|week|big|award)$/.test(C.d.card.kind) && /^(scratched|claimed)$/.test(state()) && $('#sheet').classList.contains('hidden') && !document.querySelector('.hm-intro')) { history.replaceState(null, '', location.pathname + location.search); openCard(); return; } // RM_FAIR: from the message
-      if (state() === 'ready' && C.at && (link || lsGet(KP, '') !== day) && free()) { lsSet(KP, day); if (link) history.replaceState(null, '', location.pathname + location.search); openCard(); }
+      if (state() === 'ready' && C.at && (link || (sees() && lsGet(KP, '') !== day)) && free()) { lsSet(KP, day); if (link) history.replaceState(null, '', location.pathname + location.search); openCard(); }
     } catch (e) { /* page still starting */ }
   }, 2500);
   document.addEventListener('click', function (e) {
@@ -1241,7 +1249,7 @@
   }
   /** For the task list and the small reminder cards (streaks.js). */
   function cardTask() {
-    var s = state(); if (!s) return null;
+    var s = state(); if (!s || !sees()) return null;
     return { s: s, i: s === 'waiting' ? '⏳' : '🎁', a: s === 'start' ? 'data-sc-rec' : /^(ready|scratched|claimed)$/.test(s) ? 'data-sc-open' : '', t: s !== 'ready' && amt() ? tr('Record a family story') : tr(s === 'ready' ? 'Your scratch card is ready!' : "Record your father's or mother's story"),
       x: s === 'start' && amt() ? tf('Get {n} for a genuine story', { n: rs(amt()) }) : tr(s === 'start' ? 'Surprise scratch card after the admin approves' : s === 'waiting' ? 'The admin is listening to your story. Your surprise scratch card comes next.' : s === 'ready' ? 'Tap to scratch' : s === 'scratched' ? 'Tell us where to send it' : 'Your scratch card') };
   }
