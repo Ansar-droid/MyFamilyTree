@@ -37,27 +37,30 @@
     return m;
   }
   /** Ansar chose (Dec 23, decision card): promise only prizes that a spin can win. An older headline in the Settings tab that names ₹1000 is not shown. */
-  function headline() { var h = SP.cfg && SP.cfg.headline || ''; return !h || /1,?000/.test(h) ? '🎁 Surprise cash prizes for you!' : h; }
+  function pts() { return !!(SP.cfg && SP.cfg.pts); } // RM_WEEK: from the first Monday of the weekly rewards the wheel gives points, no money
+  function headline() { if (pts()) return '🍀 Add a relative and spin for points!'; var h = SP.cfg && SP.cfg.headline || ''; return !h || /1,?000/.test(h) ? '🎁 Surprise cash prizes for you!' : h; }
   function spinLink() { return location.origin + location.pathname.replace(/[^/]*$/, '') + 'spin.html'; }
   /** The whole flow in 4 steps (Ansar, Dec 21: "make it crystal clear"). on = the step the person is at now. */
   function stepsHtml(on, compact) {
     var st = [['➕', 'Add a missing family member', 'Someone who is not in RootMap yet'], ['🍀', 'Spin the wheel', 'One spin for each new member'],
       ['💳', 'Won? Type your UPI ID', 'GPay, PhonePe, Paytm…'], ['✅', 'Admin checks and sends your reward to UPI', 'After the new member is approved']];
+    if (pts()) st = [st[0], ['🍀', 'Spin the wheel for points', 'One spin for each new member'], ['📷', 'Add photo, birth year and place', 'A full profile counts for the weekly rewards'], ['👛', 'Payments are settled every Monday', 'See everything in My wallet. A new count starts every Monday.']];
     return '<ol class="sp-steps' + (compact ? ' sp-compact' : '') + '">' + st.map(function (x, i) {
       return '<li class="' + (i + 1 === on ? 'on' : i + 1 < on ? 'done' : '') + '"><span class="sp-n">' + (i + 1 < on ? '✓' : i + 1) + '</span><span class="sp-ic">' + x[0] + '</span><span class="sp-tx"><b>' + esc(tr(x[1])) + '</b>' + (compact ? '' : '<small>' + esc(tr(x[2])) + '</small>') + '</span></li>';
     }).join('') + '</ol>';
   }
   /** A short true line about the prizes. The amounts and which spin wins are not shown (Ansar, Dec 23). Nothing when the budget is used up. */
-  /** RM_DAILY: rewards add up, the admin pays once in 24 hours. */
-  function waitHtml() { return '<div class="sp-wait no-tr"><b>⏳ ' + esc(tr('Your rewards add up. The admin pays once in 24 hours.')) + '</b><small>' + esc(tr('After that, please check your UPI app or wallet.')) + '</small></div>'; }
+  /** RM_WEEK: rewards add up, the admin pays every Monday (Ansar, Dec 25; before that once in 24 hours). */
+  function waitHtml() { return '<div class="sp-wait no-tr"><b>⏳ ' + esc(tr('Your rewards add up. Payments are settled every Monday.')) + '</b><small>' + esc(tr('After that, please check your UPI app or wallet.')) + '</small></div>'; }
   /** RM_FAIR: the wheel is luck, this is certain. */
   function fairHtml() { var c = SP.cfg; return c && c.help ? '<div class="sp-fair no-tr">🌳 <b>' + esc(tf('At least {a} for every member the admin approves', { a: rupee(c.help) })) + '</b></div>' : ''; }
   function prizeHtml() {
-    var c = SP.cfg; if (!c || !c.wins || !(c.left > 0)) return '';
+    var c = SP.cfg; if (pts()) return window.RMWeek && window.RMWeek.plan() ? '<button type="button" class="sp-prizes no-tr" data-wk="how" style="width:100%;font:inherit"><b>📋 ' + esc(tr(window.RMWeek.inf() ? 'Influencers earn money every week' : 'Full profiles earn money every week')) + '</b><small>' + esc(tr(window.RMWeek.inf() ? 'Share your link, complete profiles, get likes. Tap to see how.' : 'Add photo, birth year and place too. Tap to see how.')) + '</small></button>' : '';
+    if (!c || !c.wins || !(c.left > 0)) return '';
     return '<div class="sp-prizes no-tr"><b>🎁 ' + esc(tr('Some spins win a surprise cash prize')) + '</b><small>' + esc(tr('Not every spin wins money, but every new member gives you points.')) + '</small></div>';
   }
   function live() { return !!(SP.cfg && SP.cfg.on && !SP.old); }
-  function budgetLeft() { return SP.cfg ? SP.cfg.left : 0; }
+  function budgetLeft() { return pts() ? 1 : SP.cfg ? SP.cfg.left : 0; }
 
   /* ------------------------------ spins earned ("credits") ------------------------------ */
   function creds() { return lsGet(K.cred, []).filter(function (c) { return Date.now() - c.at < 7 * 864e5; }); }
@@ -99,6 +102,7 @@
   function done() { if (B().spinDone) B().spinDone(); }
   /** api() in index.html calls this after every saved "submitRequest" (any add path: quick add, full form, helper chat, outbox). */
   function onApi(body, data) {
+    if (window.RMWeek && body && body.request) window.RMWeek.stale(); // RM_WEEK
     var rq = body && body.request;
     if (!canSpin(rq) || !data || !/^R[0-9a-f]{8}$/.test(String(data.id || '')) || isAdmin()) return;
     var sub = rq.submitter || {}, name = (rq.person && rq.person.name) || '';
@@ -160,7 +164,7 @@
     if (left <= 0 && !n) return '';
     if (lsGet(K.hide, 0) > Date.now() && !n) return '';
     return '<div class="sp-hcard"><span class="big sp-hspin">🍀</span><div style="flex:1;min-width:0"><b class="sp-head">' + esc(tr(headline())) + '</b>' +
-      '<div class="small">' + (left > 0 ? '<span class="sp-left">' + rupee(left) + ' ' + esc(tr('left')) + '</span>' : '') + '</div>' +
+      '<div class="small">' + (left > 0 && !pts() ? '<span class="sp-left">' + rupee(left) + ' ' + esc(tr('left')) + '</span>' : '') + '</div>' +
       fairHtml() + prizeHtml() + '<details class="sp-more"><summary>' + esc(tr('Want to know how?')) + '</summary>' + stepsHtml(n ? 2 : 1, true) + '</details>' + /* RM_AUDIT: the steps open with a tap */
       '<div class="sp-hbtns">' + (n ? '<button type="button" class="btn ok small" data-spin-open>🍀 <span>Spin now</span>' + (n > 1 ? ' <b class="no-tr">×' + n + '</b>' : '') + '</button>' : '') +
       '<button type="button" class="btn ' + (n ? 'light' : 'ok') + ' small" data-sp-add>＋ <span>Add & spin</span></button></div></div>' +
@@ -177,7 +181,7 @@
   }
   function earnedInner() {
     var l = lsGet(K.earned, []); if (!l.length) return '';
-    var me = B().meId(), sum = l.reduce(function (a, x) { return a + x.a; }, 0), FROM = { h: '🌳 Adding members', w: '🍀 Lucky wheel', s: '🎤 Family story', t: '👑 Topper of the week', c: '⏳ Countdown prize' };
+    var me = B().meId(), sum = l.reduce(function (a, x) { return a + x.a; }, 0), FROM = { p: '📋 Weekly rewards', b: '🎡 Weekly spin', h: '🌳 Adding members', w: '🍀 Lucky wheel', s: '🎤 Family story', t: '👑 Topper of the week', c: '⏳ Countdown prize' };
     var row = function (x, i) {
       var p = x.id && S().byId[x.id], due = x.a - x.p, self = p && x.id === me;
       return '<button type="button" class="er-r' + (self ? ' self' : '') + '"' + (self ? ' data-er-mine' : p ? ' data-er-open="' + esc(x.id) + '"' : ' disabled') + '><span class="er-av">' + (p ? B().avatarInner(p) : esc(x.n.charAt(0).toUpperCase())) + '</span>' +
@@ -192,7 +196,7 @@
     var mineE = me && l.filter(function (x) { return x.id === me; })[0], dueE = mineE ? mineE.a - mineE.p : 0; // RM_GIFTBACK: ask the winner here too. Not paid yet: a share is kept back; paid: they send a share
     var ask = !mineE ? '' : dueE > 0 && (dueE >= 10 || mineE.p < 10) ? '<div class="sn-give" data-give="go" data-a="' + dueE + '"></div>' : mineE.p >= 10 ? '<div class="sn-give" data-give="paid" data-a="' + mineE.p + '"></div>' : '';
     return '<div class="er-card no-tr"><div class="er-h"><b>💰 ' + esc(tr('Who earned money')) + '</b><small>' + esc(tf('{n} members earned {a}', { n: l.length, a: rupee(sum) })) + '</small></div>' + (SP.earnAll ? l.map(row).join('') : faces) + ask +
-      '<div class="er-bt"><button type="button" class="btn light small er-all" data-er-all>' + esc(tr(SP.earnAll ? 'Show less' : 'Show details')) + '</button><button type="button" class="btn light small er-all" data-er-mine>' + esc(tr('My earnings')) + ' ›</button></div></div>'; // RM_MYEARN
+      '<div class="er-bt"><button type="button" class="btn light small er-all" data-er-all>' + esc(tr(SP.earnAll ? 'Show less' : 'Show details')) + '</button><button type="button" class="btn light small er-all" data-er-mine>' + esc(tr('My wallet')) + ' ›</button></div></div>'; // RM_MYEARN
   }
   /* ------------------------------ RM_MYEARN: my own prizes and gifts, one line each ------------------------------ */
   var ME = { d: null, me: '' };
@@ -200,7 +204,7 @@
     B().ensureMember(function () {
       css(); var me = B().meId(); if (ME.me !== me) { ME.d = null; ME.me = me; }
       if (B().navAs) B().navAs('earn', openEarnings);
-      B().openSheet('<div class="no-tr"><h2 style="margin:0 36px 8px 0">💰 ' + esc(tr('My earnings')) + '</h2><div id="myEarn">' + (ME.d ? myInner() : '<p class="muted">' + esc(tr('Loading…')) + '</p>') + '</div></div>');
+      B().openSheet('<div class="no-tr"><h2 style="margin:0 36px 8px 0">👛 ' + esc(tr('My wallet')) + '</h2>' + (window.RMWeek ? window.RMWeek.walletHtml() : '') /* RM_WEEK */ + '<div id="myEarn">' + (ME.d ? myInner() : '<p class="muted">' + esc(tr('Loading…')) + '</p>') + '</div></div>');
       $('#sheetContent').onclick = null;
       B().socialApiSoft('spinMyEarnings', {}).then(function (d) { if (B().meId() !== me) return; ME.d = d; var h = document.getElementById('myEarn'); if (h) h.innerHTML = myInner(); })
         .catch(function (e) { var h = document.getElementById('myEarn'); if (h && !ME.d) h.innerHTML = '<p class="muted">' + esc(/Unknown action/.test(e.message) ? tr('This page opens after the admin updates RootMap.') : /NOT_MEMBER/.test(e.message) ? tr('Please log out and log in again to see your earnings.') : tr(e.message)) + '</p>'; });
@@ -208,11 +212,11 @@
   }
   function myDay(v) { var d = new Date(String(v).length === 10 ? v + 'T12:00:00' : v); return v && !isNaN(d) ? d.toLocaleDateString(({ ml: 'ml-IN', hi: 'hi-IN', kn: 'kn-IN' })[document.documentElement.lang] || 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; }
   function myInner() {
-    var d = ME.d, mine = lsGet(K.wins, []), NAME = { h: ['🌳', 'Adding members'], w: ['🍀', 'Lucky wheel'], s: ['🎤', 'Family story'], t: ['👑', 'Topper of the week'], c: ['⏳', 'Countdown prize'] };
+    var d = ME.d, mine = lsGet(K.wins, []), NAME = { p: ['📋', 'Weekly rewards'], b: ['🎡', 'Weekly spin'], h: ['🌳', 'Adding members'], w: ['🍀', 'Lucky wheel'], s: ['🎤', 'Family story'], t: ['👑', 'Topper of the week'], c: ['⏳', 'Countdown prize'] };
     var gave = d.l.reduce(function (a, x) { return a + (x.s === 'no' ? 0 : x.g); }, 0) + d.gifts.reduce(function (a, x) { return a + (x.s === 'received' ? x.n : 0); }, 0);
     var row = function (ico, name, sub, amt, st, btn) { return '<div class="me-r"><span class="me-i">' + ico + '</span><span class="er-g"><b>' + esc(name) + '</b><small>' + esc(sub) + '</small><small class="me-s ' + st[0] + '">' + st[1] + ' ' + esc(st[2]) + '</small>' + (btn || '') + '</span><b class="me-n ' + st[0] + '">' + amt + '</b></div>'; };
     var win = function (x) {
-      var due = Math.max(0, x.n - x.g), k = NAME[x.k], btn = '', st;
+      var due = Math.max(0, x.n - x.g), k = NAME[x.k] || ['🎁', 'Reward'], btn = '', st;
       if (x.s === 'paid') st = ['ok', '✅', x.pd ? tf('Paid on {d}. Please check your UPI app.', { d: myDay(x.pd) }) : tr('Paid')];
       else if (x.s === 'given') st = ['', '💚', tr('You gave all of it to the family')];
       else if (x.s === 'no') st = ['no', '✕', tr('Not paid: the admin did not accept this member')];
@@ -222,17 +226,17 @@
         st = ['', '⏳', x.s === 'check' ? tr('The admin checks the new member first') : x.to ? tf('Will be sent to {t}', { t: x.to }) : tr('Not paid yet')];
         if (x.k === 'w' && !x.to) { if (mine.some(function (y) { return y.id === x.id; })) btn = '<button type="button" class="btn ok" data-sp-upi="' + esc(x.id) + '">💳 ' + esc(tr('Add UPI ID')) + '</button>'; else if (x.s === 'wait') st[2] = tr('Not paid yet. The admin will ask you for your UPI ID.'); }
       }
-      var sub = (x.k === 'w' && x.who ? tf('For adding {n}', { n: x.who }) + ' · ' : '') + (x.k === 'c' ? tf('Started on {d}', { d: myDay(x.at) }) : myDay(x.at)) + (x.g && x.s !== 'given' && x.s !== 'no' ? ' · ' + tf('{a} given to the family', { a: rupee(x.g) }) : '');
+      var sub = (x.k === 'w' && x.who ? tf('For adding {n}', { n: x.who }) + ' · ' : '') + (x.c ? tf('Score {n}', { n: x.c }) + ' · ' : '') + (x.w ? tf('Week of {d}', { d: myDay(x.w) }) : x.k === 'c' ? tf('Started on {d}', { d: myDay(x.at) }) : myDay(x.at)) + (x.g && x.s !== 'given' && x.s !== 'no' ? ' · ' + tf('{a} given to the family', { a: rupee(x.g) }) : '');
       return row(k[0], tr(k[0] + ' ' + k[1]).replace(/^\S+\s/, ''), sub, x.s === 'ready' ? '₹?' : x.s === 'given' ? rupee(x.n) : x.s === 'no' ? '<s>' + rupee(x.n) + '</s>' : '+' + rupee(due), st, btn);
     };
     /* RM_GIFTBACK: "Do you want to sponsor the family with it?" for every prize that is still to be paid, then for the money they have */
     var open = d.l.filter(function (x) { return x.n - x.g > 0 && !x.g && ['wait', 'check', 'scratched'].indexOf(x.s) !== -1; }), give = function (kind, name, l) { return l.length ? '<div class="sn-give" data-give="' + kind + '" data-t="' + esc(name) + '" data-ids="' + esc(l.map(function (x) { return x.id.replace(/^prize/, ''); }).join(',')) + '" data-a="' + l.reduce(function (a, x) { return a + x.n; }, 0) + '" data-phone="' + esc(myPhone()) + '"></div>' : ''; }, of = function (k) { return open.filter(function (x) { return k.indexOf(x.k) !== -1; }); };
-    var gives = give('spin', '🍀 Lucky wheel', of('w')) + of('sth').map(function (x) { return give('card', NAME[x.k].join(' '), [x]); }).join('') + of('c').map(function (x) { return give('prize', NAME.c.join(' '), [x]); }).join('') + (d.p >= 10 ? '<div class="sn-give" data-give="paid" data-a="' + d.p + '"></div>' : '');
+    var gives = give('spin', '🍀 Lucky wheel', of('w')) + of('sthpb').map(function (x) { return give('card', NAME[x.k].join(' '), [x]); }).join('') + of('c').map(function (x) { return give('prize', NAME.c.join(' '), [x]); }).join('') + (d.p >= 10 ? '<div class="sn-give" data-give="paid" data-a="' + d.p + '"></div>' : '');
     var gift = function (x) { return row('🎁', x.t || tr('Sponsor the family'), myDay(x.at), rupee(x.n), x.s === 'received' ? ['ok', '✅', tr('Received. Thank you!')] : x.s === 'notfound' ? ['no', '✕', tr('The admin could not find this payment')] : ['', '⏳', tr('The admin is checking it')]); };
     var box = function (t, n, c) { return '<div class="' + (c || '') + '"><small>' + esc(tr(t)) + '</small><b>' + rupee(n) + '</b></div>'; };
-    var hp = d.help, fair = !hp ? '' : '<div class="me-fair"><b>🌳 ' + esc(tf('{n} approved members × {a} = {s}', { n: hp.n, a: rupee(hp.each), s: rupee(hp.n * hp.each) })) + '</b><small>' + esc(hp.due > 0 ? tf('You have {a} from the wheel and bonus so far. The admin adds {b} more.', { a: rupee(hp.w + hp.b), b: rupee(hp.due) }) : tr('You have at least this much already. Every new approved member adds more.')) + '</small></div>'; // RM_FAIR
-    return '<div class="me-top">' + box('Earned', d.a) + box('Paid to you', d.p, 'ok') + box('Not paid yet', d.a - d.p) + '</div>' + (d.a > d.p ? waitHtml() : '') + (gave ? '<p class="me-gave">💚 ' + esc(tf('You gave {a} to the family. Thank you!', { a: rupee(gave) })) + '</p>' : '') + fair + gives +
-      (d.l.length ? '<h3 class="me-h">' + esc(tr('Money you won')) + '</h3>' + d.l.map(win).join('') : '<div class="okbox" style="margin-top:12px"><b>' + esc(tr('No prize yet')) + '</b><br>' + esc(tr('Add a missing family member and spin the wheel to try your luck.')) + '<br><button type="button" class="btn ok" data-sp-add style="margin-top:10px">＋ ' + esc(tr('Add & spin')) + '</button></div>') +
+    var hp = d.help, fair = !hp ? '' : '<div class="me-fair"><b>🌳 ' + esc(tf('{n} approved members × {a} = {s}', { n: hp.n, a: rupee(hp.each), s: rupee(hp.n * hp.each) })) + '</b><small>' + esc(hp.due > 0 ? tf('You have {a} from the wheel and bonus so far. The admin adds {b} more.', { a: rupee(hp.w + hp.b), b: rupee(hp.due) }) : tr('You have at least this much already. Every new approved member adds more.')) + (hp.over ? '<br>' + esc(tr('For members sent before the weekly rewards started.')) : '') + '</small></div>'; // RM_FAIR
+    return '<div class="me-top">' + box('Earned', d.a) + box('Paid to you', d.p, 'ok') + box('Coming on Monday', d.a - d.p) + '</div>' + (d.a > d.p ? waitHtml() : '') + (gave ? '<p class="me-gave">💚 ' + esc(tf('You gave {a} to the family. Thank you!', { a: rupee(gave) })) + '</p>' : '') + fair + gives +
+      (d.l.length ? '<h3 class="me-h">' + esc(tr('Money you won')) + '</h3>' + d.l.map(win).join('') : '<div class="okbox" style="margin-top:12px"><b>' + esc(tr('No prize yet')) + '</b><br>' + esc(tr(window.RMWeek && window.RMWeek.live() ? window.RMWeek.inf() === 1 ? 'Join as an influencer to earn money every week.' : 'Complete profiles with photo, birth year and place. Full profiles earn money every week.' : 'Add a missing family member and spin the wheel to try your luck.')) + '<br>' + (window.RMWeek && window.RMWeek.live() ? '<button type="button" class="btn ok" data-wk="list" style="margin-top:10px">📋 ' + esc(tr('Complete a profile')) + '</button>' : '<button type="button" class="btn ok" data-sp-add style="margin-top:10px">＋ ' + esc(tr('Add & spin')) + '</button>') + '</div>') +
       (d.gifts.length ? '<h3 class="me-h">' + esc(tr('Money you gave as a sponsor')) + '</h3>' + d.gifts.map(gift).join('') : '') +
       '<p class="muted small" style="margin-top:14px">🔒 ' + esc(tr('Only you see this list. The Home card shows the family your total only.')) + '</p>';
   }
@@ -410,7 +414,7 @@
       var label = /^₹\s?\d+$/.test(s[0]) ? '🎁' : tr(s[0]), words = String(label).split(' '), lines = [], cur = '';
       words.forEach(function (w) { if ((cur + ' ' + w).trim().length > 11 && cur) { lines.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); });
       if (cur) lines.push(cur); lines = lines.slice(0, 3);
-      var big = label === '🎁', fs = big ? 34 : lines.length > 2 ? 10.5 : 12;
+      var big = label === '🎁', fs = big ? 34 : /^\+\d+ ⭐$/.test(label) ? 21 : lines.length > 2 ? 10.5 : 12;
       out += '<g transform="rotate(' + mid.toFixed(2) + ' ' + c + ' ' + c + ')"><text x="' + c + '" y="' + (c - r * (big ? 0.7 : 0.72)) + '" text-anchor="middle" fill="#fff" font-weight="800" font-size="' + fs + '">' +
         lines.map(function (ln, k) { return '<tspan x="' + c + '" dy="' + (k ? fs * 1.1 : 0) + '">' + esc(ln) + '</tspan>'; }).join('') + '</text></g>';
     });
@@ -471,7 +475,7 @@
       T.innerHTML = up && up.name ? '🎉 ' + esc(tf('{n} is added!', { n: up.name })) : '🍀 ' + esc(tr('Try your luck'));
       sub.textContent = W.demo && up ? tr('You unlocked a spin!') + ' ' + tr('No payment for admin.') : n > 1 ? tf('You have {n} spins', { n: n }) : up ? tr('You unlocked a spin!') : tr('Add a missing family member to unlock your spin.');
       $('#spFoot').innerHTML = (up ? '' : '<button type="button" class="btn ok sp-go" data-sp-add>＋ ' + esc(tr('Add & spin')) + '</button>') + prizeHtml() +
-        '<div class="small muted sp-rules">' + (left > 0 ? rupee(left) + ' ' + esc(tr('left')) : esc(tr('All rewards are given out now. Thank you for adding the family!'))) + (SP.cfg.funNote && funNote() ? '<br>' + esc(funNote()) : '') + '</div>' +
+        '<div class="small muted sp-rules">' + (pts() ? '' : left > 0 ? rupee(left) + ' ' + esc(tr('left')) : esc(tr('All rewards are given out now. Thank you for adding the family!'))) + (SP.cfg.funNote && funNote() ? '<br>' + esc(funNote()) : '') + '</div>' +
         '<details class="sp-more"><summary>' + esc(tr('Want to know how?')) + '</summary>' + stepsHtml(up ? 2 : 1, true) + '</details>' + (up ? '<button type="button" class="link sp-later" data-sp-close>' + esc(tr(W.demo ? 'Close' : 'Later')) + '</button>' : '');
     }
     $('#spHint').textContent = up ? '👆 ' + (SP.after ? tr('Tap the wheel to spin again') + (n > 1 ? ' ×' + n : '') : tr('Tap the wheel to spin')) : '';
@@ -551,6 +555,7 @@
   /** kind: 0 = spun, 1 = won (money on the way), 2 = money received (Ansar, Dec 21: "I received an amount through RootMap…"). */
   function shareText(kind) {
     var b = B().brand(), link = siteUrl() + '#spin';
+    if (pts()) return '🌳 ' + b + ': complete our family tree and earn every week!\n\n1️⃣ Add a relative, or complete a profile: photo, birth year, place\n2️⃣ Spin the wheel for points when you add someone\n3️⃣ Join as an influencer and earn every week, settled every Monday\n\n👉 ' + spinLink(); // RM_WEEK
     link = spinLink(); // spin.html: WhatsApp shows the RootMap wheel picture, then it opens the wheel
     var how = '\n\nWant to know how?\n1️⃣ Add a missing family member\n2️⃣ Spin the ' + b + ' wheel\n3️⃣ Win a cash reward straight to your UPI\n\n👉 ' + link;
     if (kind === 2) return '🎉 I received a cash reward through ' + b + '! 🌳 Build our family tree and try your luck 🍀' + how;
@@ -570,7 +575,8 @@
           '<form id="spUpiF" class="sp-upi"><input name="upi" placeholder="name@okaxis" autocapitalize="off" autocomplete="off" spellcheck="false"><button class="btn ok" type="submit">' + esc(tr('Send')) + '</button></form><div id="spUpiErr" class="error small"></div>') +
         '<div class="small" style="margin-top:6px">' + esc(d.canWinAgain ? tr('To get more, please keep adding missing members.') : tr('Please keep adding missing members. Every new member makes our family tree stronger.')) + '</div></div>' + waitHtml() + giveBox([d.spin], c.phone);
     } else {
-      out.innerHTML = '<div class="sp-lose"><div class="sp-big">⭐ ' + esc(tr('Well done! You earn points')) + '</div><div class="small">' +
+      if (d.spin.pts) out.innerHTML = '<div class="sp-win"><div class="sp-big">⭐ ' + esc(tf('+{n} points!', { n: d.spin.pts })) + '</div><div class="small">' + esc(tf('They are added when the admin approves {n}.', { n: d.spin.added_name })) + '</div></div>' + prizeHtml();
+      else out.innerHTML = '<div class="sp-lose"><div class="sp-big">⭐ ' + esc(tr('Well done! You earn points')) + '</div><div class="small">' +
         esc(budgetLeft() <= 0 ? tr('All rewards are given out now. Thank you for adding the family!') : tr('No money on this spin. You get points when the admin approves the new member.') + ' ' + tr('Add one more and try again!')) + '</div></div>';
     }
     $('#spFoot').innerHTML = '<div class="sp-acts"><button type="button" class="btn ok" data-sp-close>✓ ' + esc(tr('Continue')) + '</button>' +
@@ -590,7 +596,7 @@
       B().busy(true, tr('Sending…'));
       B().api('spinUpi', { spinId: spinId, phone: phone, upi: v }).then(function (r) {
         lsSet(K.wins, lsGet(K.wins, []).map(function (w) { if (w.status === 'won') w.upi = r.upi; return w; }));
-        f.outerHTML = '<div class="okbox small">✓ ' + esc(tr('Saved:')) + ' <b class="no-tr">' + esc(r.upi) + '</b>. ' + esc(tr('The admin pays once in 24 hours.')) + '</div>';
+        f.outerHTML = '<div class="okbox small">✓ ' + esc(tr('Saved:')) + ' <b class="no-tr">' + esc(r.upi) + '</b>. ' + esc(tr('Payments are settled every Monday.')) + '</div>';
         paintHome();
       }).catch(function (er) { E.textContent = err(er); }).finally(function () { B().busy(false); });
     };
@@ -628,8 +634,8 @@
     var wins = d.list.filter(function (x) { return x.result === 'win'; });
     var due = wins.filter(function (x) { return x.status === 'won'; });
     var by = {}, ppl = []; due.forEach(function (x) { var g = by[x.phone_key]; if (!g) ppl.push(g = by[x.phone_key] = { x: x, l: [], wait: 0 }); if (x.added_status === 'approved') g.l.push(x); else if (x.added_status !== 'rejected') g.wait += Number(x.amount) || 0; if (x.upi) g.upi = g.upi || x.upi; });
-    /* RM_DAILY: hours since the reward could be paid; relatives are told it takes 24 at most */
-    var hrs = function (v) { var t = Date.parse(v); return t ? Math.max(0, Math.floor((Date.now() - t) / 36e5)) : 0; }, age = function (g) { return g.l.reduce(function (a, y) { return Math.max(a, hrs(y.ok_at > y.at ? y.ok_at : y.at)); }, 0); }, late = function (h) { return ' · <span class="py-w8' + (h >= 24 ? ' late' : '') + '">' + (h >= 24 ? '⚠️ ' : '⏳ ') + (h < 1 ? 'new' : h < 48 ? 'waiting ' + h + ' h' : 'waiting ' + Math.floor(h / 24) + ' days') + '</span>'; };
+    /* hours since the reward could be paid; red after a week, because relatives are told it comes on Monday (RM_WEEK) */
+    var hrs = function (v) { var t = Date.parse(v); return t ? Math.max(0, Math.floor((Date.now() - t) / 36e5)) : 0; }, age = function (g) { return g.l.reduce(function (a, y) { return Math.max(a, hrs(y.ok_at > y.at ? y.ok_at : y.at)); }, 0); }, late = function (h) { return ' · <span class="py-w8' + (h >= 168 ? ' late' : '') + '">' + (h >= 168 ? '⚠️ ' : '⏳ ') + (h < 1 ? 'new' : h < 48 ? 'waiting ' + h + ' h' : 'waiting ' + Math.floor(h / 24) + ' days') + '</span>'; };
     AD.by = by;
     var badge = function (s) { return s === 'approved' ? '<span class="sp-tag ok">✓ approved</span>' : s === 'rejected' ? '<span class="sp-tag bad">✗ rejected</span>' : s === 'missing' ? '<span class="sp-tag bad">request missing</span>' : '<span class="sp-tag">⏳ waiting</span>'; };
     var row = function (x) {
@@ -647,7 +653,7 @@
     };
     /* RM_PAY: three parts. Each person is one card, with everything for approved members in one payment. */
     var cards = (AD.cards || []).filter(function (r) { return r.status !== 'rejected'; }), tab = AD.tab || 'pay', touch = /Android|iPhone|iPad/i.test(navigator.userAgent), sumOf = function (l) { return l.reduce(function (a, y) { return a + (Number(y.amount) || 0); }, 0); };
-    var kind = function (r) { return /^HELP:/.test(r.story_id) ? '🌳 Bonus for ' + esc(String(r.story_id).split(':')[2]) + ' members' : /^WEEK:/.test(r.story_id) ? '👑 Topper of the week' : '🎤 Family story'; };
+    var kind = function (r) { return /^WK:/.test(r.story_id) ? '📋 ' + esc(String(r.story_id).split(':')[2]) + ' weekly score, week of ' + esc(String(r.story_id).split(':')[1]) : /^BIG:/.test(r.story_id) ? '🎡 Weekly spin, week of ' + esc(String(r.story_id).split(':')[1]) : /^HELP:/.test(r.story_id) ? '🌳 Bonus for ' + esc(String(r.story_id).split(':')[2]) + ' members' : /^WEEK:/.test(r.story_id) ? '👑 Topper of the week' : '🎤 Family story'; };
     var to = function (v) { return '<div class="py-to"><span>' + (v.indexOf('@') === -1 ? 'Mobile' : 'UPI') + '</span><b class="no-tr">' + esc(v) + '</b><button type="button" class="btn light small" data-sp-copy="' + esc(v) + '">📋 <span>Copy</span></button></div>'; };
     var link = function (v, name, n) { return touch && v.indexOf('@') !== -1 ? '<a class="btn light small" href="' + esc('upi://pay?pa=' + encodeURIComponent(v) + '&pn=' + encodeURIComponent(name || 'Family') + '&am=' + encodeURIComponent(n) + '&cu=INR&tn=' + encodeURIComponent(B().brand() + ' reward')) + '">💳 <span>Open my UPI app</span></a>' : ''; };
     var box = function (name, why, n, mid, btns, more) { return '<li class="py-c"><div class="py-h"><div><b class="no-tr">' + esc(name) + '</b><small>' + why + '</small></div><strong>' + rupee(n) + '</strong></div>' + mid + (btns ? '<div class="sp-abtns">' + btns + '</div>' : '') + (more ? '<details><summary>Details</summary>' + more + '</details>' : '') + '</li>'; };
@@ -663,13 +669,13 @@
     var ready = ppl.filter(function (g) { return g.l.length && g.upi; }), ask = ppl.filter(function (g) { return g.l.length && !g.upi; }), wait = ppl.filter(function (g) { return !g.l.length && g.wait; }), cl = cards.filter(function (r) { return r.status === 'claimed'; }), sleep = cards.filter(function (r) { return r.status === 'ready' || r.status === 'scratched'; });
     var topay = sumOf(cl) + ready.concat(ask).reduce(function (a, g) { return a + sumOf(g.l); }, 0), n = ready.length + ask.length + cl.length;
     var old = wins.filter(function (x) { return x.status !== 'won'; }), cPaid = cards.filter(function (r) { return r.status === 'paid' || r.status === 'given'; }), paid = d.paid + (AD.cardPaid || 0), body;
-    var H = AD.help, hl = H && H.on ? H.list : [], hs = hl.reduce(function (a, x) { return a + x.due; }, 0), hsleep = sleep.filter(function (r) { return /^HELP:/.test(r.story_id); }); sleep = sleep.filter(function (r) { return hsleep.indexOf(r) === -1; }); // RM_FAIR
-    var give = !hl.length ? '' : '<div class="py-g"><b>🌳 Thank the helpers (' + hl.length + ')</b><small>At least ' + rupee(H.each) + ' for every approved member. Wheel wins are counted already.</small></div>' + (hs > H.left ? '<div class="warnbox small">⚠️ This needs ' + rupee(hs) + ', the budget has ' + rupee(H.left) + ' left. Raise it in Settings.</div>' : '') +
+    var H = AD.help, hl = H && H.on ? H.list : [], hs = hl.reduce(function (a, x) { return a + x.due; }, 0), hsleep = sleep.filter(function (r) { return /^(HELP|WK|BIG):/.test(r.story_id); }); sleep = sleep.filter(function (r) { return hsleep.indexOf(r) === -1; }); // RM_FAIR
+    var give = !hl.length ? '' : '<div class="py-g"><b>🌳 Thank the helpers (' + hl.length + ')</b><small>At least ' + rupee(H.each) + ' for every approved member' + (H.over ? ' sent before ' + esc(H.from) + '. This is what you promised before the weekly rewards' : '') + '. Wheel wins are counted already.</small></div>' + (hs > H.left ? '<div class="warnbox small">⚠️ This needs ' + rupee(hs) + ', the budget has ' + rupee(H.left) + ' left. Raise it in Settings.</div>' : '') +
       '<div class="py-hl">' + hl.map(function (x) { return '<div class="py-s"><span><b class="no-tr">' + esc(x.name) + '</b><small>' + x.n + ' × ' + rupee(H.each) + ' = ' + rupee(x.n * H.each) + ', won ' + rupee(x.w + x.b) + '</small></span><button type="button" class="btn light small" data-hp-give="' + esc(x.id) + '">Give ' + rupee(x.due) + '</button></div>'; }).join('') + '</div>' +
       (hl.length > 1 ? '<button type="button" class="btn ok small py-w" data-hp-give="*">🌳 Give to all ' + hl.length + ': ' + rupee(hs) + '</button>' : '') + '<p class="muted">They see it at once. Those whose UPI ID you have move to "Ready to pay".</p>';
-    var waitUpi = hsleep.map(function (r) { var q = S().byId[r.person_id] || {}, ph = pkey(q.phone), msg = 'Hi ' + String(r.name).split(/\s+/)[0] + ', thank you for adding family members to ' + B().brand() + '! Your bonus is ' + rupee(r.amount) + '. Open this and tell us your UPI ID or Google Pay number: ' + location.origin + location.pathname + '#card'; return '<div class="py-s"><span><b class="no-tr">' + esc(r.name) + '</b> · ' + rupee(r.amount) + '<small>' + kind(r) + '</small></span><a class="btn light small" target="_blank" rel="noopener" href="' + esc('https://wa.me/' + (ph || '') + '?text=' + encodeURIComponent(msg)) + '">💬 Ask</a><button type="button" class="link small" data-sc-set="rejected" data-id="' + esc(r.id) + '">Cancel</button></div>'; }).join('');
-    if (tab === 'pay') body = give + (hl.length && !n ? '' : n ? '<p class="py-how">1. <span>Copy the UPI ID and pay in your UPI app.</span> 2. <span>Come back and tap</span> <b>Mark paid</b>. <span>Relatives are told that you pay once in 24 hours, and they get a message when you tap it.</span></p>' : '<div class="py-none">✅ <b>Nobody is waiting for money.</b></div>') +
-      group('💳 Ready to pay', 'You have their UPI ID or number', cl.map(function (r) { return [hrs(r.since || r.at), r, cardBox]; }).concat(ready.map(function (g) { return [age(g), g, person]; })).sort(function (a, b) { return b[0] - a[0]; }).map(function (x) { return x[2](x[1]); })) + group('💬 Ask for the UPI ID', 'They won, but did not tell where to send it', ask.map(person)) + (waitUpi ? '<div class="py-g"><b>🌳 Bonus given, no UPI ID yet (' + hsleep.length + ')</b><small>They can type it in RootMap. Send them a reminder.</small></div>' + waitUpi : '') +
+    var waitUpi = hsleep.map(function (r) { var q = S().byId[r.person_id] || {}, ph = pkey(q.phone), msg = 'Hi ' + String(r.name).split(/\s+/)[0] + (/^HELP:/.test(r.story_id) ? ', thank you for adding family members to ' : ', thank you for bringing our family together on ') + B().brand() + '! Your ' + (/^HELP:/.test(r.story_id) ? 'bonus' : 'reward') + ' is ' + rupee(r.amount) + '. Open this and tell us your UPI ID or Google Pay number: ' + location.origin + location.pathname + '#earn'; return '<div class="py-s"><span><b class="no-tr">' + esc(r.name) + '</b> · ' + rupee(r.amount) + '<small>' + kind(r) + '</small></span><a class="btn light small" target="_blank" rel="noopener" href="' + esc('https://wa.me/' + (ph || '') + '?text=' + encodeURIComponent(msg)) + '">💬 Ask</a><button type="button" class="link small" data-sc-set="rejected" data-id="' + esc(r.id) + '">Cancel</button></div>'; }).join('');
+    if (tab === 'pay') body = give + (hl.length && !n ? '' : n ? '<p class="py-how">1. <span>Copy the UPI ID and pay in your UPI app.</span> 2. <span>Come back and tap</span> <b>Mark paid</b>. <span>Relatives are told that payments are settled every Monday, and they get a message when you tap it.</span></p>' : '<div class="py-none">✅ <b>Nobody is waiting for money.</b></div>') +
+      group('💳 Ready to pay', 'You have their UPI ID or number', cl.map(function (r) { return [hrs(r.since || r.at), r, cardBox]; }).concat(ready.map(function (g) { return [age(g), g, person]; })).sort(function (a, b) { return b[0] - a[0]; }).map(function (x) { return x[2](x[1]); })) + group('💬 Ask for the UPI ID', 'They won, but did not tell where to send it', ask.map(person)) + (waitUpi ? '<div class="py-g"><b>💬 Given, no UPI ID yet (' + hsleep.length + ')</b><small>They can type it in RootMap. Send them a reminder.</small></div>' + waitUpi : '') +
       (wait.length ? group('⏳ Check the relative first', 'Pay only after you approve who they added', wait.map(person)) + '<button type="button" class="btn light small py-w" data-sp-go="changes">🌳 <span>Open the people waiting for approval</span></button>' : '') +
       (sleep.length ? '<details class="py-d"><summary>🎁 Scratch cards the winner still has to open (' + sleep.length + ')</summary>' + sleep.map(function (r) { return '<div class="py-s"><span><b class="no-tr">' + esc(r.name) + '</b> · ' + rupee(r.amount) + '<small>' + kind(r) + ' · ' + (r.status === 'ready' ? 'not opened yet' : 'opened, no number given yet') + '</small></span><button type="button" class="link small" data-sc-set="rejected" data-id="' + esc(r.id) + '">Cancel card</button></div>'; }).join('') + '</details>' : '');
     else if (tab === 'paid') body = (cPaid.length || old.length ? '' : '<p class="muted">Nothing paid yet.</p>') + (cPaid.length ? '<div class="py-g"><b>🎁 Scratch cards (' + cPaid.length + ')</b></div>' + cPaid.map(function (r) {
@@ -679,13 +685,13 @@
         return '<li class="small"><b class="no-tr">' + esc(x.name) + '</b> <span class="no-tr muted">' + esc(x.phone) + '</span> → <span class="no-tr">' + esc(x.added_name) + '</span> ' + badge(x.added_status) +
           ' · ' + (x.result === 'win' ? '🎉 ' + rupee(x.amount) : '—') + (x.seq ? ' · #' + esc(x.seq) : ' · ' + esc(tr('already won'))) + (x.dup_note ? ' ⚠️' : '') + '</li>';
       }).join('') + '</ul>' + (!AD.all && d.list.length > 15 ? '<button type="button" class="link small" data-sp-all>' + esc(tr('Show all')) + '</button>' : '') + '</details>';
-    else body = '<div class="py-g"><b>🍀 Lucky wheel money</b><small>' + rupee(d.budget - d.left) + ' of ' + rupee(d.budget) + ' is won, ' + rupee(d.left) + ' is left' + (d.on ? '' : ' · <b>The wheel is off (SPIN = NO)</b>') + '</small></div>' +
-      (d.prizes && d.left < 30 ? '<div class="warnbox small">⚠️ <span>Only a little money is left on the wheel:</span> <b>' + rupee(d.left) + '</b>. <span>Raise the budget to keep the prizes going.</span></div>' : '') +
+    else body = '<button type="button" class="btn light small py-w" data-sp-go="week">📋 Weekly rewards: levels and amounts ›</button>' + (d.pts ? '<div class="okbox small">⭐ The wheel gives points now, no money. The budget below is only for what was promised before the weekly rewards.</div>' : '') + '<div class="py-g"><b>🍀 Lucky wheel money</b><small>' + rupee(d.budget - d.left) + ' of ' + rupee(d.budget) + ' is won, ' + rupee(d.left) + ' is left' + (d.on ? '' : ' · <b>The wheel is off (SPIN = NO)</b>') + '</small></div>' +
+      (d.prizes && !d.pts && d.left < 30 ? '<div class="warnbox small">⚠️ <span>Only a little money is left on the wheel:</span> <b>' + rupee(d.left) + '</b>. <span>Raise the budget to keep the prizes going.</span></div>' : '') +
       (d.prizes ? '<form id="spAdF" class="sp-adf"><label><span>Total budget (₹)</span><input name="budget" type="number" inputmode="numeric" min="0" max="1000000" value="' + esc(d.budget) + '"></label><button class="btn ok small" type="submit">Save</button></form><div id="spAdE" class="error small"></div>' +
-        '<div class="py-g"><b>🔒 Which spin wins</b><small>Only you see this</small></div><p class="no-tr">' + d.prizes.map(function (x) { return 'Every ' + x[0] + (x[0] % 10 === 3 && x[0] !== 13 ? 'rd' : x[0] % 10 === 2 && x[0] !== 12 ? 'nd' : x[0] % 10 === 1 && x[0] !== 11 ? 'st' : 'th') + ' spin: <b>' + rupee(x[1]) + '</b>'; }).join('<br>') + '</p>' : '') +
-      '<p class="muted">' + d.spins + ' spins so far (now #' + d.lastSeq + '). Next win: #' + (d.next ? d.next[0] + ', ' + rupee(d.next[1]) : d.nextWinAt || '-') + '. To change the rule or the wheel, open the Settings tab of your Google Sheet, rows that start with SPIN_.</p>' +
-      (H ? '<div class="py-g"><b>🌳 Bonus for helpers</b><small>Every approved member brings at least this much. It comes out of the total budget above.</small></div><form id="spHelpF" class="sp-adf"><label><span>For each approved member (₹)</span><input name="amount" type="number" inputmode="numeric" min="1" max="5000" value="' + esc(H.each) + '"></label><label class="py-ck"><input type="checkbox" name="on"' + (H.on ? ' checked' : '') + '> <span>On</span></label><button class="btn ok small" type="submit">Save</button></form>' : '') +
-      '<div class="py-g"><b>Other rewards</b></div>' + [['topper', '👑 Topper of the week'], ['prize', '🏆 Prize with a countdown'], ['stories', '🎙️ Story scratch cards'], ['sponsor', '🎁 Sponsor the family']].map(function (x) { return '<button type="button" class="btn light small py-w" data-sp-go="' + x[0] + '">' + x[1] + ' ›</button>'; }).join('');
+        (d.pts ? '' : '<div class="py-g"><b>🔒 Which spin wins</b><small>Only you see this</small></div>') + '<p class="no-tr">' + d.prizes.map(function (x) { return 'Every ' + x[0] + (x[0] % 10 === 3 && x[0] !== 13 ? 'rd' : x[0] % 10 === 2 && x[0] !== 12 ? 'nd' : x[0] % 10 === 1 && x[0] !== 11 ? 'st' : 'th') + ' spin: <b>' + rupee(x[1]) + '</b>'; }).join('<br>') + '</p>' : '') +
+      '<p class="muted">' + d.spins + ' spins so far (now #' + d.lastSeq + ').' + (d.pts ? '' : ' Next win: #' + (d.next ? d.next[0] + ', ' + rupee(d.next[1]) : d.nextWinAt || '-') + '.') + ' To change the rule or the wheel, open the Settings tab of your Google Sheet, rows that start with SPIN_.</p>' +
+      (H ? '<div class="py-g"><b>🌳 Bonus for helpers</b><small>' + (H.over ? 'Ended: only members sent before ' + esc(H.from) + ' count.' : 'Every approved member brings at least this much. From ' + esc(H.from) + ' the weekly rewards replace it.') + ' It comes out of the total budget above.</small></div><form id="spHelpF" class="sp-adf"><label><span>For each approved member (₹)</span><input name="amount" type="number" inputmode="numeric" min="1" max="5000" value="' + esc(H.each) + '"></label><label class="py-ck"><input type="checkbox" name="on"' + (H.on ? ' checked' : '') + '> <span>On</span></label><button class="btn ok small" type="submit">Save</button></form>' : '') +
+      '<div class="py-g"><b>Other rewards</b></div>' + [['week', '📋 Weekly rewards'], ['topper', '👑 Topper of the week'], ['prize', '🏆 Prize with a countdown'], ['stories', '🎙️ Story scratch cards'], ['sponsor', '🎁 Sponsor the family']].map(function (x) { return '<button type="button" class="btn light small py-w" data-sp-go="' + x[0] + '">' + x[1] + ' ›</button>'; }).join('');
     host.className = 'small py';
     host.innerHTML = '<div class="py-top"><div><b>' + rupee(topay) + '</b><span>to pay</span></div><div class="ok"><b>' + rupee(paid) + '</b><span>paid</span></div><div><b>' + rupee(d.left) + '</b><span>left for the wheel</span></div></div>' +
       '<div class="py-seg" role="tablist">' + [['pay', 'To pay' + (n ? ' (' + n + ')' : '')], ['paid', 'Paid'], ['set', '⚙️ Settings']].map(function (x) { return '<button type="button" role="tab" aria-selected="' + (tab === x[0]) + '" class="' + (tab === x[0] ? 'on' : '') + '" data-sp-tab="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' + body +
@@ -841,14 +847,27 @@
       if (document.getElementById('rmSpinHome')) paintHome(); else if (B().rerenderHome) B().rerenderHome();
     }).catch(function (e) { err(e); }).then(fromHash);
   }
-  window.RMSpin = { waitHtml: waitHtml, earnings: openEarnings, onApi: onApi, onQueue: onQueue, isOpen: isOpen, canAdd: function () { return live() && budgetLeft() > 0; }, homeHtml: homeHtml, earnedHtml: earnedHtml, stale: function () { SP.at = 0; }, payCards: function (d) { AD.cards = d.list; AD.help = d.help; AD.cardPaid = d.paid; paintAdmin(); }, adminTools: adminTools, open: function () { if (creds().length) openWheel(); else openAdd(); }, add: openAdd, wheel: openWheel, confetti: confetti, myPhone: myPhone, close: function () { closeWheel(true); },
-    luck: function () { return live() ? { spins: creds().length, left: budgetLeft(), recent: SP.cfg.recent || [], stories: SP.cfg.stories || [], top: SP.cfg.top || 0, card: SP.cfg.card || 0 } : null; }, // for the small guide cards (streaks.js)
+  window.RMSpin = { css: css, walletAgain: function () { SP.at = 0; if (document.getElementById('myEarn')) openEarnings(); }, /* RM_WEEK */ waitHtml: waitHtml, earnings: openEarnings, onApi: onApi, onQueue: onQueue, isOpen: isOpen, canAdd: function () { return live() && budgetLeft() > 0; }, homeHtml: homeHtml, earnedHtml: earnedHtml, stale: function () { SP.at = 0; }, payCards: function (d) { AD.cards = d.list; AD.help = d.help; AD.cardPaid = d.paid; paintAdmin(); }, adminTools: adminTools, open: function () { if (creds().length) openWheel(); else openAdd(); }, add: openAdd, wheel: openWheel, confetti: confetti, myPhone: myPhone, close: function () { closeWheel(true); },
+    luck: function () { return live() ? { pts: pts(), week: SP.cfg.week && SP.cfg.week.on ? SP.cfg.week : null, spins: creds().length, left: budgetLeft(), recent: SP.cfg.recent || [], stories: SP.cfg.stories || [], top: SP.cfg.top || 0, card: SP.cfg.card || 0 } : null; }, // for the small guide cards (streaks.js)
     ageToYear: ageToYear, refresh: function () { return load().then(paintHome); } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { boot(0); }); else boot(0);
 
   /* ------------------------------ words in Malayalam, Hindi, Kannada (written by Claude, not checked by a native speaker) ------------------------------ */
   var WORDS = {
     '{n} is added!': ['{n} ചേർത്തു!', '{n} जुड़ गए!', '{n} ಸೇರಿಸಲಾಗಿದೆ!'],
+    'Your rewards add up. Payments are settled every Monday.': ['നിങ്ങളുടെ സമ്മാനങ്ങൾ ഒരുമിച്ച് കൂട്ടും. എല്ലാ തിങ്കളാഴ്ചയും പണം നൽകും.', 'आपके इनाम जुड़ते रहते हैं। भुगतान हर सोमवार को होता है।', 'ನಿಮ್ಮ ಬಹುಮಾನಗಳು ಒಟ್ಟಾಗುತ್ತವೆ. ಪ್ರತಿ ಸೋಮವಾರ ಪಾವತಿ ಆಗುತ್ತದೆ.'],
+    'Payments are settled every Monday.': ['എല്ലാ തിങ്കളാഴ്ചയും പണം നൽകും.', 'भुगतान हर सोमवार को होता है।', 'ಪ್ರತಿ ಸೋಮವಾರ ಪಾವತಿ ಆಗುತ್ತದೆ.'],
+    'My wallet': ['എന്റെ വാലറ്റ്', 'मेरा वॉलेट', 'ನನ್ನ ವಾಲೆಟ್'], 'Coming on Monday': ['തിങ്കളാഴ്ച കിട്ടും', 'सोमवार को मिलेगा', 'ಸೋಮವಾರ ಸಿಗುತ್ತದೆ'], 'Full profiles': ['പൂർണ്ണ പ്രൊഫൈലുകൾ', 'पूरी प्रोफ़ाइल', 'ಪೂರ್ಣ ಪ್ರೊಫೈಲ್‌ಗಳು'], '📋 Full profiles': ['📋 പൂർണ്ണ പ്രൊഫൈലുകൾ', '📋 पूरी प्रोफ़ाइल', '📋 ಪೂರ್ಣ ಪ್ರೊಫೈಲ್‌ಗಳು'], 'Weekly spin': ['ആഴ്ചയിലെ കറക്കം', 'हफ़्ते का स्पिन', 'ವಾರದ ಸುತ್ತು'], '🎡 Weekly spin': ['🎡 ആഴ്ചയിലെ കറക്കം', '🎡 हफ़्ते का स्पिन', '🎡 ವಾರದ ಸುತ್ತು'],
+    'Score {n}': ['സ്കോർ {n}', 'स्कोर {n}', 'ಸ್ಕೋರ್ {n}'], 'Weekly rewards': ['ആഴ്ചയിലെ സമ്മാനങ്ങൾ', 'हफ़्ते के इनाम', 'ವಾರದ ಬಹುಮಾನಗಳು'], '📋 Weekly rewards': ['📋 ആഴ്ചയിലെ സമ്മാനങ്ങൾ', '📋 हफ़्ते के इनाम', '📋 ವಾರದ ಬಹುಮಾನಗಳು'],
+    'Influencers earn money every week': ['ഇൻഫ്ലുവൻസർമാർക്ക് ആഴ്ചതോറും പണം', 'इन्फ्लुएंसर हर हफ़्ते पैसे कमाते हैं', 'ಇನ್‌ಫ್ಲುಯೆನ್ಸರ್‌ಗಳಿಗೆ ಪ್ರತಿ ವಾರ ಹಣ'], 'Share your link, complete profiles, get likes. Tap to see how.': ['ലിങ്ക് അയയ്ക്കൂ, പ്രൊഫൈൽ പൂർത്തിയാക്കൂ, ലൈക്ക് നേടൂ. എങ്ങനെ എന്നറിയാൻ തൊടൂ.', 'लिंक भेजें, प्रोफ़ाइल पूरी करें, लाइक पाएँ। कैसे, यह देखने के लिए छुएँ।', 'ಲಿಂಕ್ ಕಳುಹಿಸಿ, ಪ್ರೊಫೈಲ್ ಪೂರ್ಣಗೊಳಿಸಿ, ಲೈಕ್ ಪಡೆಯಿರಿ. ಹೇಗೆಂದು ನೋಡಲು ಒತ್ತಿ.'],
+    'Join as an influencer to earn money every week.': ['ആഴ്ചതോറും പണം നേടാൻ ഇൻഫ്ലുവൻസർ ആയി ചേരൂ.', 'हर हफ़्ते पैसे कमाने के लिए इन्फ्लुएंसर बनें।', 'ಪ್ರತಿ ವಾರ ಹಣ ಗಳಿಸಲು ಇನ್‌ಫ್ಲುಯೆನ್ಸರ್ ಆಗಿ ಸೇರಿ.'], 'Join as an influencer to get this money. It is free.': ['ഈ പണം കിട്ടാൻ ഇൻഫ്ലുവൻസർ ആയി ചേരൂ. ചേരാൻ പണം വേണ്ട.', 'यह पैसे पाने के लिए इन्फ्लुएंसर बनें। यह मुफ़्त है।', 'ಈ ಹಣ ಪಡೆಯಲು ಇನ್‌ಫ್ಲುಯೆನ್ಸರ್ ಆಗಿ ಸೇರಿ. ಇದು ಉಚಿತ.'], 'Join as an influencer': ['ഇൻഫ്ലുവൻസർ ആയി ചേരൂ', 'इन्फ्लुएंसर बनें', 'ಇನ್‌ಫ್ಲುಯೆನ್ಸರ್ ಆಗಿ ಸೇರಿ'], 'Week of {d}': ['{d}-ന് തുടങ്ങിയ ആഴ്ച', '{d} वाला हफ़्ता', '{d} ರ ವಾರ'], 'Your weekly reward': ['നിങ്ങളുടെ ആഴ്ചയിലെ സമ്മാനം', 'आपका हफ़्ते का इनाम', 'ನಿಮ್ಮ ವಾರದ ಬಹುಮಾನ'], '{a} for the score {n}': ['സ്കോർ {n}-ന് {a}', 'स्कोर {n} के लिए {a}', 'ಸ್ಕೋರ್ {n} ಗೆ {a}'],
+    'For members sent before the weekly rewards started.': ['ആഴ്ചയിലെ സമ്മാനം തുടങ്ങും മുമ്പ് അയച്ച അംഗങ്ങൾക്ക്.', 'हफ़्ते के इनाम शुरू होने से पहले भेजे गए सदस्यों के लिए।', 'ವಾರದ ಬಹುಮಾನ ಆರಂಭವಾಗುವ ಮೊದಲು ಕಳುಹಿಸಿದ ಸದಸ್ಯರಿಗೆ.'],
+    'Complete profiles with photo, birth year and place. Full profiles earn money every week.': ['ഫോട്ടോ, ജനിച്ച വർഷം, സ്ഥലം എന്നിവ ചേർത്ത് പ്രൊഫൈൽ പൂർത്തിയാക്കൂ. പൂർണ്ണ പ്രൊഫൈലുകൾക്ക് ആഴ്ചതോറും പണം കിട്ടും.', 'फ़ोटो, जन्म का साल और जगह जोड़कर प्रोफ़ाइल पूरी करें। पूरी प्रोफ़ाइल से हर हफ़्ते पैसे मिलते हैं।', 'ಫೋಟೋ, ಹುಟ್ಟಿದ ವರ್ಷ ಮತ್ತು ಸ್ಥಳ ಸೇರಿಸಿ ಪ್ರೊಫೈಲ್ ಪೂರ್ಣಗೊಳಿಸಿ. ಪೂರ್ಣ ಪ್ರೊಫೈಲ್‌ಗಳಿಗೆ ಪ್ರತಿ ವಾರ ಹಣ ಸಿಗುತ್ತದೆ.'],
+    '🍀 Add a relative and spin for points!': ['🍀 ഒരു ബന്ധുവിനെ ചേർത്ത് പോയിന്റിനായി കറക്കൂ!', '🍀 एक रिश्तेदार जोड़ें और अंकों के लिए घुमाएँ!', '🍀 ಒಬ್ಬ ಸಂಬಂಧಿಯನ್ನು ಸೇರಿಸಿ, ಅಂಕಗಳಿಗಾಗಿ ತಿರುಗಿಸಿ!'], 'Spin the wheel for points': ['പോയിന്റിനായി ചക്രം കറക്കൂ', 'अंकों के लिए पहिया घुमाएँ', 'ಅಂಕಗಳಿಗಾಗಿ ಚಕ್ರ ತಿರುಗಿಸಿ'],
+    'Add photo, birth year and place': ['ഫോട്ടോ, ജനിച്ച വർഷം, സ്ഥലം ചേർക്കൂ', 'फ़ोटो, जन्म का साल और जगह जोड़ें', 'ಫೋಟೋ, ಹುಟ್ಟಿದ ವರ್ಷ, ಸ್ಥಳ ಸೇರಿಸಿ'], 'A full profile counts for the weekly rewards': ['പൂർണ്ണ പ്രൊഫൈൽ ആഴ്ചയിലെ പണത്തിന് കണക്കാക്കും', 'पूरी प्रोफ़ाइल हफ़्ते के पैसों में गिनी जाती है', 'ಪೂರ್ಣ ಪ್ರೊಫೈಲ್ ವಾರದ ಹಣಕ್ಕೆ ಲೆಕ್ಕವಾಗುತ್ತದೆ'],
+    'Payments are settled every Monday': ['എല്ലാ തിങ്കളാഴ്ചയും പണം നൽകും', 'भुगतान हर सोमवार को होता है', 'ಪ್ರತಿ ಸೋಮವಾರ ಪಾವತಿ ಆಗುತ್ತದೆ'],
+    'Full profiles earn money every week': ['പൂർണ്ണ പ്രൊഫൈലുകൾക്ക് ആഴ്ചതോറും പണം', 'पूरी प्रोफ़ाइल से हर हफ़्ते पैसे', 'ಪೂರ್ಣ ಪ್ರೊಫೈಲ್‌ಗಳಿಗೆ ಪ್ರತಿ ವಾರ ಹಣ'], 'Add photo, birth year and place too. Tap to see how.': ['ഫോട്ടോ, ജനിച്ച വർഷം, സ്ഥലം കൂടി ചേർക്കൂ. എങ്ങനെ എന്നറിയാൻ തൊടൂ.', 'फ़ोटो, जन्म का साल और जगह भी जोड़ें। कैसे, यह देखने के लिए छुएँ।', 'ಫೋಟೋ, ಹುಟ್ಟಿದ ವರ್ಷ, ಸ್ಥಳವನ್ನೂ ಸೇರಿಸಿ. ಹೇಗೆಂದು ನೋಡಲು ಒತ್ತಿ.'],
+    '+{n} points!': ['+{n} പോയിന്റ്!', '+{n} अंक!', '+{n} ಅಂಕ!'], 'They are added when the admin approves {n}.': ['അഡ്മിൻ {n}-നെ അംഗീകരിക്കുമ്പോൾ ചേർക്കും.', 'जब एडमिन {n} को मंज़ूर करेंगे, तब जुड़ेंगे।', 'ಅಡ್ಮಿನ್ {n} ಅವರನ್ನು ಒಪ್ಪಿದಾಗ ಸೇರುತ್ತವೆ.'],
     'My earnings': ['എന്റെ വരുമാനം', 'मेरी कमाई', 'ನನ್ನ ಗಳಿಕೆ'], 'Earned': ['നേടിയത്', 'कमाया', 'ಗಳಿಸಿದ್ದು'], 'Paid to you': ['നിങ്ങൾക്ക് തന്നത്', 'आपको मिला', 'ನಿಮಗೆ ಪಾವತಿಸಿದ್ದು'],
     'Money you won': ['നിങ്ങൾ നേടിയ പണം', 'आपका जीता हुआ पैसा', 'ನೀವು ಗೆದ್ದ ಹಣ'], 'Money you gave as a sponsor': ['സ്പോൺസറായി നിങ്ങൾ നൽകിയ പണം', 'प्रायोजक के रूप में आपका दिया पैसा', 'ಪ್ರಾಯೋಜಕರಾಗಿ ನೀವು ನೀಡಿದ ಹಣ'],
     'Paid on {d}': ['{d}-ന് നൽകി', '{d} को भुगतान हुआ', '{d} ರಂದು ಪಾವತಿಸಲಾಗಿದೆ'], 'Started on {d}': ['{d}-ന് തുടങ്ങി', '{d} को शुरू हुआ', '{d} ರಂದು ಪ್ರಾರಂಭ'], 'For adding {n}': ['{n}-നെ ചേർത്തതിന്', '{n} को जोड़ने के लिए', '{n} ಅವರನ್ನು ಸೇರಿಸಿದ್ದಕ್ಕೆ'],
@@ -1023,6 +1042,7 @@
     if (s === 'waiting') return line('⏳', tr('The admin is listening to your story. Your surprise scratch card comes next.'));
     if (s === 'ready') return btn('data-sc-open', '🎁', tr('Your scratch card is ready!'), tr('Tap to scratch'));
     if (c && c.kind === 'help' && (s === 'scratched' || s === 'claimed')) return btn('data-sc-open', '🌳', tf('Thank you! {a} bonus for adding {n} members', { a: rs(c.amount), n: c.n }), s === 'claimed' ? tf('It will be sent to {t}', { t: c.to }) : tr('Tell us where to send it'));
+    if (c && (c.kind === 'week' || c.kind === 'big') && (s === 'scratched' || s === 'claimed')) return btn('data-sc-open', c.kind === 'big' ? '🎡' : '📋', c.kind === 'big' ? tf('You won {n}!', { n: rs(c.amount) }) : tf('{a} for the score {n}', { a: rs(c.amount), n: c.n }), s === 'claimed' ? tf('It will be sent to {t}', { t: c.to }) : tr('Tell us where to send it')); // RM_WEEK
     if (s === 'scratched') return btn('data-sc-open', '💰', tf('You won {n}!', { n: rs(c.amount) }), tr('Tell us where to send it'));
     if (s === 'claimed') return btn('data-sc-open', '💸', tf('{n} is on the way', { n: rs(c.amount) }), c.to);
     return btn('data-sc-share', '✅', tf('{n} was sent to you. Thank you!', { n: rs(c.amount) }), tr('Tell the family'));
@@ -1047,8 +1067,8 @@
       $('#sheetContent').onclick = null;
       foil();
     } else {
-      var hb = c.kind === 'help';
-      B().openSheet('<div class="sc" id="sc"><h2 class="no-tr">' + (hb ? '🌳 ' + esc(tr('Thank you for adding the family!')) : '🎁 ' + esc(tr('Your scratch card'))) + '</h2><div class="sc-box no-tr"><div class="sc-in"><small>' + esc(hb ? tf('Your bonus for {n} members', { n: c.n }) : tr('You won')) + '</small><b>' + rs(c.amount) + '</b><span>🎉 🎉 🎉</span></div></div><div id="scPay"></div></div>');
+      var hb = c.kind === 'help', wb = c.kind === 'week' ? '📋 ' + tr('Your weekly reward') : c.kind === 'big' ? '🎡 ' + tr('Weekly spin') : ''; // RM_WEEK
+      B().openSheet('<div class="sc" id="sc"><h2 class="no-tr" style="padding:0 40px">' + (wb ? esc(wb) : hb ? '🌳 ' + esc(tr('Thank you for adding the family!')) : '🎁 ' + esc(tr('Your scratch card'))) + '</h2><div class="sc-box no-tr"><div class="sc-in"><small>' + esc(c.kind === 'week' ? tf('Score {n}', { n: c.n }) : hb ? tf('Your bonus for {n} members', { n: c.n }) : tr('You won')) + '</small><b>' + rs(c.amount) + '</b><span>🎉 🎉 🎉</span></div></div><div id="scPay"></div></div>');
       $('#sheetContent').onclick = null;
       payHtml();
     }
@@ -1093,6 +1113,7 @@
     if (c.status === 'paid') { h.innerHTML = '<div class="okbox no-tr">✅ ' + esc(tf('{n} was sent to you. Thank you!', { n: rs(c.amount) })) + '</div>' + shareBtn(); return; }
     if (c.status === 'given') { h.innerHTML = '<div class="okbox no-tr">💚 ' + esc(tf('You gave {a} to the family. Thank you!', { a: rs(c.amount) })) + '</div>'; return; }
     var give = c.gave ? '<p class="no-tr">💚 ' + esc(tf('You gave {a} to the family. Thank you!', { a: rs(c.gave) })) + '</p>' : '<div class="sn-give no-tr" data-give="card" data-ids="' + esc(c.id) + '" data-a="' + esc(c.amount) + '"></div>'; // RM_GIFT
+    if (c.inf) { h.innerHTML = '<div class="okbox no-tr">📣 ' + esc(tr('Join as an influencer to get this money. It is free.')) + '</div><button type="button" class="btn ok" data-wk="how" style="width:100%">📣 ' + esc(tr('Join as an influencer')) + '</button>'; return; } // RM_INF
     if (c.status === 'claimed' && !edit) {
       h.innerHTML = '<div class="okbox no-tr">✓ ' + esc(tf('The admin will send {n} to {t}', { n: rs(c.amount), t: c.to })) + '</div>' + (window.RMSpin.waitHtml ? window.RMSpin.waitHtml() : '') + '<button type="button" class="link" data-sc-edit>' + esc(tr('Change the number')) + '</button>' + shareBtn() + give; return;
     }
@@ -1108,7 +1129,8 @@
     };
   }
   function shareBtn() { return '<button type="button" class="btn light" data-sc-share>📤 <span class="no-tr">' + esc(tr('Tell the family')) + '</span></button>'; }
-  function shareText() { if (C.d && C.d.card && C.d.card.kind === 'help') return '🌳 I added ' + C.d.card.n + ' family members on ' + B().brand() + ' and got a bonus! 🎉\n\nAdd your missing relatives too, everyone counts.\n\n👉 ' + location.origin + location.pathname;
+  function shareText() { if (C.d && C.d.card && /^(week|big)$/.test(C.d.card.kind)) return '📋 I helped our family on ' + B().brand() + ' and earned a weekly reward! 🎉\n\nJoin as an influencer and earn too.\n\n👉 ' + location.origin + location.pathname; // RM_WEEK
+    if (C.d && C.d.card && C.d.card.kind === 'help') return '🌳 I added ' + C.d.card.n + ' family members on ' + B().brand() + ' and got a bonus! 🎉\n\nAdd your missing relatives too, everyone counts.\n\n👉 ' + location.origin + location.pathname;
     if (C.d && C.d.card && C.d.card.kind === 'top') return '👑 I was the topper of the week on ' + B().brand() + ' and won ' + rs(C.d.card.amount) + '! 🎉\n\nOpen it every day, add missing relatives, chat and play. Can you beat me?\n\n👉 ' + location.origin + location.pathname;
     return '🎁 I recorded a story from my parents on ' + B().brand() + ' and got a surprise scratch card! 🎉\n\nSit with your father or mother, press the red button and let them speak.\n\n👉 ' + (window.RMStory.link ? window.RMStory.link() : location.origin + location.pathname); }
 
@@ -1124,7 +1146,7 @@
       if (C.me !== me) { var k = lsGet(KC, {}); C.me = me; C.d = k.me === me ? k.d : null; C.at = 0; }
       if (Date.now() - C.at > (state() === 'waiting' ? 90000 : 600000)) load();
       var day = new Date().toDateString() + (C.d && C.d.card && C.d.card.kind === 'top' ? C.d.card.id : ''), link = /^#card\b/.test(location.hash);
-      if (link && C.at && C.d && C.d.card && C.d.card.kind === 'help' && /^(scratched|claimed)$/.test(state()) && $('#sheet').classList.contains('hidden') && !document.querySelector('.hm-intro')) { history.replaceState(null, '', location.pathname + location.search); openCard(); return; } // RM_FAIR: from the message
+      if (link && C.at && C.d && C.d.card && /^(help|week|big)$/.test(C.d.card.kind) && /^(scratched|claimed)$/.test(state()) && $('#sheet').classList.contains('hidden') && !document.querySelector('.hm-intro')) { history.replaceState(null, '', location.pathname + location.search); openCard(); return; } // RM_FAIR: from the message
       if (state() === 'ready' && C.at && (link || lsGet(KP, '') !== day) && free()) { lsSet(KP, day); if (link) history.replaceState(null, '', location.pathname + location.search); openCard(); }
     } catch (e) { /* page still starting */ }
   }, 2500);
@@ -1156,7 +1178,7 @@
     var d = C.ad; if (!d) return;
     var stories = B().S.stories || [], live = d.list.filter(function (r) { return r.status !== 'rejected'; });
     Array.prototype.forEach.call(document.querySelectorAll('[data-sc-story]'), function (e) {
-      var id = e.getAttribute('data-sc-story'), from = e.getAttribute('data-from'), c = live.filter(function (r) { return r.story_id === id; })[0], had = live.filter(function (r) { return r.person_id === from && !/^(WEEK|HELP):/.test(r.story_id); })[0], no = d.list.some(function (r) { return r.story_id === id && r.status === 'rejected'; }), p = P(from), x = stories.filter(function (y) { return y.id === id; })[0] || {};
+      var id = e.getAttribute('data-sc-story'), from = e.getAttribute('data-from'), c = live.filter(function (r) { return r.story_id === id; })[0], had = live.filter(function (r) { return r.person_id === from && !/^(WEEK|HELP|WK|BIG):/.test(r.story_id); })[0], no = d.list.some(function (r) { return r.story_id === id && r.status === 'rejected'; }), p = P(from), x = stories.filter(function (y) { return y.id === id; })[0] || {};
       var par = p && ([p.father_id, p.mother_id].indexOf(x.teller_id) !== -1 || [p.father_id, p.mother_id].indexOf(x.about_id) !== -1) && (x.teller_id || x.about_id);
       e.innerHTML = c ? payRow(c) : no ? '<small class="muted no-tr">✗ ' + esc(tr('No reward for this story.')) + '</small>' + (d.on && p && !had ? '<button type="button" class="link small" data-sc-give="' + esc(id) + '">' + esc(tr('It is genuine after all')) + '</button>' : '') : had ? '<small class="muted no-tr">🎁 ' + esc(tf('{n} already has a scratch card.', { n: first(from) })) + '</small>' : !d.on ? '' : !p ? '<small class="muted">🎁 ' + esc(tr('No scratch card: this person was not logged in.')) + '</small>'
         : '<b class="no-tr">' + esc(tr('Is this a genuine story?')) + '</b><small class="muted no-tr">' + esc(par ? tr('Told by or about their father or mother.') : tr('Check: a real person speaks, about a real person or event in the family, longer than a few words.')) + '</small>' +
@@ -1181,10 +1203,12 @@
     var day = function (v, n) { return new Date(Date.parse(v) + n * 864e5).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' }); }, rows = C.ad.list.filter(function (r) { return /^WEEK:/.test(r.story_id) && r.status !== 'rejected'; });
     var l = (t.list || []).filter(function (x) { return P(x[0]); }), body;
     if (!t.on) body = '<p class="small muted">' + esc(tr('Switched off.')) + '</p>';
+    else if (t.over && t.given) body = '<div class="okbox small no-tr">✓ ' + esc(tf('{n} was given to {p}.', { n: rs(t.amount), p: first(t.given) })) + '</div>';
     else if (!t.open) body = '<p class="small no-tr">' + esc(tf('This week counts (Monday to Sunday). Come here on {d} to give {n} to the topper.', { d: day(t.next, 0), n: rs(t.amount) })) + '</p>';
     else body = '<p class="small no-tr">' + esc(tf('Last week, {a} to {b}', { a: day(t.week, 0), b: day(t.week, 6) })) + '</p>' + (t.given ? '<div class="okbox small no-tr">✓ ' + esc(tf('{n} was given to {p}.', { n: rs(t.amount), p: first(t.given) })) + '</div>' : !l.length ? '<p class="small muted">' + esc(tr('Nobody earned points last week.')) + '</p>' :
       l.map(function (x, i) { return '<div class="sc-row no-tr"><b>' + ['🥇', '🥈', '🥉'][i] + ' ' + esc(P(x[0]).name) + '</b> · ' + Number(x[1]).toLocaleString('en-IN') + ' ' + esc(tr('points')) + '<div class="sc-bt"><button type="button" class="btn small ' + (i ? 'light' : 'ok') + '" data-sc-top="' + esc(x[0]) + '">🎁 ' + esc(tf('Give {n}', { n: rs(t.amount) })) + '</button></div></div>'; }).join(''));
     var tdue = rows.filter(function (r) { return r.status === 'claimed'; }), trest = rows.filter(function (r) { return r.status !== 'claimed'; });
+    if (t.on && t.end) body = '<div class="okbox small">📋 ' + (t.over ? 'This reward has ended. ' : 'This reward ends on Sunday. ') + 'From ' + esc(t.end) + ' the weekly rewards for influencers replace it. The week before can still be paid here.</div>' + body; // RM_WEEK
     h.innerHTML = '<h3>👑 <span>Topper of the week</span></h3>' + body + (tdue.length ? payLink(tdue) : '') + (trest.length ? '<details class="py-d"><summary>Earlier toppers (' + trest.length + ')</summary>' + trest.map(payRow).join('') + '</details>' : '') +
       '<form id="scTopSet" class="sc-set"><label><input type="checkbox" name="on"' + (t.on ? ' checked' : '') + '> ' + esc(tr('Reward the topper')) + '</label><label>₹ <input name="amount" inputmode="numeric" value="' + esc(t.amount) + '" aria-label="' + esc(tr('Rupees for the topper of the week')) + '"></label><button type="submit" class="btn small light">' + esc(tr('Save')) + '</button></form>';
     $('#scTopSet').onsubmit = function (e) { e.preventDefault(); B().api('spinCardSave', { what: 'top', on: e.target.on.checked ? 1 : 0, amount: e.target.amount.value.trim() }).then(function (r) { C.ad = r; adPaint(); B().toast(tr('Saved ✓')); }).catch(function (er) { B().toast(tr(er.message), true); }); };
