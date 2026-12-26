@@ -136,13 +136,14 @@
     if (!missing(x.of, x.side)) { B().openSheet('<div class="bd no-tr"><h2>✓ ' + esc(tr('Somebody has already added this name. Thank you!')) + '</h2>' + gapless(x) + '</div>'); $('#sheetContent').onclick = null; return; }
     B().openSheet('<div class="bd no-tr"><h2>' + (f ? '👨' : '👩') + ' ' + esc(ask(x)) + '</h2><p class="muted">' + esc(who(x.of)) + '</p>' + (by ? '<p class="okbox">' + esc(tf('{n} asks for your help. No login is needed.', { n: P(by).name })) + '</p>' : '') + '<form id="rtAdd" novalidate autocomplete="off">' +
       '<label>' + esc(tr('Name')) + '<input name="nm" maxlength="80" autocapitalize="words"></label><div id="rtSame"></div>' +
-      '<label>🏠 ' + esc(tr('House or family name, if you know it')) + '<input name="fam" maxlength="60" autocapitalize="words"></label><label>📍 ' + esc(tr('Place, if you know it')) + '<input name="place" maxlength="80" autocapitalize="words"></label>' +
+      '<label>🏠 ' + esc(tr('House or family name, if you know it')) + '<input name="fam" maxlength="60" autocapitalize="words"></label>' + famChip(x) + '<label>📍 ' + esc(tr('Place, if you know it')) + '<input name="place" data-ez-place="' + esc(x.of.id) + '" maxlength="80" autocapitalize="words"></label>' +
       set('live', 'Is this person alive?', [['NO', 'Passed away'], ['YES', 'Alive'], ['UNKNOWN', 'I do not know']]) +
       '<label>👂 ' + esc(tr('Who told you?')) + '<input name="told" maxlength="60" list="rtTold" autocapitalize="words" placeholder="' + esc(tr('Name of the person who knows it')) + '"></label><datalist id="rtTold">' + E.map(function (p) { return '<option value="' + esc(p.name) + '">'; }).join('') + '</datalist><button type="button" class="link rt-self" data-rt="self">' + esc(tr('I know it myself')) + '</button>' +
       set('sure', 'How sure is it?', [['Sure', 'Sure'], ['Not sure yet', 'Not sure yet']]) + '<p class="muted">' + esc(tr('A name that is not sure is welcome too. We can correct it later.')) + '</p>' +
       (known ? '' : '<fieldset class="rt-f"><legend>' + esc(tr('Who are you?')) + '</legend><label>' + esc(tr('Your name')) + '<input name="wn" autocomplete="name" maxlength="80" value="' + esc(w.name && w.name !== 'Admin' ? w.name : me && P(me) ? P(me).name : '') + '"></label><label>' + esc(tr('Your mobile number')) + '<input name="wp" type="tel" inputmode="tel" autocomplete="tel" value="' + esc(w.phone || '') + '"><small>' + esc(tr('Only the admin sees it, to ask you if something is not clear.')) + '</small></label></fieldset>') +
       '<div class="error small" id="rtErr" role="alert"></div><button type="submit" class="btn ok rt-w">✓ ' + esc(tr('Save')) + '</button></form></div>');
     $('#sheetContent').onclick = null; var F = $('#rtAdd'), no = under(x.of.id), same = '';
+    if (B().famTypeahead) B().famTypeahead(F.fam); // RM_LESS: house names of the tree while typing
     F.nm.oninput = function () {
       same = ''; var v = F.nm.value.trim(), l = v.length < 3 ? [] : (B().findPeople(v) || []).map(function (y) { return P(y.id || y); }).filter(function (p) { return p && !no[p.id] && !B().isPh(p) && p.gender !== (f ? 'female' : 'male') && kids(p.id).length + (B().S.unionsOf[p.id] || []).length > 0; }).slice(0, 3);
       $('#rtSame').innerHTML = l.length ? '<small>' + esc(tr('Is it one of these? Then tap. If not, go on.')) + '</small>' + l.map(function (p) { return '<button type="button" class="rt-s" data-rt="same" data-id="' + esc(p.id) + '" aria-pressed="false">' + av(p) + '<span><b>' + esc(p.name) + '</b><small>' + esc(who(p)) + '</small></span></button>'; }).join('') : '';
@@ -156,6 +157,8 @@
       F.done = 1; S = { name: S.name, phone: S.phone, relation: by ? 'via:' + by : '' }; save(x, { same: same, name: val('nm'), fam: val('fam'), place: val('place'), live: val('live'), note: 'Told by ' + val('told').replace(/[.\s]+$/, '') + '. ' + (val('sure') || 'Sure') + '.' }, S); done(x, by, same);
     };
   }
+  /** The house name of the child is the likeliest one for the father. */
+  function famChip(x) { var n = x.side === 'f' && B().famOf && B().famOf(x.of.id); return n ? '<div class="qa-quick"><button type="button" class="qa-pchip" data-rt="fam" data-n="' + esc(n) + '">🏠 ' + esc(n) + '</button></div>' : ''; }
   function set(n, t, l) { return '<fieldset class="rt-p"><legend>' + esc(tr(t)) + '</legend>' + l.map(function (o) { return '<label><input type="radio" name="' + n + '" value="' + o[0] + '"><span>' + esc(tr(o[1])) + '</span></label>'; }).join('') + '</fieldset>'; }
   function save(x, v, S) {
     var side = x.side === 'f' ? 'father' : 'mother', kid = x.of, adm = admin(), ph = P(parentId(kid, x.side)), one = function (id, person, label) { return B().queueSave('submitRequest', { request: { type: 'edit_person', target_id: id, person: person, submitter: S } }, { label: label, opt: { t: 'edit', admin: adm, id: id, person: person } }); };
@@ -183,6 +186,7 @@
     else if (k === 'add' && x.of) openAdd(x); else if (k === 'ask' && x.of) openAsk(x); else if (k === 'pick' && x.of) pick(x); else if (k === 'group') group(g('of'));
     else if (k === 'who') { var on = t.getAttribute('aria-pressed') !== 'true'; mark('who', on ? t : null); T.who = on ? P(g('id')).name : ''; msg(); } else if (k === 'lang') { T.lang = g('l'); put('rm_root_lang_v1', { l: T.lang }); mark('lang', t); msg(); }
     else if (k === 'send') { noteAsk(T.x); B().waShare(text(T.x, langNow(), T.who)); B().rerenderHome(); } else if (k === 'sendlink') { var q = Q[langNow()]; noteAsk(T.x); B().waShare(q.a + '\n\n' + line(T.x, langNow()) + '\n' + q.h + '\n\n' + q.g + '\n👉 ' + link(T.x)); B().rerenderHome(); }
+    else if (k === 'fam') $('#rtAdd').fam.value = g('n');
     else if (k === 'self') { var i = $('#rtAdd').told, w = B().sender(), me = P(B().meId()); i.value = me ? me.name : ($('#rtAdd').wn || {}).value || w.name || ''; if (!i.value) i.focus(); }
   }, true);
   function mark(k, t) { Array.prototype.forEach.call(document.querySelectorAll('[data-rt=' + k + ']'), function (y) { y.setAttribute('aria-pressed', String(y === t)); }); }
