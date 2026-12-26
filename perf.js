@@ -26,7 +26,7 @@
   document.addEventListener('visibilitychange', function () { if (document.hidden) send(); });
 
   /** What kind of RootMap link stands in a text: '' = none, or a login link, which is not a share. */
-  var KINDS = [[/[#&](in|help|login|rc|admin)\b/, ''], [/[#&](fix|kids)\b/, 'task'], [/[#&]wish=/, 'birthday'], [/#m=/, 'memory'], [/[#&]ev=/, 'event'], [/[#&]poll=/, 'poll'], [/[#&]game=/, 'game'], [/[#&]shop=/, 'shop'], [/[#&]story\b|[?&]go=story/, 'story'], [/[#&]sponsor\b/, 'sponsor'], [/[#&](p|bot)=/, 'person'], [/[?&]by=/, 'invite']];
+  var KINDS = [[/[#&](in|help|login|rc|admin)\b/, ''], [/[#&](fix|kids|root)\b/, 'task'] /* RM_ROOTS */, [/[#&]wish=/, 'birthday'], [/#m=/, 'memory'], [/[#&]ev=/, 'event'], [/[#&]poll=/, 'poll'], [/[#&]game=/, 'game'], [/[#&]shop=/, 'shop'], [/[#&]story\b|[?&]go=story/, 'story'], [/[#&]sponsor\b/, 'sponsor'], [/[#&](p|bot)=/, 'person'], [/[?&]by=/, 'invite']];
   function kindOf(url) { for (var i = 0; i < KINDS.length; i++) if (KINDS[i][0].test(url)) return KINDS[i][1]; return 'site'; }
   function linkIn(text) { var s = String(text || ''), i = s.indexOf(location.origin + location.pathname.replace(/[^\/]*$/, '')); return i === -1 ? '' : s.slice(i).split(/\s/)[0]; }
   function shared(text, files) { var l = linkIn(text), k = l ? kindOf(l) : files ? 'picture' : ''; if (k) add('share:' + k); }
