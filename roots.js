@@ -63,7 +63,7 @@
   }
   function homeHtml() {
     if (!ready()) return ''; css(); var me = B().meId(), mine = me && P(me), g = mine ? gaps(me) : [], w = weekly(); if (!mine && !w) return '';
-    return '<section class="rt no-tr"><h3>🌳 ' + esc(tr(mine ? 'My roots' : 'Help us find our ancestors')) + '</h3>' + (mine ? bars(lines(me)) : '<p>' + esc(tr('The elders know the old names. Ask them now, one question at a time.')) + '</p>') +
+    return '<section class="rt no-tr"><h3>🌳 ' + esc(tr(mine ? 'My roots' : 'Help us find our ancestors')) + '</h3>' + (window.RMShow ? (mine ? window.RMShow.roots(lines(me), mine, av, LEVEL.map(tr)) : window.RMShow.hero('elder', 'An elder tells the old names of the family')) /* RM_SHOW */ : mine ? bars(lines(me)) : '<p>' + esc(tr('The elders know the old names. Ask them now, one question at a time.')) + '</p>') +
       (g.length ? '<small class="rt-n">' + esc(tr('The next name to find')) + '</small>' + gapBox(g[0]) : w ? '<small class="rt-n">' + esc(tr('Question of the week for the whole family')) + '</small>' + gapBox(w) : '<p>🎉 ' + esc(tr('Wonderful! You know them all.')) + '</p>') + scoreLine() +
       '<button type="button" class="btn light rt-w" data-rt="' + (mine ? 'open' : 'me') + '">' + (mine ? '🌳 ' + esc(tr('See all my roots')) : '🙋 ' + esc(tr('Find my name and see my roots'))) + '</button></section>';
   }
@@ -73,14 +73,14 @@
     if (!ready()) return; id = id && P(id) ? id : B().meId(); if (!id || !P(id)) { B().ensureMember(function () { open(B().meId()); }, 'Log in to see your roots.'); return; }
     css(); if (B().navAs) B().navAs('roots' + id, function () { open(id); });
     var me = B().meId(), p = P(id), L = lines(id), n = 0, w = weekly(), G = gaps(id); L.forEach(function (r) { r.forEach(function (x) { if (x && x.p) n++; }); });
-    B().openSheet('<div class="bd no-tr rt-page"><h2>🌳 ' + esc(id === me ? tr('My roots') : tf('Roots of {n}', { n: p.name })) + '</h2><p>' + esc(tf('{n} of 30 ancestors known', { n: n })) + '. ' + esc(tr('Tap an empty place to fill it or to ask an elder.')) + '</p>' + scoreLine() +
+    B().openSheet('<div class="bd no-tr rt-page"><h2>🌳 ' + esc(id === me ? tr('My roots') : tf('Roots of {n}', { n: p.name })) + '</h2>' + (window.RMShow ? window.RMShow.roots(L, p, av, LEVEL.map(tr)) + '<p><b>👉 ' + esc(tr('Tap a ? to fill it')) + '</b></p>' /* RM_SHOW */ : '<p>' + esc(tf('{n} of 30 ancestors known', { n: n })) + '. ' + esc(tr('Tap an empty place to fill it or to ask an elder.')) + '</p>') + scoreLine() +
       L.map(function (r, i) {
         var hid = r.filter(function (x) { return !x; }).length, seen = {}, cells = r.map(function (x) {
           if (!x) return ''; if (x.p) return '<button type="button" class="rt-c" data-nav="' + esc(x.p.id) + '">' + av(x.p) + '<b>' + esc(x.p.name) + '</b>' + (told(x.p.notes) && !told(x.p.notes)[2] ? '<small>❓ ' + esc(tr('Not sure yet')) + '</small>' : '') + '</button>';
           var k = x.of.id + x.side; if (seen[k]) return ''; seen[k] = 1; var s = sent(x.of.id, x.side);
           return '<button type="button" class="rt-c gap' + (s ? ' wait' : '') + '" data-rt="pick" data-of="' + esc(x.of.id) + '" data-side="' + x.side + '"' + (s ? ' disabled' : '') + '><span class="rt-av">' + (s ? '⏳' : '?') + '</span><b>' + esc(tf(x.side === 'f' ? 'Father of {n}' : 'Mother of {n}', { n: x.of.name })) + '</b>' + (s ? '<small>' + esc(tr('Sent. It waits for the admin.')) + '</small>' : '') + '</button>';
         }).join('');
-        return '<h3>' + esc(tr(LEVEL[i])) + ' <small>' + r.filter(function (x) { return x && x.p; }).length + '/' + r.length + '</small></h3>' + (cells ? '<div class="rt-g">' + cells + '</div>' : '') + (hid ? '<p class="muted">🔒 ' + esc(tf('{n} more places open when the step before is known.', { n: hid })) + '</p>' : '');
+        return '<h3>' + esc(tr(LEVEL[i])) + ' <small>' + r.filter(function (x) { return x && x.p; }).length + '/' + r.length + '</small></h3>' + (cells ? '<div class="rt-g">' + cells + '</div>' : '') + (hid ? '<p class="muted" title="' + esc(tf('{n} more places open when the step before is known.', { n: hid })) + '">🔒 ' + (window.RMShow ? '× ' + hid /* RM_SHOW */ : esc(tf('{n} more places open when the step before is known.', { n: hid }))) + '</p>' : '');
       }).join('') +
       (G.length ? '<button type="button" class="btn ok rt-w" data-rt="group" data-of="' + esc(id) + '">📤 ' + esc(tr('Send my questions to the family group')) + '</button>' : '') +
       (w ? '<h3>🔎 ' + esc(tr('Question of the week for the whole family')) + '</h3>' + gapBox(w) : '') + '</div>');
@@ -117,7 +117,7 @@
     css(); if (B().navAs) B().navAs('rootask' + x.of.id + x.side, function () { openAsk(x); }); T.who = ''; var E = elders(x.of.id);
     B().openSheet('<div class="bd no-tr"><h2>🎤 ' + esc(tr('Ask an elder')) + '</h2><p><b>' + esc(ask(x)) + '</b></p>' + (E.length ? '<p>' + esc(tr('Who may know it? Tap a name to put it into the message.')) + '</p><div class="rt-e">' + E.map(function (p) { return '<button type="button" data-rt="who" data-id="' + esc(p.id) + '" aria-pressed="false">' + av(p) + '<span>' + esc(p.name) + '</span></button>'; }).join('') + '</div>' : '') +
       '<p>' + esc(tr('Language of the message')) + '</p><div class="rt-l">' + Object.keys(Q).map(function (l) { return '<button type="button" data-rt="lang" data-l="' + l + '" aria-pressed="' + (l === langNow()) + '">' + Q[l].n + '</button>'; }).join('') + '</div><div class="rt-msg" id="rtMsg"></div>' +
-      '<button type="button" class="btn ok rt-w" data-rt="send">📤 ' + esc(tr('Send on WhatsApp')) + '</button><p class="muted">' + esc(tr('The elder answers with a voice message. Then come back here and write the name.')) + '</p>' +
+      '<button type="button" class="btn ok rt-w" data-rt="send">📤 ' + esc(tr('Send on WhatsApp')) + '</button>' + (window.RMShow ? window.RMShow.steps([['send', 'You send the question'], ['voice', 'The elder sends a voice message'], ['write', 'You write the name here']]) /* RM_SHOW */ : '<p class="muted">' + esc(tr('The elder answers with a voice message. Then come back here and write the name.')) + '</p>') +
       '<button type="button" class="btn light rt-w" data-rt="sendlink">👥 ' + esc(tr('Ask in the family group, with a link')) + '</button><button type="button" class="btn light rt-w" data-rt="add" data-of="' + esc(x.of.id) + '" data-side="' + x.side + '">✏️ ' + esc(tr('I have the answer')) + '</button></div>');
     $('#sheetContent').onclick = null; T.x = x; msg();
   }
