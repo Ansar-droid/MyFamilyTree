@@ -171,7 +171,7 @@
 
   /** Birthdays, anniversaries and family events of the next days. */
   function dates() {
-    var ev = B().upcomingEvents(), out = B().eventsHomeHtml();
+    var BD = window.RMBday, ev = B().upcomingEvents().filter(function (x) { return !BD || x.kind !== 'birthday'; }), out = B().eventsHomeHtml() + (BD ? BD.homeHtml() : ''); // RM_BDAY
     if (ev.length) out += '<div class="events">' + ev.map(function (x) {
       var who = x.ids.map(function (i) { return '<button type="button" class="link" data-nav="' + esc(i) + '">' + esc(P(i).name) + '</button>'; }).join(' & ');
       return '<div class="event' + (x.e.n === 0 ? ' today' : '') + '"><span>' + (x.kind === 'birthday' ? '🎂' : '💍') + '</span> <span class="no-tr">' + who + '</span> · <span>' + (x.kind === 'birthday' ? 'Birthday' : 'Wedding anniversary') + '</span> <span class="muted no-tr">(' + esc(B().dayLabel(x.e)) + (x.e.years > 0 ? ', ' + x.e.years : '') + ')</span></div>';
