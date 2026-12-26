@@ -82,6 +82,14 @@
   }
 
   /* ------------------------------ influencers ------------------------------ */
+  /* RM_CLEAR (Ansar, Dec 26): "how will the user know that he is logged in as influencer?" A line on top of Home, a badge on the own picture, and the own account page. */
+  function whoInner() { return sees() ? '<button type="button" class="wk-who no-tr" data-wk="how"><i>📣</i><b>' + esc(tf('{n}, you are logged in as an influencer', { n: first(B().meId()) })) + '</b><span>' + esc(tr('My page')) + ' ›</span></button>' : ''; }
+  function badge() { css(); return sees() ? '<span class="wk-bdg" title="' + esc(tr('Influencer')) + '">📣<em> ' + esc(tr('Influencer')) + '</em></span>' : ''; }
+  function account() {
+    var d = data(), m = mine(); if (!d || !d.inf || !m || (m.inf && m.inf.stop)) return ''; css();
+    return sees() ? '<button type="button" class="wk-who no-tr" data-wk="how"><i>📣</i><b>' + esc(tr('You are a RootMap influencer.')) + '</b><span>' + esc(tr('My page')) + ' ›</span></button>' :
+      '<button type="button" class="wk-who no no-tr" data-wk="how"><i>📣</i><b>' + esc(tr('You are not an influencer yet.')) + '</b><span>' + esc(tr('Join now')) + ' ›</span></button>';
+  }
   function title(d) { return d && d.inf ? 'RootMap influencers' : 'Complete profiles, earn every week'; }
   function parts(m) { var i = m.inf; return '👥 ' + i.r.length + ' · 📋 ' + i.p + ' · ❤️ ' + i.lk; }
   function infBtns() { return linkBox(data(), mine(), true) + '<div class="wk-b"><button type="button" class="btn light" data-wk="list">📋 ' + esc(tr('Complete a profile')) + '</button></div><button type="button" class="link" data-wk="how">' + esc(tr('My influencer page')) + ' ›</button> <button type="button" class="link" data-er-mine style="float:right">👛 ' + esc(tr('My wallet')) + '</button>'; }
@@ -104,11 +112,17 @@
   function joinLine(m) {
     if ((m && m.inf && m.inf.stop) || lsGet('rm_inf_no_v3', 0) > Date.now()) return '';
     var d = data(), l = d.levels, most = Math.max.apply(null, l.map(function (x) { return x[1]; })), a = awards(d), aw = a ? Math.max.apply(null, a.l.map(function (x) { return x[1]; })) : 0;
+    /* RM_CLEAR: first the whole amount one person can win, then what each part is for, then how the score grows */
+    var low = l.filter(function (x) { return x[1]; })[0], k = d.lk && d.lk[1] ? d.lk : null, all = most + d.big + (k ? k[1] : 0), s = d.score;
+    var row = function (e, r, t, n) { return '<li><i>' + e + '</i><span><b>' + esc(t) + '</b><small>' + esc(n) + '</small></span><strong>' + r + '</strong></li>'; }, how = function (e, n, t) { return '<li><b>+' + n + '</b><span>' + e + ' ' + esc(t) + '</span></li>'; };
     return '<section class="wk-ec no-tr"><button type="button" class="wk-jx" data-wk="nojoin" aria-label="' + esc(tr('Hide')) + '">✕</button><div class="wk-et"><div><small>' + esc(tr('RootMap influencers')) + '</small><h3>' + esc(tr('Start earning')) + '</h3>' +
-      (most ? '<p class="wk-em">' + esc(tr('Every week up to')) + '<strong>' + rs(most) + '</strong></p>' : '') + '</div><div class="wk-ey" aria-hidden="true"><i>₹</i><i>₹</i><i>₹</i><b>👛</b></div></div>' +
-      (d.big ? '<p class="wk-eb">🎡 ' + esc(tf('Plus a weekly spin for {a}', { a: rs(d.big) })) + '</p>' : '') + (aw ? '<p class="wk-eb">🏅 ' + esc(tf('{n} weekly awards, up to {a}', { n: a.l.length, a: rs(aw) })) + '</p>' : '') + (d.lk && d.lk[1] ? '<p class="wk-eb">🔗 ' + esc(tf('{a} every week for the most relatives who join', { a: rs(d.lk[1]) })) + '</p>' : '') +
-      '<div class="wk-el">' + l.filter(function (x) { return x[1]; }).map(function (x) { return '<div><b>' + rs(x[1]) + '</b><small>' + esc(tf('Score {n}', { n: x[0] })) + '</small></div>'; }).join('') + '</div>' +
-      '<p class="wk-es">' + esc(tr('You get a score when you bring relatives, complete profiles and share memories.')) + '</p>' +
+      '<p class="wk-em"><strong>' + esc(tf('Up to {a}', { a: rs(all) })) + '</strong>' + esc(tr('in one week')) + '</p></div><div class="wk-ey" aria-hidden="true"><i>₹</i><i>₹</i><i>₹</i><b>👛</b></div></div>' +
+      '<h4>' + esc(tr('What you can win every week')) + '</h4><ul class="wk-pr">' +
+      (d.big ? row('🎡', rs(d.big), tr('Weekly spin'), tf('One winner among all who reach score {n}', { n: d.top })) : '') +
+      (most ? row('⭐', rs(most), tr('Your score'), tf('Everybody with score {n}. It starts at {a} for score {m}.', { n: l[l.length - 1][0], a: rs(low[1]), m: low[0] })) : '') +
+      (k ? row('🔗', rs(k[1]), tr('Most relatives joined'), tf('One winner, at least {n} relatives', { n: k[2] })) : '') + '</ul>' +
+      (aw ? '<p class="wk-eb">🏅 ' + esc(tf('{n} weekly awards, up to {a}', { n: a.l.length, a: rs(aw) })) + '</p>' : '') +
+      '<h4>' + esc(tr('How you get a score')) + '</h4><ul class="wk-sc">' + (s[0] ? how('👥', s[0], tr('A relative joins with your link')) : '') + how('📋', 1, tr('You complete a profile')) + how('❤️', 1, tf('{n} relatives like your memories', { n: s[1] })) + '</ul>' +
       '<button type="button" class="btn wk-w" data-wk="how">📣 ' + esc(tr('Join now')) + '</button><small class="wk-ef">' + esc(tr('Free, for all ages. Paid every Monday.')) + '</small></section>' + waHtml(1);
   }
   /** The join page: what an influencer does, and the rules. The rewards are shown after joining. */
@@ -204,6 +218,7 @@
   function paint() {
     if (B() && B().ready()) check();
     var h = $('#wkHome'); if (h) h.innerHTML = homeInner(); else if (B() && B().ready() && data() && $('.hm-home')) B().rerenderHome();
+    var wh = $('#wkWho'); if (wh) wh.innerHTML = whoInner();
     var w = $('#wkWallet'); if (w) w.innerHTML = walletInner();
     if ($('#wkHow')) $('#wkHow').innerHTML = howInner();
   }
@@ -443,6 +458,8 @@
       '.wk-av{flex:none;width:44px;height:44px;border-radius:50%;background:#dbe4ee;color:var(--brand);font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden}.wk-av img,.wk-ph img{width:100%;height:100%;object-fit:cover}' +
       '.wk-ul strong{margin-left:auto;font-size:20px;color:#1b5e33}.wk-ln{background:#eef4ff;border:1px solid #bcd0ee;border-radius:12px;padding:10px 12px;margin:10px 0}.wk-ln input{width:100%;margin-top:6px;min-height:44px;font-size:14px;background:#fff}.wk .btn,.wk-s .btn{line-height:1.25}.wk-r .btn{margin:0;min-height:44px}#wkJoin{border-top:1px solid var(--line);margin-top:10px;padding-top:6px}#wkJoin span{font-size:16px}' +
       '.wk-ln p{margin:8px 0 0;font-size:15px}.wk-ln .link{min-height:44px;padding:6px 0;font-size:15px}.wk>.wk-ln{margin:10px 0 0;padding:10px 0 0;border:0;border-top:1px solid #bcd0ee;border-radius:0;background:none}.wk-q>.wk-av{flex:none}.wk-ln .link{display:block}.wk-gu{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center}.wk-gu b{font-size:17px;overflow-wrap:anywhere}.wk-gu small{display:block;color:#51606f;font-size:14px}.wk-gu .btn{grid-column:1/-1}.wk-wd{display:block;margin-top:10px;color:#51606f;font-size:13.5px}' +
+      '.wk-ec h4{margin:14px 0 6px;font-size:16px;color:#fff}.wk-ec .wk-em strong{font-size:38px;line-height:1.15;overflow-wrap:anywhere}.wk-pr,.wk-sc{list-style:none;margin:0;padding:0}.wk-pr{display:grid;gap:6px}.wk-pr li{display:flex;align-items:center;gap:10px;min-width:0;padding:9px 12px;border-radius:12px;background:#fff;color:#17352a}.wk-pr i{flex:none;font-style:normal;font-size:26px}.wk-pr span{flex:1;min-width:0}.wk-pr b{display:block;font-size:16px}.wk-ec .wk-pr small{display:block;color:#41554c;font-size:14px;line-height:1.35}.wk-pr strong{flex:none;font-size:24px;color:#0a6b48}.wk-sc{margin-bottom:12px}.wk-sc li{display:flex;align-items:center;gap:10px;padding:4px 0;font-size:15.5px;line-height:1.35}.wk-sc b{flex:none;width:42px;padding:3px 0;border-radius:99px;background:#ffd84d;color:#3b2a00;text-align:center}@media (min-width:760px){.wk-pr{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}}' +
+      '.wk-who{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;margin:8px 0;padding:7px 12px;border:1px solid #8fd0a3;border-radius:12px;background:#e3f5ea;color:#14532d;font:inherit;text-align:left;cursor:pointer}.wk-who i{flex:none;font-style:normal;font-size:20px}.wk-who b{flex:1;min-width:0;font-size:15px;line-height:1.3;overflow-wrap:anywhere}.wk-who span{flex:none;max-width:40%;font-size:14.5px;font-weight:700;text-decoration:underline}.wk-who.no{border-color:#d5deea;background:#f4f7fb;color:#33445a}.wk-bdg{flex:none;font-size:13px;font-weight:700}.wk-bdg em{font-style:normal}@media (max-width:760px){.mechip .wk-bdg{position:absolute;left:-7px;top:-6px;width:21px;height:21px;border-radius:50%;background:#ffd84d;font-size:12px;line-height:21px;text-align:center}.mechip .wk-bdg em{display:none}}' +
       '.wk-r{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}.wk-r>span{font-size:20px}.wk-r>div{flex:1;min-width:0}.wk-r b{font-size:15px;overflow-wrap:anywhere}.wk-r small{display:block;color:#51606f;font-size:13.5px;line-height:1.35}.wk-r strong{font-size:19px;color:#1b5e33;white-space:nowrap}.wk-r .link{min-height:44px}#wkTo{border:1px solid #bcd0ee;background:#eef4ff;border-radius:12px;padding:10px 12px;margin:8px 0}#wkTo label{margin:0}#wkTo small{display:block;font-weight:400;color:#51606f;font-size:13.5px}#wkTo>div:not(.error){display:flex;gap:8px;margin-top:8px}#wkTo input{flex:1;min-width:0;font-size:18px}#wkTo .btn{margin:0;min-height:46px}' +
       '.wk-aw{display:block;width:100%;text-align:left;border:1px solid #f0d28a;background:#fff8e1;color:#4d3800;border-radius:12px;padding:11px 12px;margin:8px 0;font:inherit;font-size:15px;min-height:46px;cursor:pointer}.wk-first{color:#1b5e33!important;font-weight:600}.wk-ad{align-items:flex-start}.wk-ag{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px}.wk-ag .btn{flex:none;min-height:44px}.wk-ag small{display:inline}.wk-as{border-top:1px solid var(--line);padding:6px 0 10px}.wk-as>div{padding-left:30px}.wk-as input[type=number]{width:74px;min-height:44px}' +
       '.wk-wa{background:#e7f8ee;border:1px solid #9bd8b3;border-radius:12px;padding:10px 12px;margin:10px 0}.wk-wa b{display:block;font-size:16px}.wk-wa small{display:block;color:#3f5247;font-size:13.5px;line-height:1.35}.wk-wa .btn{display:flex;align-items:center;justify-content:center;min-height:46px;margin:8px 0 6px;background:#0b6b3a;color:#fff;text-decoration:none;text-align:center}.wk-wl{display:flex;align-items:center;min-height:44px;font-size:15px}#waSet input[type=url]{width:100%;min-height:46px}#waSet input[type=radio]{width:22px;height:22px;margin:0}' +
@@ -462,10 +479,27 @@
   window.addEventListener('hashchange', fromHash); fromHash();
   /** For every "share" button beside points and rewards: an invitation with my own link, nothing about points or money. */
   function inviteText() { return (SHARE[B().lang()] || SHARE.en) + '\n👉 ' + (B().meId() ? link() : location.origin + location.pathname); }
-  window.RMWeek = { sees: sees, known: known, inviteText: inviteText, awardName: function (k, en) { return AW[k] ? AW[k][0] + ' ' + (en ? AW[k][1] : tr(AW[k][1])) : ''; }, inviteWa: function () { return waHtml(1); }, homeHtml: homeHtml, walletHtml: walletHtml, how: openHow, list: openList, spin: openSpin, adminTools: adminTools, stale: stale, load: load, live: function () { var d = data(); return !!(d && d.live); }, inf: function () { var d = data(), m = mine(); return d && d.inf ? (m && m.inf.on ? 2 : 1) : 0; }, plan: data };
+  window.RMWeek = { whoHtml: function () { if (!B()) return ''; css(); return '<div id="wkWho">' + whoInner() + '</div>'; }, badge: badge, account: account, sees: sees, known: known, inviteText: inviteText, awardName: function (k, en) { return AW[k] ? AW[k][0] + ' ' + (en ? AW[k][1] : tr(AW[k][1])) : ''; }, inviteWa: function () { return waHtml(1); }, homeHtml: homeHtml, walletHtml: walletHtml, how: openHow, list: openList, spin: openSpin, adminTools: adminTools, stale: stale, load: load, live: function () { var d = data(); return !!(d && d.live); }, inf: function () { var d = data(), m = mine(); return d && d.inf ? (m && m.inf.on ? 2 : 1) : 0; }, plan: data };
 
   /* Malayalam, Hindi, Kannada (written by Claude, not checked by a native speaker) */
   var WORDS = {
+    /* RM_CLEAR */
+    'Up to {a}': ['{a} വരെ', '{a} तक', '{a} ವರೆಗೆ'],
+    'in one week': ['ഒരാഴ്ചയിൽ', 'एक हफ़्ते में', 'ಒಂದು ವಾರದಲ್ಲಿ'],
+    'What you can win every week': ['ഓരോ ആഴ്ചയും നേടാവുന്നത്', 'हर हफ़्ते क्या जीत सकते हैं', 'ಪ್ರತಿ ವಾರ ಏನು ಗೆಲ್ಲಬಹುದು'],
+    'Weekly spin': ['ആഴ്ചയിലെ സ്പിൻ', 'हफ़्ते का स्पिन', 'ವಾರದ ಸ್ಪಿನ್'],
+    'One winner among all who reach score {n}': ['സ്കോർ {n} എത്തുന്നവരിൽ ഒരാൾക്ക്', 'स्कोर {n} तक पहुँचने वालों में से एक विजेता', 'ಸ್ಕೋರ್ {n} ತಲುಪಿದವರಲ್ಲಿ ಒಬ್ಬ ವಿಜೇತರು'],
+    'Your score': ['നിങ്ങളുടെ സ്കോർ', 'आपका स्कोर', 'ನಿಮ್ಮ ಸ್ಕೋರ್'],
+    'Everybody with score {n}. It starts at {a} for score {m}.': ['സ്കോർ {n} നേടുന്ന എല്ലാവർക്കും. സ്കോർ {m}-ന് {a} മുതൽ.', 'स्कोर {n} वाले सभी को। स्कोर {m} पर {a} से शुरू।', 'ಸ್ಕೋರ್ {n} ಪಡೆದ ಎಲ್ಲರಿಗೂ. ಸ್ಕೋರ್ {m} ಕ್ಕೆ {a} ಇಂದ ಆರಂಭ.'],
+    'Most relatives joined': ['ഏറ്റവും കൂടുതൽ ബന്ധുക്കളെ ചേർത്തയാൾ', 'सबसे ज़्यादा रिश्तेदार जोड़े', 'ಅತಿ ಹೆಚ್ಚು ಸಂಬಂಧಿಕರನ್ನು ಸೇರಿಸಿದವರು'],
+    'One winner, at least {n} relatives': ['ഒരു വിജയി, കുറഞ്ഞത് {n} ബന്ധുക്കൾ', 'एक विजेता, कम से कम {n} रिश्तेदार', 'ಒಬ್ಬ ವಿಜೇತರು, ಕನಿಷ್ಠ {n} ಸಂಬಂಧಿಕರು'],
+    'A relative joins with your link': ['നിങ്ങളുടെ ലിങ്ക് വഴി ഒരു ബന്ധു ചേരുമ്പോൾ', 'आपके लिंक से एक रिश्तेदार जुड़े', 'ನಿಮ್ಮ ಲಿಂಕ್ ಮೂಲಕ ಒಬ್ಬ ಸಂಬಂಧಿಕರು ಸೇರಿದಾಗ'],
+    'You complete a profile': ['ഒരു പ്രൊഫൈൽ പൂർത്തിയാക്കുമ്പോൾ', 'आप एक प्रोफ़ाइल पूरा करें', 'ನೀವು ಒಂದು ಪ್ರೊಫೈಲ್ ಪೂರ್ಣಗೊಳಿಸಿದಾಗ'],
+    '{n} relatives like your memories': ['{n} ബന്ധുക്കൾ നിങ്ങളുടെ ഓർമ്മകൾ ലൈക്ക് ചെയ്യുമ്പോൾ', '{n} रिश्तेदार आपकी यादें पसंद करें', '{n} ಸಂಬಂಧಿಕರು ನಿಮ್ಮ ನೆನಪುಗಳನ್ನು ಲೈಕ್ ಮಾಡಿದಾಗ'],
+    '{n}, you are logged in as an influencer': ['{n}, നിങ്ങൾ ഇൻഫ്ലുവൻസറായി ലോഗിൻ ചെയ്തിരിക്കുന്നു', '{n}, आप इन्फ़्लुएंसर के रूप में लॉग इन हैं', '{n}, ನೀವು ಇನ್‌ಫ್ಲುಯೆನ್ಸರ್ ಆಗಿ ಲಾಗಿನ್ ಆಗಿದ್ದೀರಿ'],
+    'My page': ['എന്റെ പേജ്', 'मेरा पेज', 'ನನ್ನ ಪುಟ'],
+    'Influencer': ['ഇൻഫ്ലുവൻസർ', 'इन्फ़्लुएंसर', 'ಇನ್‌ಫ್ಲುಯೆನ್ಸರ್'],
+    'You are not an influencer yet.': ['നിങ്ങൾ ഇതുവരെ ഇൻഫ്ലുവൻസർ അല്ല.', 'आप अभी इन्फ़्लुएंसर नहीं हैं।', 'ನೀವು ಇನ್ನೂ ಇನ್‌ಫ್ಲುಯೆನ್ಸರ್ ಅಲ್ಲ.'],
     /* RM_LINK */
     'My invite link': ['എന്റെ ക്ഷണ ലിങ്ക്', 'मेरा निमंत्रण लिंक', 'ನನ್ನ ಆಹ್ವಾನ ಲಿಂಕ್'],
     '{n} joined': ['{n} പേർ ചേർന്നു', '{n} जुड़े', '{n} ಮಂದಿ ಸೇರಿದ್ದಾರೆ'],
