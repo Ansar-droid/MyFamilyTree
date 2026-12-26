@@ -360,6 +360,9 @@
       if ((t = e.target.closest('[data-sp-of]'))) { if (t.getAttribute('data-sp-of') !== me) moveTo(t.getAttribute('data-sp-of')); else $('#spOf').innerHTML = ''; return; }
       if (e.target.closest('[data-sp-dupno]')) { st.dupOk = true; paintDup(); return; }
       if ((t = e.target.closest('[data-sp-see]'))) { B().closeSheet(); B().openPerson(t.getAttribute('data-sp-see')); return; }
+      if (window.RMEasy && (t = e.target.closest('[data-sp-pick]'))) { // RM_LESS: clean number, choice when there are several
+        window.RMEasy.pick(t, function (n, tel) { if (n) { f.name.value = n; dupCheck(); } if (tel) f.phone.value = tel; f.age.focus(); }); return;
+      }
       if (e.target.closest('[data-sp-pick]')) {
         navigator.contacts.select(['name', 'tel'], { multiple: false }).then(function (l) {
           var c = l && l[0]; if (!c) return;
