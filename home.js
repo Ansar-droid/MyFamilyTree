@@ -36,7 +36,7 @@
     var b = B();
     return '<div class="welcome hm-home">' + [
       b.broadcastHtml, album, /* RM_HOME3 */ function () { return window.RMPoll && window.RMPoll.topHtml ? window.RMPoll.topHtml() : ''; }, /* RM_POLL_TOP: questions waiting for an answer */
-      quiet() ? quietLine : board, quiet() ? none : prizeCard, function () { return !quiet() && window.RMWeek ? window.RMWeek.homeHtml() : ''; }, /* RM_WEEK */ dates, function () { return !quiet() && window.RMSpin && window.RMSpin.earnedHtml ? window.RMSpin.earnedHtml() : ''; }, /* RM_EARNED */ /* RM_NO_NEWS: the news card is not shown any more (Ansar, Dec 24) */
+      quiet() && sees() ? quietLine : board, quiet() ? none : prizeCard, function () { return !(quiet() && sees()) && window.RMWeek ? window.RMWeek.homeHtml() : ''; }, /* RM_WEEK */ dates, function () { return !quiet() && window.RMSpin && window.RMSpin.earnedHtml ? window.RMSpin.earnedHtml() : ''; }, /* RM_EARNED */ /* RM_NO_NEWS: the news card is not shown any more (Ansar, Dec 24) */
       function () { return window.RMSponsor ? window.RMSponsor.homeHtml() : ''; }, /* RM_SPONSOR_HOME, up here since RM_SPONSOR_CARD */
       b.ftpPlayCardHtml, family, function () { return strip(true); }, function () { return window.RMPush && window.RMPush.goldHtml ? window.RMPush.goldHtml() : ''; }, /* RM_GOLD_HOME: one line */ whatsNew, function () { return window.RMPoll ? window.RMPoll.homeHtml() : ''; }, /* RM_POLL_HOME */
       missing, online, remember, story,
@@ -52,6 +52,8 @@
   /** RM_HOME3: relatives who do not play for points hide them on this phone. Their points still count. */
   function quiet() { return !!lsGet(K.quiet, 0); }
   function none() { return ''; }
+  /** RM_ONLY: only a logged-in influencer sees rewards, points and streaks (weekly.js decides). */
+  function sees() { return !!(window.RMWeek && window.RMWeek.sees && window.RMWeek.sees()); }
   function quietLine() { return '<button type="button" class="hm-quiet" data-hm="quiet"><span>🏆 <span>Points and prizes are hidden</span></span><b>Show</b></button>'; }
   function board() { return window.RMStreak ? window.RMStreak.homeBoard() : ''; }
   function prizeCard() { return window.RMStreak && window.RMStreak.homePrize ? window.RMStreak.homePrize() : ''; }
@@ -110,7 +112,7 @@
   function card(cls, ico, title, text, btns) {
     return '<div class="hm-card ' + cls + '">' + ico + '<div class="hm-g"><b class="no-tr">' + esc(title) + '</b>' + (text ? '<small class="no-tr">' + esc(text) + '</small>' : '') + '<div class="hm-btns">' + btns + '</div></div></div>';
   }
-  function whatsNew() { return '<button type="button" class="hm-new" data-hm="intro">✨ <span>What is new in the family<small>🎁 Rewards and recognition</small></span> <i>▶</i></button>'; }
+  function whatsNew() { return '<button type="button" class="hm-new" data-hm="intro">✨ <span>What is new in the family<small>' + (sees() ? '🎁 Rewards and recognition' : '🌱 New people and memories') + '</small></span> <i>▶</i></button>'; }
 
   /* ------------------------------ RM_HOME3: the family album ------------------------------
    * The newest memories as printed photos under a string of lights. One is in front, the next one slides in by itself; swipe or tap to go on, tap the front one to open it. */
@@ -301,6 +303,7 @@
     return n;
   }
   function toppers() {
+    if (!sees()) return null; // RM_ONLY
     var d = lsGet('rm_streak_v1', null), ok = function (l) { return (l || []).filter(function (x) { return P(x[0]) && !B().isDeceased(P(x[0])); }).slice(0, 3); };
     if (window.RMStreak && d && d.on) {
       var w = ok(d.week), l = w.length ? w : ok(d.all);
@@ -344,7 +347,7 @@
   }
   /** Recognition: who did what for the family, and what I did myself. */
   function thanks() {
-    var d = lsGet('rm_streak_v1', null), me = B().meId(), out = [], nf = function (n) { return Number(n).toLocaleString('en-IN'); }; if (!d || !d.on) return out;
+    var d = lsGet('rm_streak_v1', null), me = B().meId(), out = [], nf = function (n) { return Number(n).toLocaleString('en-IN'); }; if (!d || !d.on || !sees()) return out;
     var best = function (l, min) { return (l || []).filter(function (x) { return P(x[0]) && !B().isDeceased(P(x[0])) && x[1] >= min; })[0]; };
     var a = best(d.adders, 2), z = best(d.streaks, 3), lk = window.RMSpin && window.RMSpin.luck && window.RMSpin.luck(), st = ((lk && lk.stories) || []).filter(function (x) { return x.k !== 'top' && P(x.id); })[0];
     if (a) out.push([a[0], '🌳', tr('Added the most family'), tf('{n} members added', { n: nf(a[1]) })]);
@@ -528,6 +531,7 @@
     'Home': ['ഹോം', 'होम', 'ಮುಖಪುಟ'],
     'Move the buttons': ['ബട്ടണുകൾ നീക്കുക', 'बटन चलाएँ', 'ಬಟನ್‌ಗಳನ್ನು ಚಲಿಸಿ'],
     'Stop the moving buttons': ['ബട്ടണുകൾ നിർത്തുക', 'चलते बटन रोकें', 'ಚಲಿಸುವ ಬಟನ್‌ಗಳನ್ನು ನಿಲ್ಲಿಸಿ'],
+    '🌱 New people and memories': ['🌱 പുതിയ ആളുകളും ഓർമ്മകളും', '🌱 नए लोग और यादें', '🌱 ಹೊಸ ಜನರು ಮತ್ತು ನೆನಪುಗಳು'],
     '🎁 Rewards and recognition': ['🎁 സമ്മാനങ്ങളും അംഗീകാരവും', '🎁 इनाम और सम्मान', '🎁 ಬಹುಮಾನ ಮತ್ತು ಗೌರವ'],
     'Rewards in our family': ['നമ്മുടെ കുടുംബത്തിലെ സമ്മാനങ്ങൾ', 'हमारे परिवार के इनाम', 'ನಮ್ಮ ಕುಟುಂಬದ ಬಹುಮಾನಗಳು'],
     'Congratulations! You can be the next one.': ['അഭിനന്ദനങ്ങൾ! അടുത്തത് നിങ്ങളാകാം.', 'बधाई हो! अगली बारी आपकी हो सकती है।', 'ಅಭಿನಂದನೆಗಳು! ಮುಂದಿನವರು ನೀವಾಗಬಹುದು.'],
