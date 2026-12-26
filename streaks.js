@@ -66,9 +66,10 @@
   function gained(before, d) {
     var up = before ? d.me.t - before.me.t - (ST.pred || 0) : 0; // points that the first card already showed are not shown twice
     ST.pred = 0; race(before, d); freshCard();
+    var fly = window.RMPoints && window.RMPoints.got(before, d, !gotToday()); // RM_FLY: coins into the wallet (points.js)
     if (d.first) ST.extra = Math.max(0, before ? up - d.me.d : 0);
     if (!gotToday()) { rewardSoon(); return; }
-    if (before) earned(before.me, d.me);
+    if (before && !fly) earned(before.me, d.me);
   }
   /** Has this person already seen today's points on this phone? Kept on the phone, so closing the page too early never loses the screen. */
   function gotToday() { var g = lsGet(K.got, {}); return g.day === today() && g.me === myId(); }
@@ -101,16 +102,16 @@
     var m = B() && B().member(); if (m) { body.me = m.id; body.secret = m.secret; }
   }
   /** ...and after each saved request. */
-  function onApi(body) {
+  function onApi(body, data) {
     var a = body.action;
     if (/^(claimMe|pwLogin|pwReset|easyLogin)$/.test(a)) { soon(300); return; } // just logged in: my own numbers
     if (!live() || !myId()) return;
+    var ask = false; try { ask = window.RMPoints && window.RMPoints.act(body, data); } catch (e) { /* only the animation */ } // RM_FLY: true = only the script knows, so ask it soon
     if (a === 'sendMessage') { // only the first message to each relative earns, so no extra call for the rest
       var s = lsGet(K.said, {}); if (s.day !== today() || s.me !== myId()) s = { day: today(), me: myId(), to: {} };
       if (s.to[body.to]) return;
       s.to[body.to] = 1; lsSet(K.said, s); soon(3000);
-    } else if (/^(submitRequest|amendRequest|submitMemory|addComment|adminDecide|adminMerge|shopOrderStatus|gameDone|submitStory)$/.test(a)) soon(5000);
-    else if (a === 'pollVote') soon(1200);
+    } else if (/^(submitRequest|amendRequest|submitMemory|addComment|adminDecide|adminMerge|shopOrderStatus|shopOrder|spinBdayOwn|gameDone|submitStory|pollVote)$/.test(a)) soon(ask ? 800 : 3500);
   }
 
   /* ------------------------------ time spent (only while the page is open and used) ------------------------------ */
@@ -296,7 +297,7 @@
   function sheetBody() {
     var t = ST.tab, tabs = [['week', 'This week'], ['all', 'All time']].concat(mine() ? [['me', 'My points']] : []).concat([['how', 'How to earn']]);
     $('#rkTabs').innerHTML = tabs.map(function (x) { return '<button type="button" class="' + (x[0] === t ? 'on' : '') + '" data-rk-tab="' + x[0] + '">' + esc(tr(x[1])) + '</button>'; }).join('');
-    $('#rkHead').innerHTML = t === 'how' ? '🏺 <span>' + esc(tr('Earn more points')) + '</span>' : '🔥 <span>' + esc(tr('Streak & leaderboard')) + '</span>';
+    $('#rkHead').innerHTML = t === 'how' ? '👛 <span>' + esc(tr('Earn more points')) + '</span>' : '🔥 <span>' + esc(tr('Streak & leaderboard')) + '</span>';
     $('#rkBody').innerHTML = t === 'me' ? meHtml() : t === 'how' ? howHtml() : listHtml(t);
   }
   function listHtml(k) {
@@ -376,8 +377,8 @@
         '<em class="no-tr">' + (full ? '✓' : '+' + n) + (m && cap > 1 ? '<small>' + Math.min(k || 0, cap) + '/' + cap + '</small>' : '') + '</em>' + (a && !full ? '</button>' : '</div>') + '</li>';
     };
     var st = m ? steps(m) : [], left = st.filter(function (x) { return !x.ok; }).length, out = '';
-    if (m) out += '<div class="rk-kitline no-tr"><span class="rk-kit">🏺 <b>' + nf(m.t) + '</b></span><span class="rk-g"><b>' + esc(tf('+{n} points today', { n: nf(m.d) })) + '</b>' + (above(m) ? '<small>' + esc(above(m)) + '</small>' : '') + '</span></div>';
-    out += '<p class="rk-line rk-two">🔥 <b>' + esc(tr('Streak')) + '</b> = ' + esc(tr('days in a row you open RootMap')) + '<br>🏺 <b>' + esc(tr('Points')) + '</b> = ' + esc(tr('everything you do here')) + '</p>'; // RM_GAIN
+    if (m) out += '<div class="rk-kitline no-tr"><span class="rk-kit">👛 <b>' + nf(m.t) + '</b></span><span class="rk-g"><b>' + esc(tf('+{n} points today', { n: nf(m.d) })) + '</b>' + (above(m) ? '<small>' + esc(above(m)) + '</small>' : '') + '</span></div>';
+    out += '<p class="rk-line rk-two">🔥 <b>' + esc(tr('Streak')) + '</b> = ' + esc(tr('days in a row you open RootMap')) + '<br>👛 <b>' + esc(tr('Points')) + '</b> = ' + esc(tr('everything you do here')) + '</p>'; // RM_GAIN
     out += '<h3 class="rk-hd">☀️ <span>' + esc(tr('Do these today')) + '</span></h3><ul class="rk-how">' + storyCard() +
       row('📅', tr('Open RootMap every day'), 'More for each day in a row', m ? loginPts(m) : p.visit, '', td.v, 1) +
       row(h && h.bday ? '🎂' : '👋', h ? tf(h.bday ? 'Wish {n} a happy birthday' : 'Say hello to {n}', { n: first(h.id) }) : tr('Chat with a relative'), 'For each relative, up to 5 a day', p.chat, need('data-rk-hello'), td.chat, 5) +
@@ -416,7 +417,7 @@
     if (still() || a >= b) { el.textContent = nf(b); return; }
     var t0 = Date.now(), iv = setInterval(function () { var k = Math.min(1, (Date.now() - t0) / ms); el.textContent = nf(Math.round(a + (b - a) * k)); if (k >= 1 || !el.isConnected) clearInterval(iv); }, 40);
   }
-  var POT = '<svg viewBox="0 0 120 100" aria-hidden="true"><ellipse cx="60" cy="94" rx="36" ry="5" fill="#000" opacity=".12"/><path d="M34 26C8 44 10 92 44 94h32c34-2 36-50 10-68z" fill="#c8693a"/><path d="M34 26C8 44 10 92 44 94h8C24 88 22 46 44 26z" fill="#a85028"/>' +
+  var POT = window.RMPoints ? window.RMPoints.art('wallet') /* RM_FLY: the same wallet everywhere */ : '<svg viewBox="0 0 120 100" aria-hidden="true"><ellipse cx="60" cy="94" rx="36" ry="5" fill="#000" opacity=".12"/><path d="M34 26C8 44 10 92 44 94h32c34-2 36-50 10-68z" fill="#c8693a"/><path d="M34 26C8 44 10 92 44 94h8C24 88 22 46 44 26z" fill="#a85028"/>' +
     '<path d="M19 58q41 14 82 0" fill="none" stroke="#ffd43b" stroke-width="4" stroke-dasharray="7 6"/><g fill="#ffd43b" stroke="#e0a100" stroke-width="1.5"><ellipse cx="46" cy="20" rx="10" ry="6"/><ellipse cx="72" cy="20" rx="10" ry="6"/><ellipse cx="59" cy="15" rx="10" ry="6"/></g><rect x="29" y="20" width="62" height="10" rx="5" fill="#e08a55"/></svg>';
   function showReward(m) {
     css();
@@ -428,7 +429,7 @@
     B().openSheet('<div id="rkGot" class="no-tr"><div class="rk-gday">🔥 ' + esc(z ? tf('{n} days in a row! +{p} bonus 🎉', { n: z[0], p: z[1] }) : m.s > 1 ? tf('Day {n}! Welcome back', { n: m.s }) : tr('Welcome! Your streak starts today')) + '</div>' + week(m) +
       '<h2>' + (now ? esc(tf('You got {n} points for logging in today!', { n: '\u0001' })).replace('\u0001', '<span class="rk-gn">+' + n + '</span>') : esc(tf("Today's {n} points for logging in are already counted ✓", { n: n }))) + '</h2>' +
       '<div class="rk-pot' + (still() ? '' : ' go') + '">' + (still() ? '' : [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { return '<i style="--i:' + i + ';--x:' + [-58, 44, -26, 62, -44, 20, -8, 52][i] + 'px"></i>'; }).join('')) + POT + '</div>' +
-      '<div class="rk-gtot"><b id="rkGt">' + nf(from) + '</b><small>' + esc(tr('points in your kitty')) + '</small></div><div class="small muted">' + esc(totals(m)) + '</div>' +
+      '<div class="rk-gtot"><b id="rkGt">' + nf(from) + '</b><small>' + esc(tr('points in your wallet')) + '</small></div><div class="small muted">' + esc(totals(m)) + '</div>' +
       (ST.extra ? '<div class="small muted">' + esc(tf('+{n} since your last visit', { n: nf(ST.extra) })) + '</div>' : '') + race +
       '<button type="button" class="btn ok rk-wide rk-start" data-streak-open="how">⭐ ' + esc(tr('Start earning more points')) + '</button>' +
       '<div class="small muted rk-tom">' + esc(m.s > 1 ? tr('Come back tomorrow to keep it going') : tr('Come back tomorrow for day 2')) + '</div></div>');
@@ -456,7 +457,7 @@
     x.innerHTML = '<button type="button" class="rk-px" aria-label="' + esc(tr('Close')) + '">✕</button><b class="rk-ph">' + esc(n ? '✅ ' + tf('You earned {n} points', { n: nf(n) }) : '✅ ' + tr('Sent to the admin')) + '</b>' +
       l.map(function (c) { return '<span class="rk-pl"><i>' + c[1] + '</i><span>' + esc(tr(c[0] === 'try' ? 'You opened something new' : c[2])) + '</span><b>+' + nf(w.by[c[0]]) + '</b></span>'; }).join('') +
       (w.wait ? '<span class="rk-pl"><i>⏳</i><span>' + esc(tr('After the admin approves')) + '</span><b>+' + nf(w.wait) + '</b></span>' : '') +
-      '<span class="rk-pt">🏺 ' + esc(totals(m)) + (m.s ? ' &nbsp;·&nbsp; 🔥 ' + esc(tf('{n}-day streak', { n: m.s })) : '') + '</span>';
+      '<span class="rk-pt">👛 ' + esc(totals(m)) + (m.s ? ' &nbsp;·&nbsp; 🔥 ' + esc(tf('{n}-day streak', { n: m.s })) : '') + '</span>';
     x._w = w; x.onclick = function () { x.remove(); };
     var off = function () { if (vis('#sheet')) setTimeout(off, 3000); else x.remove(); };
     document.body.appendChild(x); setTimeout(off, 7000);
@@ -474,7 +475,7 @@
   function vis(s) { var e = $(s); return !!(e && !e.classList.contains('hidden') && e.getClientRects().length); }
   /** Never over typing, forms, checkout, chats, remembrance pages, or another pop-up. */
   function calm(sheet) { // sheet: a full screen may open over the "tell us about..." bubble, which can stay for a long time
-    if (document.hidden || !B() || !B().ready() || !up() || ST.pop || $('.rk-plus') || B().playing()) return false;
+    if (document.hidden || !B() || !B().ready() || !up() || ST.pop || $('.rk-plus, .pf') || B().playing()) return false;
     var a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return false;
     if (vis('#loading') || vis('#chatPop') || (!sheet && $('.jn-nudge.in')) || $('#spBanner') || $('#rpAsk') /* RM_PUSH_CALM */ || $('.crop-ov') || S().tab === 'admin') return false;
     if (vis('#sheet') && !sheet) return false; // RM_UX10: never over a screen
@@ -501,7 +502,7 @@
   /** head line, picture, title, small line, button; other = the quiet second button. */
   function guideCard(o) {
     var m = mine();
-    slide('<div class="rk-gh no-tr"><span>' + esc(o.h) + '</span>' + (o.t != null || m ? '<b class="rk-kit" id="rkGk">🏺 ' + nf(o.t != null ? o.t : m.t) + '</b>' : '') + '</div>' +
+    slide('<div class="rk-gh no-tr"><span>' + esc(o.h) + '</span>' + (o.t != null || m ? '<b class="rk-kit" id="rkGk">👛 ' + nf(o.t != null ? o.t : m.t) + '</b>' : '') + '</div>' +
       '<' + (o.body ? 'button type="button" ' + o.body : 'div') + ' class="rk-gb no-tr">' + o.pic + '<span class="rk-g"><b>' + o.title + '</b><small id="rkGl">' + esc(o.line || '') + '</small></span></' + (o.body ? 'button' : 'div') + '>' +
       '<div class="rk-gf no-tr">' + (o.other || '<button type="button" class="btn light" data-rk-next>' + esc(tr('Next')) + ' ›</button>') + '<button type="button" class="btn ok" ' + o.a + '>' + esc(o.btn) + '</button></div>', 40000, 'rk-guide');
     G.on = true; G.k = o.k; clearTimeout(ST.popT);
@@ -514,7 +515,7 @@
       pic: '<span class="rk-pot' + (still() || !now ? '' : ' go') + '">' + (still() || !now ? '' : [0, 1, 2, 3, 4].map(function (i) { return '<i style="--i:' + i + ';--x:' + [-26, 18, -12, 24, 4][i] + 'px"></i>'; }).join('')) + POT + '</span>',
       title: now ? esc(tf('You got {n} points for logging in today!', { n: '\u0001' })).replace('\u0001', '<span class="rk-gn">+' + n + '</span>') : esc(tf("Today's {n} points for logging in are already counted ✓", { n: n })), line: totals(m) + '. ' + dayLine(m),
       a: 'data-rk-next', btn: tr('Get more points'), other: '<button type="button" class="btn light" data-streak-open="how">' + esc(tr('All tasks')) + '</button>' });
-    var k = now && $('#rkGk'); if (k) { k.innerHTML = '🏺 <span>' + nf(Math.max(0, t - n)) + '</span>'; setTimeout(function () { countUp(k.querySelector('span'), t - n, t, 1000); }, 600); }
+    var k = now && $('#rkGk'); if (k) { k.innerHTML = '👛 <span>' + nf(Math.max(0, t - n)) + '</span>'; setTimeout(function () { countUp(k.querySelector('span'), t - n, t, 1000); }, 600); }
   }
   function dayLine(m) { return m.ahead && P(m.ahead[0]) ? '🎯 ' + tf('Only {p} more points to beat {n}. You can do it!', { p: nf(m.ahead[1] - m.w + 1), n: first(m.ahead[0]) }) : m.rw === 1 ? tr('You are on top this week! 👑') : tr('Come back tomorrow to keep it going'); }
   /** The server answered while card 1 is open: now the person just above is known too. */
@@ -846,7 +847,7 @@
     document.head.appendChild(st);
   }
 
-  window.RMStreak = { quiet: quiet, sign: sign, onApi: onApi, homeTop: homeTop, homeBoard: homeBoard, homePrize: homePrize, profile: profile, chip: chip, live: live, guides: function () { return !ST.old && !(ST.d && !ST.d.on); }, adminTools: adminTools, open: open, refresh: function () { return load(true); }, _card: maybe, _guide: guideNext, _reward: function () { var m = mine(); if (m) showReward(m); }, _calm: calm, _hide: unslide, tips: tips, _words: function () { return WORDS; } };
+  window.RMStreak = { data: function () { return ST.d; }, cat: CAT, soon: soon, dayDone: function () { return gotToday() && !(G.on && G.k === 'day'); } /* RM_FLY */, quiet: quiet, sign: sign, onApi: onApi, homeTop: homeTop, homeBoard: homeBoard, homePrize: homePrize, profile: profile, chip: chip, live: live, guides: function () { return !ST.old && !(ST.d && !ST.d.on); }, adminTools: adminTools, open: open, refresh: function () { return load(true); }, _card: maybe, _guide: guideNext, _reward: function () { var m = mine(); if (m) showReward(m); }, _calm: calm, _hide: unslide, tips: tips, _words: function () { return WORDS; } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { boot(0); }); else setTimeout(function () { boot(0); }, 0);
 
   /* ------------------------------ words in Malayalam, Hindi, Kannada (written by Claude, not checked by a native speaker) ------------------------------ */
@@ -898,7 +899,7 @@
     "Points": ["പോയിന്റ്", "अंक", "ಅಂಕಗಳು"],
     "days in a row you open RootMap": ["തുടർച്ചയായി RootMap തുറക്കുന്ന ദിവസങ്ങൾ", "लगातार कितने दिन आप RootMap खोलते हैं", "ಸತತವಾಗಿ ನೀವು RootMap ತೆರೆಯುವ ದಿನಗಳು"],
     "everything you do here": ["ഇവിടെ നിങ്ങൾ ചെയ്യുന്നതെല്ലാം", "यहाँ आप जो कुछ भी करते हैं", "ಇಲ್ಲಿ ನೀವು ಮಾಡುವ ಎಲ್ಲವೂ"],
-    "points in your kitty": ["പോയിന്റ് നിങ്ങളുടെ കുടുക്കയിൽ", "अंक आपकी गुल्लक में", "ಅಂಕಗಳು ನಿಮ್ಮ ಹುಂಡಿಯಲ್ಲಿ"],
+    "points in your wallet": ["പോയിന്റ് നിങ്ങളുടെ വാലറ്റിൽ", "अंक आपके वॉलेट में", "ಅಂಕಗಳು ನಿಮ್ಮ ವಾಲೆಟ್‌ನಲ್ಲಿ"],
     "Just above you this week": ["ഈ ആഴ്ച നിങ്ങളുടെ തൊട്ടു മുന്നിൽ", "इस हफ़्ते आपसे ठीक आगे", "ಈ ವಾರ ನಿಮಗಿಂತ ಸ್ವಲ್ಪ ಮುಂದೆ"],
     "Only {p} more points to beat {n}. You can do it!": ["{n}-നെ തോൽപ്പിക്കാൻ {p} പോയിന്റ് കൂടി മതി. നിങ്ങൾക്ക് കഴിയും!", "{n} को हराने के लिए बस {p} अंक और। आप कर सकते हैं!", "{n} ಅವರನ್ನು ಸೋಲಿಸಲು ಇನ್ನು {p} ಅಂಕ ಸಾಕು. ನಿಮ್ಮಿಂದ ಸಾಧ್ಯ!"],
     "{n} is just behind you. Stay ahead!": ["{n} തൊട്ടു പിന്നിലുണ്ട്. മുന്നിൽ തന്നെ തുടരൂ!", "{n} ठीक आपके पीछे हैं। आगे बने रहें!", "{n} ನಿಮ್ಮ ಹಿಂದೆಯೇ ಇದ್ದಾರೆ. ಮುಂದೆಯೇ ಇರಿ!"],
