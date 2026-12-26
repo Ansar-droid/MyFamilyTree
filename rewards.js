@@ -207,7 +207,7 @@
     B().ensureMember(function () {
       css(); var me = B().meId(); if (ME.me !== me) { ME.d = null; ME.me = me; }
       if (B().navAs) B().navAs('earn', openEarnings);
-      B().openSheet('<div class="no-tr"><h2 style="margin:0 36px 8px 0">👛 ' + esc(tr('My wallet')) + '</h2>' + (window.RMWeek ? window.RMWeek.walletHtml() : '') /* RM_WEEK */ + '<div id="myEarn">' + (ME.d ? myInner() : '<p class="muted">' + esc(tr('Loading…')) + '</p>') + '</div></div>');
+      B().openSheet('<div class="no-tr"><h2 class="pf-ttl" style="margin:0 36px 8px 0">' + (window.RMPoints && window.RMPoints.pic ? window.RMPoints.pic('wallet') : '👛 ') + esc(tr('My wallet')) + '</h2>' + (window.RMPoints ? window.RMPoints.wallet() : '') /* RM_FLY */ + (window.RMWeek ? window.RMWeek.walletHtml() : '') /* RM_WEEK */ + '<div id="myEarn">' + (ME.d ? myInner() : '<p class="muted">' + esc(tr('Loading…')) + '</p>') + '</div></div>');
       $('#sheetContent').onclick = null;
       B().socialApiSoft('spinMyEarnings', {}).then(function (d) { if (B().meId() !== me) return; ME.d = d; var h = document.getElementById('myEarn'); if (h) h.innerHTML = myInner(); })
         .catch(function (e) { var h = document.getElementById('myEarn'); if (h && !ME.d) h.innerHTML = '<p class="muted">' + esc(/Unknown action/.test(e.message) ? tr('This page opens after the admin updates RootMap.') : /NOT_MEMBER/.test(e.message) ? tr('Please log out and log in again to see your earnings.') : tr(e.message)) + '</p>'; });
