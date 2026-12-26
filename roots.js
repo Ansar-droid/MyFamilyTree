@@ -63,8 +63,9 @@
   }
   function homeHtml() {
     if (!ready()) return ''; css(); var me = B().meId(), mine = me && P(me), g = mine ? gaps(me) : [], w = weekly(); if (!mine && !w) return '';
-    return '<section class="rt no-tr"><h3>🌳 ' + esc(tr(mine ? 'My roots' : 'Help us find our ancestors')) + '</h3>' + (window.RMShow ? (mine ? window.RMShow.roots(lines(me), mine, av, LEVEL.map(tr)) : window.RMShow.hero('elder', 'An elder tells the old names of the family')) /* RM_SHOW */ : mine ? bars(lines(me)) : '<p>' + esc(tr('The elders know the old names. Ask them now, one question at a time.')) + '</p>') +
-      (g.length ? '<small class="rt-n">' + esc(tr('The next name to find')) + '</small>' + gapBox(g[0]) : w ? '<small class="rt-n">' + esc(tr('Question of the week for the whole family')) + '</small>' + gapBox(w) : '<p>🎉 ' + esc(tr('Wonderful! You know them all.')) + '</p>') + scoreLine() +
+    var film = mine && window.RMRootPlay ? window.RMRootPlay.html(me) : ''; // RM_ROOTPLAY
+    return '<section class="rt no-tr' + (film && window.RMRootPlay.on() ? ' rmf-on' : '') + '"><h3>🌳 ' + esc(tr(mine ? 'My roots' : 'Help us find our ancestors')) + '</h3>' + (film ? film : window.RMShow ? (mine ? window.RMShow.roots(lines(me), mine, av, LEVEL.map(tr)) : window.RMShow.hero('elder', 'An elder tells the old names of the family')) /* RM_SHOW */ : mine ? bars(lines(me)) : '<p>' + esc(tr('The elders know the old names. Ask them now, one question at a time.')) + '</p>') + '<div id="rtNext">' +
+      (g.length ? '<small class="rt-n">' + esc(tr('The next name to find')) + '</small>' + gapBox(g[0]) : w ? '<small class="rt-n">' + esc(tr('Question of the week for the whole family')) + '</small>' + gapBox(w) : '<p>🎉 ' + esc(tr('Wonderful! You know them all.')) + '</p>') + scoreLine() + '</div>' +
       '<button type="button" class="btn light rt-w" data-rt="' + (mine ? 'open' : 'me') + '">' + (mine ? '🌳 ' + esc(tr('See all my roots')) : '🙋 ' + esc(tr('Find my name and see my roots'))) + '</button></section>';
   }
 
@@ -73,7 +74,7 @@
     if (!ready()) return; id = id && P(id) ? id : B().meId(); if (!id || !P(id)) { B().ensureMember(function () { open(B().meId()); }, 'Log in to see your roots.'); return; }
     css(); if (B().navAs) B().navAs('roots' + id, function () { open(id); });
     var me = B().meId(), p = P(id), L = lines(id), n = 0, w = weekly(), G = gaps(id); L.forEach(function (r) { r.forEach(function (x) { if (x && x.p) n++; }); });
-    B().openSheet('<div class="bd no-tr rt-page"><h2>🌳 ' + esc(id === me ? tr('My roots') : tf('Roots of {n}', { n: p.name })) + '</h2>' + (window.RMShow ? window.RMShow.roots(L, p, av, LEVEL.map(tr)) + '<p><b>👉 ' + esc(tr('Tap a ? to fill it')) + '</b></p>' /* RM_SHOW */ : '<p>' + esc(tf('{n} of 30 ancestors known', { n: n })) + '. ' + esc(tr('Tap an empty place to fill it or to ask an elder.')) + '</p>') + scoreLine() +
+    B().openSheet('<div class="bd no-tr rt-page"><h2>🌳 ' + esc(id === me ? tr('My roots') : tf('Roots of {n}', { n: p.name })) + '</h2>' + (window.RMShow ? (window.RMRootPlay ? window.RMRootPlay.rows(id, L) : window.RMShow.roots(L, p, av, LEVEL.map(tr))) + '<p><b>👉 ' + esc(tr('Tap a ? to fill it')) + '</b></p>' /* RM_SHOW */ : '<p>' + esc(tf('{n} of 30 ancestors known', { n: n })) + '. ' + esc(tr('Tap an empty place to fill it or to ask an elder.')) + '</p>') + scoreLine() +
       L.map(function (r, i) {
         var hid = r.filter(function (x) { return !x; }).length, seen = {}, cells = r.map(function (x) {
           if (!x) return ''; if (x.p) return '<button type="button" class="rt-c" data-nav="' + esc(x.p.id) + '">' + av(x.p) + '<b>' + esc(x.p.name) + '</b>' + (told(x.p.notes) && !told(x.p.notes)[2] ? '<small>❓ ' + esc(tr('Not sure yet')) + '</small>' : '') + '</button>';
@@ -173,6 +174,7 @@
   }
   function gapless(x) { return '<button type="button" class="btn ok rt-w" data-nav="' + esc(x.of.id) + '">🌳 ' + esc(tr('See the family')) + '</button>'; }
   function done(x, by, same) {
+    if (window.RMRootPlay && window.RMRootPlay.back()) return; // the film goes on
     var me = B().meId(), g = me ? gaps(me)[0] : null, d = score(); g = g || weekly();
     B().openSheet('<div class="bd no-tr rt-ok"><div>🎉</div><h2>' + esc(tr('Thank you! One more root is found.')) + '</h2><p>' + esc(tr(admin() ? 'Saved ✓' : 'The admin checks it, then everybody can see it.')) + '</p>' + (d && !same && !admin() && d.live && kids(x.of.id).length ? '<p><b>+' + d.rt + '</b> ' + esc(tr('score after the admin has approved it')) + '</p>' : '') +
       (g ? '<small class="rt-n">' + esc(tr('The next name to find')) + '</small>' + gapBox(g) : '') + (me ? '<button type="button" class="btn light rt-w" data-rt="open">🌳 ' + esc(tr('See all my roots')) + '</button>' : gapless(x)) + '</div>'); $('#sheetContent').onclick = null; B().rerenderHome();
@@ -204,7 +206,7 @@
       '#rtAdd>label,.rt-f label{display:block;margin:12px 0 0;font-weight:600}#rtAdd input:not([type=radio]){width:100%;min-height:48px;font-size:16px;margin-top:4px}.rt-p,.rt-f{border:0;padding:0;margin:14px 0 0;min-width:0}.rt-f{border:1px solid var(--line);border-radius:12px;padding:4px 12px 12px}.rt-p legend,.rt-f legend{font-weight:700;padding:0}.rt-p{display:flex;flex-wrap:wrap;gap:8px}.rt-p legend{margin-bottom:6px}.rt-p label{position:relative;margin:0}.rt-p input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0}.rt-p span{display:flex;align-items:center;min-height:46px;padding:0 16px;border:1px solid var(--line);border-radius:23px;background:#fff}.rt-p input:checked+span{border:2px solid #1b7f4b;background:#e6f7ee;font-weight:700}.rt-p input:focus-visible+span{outline:3px solid #1d3557}.rt-self{min-height:44px}.rt-s{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px;margin-top:6px;font:inherit;color:inherit}.rt-s small{display:block;color:#51606f}.rt-s>span:last-child{min-width:0;overflow-wrap:anywhere}.rt-ok{text-align:center}.rt-ok>div:first-child{font-size:44px}@media(max-width:350px){.rt-bars>div{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 2.8em}}';
     document.head.appendChild(s);
   }
-  window.RMRoots = { homeHtml: homeHtml, open: open, note: note, ask: openAsk, add: openAdd, lines: lines, gaps: gaps, family: family };
+  window.RMRoots = { homeHtml: homeHtml, open: open, note: note, ask: openAsk, add: openAdd, lines: lines, gaps: gaps, family: family, sent: sent, askText: ask };
 
   /* Malayalam, Hindi, Kannada (written by Claude, not checked by a native speaker) */
   var WORDS = {
