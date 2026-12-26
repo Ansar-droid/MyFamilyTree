@@ -5369,7 +5369,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
     var keys = Object.keys(FTP.nodes);
     var you = me === meId();
     ov.innerHTML = '<div class="ftp-top"><b class="ftp-title">🌳 ' + (you ? '<span>Play your family tree</span>' : '<span>Family tree of</span> <span class="no-tr">' + esc(firstName(me)) + '</span>') + '</b>' +
-      '<button type="button" class="ftp-ic" data-ftp-share aria-label="Share">📲</button>' + (jnCanSpeak() ? '<button type="button" class="ftp-ic' + (jnVoiceOn() ? ' on' : '') + '" data-ftp-voice aria-label="Voice on or off">' + (jnVoiceOn() ? '🔊' : '🔇') + '</button>' : '') + '<button type="button" class="ftp-ic" data-ftp-close aria-label="Close">✕</button></div>' +
+      '<button type="button" class="ftp-ic" data-ftp-share aria-label="Share">📲</button>' + (window.RMMusic ? window.RMMusic.button() : '') /* RM_MUSIC */ + (jnCanSpeak() ? '<button type="button" class="ftp-ic' + (jnVoiceOn() ? ' on' : '') + '" data-ftp-voice aria-label="Voice on or off">' + (jnVoiceOn() ? '🔊' : '🔇') + '</button>' : '') + '<button type="button" class="ftp-ic" data-ftp-close aria-label="Close">✕</button></div>' +
       '<div class="ftp-view"><div class="ftp-stage" id="ftpStage"><svg class="ftp-svg" id="ftpSvg" overflow="visible">' +
         FTP.links.map(function (l, i) { return '<path data-ftp-l="' + i + '" class="ftp-l ' + l.kind + '" d="' + ftpLinkD(l) + '" pathLength="1"/>'; }).join('') + '</svg>' +
         keys.map(function (k) { return ftpNodeHtml(FTP.nodes[k]); }).join('') + '</div></div>' +
@@ -5382,7 +5382,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
     setTimeout(function () { ftpStep(0); }, 300);
   }
   function ftpPaintDots() { var d = $('#ftpDots'); if (d) d.innerHTML = FTP.steps.map(function (s, i) { return '<i class="' + (i < FTP.i ? 'd' : i === FTP.i ? 'c' : '') + '"></i>'; }).join(''); }
-  function ftpPP() { var b = $('[data-ftp-pp]'); if (b) { b.textContent = FTP.playing ? '⏸' : '▶'; b.setAttribute('aria-label', trText(FTP.playing ? 'Pause' : 'Play')); } }
+  function ftpPP() { var b = $('[data-ftp-pp]'); if (b) { b.textContent = FTP.playing ? '⏸' : '▶'; b.setAttribute('aria-label', trText(FTP.playing ? 'Pause' : 'Play')); } if (window.RMMusic) window.RMMusic.sync(FTP.open, FTP.playing, !!(FTP.steps[FTP.i] && FTP.steps[FTP.i].end)); /* RM_MUSIC */ }
   /** Show step i: reveal its people and lines, move the camera to them, say it. */
   function ftpStep(i) {
     clearTimeout(FTP.timer);
@@ -5431,7 +5431,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   }
   function closeFamilyPlayer() {
     if (FTP.hold) ftpCommit();
-    FTP.open = false; navSync(); FTP.playing = false; FTP.token++; clearTimeout(FTP.timer);
+    FTP.open = false; navSync(); FTP.playing = false; FTP.token++; clearTimeout(FTP.timer); ftpPP(); // RM_MUSIC: silent too
     if (window.speechSynthesis) try { speechSynthesis.cancel(); } catch (e) { /* none */ }
     var ov = $('#ftp'); if (ov) { show(ov, false); ov.innerHTML = ''; }
     document.body.classList.remove('ftp-on');
@@ -13548,7 +13548,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   <script src="chatfiles.js?v=20261223" defer></script><!-- RM_CHATFILE_JS -->
   <script src="shop.js?v=20261224u" defer></script><!-- RM_SHOP_JS -->
   <script src="rewards.js?v=20261226z" defer></script><!-- RM_SPIN_JS -->
-  <script src="weekly.js?v=20261226z_pic" defer></script><!-- RM_WEEK_JS: after rewards.js -->
+  <script src="weekly.js?v=20261226zb" defer></script><!-- RM_WEEK_JS: after rewards.js -->
   <script src="birthday.js?v=20261226e" defer></script><!-- RM_BDAY_JS -->
   <script src="tasks.js?v=20261226c_pic" defer></script><!-- RM_GAP_JS -->
   <script src="daily.js?v=20261226a" defer></script><!-- RM_CHAL_JS -->
@@ -13556,6 +13556,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   <script src="roots.js?v=20261226b_pic" defer></script><!-- RM_ROOTS_JS -->
   <script src="easy.js?v=20261226b" defer></script><!-- RM_LESS_JS -->
   <script src="insta.js?v=20261226a" defer></script><!-- RM_INSTA_JS -->
+  <script src="music.js?v=20261226a" defer></script><!-- RM_MUSIC -->
   <script src="points.js?v=20261226b" defer></script><!-- RM_FLY_JS: before streaks.js -->
   <script src="streaks.js?v=20261226z" defer></script><!-- RM_STREAK_JS -->
   <script src="push.js?v=20261226c_pic" defer></script><!-- RM_PUSH_JS -->
