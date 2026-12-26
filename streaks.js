@@ -24,7 +24,10 @@
   function first(id) { var p = P(id); return p ? p.name.split(/\s+/)[0] : ''; }
   function today() { return new Date(Date.now() + 19800000).toISOString().slice(0, 10); } // India
   function dayNo() { return Math.floor((Date.now() + 19800000) / 864e5); }
-  function live() { return !!(ST.d && ST.d.on && !ST.old); }
+  /** RM_ONLY: only a logged-in influencer sees rewards, points and streaks (weekly.js decides). */
+  function sees() { return !!(window.RMWeek && window.RMWeek.sees && window.RMWeek.sees()); }
+  function up() { return !!(ST.d && ST.d.on && !ST.old); }
+  function live() { return up() && sees(); }
   function myId() { var m = B().member && B().member(); return m && P(m.id) ? m.id : ''; }
   /** My numbers, only when they belong to the person logged in on this phone now. */
   function mine() { var m = live() && ST.d.me; return m && m.id === myId() ? m : null; }
@@ -74,9 +77,13 @@
     if (ST.due) return;
     var n = 0;
     ST.due = setInterval(function () {
+      if (up() && myId() && !sees()) { // RM_ONLY: no points card; the feature cards may start
+        if (window.RMWeek && !window.RMWeek.known()) { if (++n % 25 === 1) window.RMWeek.load(); if (n < 900) return; }
+        clearInterval(ST.due); ST.due = null; if (!gotToday()) { lsSet(K.got, { day: today(), me: myId() }); G.due = Date.now() + 8000; } return;
+      }
       var m = mine();
       if (quiet() && m) lsSet(K.got, { day: today(), me: m.id }); // RM_HOME3: no points card for them
-      if (gotToday() || (live() && !myId()) || ++n > 3000) { clearInterval(ST.due); ST.due = null; return; }
+      if (gotToday() || (up() && !myId()) || ++n > 3000) { clearInterval(ST.due); ST.due = null; return; }
       if (!m || !calm(true) || vis('#sheet') || (B().popBusy && B().popBusy()) || Date.now() - T0 < 1200) return;
       if (ST.day !== today()) return; // RM_DAY: wait for the script, no guessing
       if (!(m.td.v && ST.d.today === today())) { if (n % 24 === 1) load(2); return; } // the count does not have today yet
@@ -110,7 +117,7 @@
   function touch() { ST.lastTouch = Date.now(); }
   ['pointerdown', 'keydown', 'scroll', 'touchmove'].forEach(function (n) { document.addEventListener(n, touch, { capture: true, passive: true }); });
   setInterval(function () {
-    if (document.hidden || !live() || !myId() || Date.now() - ST.lastTouch > 90000) return;
+    if (document.hidden || !up() || !myId() || Date.now() - ST.lastTouch > 90000) return;
     var t = lsGet(K.time, {}), me = myId();
     if (t.day !== today() || t.me !== me) t = { day: today(), me: me, s: 0, sent: 0 };
     t.s += 15; lsSet(K.time, t);
@@ -277,6 +284,7 @@
 
   /* ------------------------------ the full sheet ------------------------------ */
   function open(tab) {
+    if (up() && !sees()) { if (window.RMWeek && window.RMWeek.inf()) window.RMWeek.how(); return; } // RM_ONLY
     if (!live()) { B().toast(ST.old ? tr('Streaks need the new Apps Script (Streaks.gs). Ask the admin to update it.') : tr('Please wait a moment and try again.')); return; }
     css();
     ST.tab = tab === 'me' && !mine() ? 'week' : tab || 'week';
@@ -455,6 +463,7 @@
   }
 
   function shareText(kind) {
+    if (window.RMWeek && window.RMWeek.inviteText) return window.RMWeek.inviteText(); // RM_ONLY
     var b = B().brand(), link = location.origin + location.pathname + '#streak', m = mine();
     if (kind === 'me' && m) return '🔥 I am on a ' + m.s + '-day streak on ' + b + ' with ' + nf(m.t) + ' points! Can you beat me?\n\n👉 ' + link;
     var wk = shown(ST.d.week), l = wk.length ? wk : shown(ST.d.all);
@@ -465,7 +474,7 @@
   function vis(s) { var e = $(s); return !!(e && !e.classList.contains('hidden') && e.getClientRects().length); }
   /** Never over typing, forms, checkout, chats, remembrance pages, or another pop-up. */
   function calm(sheet) { // sheet: a full screen may open over the "tell us about..." bubble, which can stay for a long time
-    if (document.hidden || !B() || !B().ready() || !live() || ST.pop || $('.rk-plus') || B().playing()) return false;
+    if (document.hidden || !B() || !B().ready() || !up() || ST.pop || $('.rk-plus') || B().playing()) return false;
     var a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return false;
     if (vis('#loading') || vis('#chatPop') || (!sheet && $('.jn-nudge.in')) || $('#spBanner') || $('#rpAsk') /* RM_PUSH_CALM */ || $('.crop-ov') || S().tab === 'admin') return false;
     if (vis('#sheet') && !sheet) return false; // RM_UX10: never over a screen
@@ -609,7 +618,7 @@
     }));
   }
   function guideNext() {
-    var m = mine(); G.due = 0; G.on = false; if (quiet() || (!m && myId()) || !ST.d || !ST.d.max) return; // "most cards a day" = 0 switches the guide off
+    var m = mine(); G.due = 0; G.on = false; if ((quiet() && sees()) || (!m && myId() && (sees() || (window.RMWeek && !window.RMWeek.known()))) || !ST.d || !ST.d.max) return; // "most cards a day" = 0 switches the guide off
     var g = gGet(), all = guideList(m), l = all.filter(function (x) { return !g.seen[x.k]; }), c = l[0], up = m && G.t0 ? m.t - G.t0 : 0; G.t0 = 0;
     if (!c && !G.run && all.length) { g.seen = {}; c = all[0]; } // everything was offered already: start again from the best one
     if (G.run >= 6 || !c) {
@@ -644,6 +653,7 @@
   }
   /** Someone to celebrate, picked at random: this week's top 3, last week's winner, longest streak, most members added. */
   function toppers() {
+    if (!live()) return [];
     var out = [], d = ST.d, me = myId();
     shown(d.week).slice(0, 3).forEach(function (x, i) { out.push({ id: x[0], h: i ? tf('{m} Number {n} this week', { m: medal(i), n: i + 1 }) : '🏆 ' + tr("This week's topper"), s: pts(x[1]) + (x[2] > 1 ? ' · 🔥 ' + x[2] : '') }); });
     shown(d.last).slice(0, 1).forEach(function (x) { out.push({ id: x[0], h: '👑 ' + tr("Last week's winner"), s: pts(x[1]) }); });
@@ -1097,13 +1107,14 @@
   }
   function board() { var d = lsGet('rm_streak_v1', null); return d && d.on !== false ? d : null; }
   function toppers() {
+    if (!window.RMStreak || !window.RMStreak.live()) return []; // RM_ONLY
     var lk = window.RMSpin && window.RMSpin.luck && window.RMSpin.luck(), prize = lk && lk.top || 0;
     var d = board(), me = B().meId(), l = (d && d.week || []).filter(function (x) { return alive(x[0]) && x[1] > 0; }), x = l[0]; if (!x) return [];
     return [{ k: 'top' + x[0], c: 'top', id: x[0], ic: '👑', h: tf('Meet the topper of the week'), t: x[0] === me ? tf('It is you!') : P(x[0]).name, s: nf(x[1]) + ' ' + tf('points') + (x[2] > 1 ? ' · 🔥 ' + tf('{n} days in a row', { n: x[2] }) : ''),
       q: prize ? tf('The topper on Sunday night gets {a}', { a: rs(prize) }) : x[0] === me ? '' : tf('Want to be the next one?'), b: x[0] === me ? '📤 ' + tf('Share') : tf('Tap here to know how'), a: x[0] === me ? 'data-rk-share="me"' : 'data-rk-tab="how"' }];
   }
   function helpers() {
-    var d = board(), me = B().meId(); if (!d) return [];
+    var d = board(), me = B().meId(); if (!d || !window.RMStreak || !window.RMStreak.live()) return []; // RM_ONLY
     var a = (d.adders || []).filter(function (x) { return alive(x[0]) && x[1] > 1; })[0], z = (d.streaks || []).filter(function (x) { return alive(x[0]) && x[1] > 2; })[0], out = [];
     if (a) out.push({ k: 'add' + a[0], c: 'add', id: a[0], ic: '🌳', h: tf('Added the most family'), t: a[0] === me ? tf('It is you!') : P(a[0]).name, s: tf('{n} members added', { n: nf(a[1]) }), q: tf('Who is still missing?'), b: '＋ ' + tf('Add missing members'), a: 'data-sp-add' });
     if (z && z[0] !== me) out.push({ k: 'str' + z[0], c: 'top', id: z[0], ic: '🔥', h: tf('Longest streak'), t: P(z[0]).name, s: tf('{n} days in a row', { n: z[1] }), b: '👏 ' + tf('Cheer'), a: 'data-rk-chat="' + esc(z[0]) + '" data-rk-say="cheer"' });
