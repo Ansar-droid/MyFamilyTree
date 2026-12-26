@@ -36,7 +36,7 @@
     var b = B();
     return '<div class="welcome hm-home">' + [
       b.broadcastHtml, album, /* RM_HOME3 */ function () { return window.RMPoll && window.RMPoll.topHtml ? window.RMPoll.topHtml() : ''; }, /* RM_POLL_TOP: questions waiting for an answer */
-      quiet() && sees() ? quietLine : board, quiet() ? none : prizeCard, function () { return !(quiet() && sees()) && window.RMWeek ? window.RMWeek.homeHtml() : ''; }, /* RM_WEEK */ dates, function () { return !quiet() && window.RMSpin && window.RMSpin.earnedHtml ? window.RMSpin.earnedHtml() : ''; }, /* RM_EARNED */ /* RM_NO_NEWS: the news card is not shown any more (Ansar, Dec 24) */
+      quiet() && sees() ? quietLine : board, quiet() ? none : prizeCard, function () { return !(quiet() && sees()) && window.RMWeek ? window.RMWeek.homeHtml() : ''; }, /* RM_WEEK */ dates, channel, function () { return !quiet() && window.RMSpin && window.RMSpin.earnedHtml ? window.RMSpin.earnedHtml() : ''; }, /* RM_EARNED */ /* RM_NO_NEWS: the news card is not shown any more (Ansar, Dec 24) */
       function () { return window.RMSponsor ? window.RMSponsor.homeHtml() : ''; }, /* RM_SPONSOR_HOME, up here since RM_SPONSOR_CARD */
       b.ftpPlayCardHtml, family, function () { return strip(true); }, function () { return window.RMPush && window.RMPush.goldHtml ? window.RMPush.goldHtml() : ''; }, /* RM_GOLD_HOME: one line */ whatsNew, function () { return window.RMPoll ? window.RMPoll.homeHtml() : ''; }, /* RM_POLL_HOME */
       missing, online, remember, story,
@@ -52,6 +52,19 @@
   /** RM_HOME3: relatives who do not play for points hide them on this phone. Their points still count. */
   function quiet() { return !!lsGet(K.quiet, 0); }
   function none() { return ''; }
+  /** RM_CHANNEL: the family's WhatsApp channel. Everybody may see this link: followers do not see each other's phone numbers. After a tap the line leaves Home; the button in More stays. */
+  var CHANNEL = 'https://whatsapp.com/channel/0029VbEWzn7CxoAqKutPlK0C', KCH = 'rm_channel_v1';
+  function channel() {
+    if (lsGet(KCH, 0) > Date.now()) return '';
+    return '<div class="hm-ch no-tr"><a href="' + CHANNEL + '" target="_blank" rel="noopener" data-wa-ch><span>📢</span><span><b>' + esc(tr('Get frequent updates on WhatsApp')) + '</b><small>' + esc(tr('Click here and follow our channel')) + '</small></span><i>›</i></a><button type="button" data-wa-chx aria-label="' + esc(tr('Hide')) + '">✕</button></div>';
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-wa-ch],[data-wa-chx]'); if (!t) return; var x = t.hasAttribute('data-wa-chx');
+    lsSet(KCH, Date.now() + (x ? 30 : 3650) * 864e5); // ✕ = a month
+    if (x) { e.preventDefault(); e.stopPropagation(); B().toast(tr('Hidden. You find it again in More.')); }
+    else if (t.tagName !== 'A') { e.preventDefault(); e.stopPropagation(); window.open(CHANNEL, '_blank', 'noopener'); }
+    setTimeout(function () { var l = $('.hm-ch'); if (l) l.remove(); }, x ? 0 : 800);
+  }, true);
   /** RM_ONLY: only a logged-in influencer sees rewards, points and streaks (weekly.js decides). */
   function sees() { return !!(window.RMWeek && window.RMWeek.sees && window.RMWeek.sees()); }
   function quietLine() { return '<button type="button" class="hm-quiet" data-hm="quiet"><span>🏆 <span>Points and prizes are hidden</span></span><b>Show</b></button>'; }
@@ -461,6 +474,7 @@
     if ($('#hmCss')) return;
     var s = document.createElement('style'); s.id = 'hmCss';
     s.textContent = [
+      '.hm-ch{display:flex;align-items:center;margin:0 0 10px;border:1px solid #9bd8b3;border-radius:14px;background:#e7f8ee;color:#123524}.hm-ch a{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:10px 0 10px 12px;min-height:56px;color:inherit;text-decoration:none}.hm-ch a>span:first-child{font-size:26px}.hm-ch a>span:nth-child(2){flex:1;min-width:0}.hm-ch b{display:block;font-size:16px;line-height:1.3}.hm-ch small{display:block;font-size:14px;color:#0b6b3a;font-weight:600}.hm-ch i{font-style:normal;font-size:24px}.hm-ch button{border:0;background:none;color:#3f5247;font-size:16px;min-width:44px;min-height:44px;cursor:pointer}',
       '.hm-home .hc-acts{flex-wrap:wrap}',
       '.hm-g{flex:1 1 auto;min-width:0}',
       '.hm-av{flex:0 0 auto;width:52px;height:52px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#e4ecf6;color:var(--brand);font-weight:700;font-size:20px;position:relative}',
@@ -531,6 +545,11 @@
     'Home': ['ഹോം', 'होम', 'ಮುಖಪುಟ'],
     'Move the buttons': ['ബട്ടണുകൾ നീക്കുക', 'बटन चलाएँ', 'ಬಟನ್‌ಗಳನ್ನು ಚಲಿಸಿ'],
     'Stop the moving buttons': ['ബട്ടണുകൾ നിർത്തുക', 'चलते बटन रोकें', 'ಚಲಿಸುವ ಬಟನ್‌ಗಳನ್ನು ನಿಲ್ಲಿಸಿ'],
+    'Get frequent updates on WhatsApp': ['WhatsApp-ൽ പുതിയ വിവരങ്ങൾ അറിയൂ', 'WhatsApp पर लगातार जानकारी पाएँ', 'WhatsApp ನಲ್ಲಿ ಆಗಾಗ ಮಾಹಿತಿ ಪಡೆಯಿರಿ'],
+    'Click here and follow our channel': ['ഇവിടെ തൊട്ട് ഞങ്ങളുടെ ചാനൽ ഫോളോ ചെയ്യൂ', 'यहाँ छुएँ और हमारा चैनल फ़ॉलो करें', 'ಇಲ್ಲಿ ಒತ್ತಿ ನಮ್ಮ ಚಾನೆಲ್ ಫಾಲೋ ಮಾಡಿ'],
+    'WhatsApp channel': ['WhatsApp ചാനൽ', 'WhatsApp चैनल', 'WhatsApp ಚಾನೆಲ್'],
+    'Hide': ['മറയ്ക്കുക', 'छिपाएँ', 'ಮರೆಮಾಡಿ'],
+    'Hidden. You find it again in More.': ['മറച്ചു. "കൂടുതൽ" എന്നതിൽ വീണ്ടും കാണാം.', 'छिपा दिया। "और" में फिर मिलेगा।', 'ಮರೆಮಾಡಲಾಗಿದೆ. "ಇನ್ನಷ್ಟು" ನಲ್ಲಿ ಮತ್ತೆ ಸಿಗುತ್ತದೆ.'],
     '🌱 New people and memories': ['🌱 പുതിയ ആളുകളും ഓർമ്മകളും', '🌱 नए लोग और यादें', '🌱 ಹೊಸ ಜನರು ಮತ್ತು ನೆನಪುಗಳು'],
     '🎁 Rewards and recognition': ['🎁 സമ്മാനങ്ങളും അംഗീകാരവും', '🎁 इनाम और सम्मान', '🎁 ಬಹುಮಾನ ಮತ್ತು ಗೌರವ'],
     'Rewards in our family': ['നമ്മുടെ കുടുംബത്തിലെ സമ്മാനങ്ങൾ', 'हमारे परिवार के इनाम', 'ನಮ್ಮ ಕುಟುಂಬದ ಬಹುಮಾನಗಳು'],
