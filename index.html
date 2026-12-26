@@ -2639,7 +2639,8 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
     if (!sib.full.length && !sib.half.length) html += '<div class="muted small">No brothers or sisters recorded.</div>';
     html += '<div style="margin-top:6px"><button class="btn small light' + (qaLocked('sibling', p.id) ? ' ql-on' : '') + '" data-act="addsibling">' + (qaLocked('sibling', p.id) ? '<span>' + qlLabel('sibling') + '</span> 🔒' : '＋ Add brother / sister') + '</button></div></div>';
 
-    var pMems = (S.memOf[id] || []).map(function (mid) { return S.memById[mid]; }).filter(Boolean);
+    var isW = window.RMBday && window.RMBday.isWish; if (isW) html += window.RMBday.profileHtml(id); // RM_WISH: birthday wishes have their own place
+    var pMems = (S.memOf[id] || []).map(function (mid) { return S.memById[mid]; }).filter(function (m) { return m && !(isW && isW(m) && m.about_id === id); });
     var pWords = pMems.filter(function (m) { return !(m.thumb_url || m.photo_url); });
     var pPics = pMems.filter(function (m) { return m.thumb_url || m.photo_url; });
     // Invite relatives to remember the person (passed away) or say something nice (living)
@@ -11461,6 +11462,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   function aboutLabel(m) {
     var p = S.byId[m.about_id];
     if (p && isDeceased(p)) return '🕯️ <span>Remembering</span>';
+    if (window.RMBday && window.RMBday.isWish && window.RMBday.isWish(m)) return '🎉 <span>Birthday wish for</span>';
     return m.kind === 'tribute' ? '💐 <span>Kind words for</span>' : '📖 <span>A memory with</span>';
   }
   /** Small square tile for a memory: the photo, or the first words when it has no photo */
@@ -13526,15 +13528,15 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   <script src="chatfiles.js?v=20261223" defer></script><!-- RM_CHATFILE_JS -->
   <script src="shop.js?v=20261224u" defer></script><!-- RM_SHOP_JS -->
   <script src="rewards.js?v=20261226c" defer></script><!-- RM_SPIN_JS -->
-  <script src="weekly.js?v=20261226d" defer></script><!-- RM_WEEK_JS: after rewards.js -->
-  <script src="birthday.js?v=20261226b" defer></script><!-- RM_BDAY_JS -->
-  <script src="streaks.js?v=20261226c" defer></script><!-- RM_STREAK_JS -->
+  <script src="weekly.js?v=20261226f" defer></script><!-- RM_WEEK_JS: after rewards.js -->
+  <script src="birthday.js?v=20261226c" defer></script><!-- RM_BDAY_JS -->
+  <script src="streaks.js?v=20261226t" defer></script><!-- RM_STREAK_JS -->
   <script src="push.js?v=20261226c" defer></script><!-- RM_PUSH_JS -->
   <script src="game.js?v=20261226c" defer></script><!-- RM_GAME_JS -->
   <script src="pictures.js?v=20261224" defer></script><!-- RM_PIC_JS: before polls.js -->
   <script src="polls.js?v=20261224v" defer></script><!-- RM_POLL_JS -->
   <script src="sponsor.js?v=20261224zh" defer></script><!-- RM_SPONSOR_JS -->
-  <script src="home.js?v=20261226g" defer></script><!-- RM_HOME_JS -->
+  <script src="home.js?v=20261226i" defer></script><!-- RM_HOME_JS -->
   <script src="story.js?v=20261224h" defer></script><!-- RM_STORY_JS -->
 </body>
 </html>
