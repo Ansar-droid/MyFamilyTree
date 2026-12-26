@@ -72,7 +72,7 @@
   }
   function cardHtml() {
     if (!on()) return ''; css(); var top = order(tasks())[0]; load();
-    return '<section class="tk no-tr"><h3>🎯 ' + esc(tr('Your tasks: fill what is missing')) + '</h3><p>' + esc(tr('Every detail you add gives you points after the admin has approved it. You do not know it? Send the link, the relative fills it in, and you get the points.')) + '</p>' + tiles('list') +
+    return '<section class="tk no-tr"><h3>🎯 ' + esc(tr('Your tasks: fill what is missing')) + '</h3>' + (window.RMShow ? window.RMShow.steps([['write', 'You fill it in'], ['admin', 'The admin checks'], ['coin', 'You get points']]) + '<p>📤 ' + esc(tr('You do not know it? Ask on WhatsApp.')) + '</p>' : /* RM_SHOW */ '<p>' + esc(tr('Every detail you add gives you points after the admin has approved it. You do not know it? Send the link, the relative fills it in, and you get the points.')) + '</p>') + tiles('list') +
       (top ? '<div class="tk-top"><small>⭐ ' + esc(tr('Most points right now')) + '</small>' + row(top) + '</div>' : '<p>🎉 ' + esc(tr('Nothing is missing. Wonderful!')) + '</p>') + state() + '<button type="button" class="btn ok bd-w" data-tk="list">🎯 ' + esc(tr('See all tasks')) + '</button></section>';
   }
   function row(x) {
@@ -91,7 +91,7 @@
   function paint() {
     var h = $('#tkList'); if (!h || !(on() || T.free)) return; var f = T.f === '' ? null : +T.f, l = order(tasks().filter(function (x) { return f == null || x.g.indexOf(f) !== -1 || (f === 2 && x.k.length); }));
     if (f != null) l.sort(function (a, b) { var n = function (x) { return (x.g.indexOf(f) !== -1 ? 1 : 0) + (f === 2 ? x.k.length : 0); }; return T.near ? 0 : n(b) - n(a); });
-    h.innerHTML = (on() ? state() : '') + '<p class="muted">' + esc(tr('Tap one to see only these.')) + '</p>' + tiles('flt') + (window.RMEasy && (f == null || f === 0) ? window.RMEasy.bulkHtml() : '') /* RM_LESS */ + '<label class="tk-n"><input type="checkbox" id="tkNear"' + (T.near ? ' checked' : '') + '> ' + esc(tr('My close family first')) + '</label>' +
+    h.innerHTML = (on() ? state() : '') + '<p class="muted">' + esc(tr('Tap one to see only these.')) + '</p>' + tiles('flt') + (window.RMEasy ? window.RMEasy.bulkHtml(f) : '') /* RM_LESS, RM_LESS2 */ + '<label class="tk-n"><input type="checkbox" id="tkNear"' + (T.near ? ' checked' : '') + '> ' + esc(tr('My close family first')) + '</label>' +
       (l.length ? l.slice(0, T.more).map(row).join('') : '<div class="okbox">🎉 ' + esc(tr('Nothing is missing. Wonderful!')) + '</div>') + (l.length > T.more ? '<button type="button" class="btn light bd-w" data-tk="more">' + esc(tr('Show more')) + ' (' + (l.length - T.more) + ')</button>' : '') +
       '<p class="muted">' + (on() ? esc(tr('A complete profile also gives you 1 more in your weekly score.')) + ' ' + esc(tr('Send only what is true. Wrong details are rejected and give no points.')) : '') + '</p>';
     $('#tkNear').onchange = function (e) { T.near = e.target.checked; paint(); };
@@ -255,7 +255,7 @@
       '.tk-n{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;margin:0}.tk-n input{width:22px;height:22px;margin:0;flex:none}.tk-l{border-top:1px solid var(--line);padding:10px 0}.tk-l .link{min-height:44px}.tk-d{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);gap:8px;margin-top:8px}.tk-d[hidden]{display:none}.tk-d select,.tk-d input{width:100%;min-height:48px;font-size:16px;margin:0;padding:8px}#tkFix input:not([type=radio]):not([type=file]),#tkKids .bd-ph input{min-height:48px;font-size:16px;width:100%}#tkFix>label,#tkFix fieldset>label{margin-top:12px}#tkFix label[hidden]{display:none}#tkFix label small{display:block;color:#51606f;font-size:13.5px;font-weight:400}.tk-ph{align-items:flex-start}.tk-ph .bd-av{width:84px;height:84px;font-size:30px}.tk-ph .bd-up{margin-top:8px}.tk-p{font-style:normal;background:#d9f2e3;color:#1b5e33;border-radius:99px;padding:2px 9px;font-size:14px;font-weight:700;display:inline-block;margin-bottom:4px}.tk-w{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:14px 0 0;min-width:0}.tk-w legend{font-weight:700;padding:0 6px}.tk-sv{position:sticky;bottom:0;min-height:52px;font-size:17px}.tk-ok{text-align:center}.tk-ok>div{font-size:52px}.tk-ok h2{margin:0}';
     document.head.appendChild(s);
   }
-  window.RMTasks = { on: on, homeHtml: homeHtml, cardHtml: cardHtml, adminHtml: adminHtml, kidsLine: kidsLine, kids: openKids, fix: openFix, list: openList, link: link, gotPhone: function (id) { if (!admin()) note(id, 0); if (T.np) delete T.np[id]; } /* RM_LESS */ };
+  window.RMTasks = { on: on, homeHtml: homeHtml, cardHtml: cardHtml, adminHtml: adminHtml, kidsLine: kidsLine, kids: openKids, fix: openFix, list: openList, link: link, got: function (id, f) { if (!admin()) note(id, f); if (f === 0 && T.np) delete T.np[id]; } /* RM_LESS */ };
 
   /* Malayalam, Hindi, Kannada (written by Claude, not checked by a native speaker) */
   var WORDS = {
