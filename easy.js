@@ -298,16 +298,16 @@
     if (f == null && B().meId() && P(B().meId()) && !kid(P(B().meId()))) add('mykids', '👶', tr('Add my children'), tr('Several on one screen'));
     return L.join('');
   }
-  function openHub() { B().ensureMember(function () { css(); if (B().navAs) B().navAs('ezhub', openHub); B().openSheet('<div class="bd no-tr"><h2>⚡ ' + esc(tr('Fill in many at once')) + '</h2><p>' + esc(tr('A few taps help the whole family. No long forms.')) + '</p>' + numbersHtml() + rowsHtml() + '</div>'); $('#sheetContent').onclick = null; }, 'Log in'); }
+  function openHub() { B().ensureMember(function () { css(); if (B().navAs) B().navAs('ezhub', openHub); B().openSheet('<div class="bd no-tr"><h2>⚡ ' + esc(tr('Fill in many at once')) + '</h2><p>' + esc(tr('A few taps help the whole family. No long forms.')) + '</p>' + (window.RMSmart ? window.RMSmart.hubHtml() : '') + numbersHtml() + rowsHtml() + '</div>'); $('#sheetContent').onclick = null; }, 'Log in'); }
 
   /* ------------------------------ admin (English): approve simple changes together ------------------------------ */
-  var EASY = { phone: '📱', place: '📍', birth_date: '🎂', photo_url: '📷', family_name: '🏠', alt_name: '🔤', instagram: '📸', is_living: '🌿' };
+  var EASY = { phone: '📱', place: '📍', birth_date: '🎂', photo_url: '📷', family_name: '🏠', alt_name: '🔤', instagram: '📸', is_living: '🌿', father_id: '👨', mother_id: '👩', father_type: '', mother_type: '', spouse: '💍' }; // RM_SMART: links that only fill an empty place
   /** Only fills in what was empty, no warning, no conflict, nobody was asked about it. */
-  function simple(r) { return r.type === 'edit_person' && !r.conflict && !r.warnings.length && !r.duplicates.length && !/^❓/.test(r.note || '') && r.diff.length > 0 && r.diff.every(function (d) { return EASY[d.field] && (!String(d.before || '').trim() || (d.field === 'is_living' && d.before === 'UNKNOWN')) && String(d.after || '').trim(); }); }
+  function simple(r) { return r.type === 'edit_person' && !r.conflict && !r.warnings.length && !r.duplicates.length && !/^❓/.test(r.note || '') && r.diff.length > 0 && r.diff.every(function (d) { return EASY[d.field] != null && (!String(d.before || '').trim() || (d.field === 'is_living' && d.before === 'UNKNOWN')) && String(d.after || '').trim(); }); }
   function adminBar(list) {
     if (!B()) return ''; var l = (list || []).filter(simple); if (l.length < 2) return ''; css();
     return '<details class="ez-adm"><summary>⚡ <b>' + l.length + ' simple changes</b> <span>that only fill in what was empty. Check them in one list.</span></summary>' + l.map(function (r) {
-      return '<label><input type="checkbox" checked value="' + esc(r.id) + '"><span><b class="no-tr">' + esc((P(r.target_id) || {}).name || r.summary.split(':')[0]) + '</b>' + r.diff.map(function (d) { return '<span class="no-tr">' + EASY[d.field] + ' ' + (d.field === 'photo_url' ? (/^https:\/\//i.test(d.after) ? '<img src="' + esc(d.after) + '" alt="New photo" referrerpolicy="no-referrer">' : 'photo') : esc(d.field === 'is_living' ? (d.after === 'NO' ? 'Passed away' : 'Alive') : d.after)) + '</span>'; }).join('') + '<small>from <span class="no-tr">' + esc(r.submitter_name) + '</span></small></span></label>'; }).join('') +
+      return '<label><input type="checkbox" checked value="' + esc(r.id) + '"><span><b class="no-tr">' + esc((P(r.target_id) || {}).name || r.summary.split(':')[0]) + '</b>' + r.diff.filter(function (d) { return EASY[d.field]; }).map(function (d) { return '<span class="no-tr">' + EASY[d.field] + ' ' + (d.field === 'photo_url' ? (/^https:\/\//i.test(d.after) ? '<img src="' + esc(d.after) + '" alt="New photo" referrerpolicy="no-referrer">' : 'photo') : esc(d.field === 'is_living' ? (d.after === 'NO' ? 'Passed away' : 'Alive') : d.after)) + '</span>'; }).join('') + '<small>from <span class="no-tr">' + esc(r.submitter_name) + '</span></small></span></label>'; }).join('') +
       '<button type="button" class="btn ok ez-w" data-ez="approve">✓ Approve the ticked ones</button></details>';
   }
   function approve(b) {
@@ -338,7 +338,7 @@
       '.ez-hub{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;text-align:left;border:1px solid var(--line);border-radius:14px;background:#fff;padding:10px 12px;margin:8px 0;font:inherit;color:inherit;cursor:pointer}.ez-hub i{font-style:normal;font-size:24px}.ez-hub span{flex:1;min-width:0;overflow-wrap:anywhere}.ez-hub small{display:block;color:#51606f;font-size:14px}.ez-hub u{text-decoration:none;font-size:22px}.ez-f{border:0;padding:0;margin:0;cursor:default}.ez-done{text-align:center}.ez-done>div{font-size:48px}.ez-go:disabled{opacity:1;background:#8a97a3}';
     document.head.appendChild(s);
   }
-  window.RMEasy = { phoneRow: phoneRow, kids: openKids, places: openPlaces, alive: openAlive, hub: openHub, /* RM_LESS2 */ can: can, clean: clean, pick: pick, bulkHtml: bulkHtml, adminBar: adminBar, adminTools: adminTools, scan: scan };
+  window.RMEasy = { phoneRow: phoneRow, kids: openKids, places: openPlaces, alive: openAlive, hub: openHub, /* RM_LESS2 */ can: can, clean: clean, pick: pick, x: { near: near, key: key, waits: waits, unsure: unsure, rank: rank, known: known, sender: sender, edit: edit, got: got, css: css }, bulkHtml: bulkHtml, adminBar: adminBar, adminTools: adminTools, scan: scan };
 
   /* Malayalam, Hindi, Kannada (written by Claude, not checked by a native speaker) */
   var WORDS = {
