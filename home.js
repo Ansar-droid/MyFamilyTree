@@ -52,18 +52,18 @@
   /** RM_HOME3: relatives who do not play for points hide them on this phone. Their points still count. */
   function quiet() { return !!lsGet(K.quiet, 0); }
   function none() { return ''; }
-  /** RM_CHANNEL: the family's WhatsApp channel. Everybody may see this link: followers do not see each other's phone numbers. After a tap the line leaves Home; the button in More stays. */
-  var CHANNEL = 'https://whatsapp.com/channel/0029VbEWzn7CxoAqKutPlK0C', KCH = 'rm_channel_v1';
+  /** RM_CHANNEL: the family's WhatsApp channel and Instagram page. Everybody may see these links: followers do not see each other's phone numbers.
+   *  After a tap that line leaves Home; ✕ hides both for a month; the buttons in More stay. */
+  var FOLLOW = { wa: ['📢', 'https://whatsapp.com/channel/0029VbEWzn7CxoAqKutPlK0C', 'Get frequent updates on WhatsApp', 'Click here and follow our channel'], ig: ['📷', 'https://www.instagram.com/rootm_ap', 'RootMap is on Instagram', 'Click here and follow us'] }, KCH = 'rm_channel_v1';
   function channel() {
-    if (lsGet(KCH, 0) > Date.now()) return '';
-    return '<div class="hm-ch no-tr"><a href="' + CHANNEL + '" target="_blank" rel="noopener" data-wa-ch><span>📢</span><span><b>' + esc(tr('Get frequent updates on WhatsApp')) + '</b><small>' + esc(tr('Click here and follow our channel')) + '</small></span><i>›</i></a><button type="button" data-wa-chx aria-label="' + esc(tr('Hide')) + '">✕</button></div>';
+    var l = Object.keys(FOLLOW).filter(function (k) { return !(lsGet(KCH + (k === 'wa' ? '' : '_' + k), 0) > Date.now()); }); if (!l.length) return '';
+    return '<div class="hm-ch no-tr"><div>' + l.map(function (k) { var f = FOLLOW[k]; return '<a href="' + f[1] + '" target="_blank" rel="noopener" data-follow="' + k + '"><span>' + f[0] + '</span><span><b>' + esc(tr(f[2])) + '</b><small>' + esc(tr(f[3])) + '</small></span><i>›</i></a>'; }).join('') + '</div><button type="button" data-follow="x" aria-label="' + esc(tr('Hide')) + '">✕</button></div>';
   }
   document.addEventListener('click', function (e) {
-    var t = e.target.closest && e.target.closest('[data-wa-ch],[data-wa-chx]'); if (!t) return; var x = t.hasAttribute('data-wa-chx');
-    lsSet(KCH, Date.now() + (x ? 30 : 3650) * 864e5); // ✕ = a month
-    if (x) { e.preventDefault(); e.stopPropagation(); B().toast(tr('Hidden. You find it again in More.')); }
-    else if (t.tagName !== 'A') { e.preventDefault(); e.stopPropagation(); window.open(CHANNEL, '_blank', 'noopener'); }
-    setTimeout(function () { var l = $('.hm-ch'); if (l) l.remove(); }, x ? 0 : 800);
+    var t = e.target.closest && e.target.closest('[data-follow]'); if (!t) return; var k = t.getAttribute('data-follow'), hide = function (n, days) { lsSet(KCH + (n === 'wa' ? '' : '_' + n), Date.now() + days * 864e5); };
+    if (k === 'x') { e.preventDefault(); e.stopPropagation(); Object.keys(FOLLOW).forEach(function (n) { if (!(lsGet(KCH + (n === 'wa' ? '' : '_' + n), 0) > Date.now())) hide(n, 30); }); B().toast(tr('Hidden. You find it again in More.')); }
+    else { hide(k, 3650); if (t.tagName !== 'A') { e.preventDefault(); e.stopPropagation(); window.open(FOLLOW[k][1], '_blank', 'noopener'); } }
+    setTimeout(function () { var c = $('.hm-ch'), h = channel(); if (!c) return; if (h) c.outerHTML = h; else c.remove(); }, k === 'x' ? 0 : 800);
   }, true);
   /** RM_ONLY: only a logged-in influencer sees rewards, points and streaks (weekly.js decides). */
   function sees() { return !!(window.RMWeek && window.RMWeek.sees && window.RMWeek.sees()); }
@@ -474,7 +474,7 @@
     if ($('#hmCss')) return;
     var s = document.createElement('style'); s.id = 'hmCss';
     s.textContent = [
-      '.hm-ch{display:flex;align-items:center;margin:0 0 10px;border:1px solid #9bd8b3;border-radius:14px;background:#e7f8ee;color:#123524}.hm-ch a{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:10px 0 10px 12px;min-height:56px;color:inherit;text-decoration:none}.hm-ch a>span:first-child{font-size:26px}.hm-ch a>span:nth-child(2){flex:1;min-width:0}.hm-ch b{display:block;font-size:16px;line-height:1.3}.hm-ch small{display:block;font-size:14px;color:#0b6b3a;font-weight:600}.hm-ch i{font-style:normal;font-size:24px}.hm-ch button{border:0;background:none;color:#3f5247;font-size:16px;min-width:44px;min-height:44px;cursor:pointer}',
+      '.hm-ch{display:flex;align-items:center;margin:0 0 10px;border:1px solid #9bd8b3;border-radius:14px;background:#e7f8ee;color:#123524}.hm-ch>div{flex:1;min-width:0}.hm-ch a+a{border-top:1px solid #bfe6cd}.hm-ch a{display:flex;align-items:center;gap:10px;padding:10px 0 10px 12px;min-height:56px;color:inherit;text-decoration:none}.hm-ch a>span:first-child{font-size:26px}.hm-ch a>span:nth-child(2){flex:1;min-width:0}.hm-ch b{display:block;font-size:16px;line-height:1.3}.hm-ch small{display:block;font-size:14px;color:#0b6b3a;font-weight:600}.hm-ch i{font-style:normal;font-size:24px}.hm-ch button{border:0;background:none;color:#3f5247;font-size:16px;min-width:44px;min-height:44px;cursor:pointer}',
       '.hm-home .hc-acts{flex-wrap:wrap}',
       '.hm-g{flex:1 1 auto;min-width:0}',
       '.hm-av{flex:0 0 auto;width:52px;height:52px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#e4ecf6;color:var(--brand);font-weight:700;font-size:20px;position:relative}',
@@ -547,6 +547,8 @@
     'Stop the moving buttons': ['ബട്ടണുകൾ നിർത്തുക', 'चलते बटन रोकें', 'ಚಲಿಸುವ ಬಟನ್‌ಗಳನ್ನು ನಿಲ್ಲಿಸಿ'],
     'Get frequent updates on WhatsApp': ['WhatsApp-ൽ പുതിയ വിവരങ്ങൾ അറിയൂ', 'WhatsApp पर लगातार जानकारी पाएँ', 'WhatsApp ನಲ್ಲಿ ಆಗಾಗ ಮಾಹಿತಿ ಪಡೆಯಿರಿ'],
     'Click here and follow our channel': ['ഇവിടെ തൊട്ട് ഞങ്ങളുടെ ചാനൽ ഫോളോ ചെയ്യൂ', 'यहाँ छुएँ और हमारा चैनल फ़ॉलो करें', 'ಇಲ್ಲಿ ಒತ್ತಿ ನಮ್ಮ ಚಾನೆಲ್ ಫಾಲೋ ಮಾಡಿ'],
+    'RootMap is on Instagram': ['RootMap ഇൻസ്റ്റഗ്രാമിലും', 'RootMap इंस्टाग्राम पर भी', 'RootMap ಇನ್‌ಸ್ಟಾಗ್ರಾಮ್‌ನಲ್ಲೂ ಇದೆ'],
+    'Click here and follow us': ['ഇവിടെ തൊട്ട് ഞങ്ങളെ ഫോളോ ചെയ്യൂ', 'यहाँ छुएँ और हमें फ़ॉलो करें', 'ಇಲ್ಲಿ ಒತ್ತಿ ನಮ್ಮನ್ನು ಫಾಲೋ ಮಾಡಿ'],
     'WhatsApp channel': ['WhatsApp ചാനൽ', 'WhatsApp चैनल', 'WhatsApp ಚಾನೆಲ್'],
     'Hide': ['മറയ്ക്കുക', 'छिपाएँ', 'ಮರೆಮಾಡಿ'],
     'Hidden. You find it again in More.': ['മറച്ചു. "കൂടുതൽ" എന്നതിൽ വീണ്ടും കാണാം.', 'छिपा दिया। "और" में फिर मिलेगा।', 'ಮರೆಮಾಡಲಾಗಿದೆ. "ಇನ್ನಷ್ಟು" ನಲ್ಲಿ ಮತ್ತೆ ಸಿಗುತ್ತದೆ.'],
