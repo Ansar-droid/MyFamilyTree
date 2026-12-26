@@ -48,7 +48,7 @@
     var m = on() && me(); if (!m) return false;
     var d = D(), p = d.pts || {}, C = d.cap, td = m.td || {}, a = b.action, out = [], L = led(), id = m.id;
     if (!C || d.today !== today() || !td.to) return true; // an old script, or the numbers of yesterday: no guessing
-    var cnt = function (c) { return L.filter(function (x) { return x.k === c; }).length; }, say = function (c, n, o) { if (n > 0) out.push(Object.assign({ c: c, n: n, k: c }, o)); }, full = function (c) { out.push({ c: c, n: 0, x: 'cap' }); };
+    var cnt = function (c) { return L.filter(function (x) { return x.k === c; }).length; }, say = function (c, n, o) { if (n > 0) out.push(Object.assign({ c: c, n: n, k: c }, o)); }, full = function (c) { out.push({ c: c, n: 0, x: 'cap', m: C[c] }); };
     var bonus = function (c, h) { var c0 = td.to.length || cnt('chat'), h0 = td.help || L.some(function (x) { return x.h; }); if (!(c0 && h0) && (c0 || c) && (h0 || h)) say('all3', p.all3); };
     if (a === 'sendMessage') {
       var to = String(b.to || ''); if (!to || td.to.indexOf(to) !== -1 || L.some(function (x) { return x.to === to; })) return false;
@@ -67,25 +67,26 @@
       if (!r || !r.saved) return false; say('try', p['try'] + (m.tried.length && m.tried.length % 5 === 0 ? p.try5 : 0));
     } else if (a === 'submitStory') say('story', p.story, { w: 1 });
     else if (a === 'submitRequest') {
-      var q = b.request || {}, x = q.person || {}, t = P(q.target_id); if (!r || r.autoApproved || /^via:/.test((q.submitter || {}).relation || '')) return true;
+      var q = b.request || {}, x = q.person || {}, t = P(q.target_id); if (!r || (r.autoApproved && q.type !== 'edit_person') || /^via:/.test((q.submitter || {}).relation || '')) return true;
       if (q.type === 'add_person') { if (x.placeholder === 'YES') return false; bonus(0, 1); say('add', p.add, { w: 1, h: 1 }); }
       else if (q.type === 'edit_person') {
         if (!t) return true;
-        var ch = Object.keys(x).filter(function (k) { return String(x[k] || '') !== String(t[k] || '') && !/^(father_|mother_|spouses_done|kids_done|siblings_done|phone_public)/.test(k); });
-        if (!ch.length && !q.photo_data && !(q.spouse && q.spouse.id)) return false;
+        var link = /^(father_|mother_|spouses_done|kids_done|siblings_done|phone_public)/, all = Object.keys(x), own = all.filter(function (k) { return !link.test(k); }), w = r.autoApproved ? 0 : 1; // the admin's own change counts at once
+        var ch = own.filter(function (k) { return String(x[k] || '') !== String(t[k] || ''); }), more = q.photo_data || (q.spouse && q.spouse.id);
+        if (!ch.length && !more && (!own.length || own.length < all.length)) return true; // the page shows the change already: only the script knows what was new
         bonus(0, 1);
-        if ((td.edit || 0) + cnt('edit') >= C.edit) full('edit'); else say('edit', p.edit, { w: 1, h: 1 });
-        var g = W().live() && W().plan().gp, gn = 0; // RM_GAP: extra points for a detail that was empty. The website does not know who has a number: that one comes from the script
-        if (g && !B().isPh(t)) { if (q.photo_data && !/^https:/i.test(t.photo_url || '')) gn += g[1]; if (/^\d{4}-\d{2}-\d{2}$/.test(x.birth_date || '') && !/^\d{4}-\d{2}-\d{2}$/.test(t.birth_date || '') && !B().isDeceased(t)) gn += g[2]; if (String(x.place || '').trim() && !t.place) gn += g[3]; }
+        if ((td.edit || 0) + cnt('edit') >= C.edit) full('edit'); else say('edit', p.edit, { w: w, h: 1 });
+        var g = W().live() && W().plan().gp, gn = 0; // RM_GAP: extra points for a detail that was empty. The website does not know who has a number, and for the admin the page is changed already: those come from the script
+        if (g && w && !B().isPh(t)) { if (q.photo_data && !/^https:/i.test(t.photo_url || '')) gn += g[1]; if (/^\d{4}-\d{2}-\d{2}$/.test(x.birth_date || '') && !/^\d{4}-\d{2}-\d{2}$/.test(t.birth_date || '') && !B().isDeceased(t)) gn += g[2]; if (String(x.place || '').trim() && !t.place) gn += g[3]; }
         say('gap', gn, { w: 1 });
-        if (g && x.phone) { put(out, id); return true; }
+        if (g && (x.phone || !w)) { put(out, id); return true; }
       } else return false;
     } else return true;
     put(out, id); return false;
   }
   function put(out, id) {
     var c = lsGet(KC, {}); if (c.d !== today()) c = { d: today(), s: {} };
-    out = out.filter(function (x) { if (x.x !== 'cap') return true; if (c.s[x.c]) return false; c.s[x.c] = 1; lsSet(KC, c); return true; }); // "all points for today" once a day for each kind
+    out = out.filter(function (x) { if (x.x !== 'cap') return true; if (c.s[x.c] && /^(chat|comment)$/.test(x.c)) return false; c.s[x.c] = 1; lsSet(KC, c); return true; }); // "5 of 5 for today": for chats and comments once a day, else each time, so that nobody wonders
     if (!out.length) return; out.forEach(function (x) { if (!x.x) { x.at = Date.now(); x.me = id; led().push(x); } }); keep(); show(out);
   }
 
@@ -122,7 +123,7 @@
   }
 
   /* ------------------------------ on the screen ------------------------------ */
-  function join(l, add) { add.forEach(function (x) { var y = l.filter(function (z) { return z.c === x.c && !!z.w === !!x.w && !!z.ok === !!x.ok && z.x === x.x; })[0]; if (y) y.n += x.n; else l.push({ c: x.c, n: x.n, w: x.w, ok: x.ok, x: x.x }); }); return l; }
+  function join(l, add) { add.forEach(function (x) { var y = l.filter(function (z) { return z.c === x.c && !!z.w === !!x.w && !!z.ok === !!x.ok && z.x === x.x; })[0]; if (y) y.n += x.n; else l.push({ c: x.c, n: x.n, w: x.w, ok: x.ok, x: x.x, m: x.m }); }); return l; }
   function show(l, away) { var q = F.q = F.q || { l: [] }; join(q.l, l); if (away) q.away = 1; q.at = Date.now(); run(); }
   function run() { clearInterval(F.iv); if (!go()) F.iv = setInterval(function () { if (go()) clearInterval(F.iv); }, 400); }
   function free() {
@@ -137,8 +138,9 @@
     draw(q); return true;
   }
   /** Several lines joined, so that many saves do not fill the phone. */
+  function capText(x) { return x.m ? tf('{n} of {n} for today. More tomorrow', { n: x.m }) : tr('All points for today collected'); }
   function line(x) {
-    var c = cat(x.c), t = tr(x.c === 'try' ? 'You opened something new' : c[2]), s = x.x === 'cap' ? tr('All points for today collected') + ' ✓' : x.x === 'was' ? tr('Counted already') + ' ✓' : x.w ? tr('When the admin says yes') : x.ok ? tr('The admin said yes') : '';
+    var c = cat(x.c), t = tr(x.c === 'try' ? 'You opened something new' : c[2]), s = x.x === 'cap' ? capText(x) : x.x === 'was' ? tr('Counted already') + ' ✓' : x.w ? tr('When the admin says yes') : x.ok ? tr('The admin said yes') : '';
     return '<div class="pf-l' + (x.w ? ' w' : x.ok ? ' ok' : '') + '"><i>' + c[1] + '</i><span>' + esc(t) + (s ? '<small>' + (x.w ? '⏳ ' : x.ok ? '✅ ' : '') + esc(s) + '</small>' : '') + '</span>' + (x.n ? '<b>+' + nf(x.n) + art('coin') + '</b>' : '') + '</div>';
   }
   function scoreHtml(s) {
@@ -153,13 +155,13 @@
     var from = old && F.n <= to ? F.n : Math.max(0, to - add), all = q.l, more = all.length - NEW, x = document.createElement('div'), sum1 = sum(all.filter(function (y) { return !y.w; })), sum2 = sum(all.filter(function (y) { return y.w; }));
     x.className = 'pf no-tr' + (small ? ' mini' : '') + (old ? ' in' : ''); x.setAttribute('role', 'status'); x._q = q;
     if (small) x.innerHTML = '<span class="pf-w">' + ART.wallet + '</span><span class="pf-mi">' + all.slice(0, 3).map(function (y) { return cat(y.c)[1]; }).join('') + (q.s && !all.length ? '📣' : '') + '</span><span class="pf-mt">' +
-      (sum1 ? '<b>+' + nf(sum1) + '</b>' + art('coin') : '') + (sum2 ? '<em class="pf-wt">⏳ +' + nf(sum2) + '</em>' : '') + (!sum1 && !sum2 ? (q.s ? '<b class="pf-up">↑ ' + nf(q.s.b) + '</b>' : esc(tr('All points for today collected')) + ' ✓') : '') + '</span>' + (sum1 ? '<b class="pf-n">' + nf(from) + '</b>' : '');
+      (sum1 ? '<b>+' + nf(sum1) + '</b>' + art('coin') : '') + (sum2 ? '<em class="pf-wt">⏳ +' + nf(sum2) + '</em>' : '') + (!sum1 && !sum2 ? (q.s ? '<b class="pf-up">↑ ' + nf(q.s.b) + '</b>' : esc(all[0] ? capText(all[0]) : '')) : '') + '</span>' + (sum1 ? '<b class="pf-n">' + nf(from) + '</b>' : '');
     else x.innerHTML = '<button type="button" class="pf-x" aria-label="' + esc(tr('Close')) + '">✕</button><div class="pf-h"><span class="pf-w">' + ART.wallet + '</span><span class="pf-t"><b class="pf-n">' + nf(from) + '</b>' + art('coin') + '<small>' + esc(tr('points this week')) + '</small></span>' + (wt || sum2 ? '<span class="pf-wt" title="' + esc(tr('When the admin says yes')) + '">⏳ <b>' + nf(wt) + '</b></span>' : '') + '</div>' +
       (q.away ? '<p class="pf-aw">👋 ' + esc(tr('Since your last visit')) + '</p>' : '') + all.slice(0, more > 0 ? NEW - 1 : NEW).map(line).join('') + (more > 0 ? '<div class="pf-l"><i>➕</i><span>' + esc(tf('{n} more', { n: more + 1 })) + '</span></div>' : '') + (q.s ? scoreHtml(q.s) : '');
     if (old) old.remove(); var bar = vis('#chatPop') ? $('#chatPop') : $('#upBar'); if (bar) x.style.top = Math.round(bar.getBoundingClientRect().bottom + 6) + 'px';
     document.body.appendChild(x); F.el = x; F.n = to;
     x.onclick = function (e) { if (small) return; var shut = e.target.closest('.pf-x'); off(); if (!shut) { var b = document.createElement('button'); b.setAttribute('data-er-mine', ''); b.hidden = true; document.body.appendChild(b); b.click(); b.remove(); } };
-    clearTimeout(F.t); F.t = setTimeout(off, (small ? 3200 : 5200) + (q.away || q.s ? 2500 : 0) + Math.min(3, all.length) * 400);
+    clearTimeout(F.t); F.t = setTimeout(off, (small ? 4500 : 5200) + (q.away || q.s ? 2500 : 0) + Math.min(3, all.length) * 400);
     var calmly = still() || !x.animate, n = $('.pf-n', x), wal = $('.pf-w', x), hold = $('.pf-wt', x);
     if (add && n) setTimeout(function () { count(n, from, to); if (!calmly) wal.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.22) rotate(-6deg)' }, { transform: 'scale(1)' }], { duration: 380, iterations: 2 }); }, calmly ? 0 : 950);
     var br = $('.pf-bar i', x); if (br) setTimeout(function () { br.style.width = br.getAttribute('data-to') + '%'; }, calmly ? 0 : 900);
@@ -207,6 +209,7 @@
       '.pf-l{display:flex;align-items:center;gap:10px;margin-top:7px;padding:6px 10px;border-radius:12px;background:#fff7dc;font-size:15.5px;line-height:1.25}.pf-l>i{font-style:normal;font-size:23px;width:30px;text-align:center;flex:none}.pf-l>span:not(.pf-a){flex:1;min-width:0;overflow-wrap:anywhere}.pf-l small{display:block;font-size:13px;color:#4b5563}.pf-l>b{flex:none;font-size:19px;color:#8a4a00;white-space:nowrap}.pf-l>b .pf-a{margin-left:3px}.pf-l.w{background:#f3f4f7;outline:1.5px dashed #aab2bf;outline-offset:-1.5px}.pf-l.w>b{color:#5b6472}.pf-l.w>b .pf-a{filter:grayscale(1);opacity:.75}.pf-l.ok{background:#e6f7ea}.pf-l.ok>b{color:#1b6e33}',
       '.pf-s{display:flex;align-items:center;gap:10px;margin-top:7px;padding:8px 10px;border-radius:12px;background:#e8f3ff;font-size:15px}.pf-s>i{font-style:normal;font-size:23px;width:30px;text-align:center}.pf-s>span:not(.pf-a){flex:1;min-width:0}.pf-s small{display:block;font-size:13px;color:#374151;margin-top:3px}.pf-s small.g{color:#1b6e33;font-weight:700}.pf-s strong{flex:none;font-size:14.5px;white-space:nowrap}.pf-s strong .pf-a{margin-right:3px}.pf-bar{display:block;height:8px;border-radius:5px;background:#cfd8e3;overflow:hidden;margin-top:4px}.pf-bar i{display:block;height:100%;border-radius:5px;background:#2f9e4f;transition:width .8s ease-out}',
       '.pf.mini{display:flex;align-items:center;gap:8px;width:auto;max-width:calc(100vw - 110px);padding:4px 12px 4px 8px;border-radius:999px;pointer-events:none;white-space:nowrap}.pf.mini .pf-w{width:30px;height:26px}.pf-mi{font-size:19px}.pf-mt{font-size:16px;overflow:hidden;text-overflow:ellipsis}.pf.mini .pf-mt>b{color:#8a4a00;font-size:18px;margin-right:3px}.pf.mini .pf-wt{padding:1px 8px;margin-left:5px}.pf.mini>.pf-n{border-left:1px solid #d1d5db;padding-left:8px;font-size:16px}',
+      '@media(min-width:760px){.pf.mini{padding:8px 20px 8px 14px}.pf.mini .pf-w{width:42px;height:36px}.pf-mi{font-size:25px}.pf-mt,.pf.mini>.pf-n{font-size:20px}.pf.mini .pf-mt>b{font-size:23px}}',
       '.pf-c{position:fixed;left:0;top:0;width:28px;height:28px;z-index:67;pointer-events:none;will-change:transform}.pf-c.g{filter:grayscale(1)}',
       '.pf-map{display:grid;gap:8px;margin-bottom:10px}.pf-bx{display:grid;grid-template-columns:34px minmax(0,1fr) 22px 34px minmax(0,1fr);align-items:center;column-gap:8px;width:100%;box-sizing:border-box;border:2px solid #f2c94c;background:#fffaf0;border-radius:16px;padding:11px 12px;font:inherit;color:#1f2937;text-align:left;cursor:pointer}.pf-bx>i{font-style:normal;font-size:27px;line-height:1;text-align:center}.pf-bx>.pf-a{width:32px;height:32px}.pf-bx>b{font-size:23px;line-height:1.1}.pf-bx>u{text-decoration:none;font-size:20px;color:#5b6472;grid-row:1/3}.pf-bx>small{font-size:13px;color:#4b5563;line-height:1.25}',
       '.pf-bx>:nth-child(1){grid-area:1/1/3/2}.pf-bx>:nth-child(2){grid-area:1/2}.pf-bx>:nth-child(3){grid-area:2/2}.pf-bx>:nth-child(4){grid-area:1/3/3/4}.pf-bx>:nth-child(5){grid-area:1/4/3/5}.pf-bx>:nth-child(6){grid-area:1/5}.pf-bx>:nth-child(7){grid-area:2/5}.pf-bx>.pf-bar{grid-area:3/1/4/6;margin-top:8px}.pf-bx.m{border-color:#2f9e4f;background:#f1fbf3}',
@@ -220,6 +223,7 @@
     'When the admin says yes': ['അഡ്മിൻ സമ്മതിക്കുമ്പോൾ', 'एडमिन के हाँ कहने पर', 'ಅಡ್ಮಿನ್ ಒಪ್ಪಿದಾಗ'],
     'The admin said yes': ['അഡ്മിൻ സമ്മതിച്ചു', 'एडमिन ने हाँ कहा', 'ಅಡ್ಮಿನ್ ಒಪ್ಪಿದ್ದಾರೆ'],
     'All points for today collected': ['ഇന്നത്തെ പോയിന്റ് മുഴുവൻ കിട്ടി', 'आज के सारे अंक मिल गए', 'ಇಂದಿನ ಎಲ್ಲಾ ಅಂಕಗಳು ಸಿಕ್ಕಿವೆ'],
+    '{n} of {n} for today. More tomorrow': ['ഇന്ന് {n}-ൽ {n} ആയി. ഇനി നാളെ', 'आज {n} में से {n} पूरे। अब कल', 'ಇಂದು {n} ರಲ್ಲಿ {n} ಆಯಿತು. ಇನ್ನು ನಾಳೆ'],
     'Counted already': ['നേരത്തെ കൂട്ടിയതാണ്', 'पहले ही गिना जा चुका है', 'ಈಗಾಗಲೇ ಎಣಿಸಲಾಗಿದೆ'],
     'Since your last visit': ['നിങ്ങൾ കഴിഞ്ഞ തവണ വന്നതിനു ശേഷം', 'आपके पिछली बार आने के बाद', 'ನೀವು ಕಳೆದ ಬಾರಿ ಬಂದ ನಂತರ'],
     '{n} more': ['{n} എണ്ണം കൂടി', '{n} और', 'ಇನ್ನೂ {n}'],
