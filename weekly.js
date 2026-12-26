@@ -91,7 +91,7 @@
       '<button type="button" class="wk-who no no-tr" data-wk="how"><i>📣</i><b>' + esc(tr('You are not an influencer yet.')) + '</b><span>' + esc(tr('Join now')) + ' ›</span></button>';
   }
   function title(d) { return d && d.inf ? 'RootMap influencers' : 'Complete profiles, earn every week'; }
-  function parts(m) { var i = m.inf; return '👥 ' + i.r.length + ' · 📋 ' + i.p + ' · ❤️ ' + i.lk; }
+  function parts(m) { var i = m.inf; return '👥 ' + i.r.length + (i.a ? ' · 🌳 ' + i.a : '') /* RM_ROOTS */ + ' · 📋 ' + i.p + ' · ❤️ ' + i.lk; }
   function infBtns() { return linkBox(data(), mine(), true) + '<div class="wk-b"><button type="button" class="btn light" data-wk="list">📋 ' + esc(tr('Complete a profile')) + '</button></div><button type="button" class="link" data-wk="how">' + esc(tr('My influencer page')) + ' ›</button> <button type="button" class="link" data-er-mine style="float:right">👛 ' + esc(tr('My wallet')) + '</button>'; }
   /* RM_WA: the WhatsApp group for questions and feedback. The link comes only with my own login. After the first tap it becomes one small line. */
   var KG = 'rm_wa_v1';
@@ -122,7 +122,7 @@
       (most ? row('⭐', rs(most), tr('Your score'), tf('Everybody with score {n}. It starts at {a} for score {m}.', { n: l[l.length - 1][0], a: rs(low[1]), m: low[0] })) : '') +
       (k ? row('🔗', rs(k[1]), tr('Most relatives joined'), tf('One winner, at least {n} relatives', { n: k[2] })) : '') + '</ul>' +
       (aw ? '<p class="wk-eb">🏅 ' + esc(tf('{n} weekly awards, up to {a}', { n: a.l.length, a: rs(aw) })) + '</p>' : '') +
-      '<h4>' + esc(tr('How you get a score')) + '</h4><ul class="wk-sc">' + (s[0] ? how('👥', s[0], tr('A relative joins with your link')) : '') + how('📋', 1, tr('You complete a profile')) + how('❤️', 1, tf('{n} relatives like your memories', { n: s[1] })) + '</ul>' +
+      '<h4>' + esc(tr('How you get a score')) + '</h4><ul class="wk-sc">' + (s[0] ? how('👥', s[0], tr('A relative joins with your link')) : '') + (d.rt ? how('🌳', d.rt, tr('You find an ancestor')) : '') + how('📋', 1, tr('You complete a profile')) + how('❤️', 1, tf('{n} relatives like your memories', { n: s[1] })) + '</ul>' +
       '<button type="button" class="btn wk-w" data-wk="how">📣 ' + esc(tr('Join now')) + '</button><small class="wk-ef">' + esc(tr('Free, for all ages. Paid every Monday.')) + '</small></section>' + waHtml(1);
   }
   /** The join page: what an influencer does, and the rules. The rewards are shown after joining. */
@@ -176,6 +176,7 @@
     h += waHtml(0);
     h += '<h3>' + esc(tr('How you get a score')) + '</h3><ul class="wk-ul">' +
       li('👥', tf('New relative logs in with your link: {n}', { n: s[0] }), on && i.rw.length ? tf('{n} logged in once. It counts when they open RootMap on one more day. Remind them!', { n: names(i.rw) }) : tr('It counts when they have logged in on 2 different days, on their own phone.'), on ? i.r.length * s[0] : null) +
+      (d.rt ? li('🌳', tf('New ancestor: {n}', { n: d.rt }), tr('A father or mother at the top of a line, with the name of who told you, approved by the admin.'), on ? (i.a || 0) * d.rt : null) : '') +
       li('📋', tr('Full profile: 1'), tr('Name, clear photo, birth year, place and family link, approved by the admin. A new relative or somebody already in the tree.'), on ? i.p : null) +
       li('❤️', tf('{n} different relatives like your memories: 1', { n: s[1] }), tf('Each person counts once a week. {m} at most.', { m: s[2] }) + (on ? ' ' + tf('This week: {n} people', { n: i.lk }) : ''), on ? i.l : null) + '</ul>';
     if (on) h += '<div class="wk-b"><button type="button" class="btn ok" data-wk="list">📋 ' + esc(tr('Complete a profile')) + '</button><button type="button" class="btn light" data-wk="post">📸 ' + esc(tr('Share a memory')) + '</button></div>';
@@ -334,9 +335,10 @@
     var bad = 0, all = x.p, rows = all.map(function (y) { var f = y[3] ? [] : flags(y, all), p = P(y[0]); if (f.length) bad++; return { y: y, p: p, f: f }; }).sort(function (a, b) { return b.f.length - a.f.length; });
     var tm = all.map(function (z) { return Date.parse(z[1]); }).sort(function (a, b) { return a - b; }), fast = 0; tm.forEach(function (v, i) { var n = tm.filter(function (u) { return u >= v && u < v + 6e5; }).length; if (n > fast) fast = n; }); // the most within 10 minutes
     var ref = (x.x || []).filter(function (z) { return z[2] === 'r'; }), lk = (x.x || []).filter(function (z) { return z[2] === 'l'; }).length;
-    var k = w.week + x.id, adm = x.id === A.d.admin;
+    var anc = (x.x || []).filter(function (z) { return z[2] === 'a'; }), k = w.week + x.id, adm = x.id === A.d.admin;
     return '<details class="wk-x" data-k="' + esc(k) + '"' + (W.open[k] ? ' open' : '') + '><summary>' + av(x.id) + '<span><b class="no-tr">' + esc(P(x.id) ? P(x.id).name : x.id) + '</b><small>' + (A.d.inf ? 'score ' : '') + x.n + (A.d.inf ? '' : ' full profile' + (x.n === 1 ? '' : 's')) + (A.d.inf && !adm ? (x.inf ? ' · 📣 influencer' : ' · not an influencer, points only') : '') + (adm ? ' · admin, not paid' : x.big ? ' · 🎡 spin for ' + rs(A.d.big) : '') + (x.a && !x.to ? ' · no UPI ID yet' : '') + '</small>' + (bad ? '<small class="bad">⚠️ look at ' + bad + '</small>' : '') + (fast > 10 ? '<small class="bad">⚠️ ' + fast + ' sent within 10 minutes, please look at the photos</small>' : '') + '</span><strong>' + rs(x.a) + '</strong></summary>' + (lk ? '<div class="wk-q"><span>❤️ ' + lk + ' from likes (' + lk * A.d.score[1] + ' or more different people)</span></div>' : '') +
       ref.map(function (z) { var p = P(z[4]), on = z[1] > 0; return '<div class="wk-q' + (on ? '' : ' off') + '"><button type="button" class="wk-ph" data-wk-open="' + esc(z[4]) + '" aria-label="Open">' + (p ? B().avatarInner(p) : '?') + '</button><span><b class="no-tr">' + esc(p ? p.name : z[4]) + '</b><small>👥 Came with the link, logged in on 2 days' + (on ? ': ' + z[1] : '') + '</small></span><button type="button" class="btn light small" data-wk-ref="' + esc(z[3]) + '" data-on="' + (on ? 0 : 1) + '">' + (on ? 'Does not count' : 'Count it') + '</button></div>'; }).join('') +
+      anc.map(function (z) { var p = P(z[4]), on = z[1] > 0; return '<div class="wk-q' + (on ? '' : ' off') + '"><button type="button" class="wk-ph" data-wk-open="' + esc(z[4]) + '" aria-label="Open">' + (p ? B().avatarInner(p) : '?') + '</button><span><b class="no-tr">' + esc(p ? p.name : z[4]) + '</b><small>🌳 New ancestor' + (on ? ': ' + z[1] : '') + '</small>' + (p && p.notes ? '<small class="no-tr">' + esc(p.notes) + '</small>' : '') + '</span><button type="button" class="btn light small" data-wk-skip="' + esc(z[4]) + '" data-on="' + (on ? 1 : 0) + '">' + (on ? 'Does not count' : 'Count it') + '</button></div>'; }).join('') +
       rows.map(function (r) { var p = r.p; return '<div class="wk-q' + (r.y[3] ? ' off' : '') + '"><button type="button" class="wk-ph" data-wk-open="' + esc(r.y[0]) + '" aria-label="Open">' + (p ? B().avatarInner(p) : '?') + '</button><span><b class="no-tr">' + esc(p ? p.name : r.y[0]) + '</b><small class="no-tr">' + esc(p ? [String(p.birth_date || '').slice(0, 4), p.place, P(p.father_id) ? 'father ' + P(p.father_id).name : P(p.mother_id) ? 'mother ' + P(p.mother_id).name : ''].filter(String).join(' · ') : '') + '</small><small>' + (r.y[2] ? 'New member' : 'Completed') + '</small>' + r.f.map(function (f) { return '<small class="bad">⚠️ ' + esc(f) + '</small>'; }).join('') + '</span><button type="button" class="btn light small" data-wk-skip="' + esc(r.y[0]) + '" data-on="' + (r.y[3] ? 0 : 1) + '">' + (r.y[3] ? 'Count it' : 'Does not count') + '</button></div>'; }).join('') + '</details>';
   }
   function weekBox(w, over) {
@@ -495,6 +497,9 @@
     'Most relatives joined': ['ഏറ്റവും കൂടുതൽ ബന്ധുക്കളെ ചേർത്തയാൾ', 'सबसे ज़्यादा रिश्तेदार जोड़े', 'ಅತಿ ಹೆಚ್ಚು ಸಂಬಂಧಿಕರನ್ನು ಸೇರಿಸಿದವರು'],
     'One winner, at least {n} relatives': ['ഒരു വിജയി, കുറഞ്ഞത് {n} ബന്ധുക്കൾ', 'एक विजेता, कम से कम {n} रिश्तेदार', 'ಒಬ್ಬ ವಿಜೇತರು, ಕನಿಷ್ಠ {n} ಸಂಬಂಧಿಕರು'],
     'A relative joins with your link': ['നിങ്ങളുടെ ലിങ്ക് വഴി ഒരു ബന്ധു ചേരുമ്പോൾ', 'आपके लिंक से एक रिश्तेदार जुड़े', 'ನಿಮ್ಮ ಲಿಂಕ್ ಮೂಲಕ ಒಬ್ಬ ಸಂಬಂಧಿಕರು ಸೇರಿದಾಗ'],
+    'You find an ancestor': ['നിങ്ങൾ ഒരു പൂർവ്വികനെ കണ്ടെത്തുമ്പോൾ', 'आप एक पूर्वज खोजें', 'ನೀವು ಒಬ್ಬ ಪೂರ್ವಜರನ್ನು ಕಂಡುಹಿಡಿದಾಗ'],
+    'New ancestor: {n}': ['പുതിയ പൂർവ്വികൻ: {n}', 'नया पूर्वज: {n}', 'ಹೊಸ ಪೂರ್ವಜರು: {n}'],
+    'A father or mother at the top of a line, with the name of who told you, approved by the admin.': ['കുടുംബനിരയുടെ മുകളിൽ ചേർക്കുന്ന പിതാവോ മാതാവോ. ആരാണ് പറഞ്ഞതെന്ന് എഴുതണം, അഡ്മിൻ അംഗീകരിക്കണം.', 'वंश में सबसे ऊपर जुड़ने वाले पिता या माता। किसने बताया, यह लिखें और एडमिन की मंज़ूरी ज़रूरी है।', 'ವಂಶದ ಮೇಲ್ಭಾಗದಲ್ಲಿ ಸೇರುವ ತಂದೆ ಅಥವಾ ತಾಯಿ. ಯಾರು ಹೇಳಿದರು ಎಂದು ಬರೆಯಿರಿ, ಅಡ್ಮಿನ್ ಅನುಮೋದಿಸಬೇಕು.'], // RM_ROOTS
     'You complete a profile': ['ഒരു പ്രൊഫൈൽ പൂർത്തിയാക്കുമ്പോൾ', 'आप एक प्रोफ़ाइल पूरा करें', 'ನೀವು ಒಂದು ಪ್ರೊಫೈಲ್ ಪೂರ್ಣಗೊಳಿಸಿದಾಗ'],
     '{n} relatives like your memories': ['{n} ബന്ധുക്കൾ നിങ്ങളുടെ ഓർമ്മകൾ ലൈക്ക് ചെയ്യുമ്പോൾ', '{n} रिश्तेदार आपकी यादें पसंद करें', '{n} ಸಂಬಂಧಿಕರು ನಿಮ್ಮ ನೆನಪುಗಳನ್ನು ಲೈಕ್ ಮಾಡಿದಾಗ'],
     '{n}, you are logged in as an influencer': ['{n}, നിങ്ങൾ ഇൻഫ്ലുവൻസറായി ലോഗിൻ ചെയ്തിരിക്കുന്നു', '{n}, आप इन्फ़्लुएंसर के रूप में लॉग इन हैं', '{n}, ನೀವು ಇನ್‌ಫ್ಲುಯೆನ್ಸರ್ ಆಗಿ ಲಾಗಿನ್ ಆಗಿದ್ದೀರಿ'],
