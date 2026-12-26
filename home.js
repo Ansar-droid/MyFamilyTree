@@ -52,18 +52,41 @@
   /** RM_HOME3: relatives who do not play for points hide them on this phone. Their points still count. */
   function quiet() { return !!lsGet(K.quiet, 0); }
   function none() { return ''; }
-  /** RM_CHANNEL: the family's WhatsApp channel and Instagram page. Everybody may see these links: followers do not see each other's phone numbers.
-   *  After a tap that line leaves Home; ✕ hides both for a month; the buttons in More stay. */
-  var FOLLOW = { wa: ['📢', 'https://whatsapp.com/channel/0029VbEWzn7CxoAqKutPlK0C', 'Get frequent updates on WhatsApp', 'Click here and follow our channel'], ig: ['📷', 'https://www.instagram.com/rootm_ap', 'RootMap is on Instagram', 'Click here and follow us'] }, KCH = 'rm_channel_v1';
-  function channel() {
-    var l = Object.keys(FOLLOW).filter(function (k) { return !(lsGet(KCH + (k === 'wa' ? '' : '_' + k), 0) > Date.now()); }); if (!l.length) return '';
-    return '<div class="hm-ch no-tr"><div>' + l.map(function (k) { var f = FOLLOW[k]; return '<a href="' + f[1] + '" target="_blank" rel="noopener" data-follow="' + k + '"><span>' + f[0] + '</span><span><b>' + esc(tr(f[2])) + '</b><small>' + esc(tr(f[3])) + '</small></span><i>›</i></a>'; }).join('') + '</div><button type="button" data-follow="x" aria-label="' + esc(tr('Hide')) + '">✕</button></div>';
+  /** RM_CHANNEL: the social media card with the real logos (shapes from simple-icons, CC0). WhatsApp channel, Facebook and Instagram are for everybody.
+   *  The WhatsApp group shows other members' phone numbers: its link never stands in this file, it comes from Rewards.gs with a relative's own login (RMWeek).
+   *  ✕ hides the card for a month; the buttons in More stay. */
+  var LOGO = {
+    wa: 'M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z',
+    fb: 'M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z',
+    ig: 'M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077'
+  };
+  var FOLLOW = {
+    wg: ['wa', '', 'WhatsApp', 'Group', 'WhatsApp group'],
+    wa: ['wa', 'https://whatsapp.com/channel/0029VbEWzn7CxoAqKutPlK0C', 'WhatsApp', 'Channel', 'WhatsApp channel'],
+    fb: ['fb', 'https://www.facebook.com/profile.php?id=61597747845527', 'Facebook', 'Page', 'Facebook'],
+    ig: ['ig', 'https://www.instagram.com/rootm_ap', 'Instagram', 'Page', 'Instagram']
+  }, KCH = 'rm_social_v1';
+  function logo(k) { return '<span class="hm-lg ' + k + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + LOGO[k] + '"/></svg></span>'; }
+  function followUrl(k) {
+    if (k !== 'wg') return FOLLOW[k][1];
+    var d = window.RMWeek && window.RMWeek.plan(), m = d && d.me, l = m && m.id === B().meId() ? m.wa : '';
+    return /^https:\/\/chat\.whatsapp\.com\/[\w-]+$/.test(l || '') ? l : '';
   }
+  function followKeys() { return Object.keys(FOLLOW).filter(followUrl); }
+  function channel() {
+    if (lsGet(KCH, 0) > Date.now()) return '';
+    var l = followKeys();
+    return '<div class="hm-ch no-tr"><div class="hm-chh"><span><b>' + esc(tr('Get frequent updates')) + '</b><small>' + esc(tr('Click a logo to join or follow us')) + '</small></span><button type="button" data-follow="x" aria-label="' + esc(tr('Hide')) + '">✕</button></div><div class="hm-chg' + (l.length % 2 ? ' odd' : '') + '">' +
+      l.map(function (k) { var f = FOLLOW[k]; return '<a href="' + esc(followUrl(k)) + '" target="_blank" rel="noopener" data-follow="' + k + '"' + (k === 'wg' ? ' data-wa-go' : '') + '>' + logo(f[0]) + '<span><b>' + f[2] + '</b><small>' + esc(tr(f[3])) + '</small></span></a>'; }).join('') + '</div>' +
+      (l.indexOf('wg') !== -1 ? '<small class="hm-chn">' + esc(tr('Everybody in the group can see your phone number.')) + '</small>' : '') + '</div>';
+  }
+  /** The same links as buttons in More; tile() belongs to index.html. */
+  function followTiles(tile) { return followKeys().map(function (k) { return tile('data-follow="' + k + '"', logo(FOLLOW[k][0]), FOLLOW[k][4]); }).join(''); }
   document.addEventListener('click', function (e) {
-    var t = e.target.closest && e.target.closest('[data-follow]'); if (!t) return; var k = t.getAttribute('data-follow'), hide = function (n, days) { lsSet(KCH + (n === 'wa' ? '' : '_' + n), Date.now() + days * 864e5); };
-    if (k === 'x') { e.preventDefault(); e.stopPropagation(); Object.keys(FOLLOW).forEach(function (n) { if (!(lsGet(KCH + (n === 'wa' ? '' : '_' + n), 0) > Date.now())) hide(n, 30); }); B().toast(tr('Hidden. You find it again in More.')); }
-    else { hide(k, 3650); if (t.tagName !== 'A') { e.preventDefault(); e.stopPropagation(); window.open(FOLLOW[k][1], '_blank', 'noopener'); } }
-    setTimeout(function () { var c = $('.hm-ch'), h = channel(); if (!c) return; if (h) c.outerHTML = h; else c.remove(); }, k === 'x' ? 0 : 800);
+    var t = e.target.closest && e.target.closest('[data-follow]'); if (!t || t.tagName === 'A') return; var k = t.getAttribute('data-follow'), c = $('.hm-ch');
+    e.preventDefault(); e.stopPropagation();
+    if (k !== 'x') { window.open(followUrl(k), '_blank', 'noopener'); return; }
+    lsSet(KCH, Date.now() + 30 * 864e5); if (c) c.remove(); B().toast(tr('Hidden. You find it again in More.'));
   }, true);
   /** RM_ONLY: only a logged-in influencer sees rewards, points and streaks (weekly.js decides). */
   function sees() { return !!(window.RMWeek && window.RMWeek.sees && window.RMWeek.sees()); }
@@ -466,7 +489,7 @@
     if (m && !CAME_FOR && (lsGet(K.seen, {})[m.id] || {}).day !== india()) { H.want = Date.now() + 120000; tick(); }
     setInterval(tick, 400);
   }
-  window.RMHome = { html: html, play: play, fresh: fresh, loggedIn: loggedIn, busy: function () { return !!H.on || H.want > Date.now(); } };
+  window.RMHome = { followTiles: followTiles, html: html, play: play, fresh: fresh, loggedIn: loggedIn, busy: function () { return !!H.on || H.want > Date.now(); } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { boot(); }); else setTimeout(boot, 0);
 
   /* ------------------------------ look ------------------------------ */
@@ -474,7 +497,7 @@
     if ($('#hmCss')) return;
     var s = document.createElement('style'); s.id = 'hmCss';
     s.textContent = [
-      '.hm-ch{display:flex;align-items:center;margin:0 0 10px;border:1px solid #9bd8b3;border-radius:14px;background:#e7f8ee;color:#123524}.hm-ch>div{flex:1;min-width:0}.hm-ch a+a{border-top:1px solid #bfe6cd}.hm-ch a{display:flex;align-items:center;gap:10px;padding:10px 0 10px 12px;min-height:56px;color:inherit;text-decoration:none}.hm-ch a>span:first-child{font-size:26px}.hm-ch a>span:nth-child(2){flex:1;min-width:0}.hm-ch b{display:block;font-size:16px;line-height:1.3}.hm-ch small{display:block;font-size:14px;color:#0b6b3a;font-weight:600}.hm-ch i{font-style:normal;font-size:24px}.hm-ch button{border:0;background:none;color:#3f5247;font-size:16px;min-width:44px;min-height:44px;cursor:pointer}',
+      '.hm-ch{margin:0 0 10px;padding:4px 12px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card,#fff);color:var(--text)}.hm-chh{display:flex;align-items:center;justify-content:space-between}.hm-chh span{min-width:0;padding-top:6px}.hm-ch b{display:block;font-size:15px;line-height:1.25}.hm-chh b{font-size:17px}.hm-ch small{display:block;font-size:13.5px;line-height:1.35;color:var(--muted)}.hm-chh button{flex:0 0 44px;min-height:44px;margin-right:-10px;border:0;background:none;color:var(--muted);font-size:16px;cursor:pointer}.hm-chg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.hm-chg.odd a:first-child{grid-column:1/-1}.hm-chg a{display:flex;align-items:center;gap:8px;min-width:0;min-height:56px;padding:6px 8px;border:1px solid var(--line);border-radius:12px;color:inherit;text-decoration:none}.hm-chg a>span:last-child{min-width:0}.hm-chn{margin-top:8px}html.big-text .hm-chg{grid-template-columns:1fr}.hm-lg{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:11px}.hm-lg svg{width:24px;height:24px;fill:#fff}.hm-lg.wa{background:#25d366}.hm-lg.ig{background:radial-gradient(circle at 30% 107%,#fdf497 0,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285aeb 90%)}.hm-lg.fb{background:#fff}.hm-lg.fb svg{width:38px;height:38px;fill:#0866ff}.more-t .hm-lg{width:28px;height:28px;border-radius:8px}.more-t .hm-lg svg{width:18px;height:18px}.more-t .hm-lg.fb svg{width:28px;height:28px}@media (max-width:345px){.hm-chg a{gap:6px;padding:6px}.hm-chg b{font-size:14px}.hm-chg .hm-lg{width:32px;height:32px}.hm-chg .hm-lg svg{width:21px;height:21px}.hm-chg .hm-lg.fb svg{width:32px;height:32px}}',
       '.hm-home .hc-acts{flex-wrap:wrap}',
       '.hm-g{flex:1 1 auto;min-width:0}',
       '.hm-av{flex:0 0 auto;width:52px;height:52px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#e4ecf6;color:var(--brand);font-weight:700;font-size:20px;position:relative}',
@@ -545,10 +568,12 @@
     'Home': ['ഹോം', 'होम', 'ಮುಖಪುಟ'],
     'Move the buttons': ['ബട്ടണുകൾ നീക്കുക', 'बटन चलाएँ', 'ಬಟನ್‌ಗಳನ್ನು ಚಲಿಸಿ'],
     'Stop the moving buttons': ['ബട്ടണുകൾ നിർത്തുക', 'चलते बटन रोकें', 'ಚಲಿಸುವ ಬಟನ್‌ಗಳನ್ನು ನಿಲ್ಲಿಸಿ'],
-    'Get frequent updates on WhatsApp': ['WhatsApp-ൽ പുതിയ വിവരങ്ങൾ അറിയൂ', 'WhatsApp पर लगातार जानकारी पाएँ', 'WhatsApp ನಲ್ಲಿ ಆಗಾಗ ಮಾಹಿತಿ ಪಡೆಯಿರಿ'],
-    'Click here and follow our channel': ['ഇവിടെ തൊട്ട് ഞങ്ങളുടെ ചാനൽ ഫോളോ ചെയ്യൂ', 'यहाँ छुएँ और हमारा चैनल फ़ॉलो करें', 'ಇಲ್ಲಿ ಒತ್ತಿ ನಮ್ಮ ಚಾನೆಲ್ ಫಾಲೋ ಮಾಡಿ'],
-    'RootMap is on Instagram': ['RootMap ഇൻസ്റ്റഗ്രാമിലും', 'RootMap इंस्टाग्राम पर भी', 'RootMap ಇನ್‌ಸ್ಟಾಗ್ರಾಮ್‌ನಲ್ಲೂ ಇದೆ'],
-    'Click here and follow us': ['ഇവിടെ തൊട്ട് ഞങ്ങളെ ഫോളോ ചെയ്യൂ', 'यहाँ छुएँ और हमें फ़ॉलो करें', 'ಇಲ್ಲಿ ಒತ್ತಿ ನಮ್ಮನ್ನು ಫಾಲೋ ಮಾಡಿ'],
+    'Get frequent updates': ['പുതിയ വിവരങ്ങൾ അപ്പപ്പോൾ അറിയൂ', 'लगातार जानकारी पाएँ', 'ಆಗಾಗ ಮಾಹಿತಿ ಪಡೆಯಿರಿ'],
+    'Click a logo to join or follow us': ['ചേരാനോ ഫോളോ ചെയ്യാനോ ലോഗോയിൽ തൊടൂ', 'जुड़ने या फ़ॉलो करने के लिए लोगो छुएँ', 'ಸೇರಲು ಅಥವಾ ಫಾಲೋ ಮಾಡಲು ಲೋಗೋ ಒತ್ತಿ'],
+    'Group': ['ഗ്രൂപ്പ്', 'ग्रुप', 'ಗುಂಪು'],
+    'Channel': ['ചാനൽ', 'चैनल', 'ಚಾನೆಲ್'],
+    'Page': ['പേജ്', 'पेज', 'ಪುಟ'],
+    'WhatsApp group': ['WhatsApp ഗ്രൂപ്പ്', 'WhatsApp ग्रुप', 'WhatsApp ಗುಂಪು'],
     'WhatsApp channel': ['WhatsApp ചാനൽ', 'WhatsApp चैनल', 'WhatsApp ಚಾನೆಲ್'],
     'Hide': ['മറയ്ക്കുക', 'छिपाएँ', 'ಮರೆಮಾಡಿ'],
     'Hidden. You find it again in More.': ['മറച്ചു. "കൂടുതൽ" എന്നതിൽ വീണ്ടും കാണാം.', 'छिपा दिया। "और" में फिर मिलेगा।', 'ಮರೆಮಾಡಲಾಗಿದೆ. "ಇನ್ನಷ್ಟು" ನಲ್ಲಿ ಮತ್ತೆ ಸಿಗುತ್ತದೆ.'],
