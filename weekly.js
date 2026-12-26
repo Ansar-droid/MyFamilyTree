@@ -68,7 +68,7 @@
   function homeInner() {
     var d = data(); if (!d) return '';
     var m = mine(), I = d.inf, h = function (r) { return '<div class="wk-h"><b>' + (I ? '📣 ' : '📋 ') + esc(tr(title(d))) + '</b><small>' + esc(r) + '</small></div>'; }, how = '<button type="button" class="btn light" data-wk="how">' + esc(tr('How it works')) + '</button>';
-    if (!sees()) return I ? joinLine(m) : '';
+    if (!sees()) return I ? guest() + joinLine(m) : '';
     if (!d.live) return '<div class="wk no-tr">' + h(tf('Starts on Monday, {d}', { d: day(d.from) })) + (I ? '<p>✓ ' + esc(tr('You are a RootMap influencer.')) + '</p>' : '') + steps(d, 0) + (I ? infBtns() : '<div class="wk-b">' + how + '</div>') + awLine(d) + waHtml(1) + '</div>';
     var won = d.won && P(d.won.id) ? '<p class="wk-won">🎉 ' + esc(tf('{n} won {a} in the weekly spin!', { n: P(d.won.id).name, a: rs(d.won.a) })) + '</p>' : '';
     if (!m) return '<div class="wk no-tr">' + h(leftText(d)) + won + steps(d, 0) + '<div class="wk-b"><button type="button" class="btn ok" data-wk="join">' + esc(tr('Log in and take part')) + '</button>' + how + '</div></div>';
@@ -84,7 +84,7 @@
   /* ------------------------------ influencers ------------------------------ */
   function title(d) { return d && d.inf ? 'RootMap influencers' : 'Complete profiles, earn every week'; }
   function parts(m) { var i = m.inf; return '👥 ' + i.r.length + ' · 📋 ' + i.p + ' · ❤️ ' + i.lk; }
-  function infBtns() { return '<div class="wk-b"><button type="button" class="btn ok" data-wk="share">📤 ' + esc(tr('Share my link')) + '</button><button type="button" class="btn light" data-wk="list">📋 ' + esc(tr('Complete a profile')) + '</button></div><button type="button" class="link" data-wk="how">' + esc(tr('My influencer page')) + ' ›</button> <button type="button" class="link" data-er-mine style="float:right">👛 ' + esc(tr('My wallet')) + '</button>'; }
+  function infBtns() { return linkBox(data(), mine(), true) + '<div class="wk-b"><button type="button" class="btn light" data-wk="list">📋 ' + esc(tr('Complete a profile')) + '</button></div><button type="button" class="link" data-wk="how">' + esc(tr('My influencer page')) + ' ›</button> <button type="button" class="link" data-er-mine style="float:right">👛 ' + esc(tr('My wallet')) + '</button>'; }
   /* RM_WA: the WhatsApp group for questions and feedback. The link comes only with my own login. After the first tap it becomes one small line. */
   var KG = 'rm_wa_v1';
   function waHtml(line) {
@@ -106,7 +106,7 @@
     var d = data(), l = d.levels, most = Math.max.apply(null, l.map(function (x) { return x[1]; })), a = awards(d), aw = a ? Math.max.apply(null, a.l.map(function (x) { return x[1]; })) : 0;
     return '<section class="wk-ec no-tr"><button type="button" class="wk-jx" data-wk="nojoin" aria-label="' + esc(tr('Hide')) + '">✕</button><div class="wk-et"><div><small>' + esc(tr('RootMap influencers')) + '</small><h3>' + esc(tr('Start earning')) + '</h3>' +
       (most ? '<p class="wk-em">' + esc(tr('Every week up to')) + '<strong>' + rs(most) + '</strong></p>' : '') + '</div><div class="wk-ey" aria-hidden="true"><i>₹</i><i>₹</i><i>₹</i><b>👛</b></div></div>' +
-      (d.big ? '<p class="wk-eb">🎡 ' + esc(tf('Plus a weekly spin for {a}', { a: rs(d.big) })) + '</p>' : '') + (aw ? '<p class="wk-eb">🏅 ' + esc(tf('{n} weekly awards, up to {a}', { n: a.l.length, a: rs(aw) })) + '</p>' : '') +
+      (d.big ? '<p class="wk-eb">🎡 ' + esc(tf('Plus a weekly spin for {a}', { a: rs(d.big) })) + '</p>' : '') + (aw ? '<p class="wk-eb">🏅 ' + esc(tf('{n} weekly awards, up to {a}', { n: a.l.length, a: rs(aw) })) + '</p>' : '') + (d.lk && d.lk[1] ? '<p class="wk-eb">🔗 ' + esc(tf('{a} every week for the most relatives who join', { a: rs(d.lk[1]) })) + '</p>' : '') +
       '<div class="wk-el">' + l.filter(function (x) { return x[1]; }).map(function (x) { return '<div><b>' + rs(x[1]) + '</b><small>' + esc(tf('Score {n}', { n: x[0] })) + '</small></div>'; }).join('') + '</div>' +
       '<p class="wk-es">' + esc(tr('You get a score when you bring relatives, complete profiles and share memories.')) + '</p>' +
       '<button type="button" class="btn wk-w" data-wk="how">📣 ' + esc(tr('Join now')) + '</button><small class="wk-ef">' + esc(tr('Free, for all ages. Paid every Monday.')) + '</small></section>' + waHtml(1);
@@ -124,6 +124,26 @@
     if (!m) return h + '<button type="button" class="btn ok wk-w" data-wk="join">📣 ' + esc(tr('Log in and join')) + '</button>';
     return h + '<form id="wkJoin"><label class="wk-on"><input type="checkbox" name="ok"> <span>' + esc(tr('I follow the rules. If I am under 18, my father or mother agrees.')) + '</span></label><div class="error small" role="alert"></div><button type="submit" class="btn ok wk-w">📣 ' + esc(tr('Join as an influencer')) + '</button></form>';
   }
+  /* RM_LINK (Ansar, Dec 26): my invite link, who joined through it, what each of them gives, and the reward for the most in a week */
+  function bring(d) { return d && d.aw ? d.aw.l.filter(function (x) { return x[0] === 'bring'; })[0] : null; }
+  function linkBox(d, m, home) {
+    var i = m && m.inf; if (!d || !i) return ''; var k = d.lk, jn = i.jn || [], in_ = jn.filter(function (x) { return x[2] >= 1 && x[2] <= 3; }).length, ok = jn.filter(function (x) { return x[2] === 2; }).length;
+    return '<div class="wk-ln"><b>🔗 ' + esc(tr('My invite link')) + '</b><input readonly value="' + esc(link()) + '" aria-label="' + esc(tr('My invite link')) + '"><div class="wk-b"><button type="button" class="btn ok" data-wk="share">📤 ' + esc(tr('Share on WhatsApp')) + '</button><button type="button" class="btn light" data-wk="copy">' + esc(tr('Copy')) + '</button></div>' +
+      (k && k[0] ? '<p>⭐ ' + esc(tf('{p} points for every relative who joins', { p: k[0] })) + '</p>' : '') + (k && k[1] ? '<p>🏆 ' + esc(tf('{a} for the most relatives in a week, at least {m}', { a: rs(k[1]), m: k[2] })) + '</p>' : '') +
+      '<p><b>👥 ' + esc(in_ ? tf('{n} joined', { n: in_ }) + (ok ? ' · ' + tf('{n} counted', { n: ok }) : '') : tr('Nobody has joined yet. Send your link to a relative.')) + '</b></p>' + (home && jn.length ? '<button type="button" class="link" data-wk="how">' + esc(tr('See who joined')) + ' ›</button>' : '') + '</div>';
+  }
+  function linkList(d, m) {
+    var i = m.inf, jn = (i.jn || []).filter(function (x) { return P(x[0]); }).slice().reverse(), b = bring(d), me = B().meId(), h = '', won = d.aw ? d.aw.won.filter(function (x) { return x[0] === 'bring' && P(x[1]); })[0] : null;
+    var st = function (x) { return x[2] === 2 ? '✓ ' + tr('Counted') : x[2] === 1 ? '⏳ ' + tr('Counts when they open RootMap on one more day') : x[2] === 3 ? '📅 ' + tf('Counts from Monday, {d}', { d: day(d.from) }) : x[2] === 4 ? tr('Your own phone, does not count') : tr('Does not count. Ask the admin.'); };
+    if (jn.length) h += '<h3>👥 ' + esc(tr('Joined through my link')) + '</h3>' + jn.map(function (x) { return '<div class="wk-r">' + av(x[0]) + '<div><b>' + esc(P(x[0]).name) + '</b><small>' + esc(day(x[1]) + ' · ' + st(x)) + '</small></div>' + (x[2] === 2 && d.lk && d.lk[0] ? '<strong>+' + d.lk[0] + '</strong>' : '') + '</div>'; }).join('');
+    if (d.lk && b && b[3].length) h += '<h3>🏆 ' + esc(tr('Most relatives this week')) + '</h3>' + b[3].map(function (x, n) { return P(x[0]) ? '<div class="wk-r">' + av(x[0]) + '<div><b>' + ['🥇', '🥈', '🥉'][n] + ' ' + esc(x[0] === me ? tr('You') : P(x[0]).name) + '</b></div><strong>' + x[1] + '</strong></div>' : ''; }).join('');
+    return h + (won ? '<p>🎉 ' + esc(tf('Last winner: {n}', { n: P(won[1]).name })) + (won[2] ? ' · ' + rs(won[2]) : '') + '</p>' : '');
+  }
+  /** Somebody opened an influencer's link and has not logged in yet. */
+  function guest() {
+    var k = lsGet(KB, null); if (B().meId() || !k || Date.now() - k.at > 30 * 864e5 || !P(k.by)) return '';
+    return '<div class="wk no-tr wk-gu">' + av(k.by) + '<div><b>' + esc(tf('{n} invited you to our family tree', { n: P(k.by).name })) + '</b><small>' + esc(tr('Log in with your mobile number to join.')) + '</small></div><button type="button" class="btn ok wk-w" data-wk="login">' + esc(tr('Join the family')) + '</button></div>';
+  }
   function link() { return location.origin + location.pathname + '?by=' + encodeURIComponent(B().meId()); }
   var SHARE = {
     en: '🌳 Our family tree is on RootMap! Find your name, see your family and add your photo.\n\nTap the link and log in with your mobile number:',
@@ -137,7 +157,7 @@
     var on = m && m.inf.on, s = d.score, i = on ? m.inf : null, li = function (e, a, b, n) { return '<li><i>' + e + '</i><span><b>' + esc(a) + '</b><small>' + esc(b) + '</small></span>' + (n == null ? '' : '<strong>' + n + '</strong>') + '</li>'; }, names = function (l) { return l.map(first).filter(String).slice(0, 8).join(', '); };
     var h = d.live ? '' : '<div class="okbox">📅 ' + esc(tf('Starts on Monday, {d}', { d: day(d.from) })) + '. ' + esc(tr(on ? 'You can share your link already.' : 'You can join already.')) + '</div>';
     if (on) h += '<div class="wk-n"><b>' + m.n + '</b><span>' + esc(tr('my score this week')) + (d.live ? '<small>' + esc(leftText(d)) + '</small>' : '') + '</span></div>' + steps(d, m.n) +
-      '<div class="wk-ln"><b>🔗 ' + esc(tr('My link')) + '</b><input readonly value="' + esc(link()) + '" aria-label="' + esc(tr('My link')) + '"><div class="wk-b"><button type="button" class="btn ok" data-wk="share">📤 ' + esc(tr('Share on WhatsApp')) + '</button><button type="button" class="btn light" data-wk="copy">' + esc(tr('Copy')) + '</button></div></div>';
+      linkBox(d, m) + linkList(d, m);
     else h += '<p>' + esc(tr('Help us bring the whole family to RootMap, and earn every week. Joining is free.')) + ' <b>' + esc(tr('All ages can join.')) + '</b></p>';
     h += waHtml(0);
     h += '<h3>' + esc(tr('How you get a score')) + '</h3><ul class="wk-ul">' +
@@ -162,7 +182,7 @@
   }
   /* ------------------------------ RM_AWARD: weekly awards ------------------------------ */
   var AW = { top: ['👑', 'Topper of the week, everything together', 'Most points of the week', 'points'], like: ['❤️', 'Most liked memories', 'Different relatives who liked', 'people'], add: ['🌳', 'Added the most family members', 'Approved by the admin', 'members'], full: ['📋', 'Most 100% profiles', 'Name, clear photo, birth year, place and family link', 'profiles'], bring: ['👥', 'Brought the most relatives', 'With their own link', 'relatives'], story: ['🎤', 'Most voice stories', 'Heard by the admin', 'stories'], bday: ['🎂', 'Added the most birthdays', 'Day, month and year', 'birthdays'], fix: ['✏️', 'Corrected the most profiles', 'Each person counts once', 'profiles'], time: ['⏰', 'Most time on RootMap', 'At most 60 minutes a day count', 'minutes'], days: ['📅', 'Came on the most days', 'Days of the week', 'days'], zero: ['✅', 'Zero rejections', 'Everything they sent was approved', 'approved'] };
-  function awards(d) { return d && d.aw && d.aw.l.length ? d.aw : null; }
+  function awards(d) { if (!d || !d.aw) return null; var no = function (x) { return !d.lk || x[0] !== 'bring'; }, l = d.aw.l.filter(no); return l.length ? { l: l, won: d.aw.won.filter(no), week: d.aw.week } : null; } // RM_LINK: the most relatives are shown beside the link
   function awLine(d) {
     var a = awards(d); if (!a) return ''; var me = B().meId(), top = Math.max.apply(null, a.l.map(function (x) { return x[1]; })), lead = me ? a.l.filter(function (x) { return x[3][0] && x[3][0][0] === me; }) : [];
     return '<button type="button" class="wk-aw" data-wk="how"><b>🏅 ' + esc(lead.length ? tf('You are first in: {n}', { n: lead.map(function (x) { return tr(AW[x[0]][1]); }).join(', ') }) : top ? tf('{n} weekly awards, up to {a}', { n: a.l.length, a: rs(top) }) : tf('{n} weekly awards', { n: a.l.length })) + '</b> ›</button>';
@@ -314,13 +334,30 @@
   }
   function kid(id) { var y = P(id) && parseInt(String(P(id).birth_date).slice(0, 4), 10); return !!y && new Date().getFullYear() - y < 18; }
   /* RM_AWARD: give after the week is over; switch on, price and least number */
-  function awAdmin(d) {
-    var a = d.aw; if (!a) return '';
-    var row = function (w, k) {
+  function awRow(a, w, k) {
       var x = w.l[k], A1 = AW[k]; if (!x) return '';
       if (x.g) return '<div class="wk-r"><span>' + A1[0] + '</span><div><b>' + A1[1] + '</b><small>✓ given to <span class="no-tr">' + esc(P(x.g[0]) ? P(x.g[0]).name : x.g[0]) + '</span></small></div>' + (x.g[1] ? '<strong>' + rs(x.g[1]) + '</strong>' : '') + '</div>';
       return '<div class="wk-r wk-ad"><span>' + A1[0] + '</span><div><b>' + A1[1] + (a.l[k][0] ? ' · ' + rs(a.l[k][0]) : '') + '</b>' + (x.t.length ? x.t.map(function (t, i) { return '<div class="wk-ag"><span class="no-tr">' + (i + 1) + '. ' + esc(P(t[0]) ? P(t[0]).name : t[0]) + ' <small>' + t[1] + ' ' + A1[3] + '</small></span>' + (w.over ? '<button type="button" class="' + (i ? 'link' : 'btn ok small') + '" data-wk-aw="' + k + '" data-who="' + esc(t[0]) + '" data-week="' + w.week + '">Give</button>' : '') + '</div>'; }).join('') : '<small>Nobody has reached ' + a.l[k][1] + ' ' + A1[3] + (w.over ? '.' : ' yet.') + '</small>') + '</div></div>';
-    };
+  }
+  /** RM_LINK: who joined through whose link, the best of the week, and the settings. */
+  function lnAdmin(d) {
+    if (!d.link) return ''; var K = d.link, a = d.aw, by = {}, all = d.jn || [];
+    all.forEach(function (x) { (by[x[0]] = by[x[0]] || []).push(x); });
+    var cnt = function (l, s) { return l.filter(function (x) { return x[3] === s; }).length; }, in_ = function (l) { return l.filter(function (x) { return x[3] >= 1; }).length - cnt(l, 4); }, name = function (id) { return '<span class="no-tr">' + esc(P(id) ? P(id).name : id) + '</span>'; };
+    var ST = ['does not count (your decision)', 'logged in on one day, counts after a second day', '✓ counted', 'counts from Monday, ' + dayE(d.from), "⚠️ on the influencer's own phone, not counted", 'the influencer has left, not counted'];
+    var h = '<div class="wk-g" id="lnAd"><b>🔗 Invite links: who invited whom (' + in_(all) + ' joined)</b><small>Every influencer has an own link. A new relative counts after logging in on 2 different days on their own phone.</small></div>';
+    if (K[0] && a) a.w.forEach(function (w) { if (w.l.bring && (!w.over || w.l.bring.g || w.l.bring.t.length)) h += '<small class="wk-wd">' + (w.over ? 'Week ' : 'This week, ') + dayE(w.week) + ' to ' + dayE(w.week, 6) + (w.over || !w.l.bring.t.length ? '' : '. You can give it on Monday.') + '</small>' + awRow(a, w, 'bring'); });
+    h += Object.keys(by).sort(function (x, y) { return cnt(by[y], 2) - cnt(by[x], 2) || by[y].length - by[x].length; }).map(function (id) {
+      var l = by[id].slice().reverse(), wait = cnt(l, 1) + cnt(l, 3);
+      return '<details class="wk-x" data-k="ln:' + esc(id) + '"' + (W.open['ln:' + id] ? ' open' : '') + '><summary>' + av(id) + '<span><b>' + name(id) + '</b><small>invited ' + l.length + ' · ' + cnt(l, 2) + ' counted' + (wait ? ' · ' + wait + ' waiting' : '') + '</small>' + (cnt(l, 4) ? '<small class="bad">⚠️ ' + cnt(l, 4) + ' on the same phone</small>' : '') + '</span><strong>' + in_(l) + '</strong></summary>' + l.map(function (x) {
+        var no = x[3] === 0 || x[3] === 4; return '<div class="wk-q' + (no || x[3] === 5 ? ' off' : '') + '">' + av(x[1]) + '<span><b>' + name(x[1]) + '</b><small>joined ' + dayE(x[2]) + '<br>' + ST[x[3]] + '</small></span>' + (x[3] === 5 ? '' : '<button type="button" class="btn light small" data-wk-ref="' + esc(x[4]) + '" data-on="' + (no ? 1 : 0) + '">' + (no ? 'Count it' : 'Take out') + '</button>') + '</div>'; }).join('') + '</details>'; }).join('') || '<p class="muted">Nobody has joined through a link yet. Influencers find their link on Home and on their influencer page.</p>';
+    return h + '<details class="wk-set"' + (W.lno ? ' open' : '') + '><summary>⚙️ Points and reward for invite links</summary><form id="lnSet"><label class="wk-on"><input type="checkbox" name="on"' + (K[0] ? ' checked' : '') + '> <b>Points and weekly reward on</b></label>' +
+      '<div class="wk-row"><b>Points for every relative who joined and counts</b><input name="p" type="number" inputmode="numeric" min="0" value="' + K[1] + '" aria-label="Points for every relative"><span>points</span></div><div class="wk-row"><b>For the influencer with the most in a week</b>₹ <input name="a" type="number" inputmode="numeric" min="0" value="' + K[2] + '" aria-label="Rupees for the most"><span>at least</span><input name="m" type="number" inputmode="numeric" min="1" value="' + K[3] + '" aria-label="Least number to win"><span>relatives</span></div>' +
+      '<p class="muted">The score of ' + d.score[0] + ' for each new relative is set below, in Levels and amounts. New points also count for relatives who joined before.</p><div class="error small" role="alert"></div><button type="submit" class="btn ok wk-w">Save</button></form></details>';
+  }
+  function awAdmin(d) {
+    var a = d.aw; if (!a) return ''; if (d.link) a = { on: a.on, l: a.on ? a.l : a.set, w: a.w, keys: a.keys.filter(function (k) { return k !== 'bring'; }) };
+    var row = function (w, k) { return awRow(a, w, k); };
     var sum = a.keys.reduce(function (s, k) { return s + (a.l[k] ? a.l[k][0] : 0); }, 0), h = '<div class="wk-g"><b>🏅 Weekly awards</b><small>' + (a.on ? 'One winner for each, ' + rs(sum) + ' a week when all are won. Give them after Sunday.' : 'Switched off. Relatives do not see them yet.') + '</small></div>';
     if (a.on && !d.live) h += '<div class="okbox">The counting starts on Monday, ' + dayE(d.from) + '. Relatives can read about the awards already.</div>';
     if (a.on) a.w.forEach(function (w) {
@@ -339,7 +376,7 @@
       d.open.map(function (w) { return weekBox(w, true); }).join('') + (d.now ? weekBox(d.now, false) : '') +
       (d.past.length ? '<div class="wk-g"><b>✅ Settled weeks</b></div>' + d.past.map(function (x) { return '<div class="wk-r"><div><b>' + dayE(x.week) + ' to ' + dayE(x.week, 6) + '</b><small>' + x.n + ' paid' + (x.of ? ' · 🎡 ' + x.of + ' in the spin, ' + (x.spun ? '<span class="no-tr">' + esc(first(x.win)) + '</span> won ' + rs(x.wa) : 'the winner has not spun yet') : '') + '</small></div><strong>' + rs(x.a + (x.spun ? x.wa : 0)) + '</strong></div>'; }).join('') : '') +
       (d.inf ? '<div class="wk-g"><b>📣 Influencers (' + (d.infs || []).filter(function (x) { return x.st === 'YES'; }).length + ')</b><small>Only they earn money. Relatives of all ages can join; remove whoever cheats. Pay a child through a parent. Only they see rewards, points and streaks.</small></div><button type="button" class="btn light wk-w" data-wk-send>📲 Send the join link on WhatsApp</button>' + ((d.infs || []).map(function (x) { return '<div class="wk-r">' + av(x.id) + '<div><b class="no-tr">' + esc(P(x.id) ? P(x.id).name : x.id) + '</b><small>' + (kid(x.id) ? '👦 under 18, pay a parent · ' : '') + (x.st === 'LEFT' ? 'left' : x.st === 'STOP' ? 'removed by you' : 'joined ' + new Date(x.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })) + ' · brought ' + x.r + (x.w ? ', ' + x.w + ' logged in once' : '') + '</small>' + (x.same ? '<small class="bad">⚠️ ' + x.same + ' new login' + (x.same === 1 ? '' : 's') + ' on the influencer\'s own phone, not counted</small>' : '') + '</div>' + (x.st === 'LEFT' ? '' : '<button type="button" class="link" data-wk-inf="' + esc(x.id) + '" data-on="' + (x.st === 'YES' ? 0 : 1) + '">' + (x.st === 'YES' ? 'Remove' : 'Let back in') + '</button>') + '</div>'; }).join('') || '<p class="muted">Nobody has joined yet.</p>') : '') +
-      awAdmin(d) +
+      lnAdmin(d) + awAdmin(d) +
       (d.wa ? '<div class="wk-g"><b>💬 WhatsApp group</b><small>For questions, discussion and feedback. Only relatives who are logged in see the link.</small></div>' + (d.wa.link ? '' : '<div class="warnbox">No group link yet, so nobody is asked to join.</div>') +
         '<form id="waSet"><label>Invite link<input name="link" type="url" inputmode="url" placeholder="https://chat.whatsapp.com/…" value="' + esc(d.wa.link) + '"></label><small class="muted">In WhatsApp: open the group, tap its name, Invite via link, Copy link. Leave it empty to stop asking.</small>' +
         '<label class="wk-on"><input type="radio" name="who" value="0"' + (d.wa.all ? '' : ' checked') + '> Ask only influencers</label><label class="wk-on"><input type="radio" name="who" value="1"' + (d.wa.all ? ' checked' : '') + '> Ask every relative who is logged in</label><div class="error small" role="alert"></div><button type="submit" class="btn ok wk-w">Save</button></form>' +
@@ -357,7 +394,7 @@
     var t = e.target.closest('[data-wk-aw],[data-wk-open],[data-wk-ref],[data-wk-inf],[data-wk-skip],[data-wk-settle],[data-wk-go]'); if (!t) return; var g = function (k) { return t.getAttribute('data-wk-' + k); };
     if (g('aw')) {
       if (!t.dataset.sure) { t.dataset.sure = 1; t.textContent = 'Sure? Tap again'; return; } t.disabled = true;
-      var wk = t.getAttribute('data-week'), W1 = A.d.aw.w.filter(function (x) { return x.week === wk; })[0], gv = g('aw') === '*' ? A.d.aw.keys.filter(function (k) { return W1.l[k] && !W1.l[k].g && W1.l[k].t.length; }).map(function (k) { return [k, W1.l[k].t[0][0]]; }) : [[g('aw'), t.getAttribute('data-who')]];
+      var wk = t.getAttribute('data-week'), W1 = A.d.aw.w.filter(function (x) { return x.week === wk; })[0], gv = g('aw') === '*' ? A.d.aw.keys.filter(function (k) { return !(A.d.link && k === 'bring') && W1.l[k] && !W1.l[k].g && W1.l[k].t.length; }).map(function (k) { return [k, W1.l[k].t[0][0]]; }) : [[g('aw'), t.getAttribute('data-who')]];
       adCall('spinAwardGive', { week: wk, give: gv }, 'Given. The money is in Pay rewards now.'); return;
     }
     if (g('open')) { B().openPerson(g('open')); return; } if (g('go')) { B().adminPage(g('go')); return; }
@@ -368,9 +405,10 @@
   }
   function adSave(e) {
     e.preventDefault(); var f = e.target;
+    if (f.id === 'lnSet') { var L = $('.error', f); L.textContent = ''; W.lno = 0; B().api('spinLinkSave', { on: f.on.checked ? 1 : 0, p: f.p.value, a: f.a.value, m: f.m.value }).then(function (d) { A.d = d; adPaint(); B().toast('Saved ✓'); load(true); }).catch(function (er) { L.textContent = er.message; }); return; }
     if (f.id === 'awSet') {
       var Q = $('.error', f); Q.textContent = ''; W.awo = 0;
-      B().api('spinAwardSave', { on: f.on.checked ? 1 : 0, list: A.d.aw.keys.filter(function (k) { return f['k_' + k].checked; }).map(function (k) { return [k, f['a_' + k].value, f['m_' + k].value]; }) }).then(function (d) { A.d = d; adPaint(); B().toast('Saved ✓'); load(true); }).catch(function (er) { Q.textContent = /Unknown action/.test(er.message) ? 'Deploy the new Rewards script first.' : er.message; }); return;
+      B().api('spinAwardSave', { on: f.on.checked ? 1 : 0, list: A.d.aw.keys.filter(function (k) { return f['k_' + k] && f['k_' + k].checked; }).map(function (k) { return [k, f['a_' + k].value, f['m_' + k].value]; }) }).then(function (d) { A.d = d; adPaint(); B().toast('Saved ✓'); load(true); }).catch(function (er) { Q.textContent = /Unknown action/.test(er.message) ? 'Deploy the new Rewards script first.' : er.message; }); return;
     }
     if (f.id === 'waSet') { var R = $('.error', f); R.textContent = ''; B().api('spinWaSave', { link: f.link.value.trim(), all: f.who.value === '1' ? 1 : 0 }).then(function (d) { A.d = d; adPaint(); B().toast('Saved ✓'); load(true); }).catch(function (er) { R.textContent = /Unknown action/.test(er.message) ? 'Deploy the new Rewards script first.' : er.message; }); return; }
     if (f.id !== 'wkSet') return; var E = $('.error', f); E.textContent = '';
@@ -384,6 +422,7 @@
     var id = t.getAttribute('data-wk-do'), k = t.getAttribute('data-wk');
     if (id) { var n = need(P(id)); if (n.length === 1 && n[0] === 'link') B().openPerson(id); else B().openComplete(id, n[0]); return; }
     if (k === 'nojoin') { lsSet('rm_inf_no_v3', Date.now() + 14 * 864e5); paint(); B().toast(tr('Hidden. You find it again in More.')); return; }
+    if (k === 'login') { B().ensureMember(function () { load(true); }, 'Log in'); return; }
     if (k === 'how') openHow(); else if (k === 'list') openList(); else if (k === 'join') B().ensureMember(function () { load(true).then(function () { if (data() && data().inf) openHow(); else openList(); }); }, 'Log in to take part.');
     else if (k === 'share') shareLink(); else if (k === 'post') B().openMemory({});
     else if (k === 'copy') { (navigator.clipboard ? navigator.clipboard.writeText(link()) : Promise.reject()).then(function () { B().toast(tr('Copied.')); }, function () { var i = $('.wk-ln input'); if (i) i.select(); }); }
@@ -403,6 +442,7 @@
       '#wkFind{width:100%;margin:8px 0 4px;min-height:46px}button.warnbox.wk-w{border:1px solid #ffd8a8;border-radius:12px;padding:10px;cursor:pointer}.wk-w{width:100%;min-height:46px;text-align:center;font:inherit}.wk-p{display:flex;align-items:center;gap:10px;width:100%;border:0;border-top:1px solid var(--line);background:none;font:inherit;color:var(--text);text-align:left;padding:10px 2px;cursor:pointer}.wk-p>span:nth-child(2){flex:1;min-width:0}.wk-p b{display:block;overflow-wrap:anywhere}.wk-p small{display:block;color:#51606f;font-size:13.5px}.wk-p u{text-decoration:none;font-size:22px;color:#51606f}.wk-c{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.wk-c em{font-style:normal;font-size:13px;background:#fff3e0;color:#7a3e00;border-radius:99px;padding:2px 8px}' +
       '.wk-av{flex:none;width:44px;height:44px;border-radius:50%;background:#dbe4ee;color:var(--brand);font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden}.wk-av img,.wk-ph img{width:100%;height:100%;object-fit:cover}' +
       '.wk-ul strong{margin-left:auto;font-size:20px;color:#1b5e33}.wk-ln{background:#eef4ff;border:1px solid #bcd0ee;border-radius:12px;padding:10px 12px;margin:10px 0}.wk-ln input{width:100%;margin-top:6px;min-height:44px;font-size:14px;background:#fff}.wk .btn,.wk-s .btn{line-height:1.25}.wk-r .btn{margin:0;min-height:44px}#wkJoin{border-top:1px solid var(--line);margin-top:10px;padding-top:6px}#wkJoin span{font-size:16px}' +
+      '.wk-ln p{margin:8px 0 0;font-size:15px}.wk-ln .link{min-height:44px;padding:6px 0;font-size:15px}.wk>.wk-ln{margin:10px 0 0;padding:10px 0 0;border:0;border-top:1px solid #bcd0ee;border-radius:0;background:none}.wk-q>.wk-av{flex:none}.wk-ln .link{display:block}.wk-gu{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center}.wk-gu b{font-size:17px;overflow-wrap:anywhere}.wk-gu small{display:block;color:#51606f;font-size:14px}.wk-gu .btn{grid-column:1/-1}.wk-wd{display:block;margin-top:10px;color:#51606f;font-size:13.5px}' +
       '.wk-r{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}.wk-r>span{font-size:20px}.wk-r>div{flex:1;min-width:0}.wk-r b{font-size:15px;overflow-wrap:anywhere}.wk-r small{display:block;color:#51606f;font-size:13.5px;line-height:1.35}.wk-r strong{font-size:19px;color:#1b5e33;white-space:nowrap}.wk-r .link{min-height:44px}#wkTo{border:1px solid #bcd0ee;background:#eef4ff;border-radius:12px;padding:10px 12px;margin:8px 0}#wkTo label{margin:0}#wkTo small{display:block;font-weight:400;color:#51606f;font-size:13.5px}#wkTo>div:not(.error){display:flex;gap:8px;margin-top:8px}#wkTo input{flex:1;min-width:0;font-size:18px}#wkTo .btn{margin:0;min-height:46px}' +
       '.wk-aw{display:block;width:100%;text-align:left;border:1px solid #f0d28a;background:#fff8e1;color:#4d3800;border-radius:12px;padding:11px 12px;margin:8px 0;font:inherit;font-size:15px;min-height:46px;cursor:pointer}.wk-first{color:#1b5e33!important;font-weight:600}.wk-ad{align-items:flex-start}.wk-ag{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px}.wk-ag .btn{flex:none;min-height:44px}.wk-ag small{display:inline}.wk-as{border-top:1px solid var(--line);padding:6px 0 10px}.wk-as>div{padding-left:30px}.wk-as input[type=number]{width:74px;min-height:44px}' +
       '.wk-wa{background:#e7f8ee;border:1px solid #9bd8b3;border-radius:12px;padding:10px 12px;margin:10px 0}.wk-wa b{display:block;font-size:16px}.wk-wa small{display:block;color:#3f5247;font-size:13.5px;line-height:1.35}.wk-wa .btn{display:flex;align-items:center;justify-content:center;min-height:46px;margin:8px 0 6px;background:#0b6b3a;color:#fff;text-decoration:none;text-align:center}.wk-wl{display:flex;align-items:center;min-height:44px;font-size:15px}#waSet input[type=url]{width:100%;min-height:46px}#waSet input[type=radio]{width:22px;height:22px;margin:0}' +
@@ -426,6 +466,26 @@
 
   /* Malayalam, Hindi, Kannada (written by Claude, not checked by a native speaker) */
   var WORDS = {
+    /* RM_LINK */
+    'My invite link': ['എന്റെ ക്ഷണ ലിങ്ക്', 'मेरा निमंत्रण लिंक', 'ನನ್ನ ಆಹ್ವಾನ ಲಿಂಕ್'],
+    '{n} joined': ['{n} പേർ ചേർന്നു', '{n} जुड़े', '{n} ಮಂದಿ ಸೇರಿದ್ದಾರೆ'],
+    '{n} counted': ['{n} എണ്ണി', '{n} गिने गए', '{n} ಎಣಿಕೆಯಾಗಿದೆ'],
+    'Nobody has joined yet. Send your link to a relative.': ['ഇതുവരെ ആരും ചേർന്നിട്ടില്ല. ഒരു ബന്ധുവിന് ലിങ്ക് അയയ്ക്കൂ.', 'अभी कोई नहीं जुड़ा। किसी रिश्तेदार को अपना लिंक भेजें।', 'ಇನ್ನೂ ಯಾರೂ ಸೇರಿಲ್ಲ. ಒಬ್ಬ ಸಂಬಂಧಿಕರಿಗೆ ನಿಮ್ಮ ಲಿಂಕ್ ಕಳುಹಿಸಿ.'],
+    '{p} points for every relative who joins': ['ചേരുന്ന ഓരോ ബന്ധുവിനും {p} പോയിന്റ്', 'जुड़ने वाले हर रिश्तेदार पर {p} पॉइंट', 'ಸೇರುವ ಪ್ರತಿ ಸಂಬಂಧಿಕರಿಗೆ {p} ಅಂಕಗಳು'],
+    '{a} for the most relatives in a week, at least {m}': ['ആഴ്ചയിൽ ഏറ്റവും കൂടുതൽ ബന്ധുക്കളെ ചേർത്താൽ {a}, കുറഞ്ഞത് {m}', 'हफ़्ते में सबसे ज़्यादा रिश्तेदार जोड़ने पर {a}, कम से कम {m}', 'ವಾರದಲ್ಲಿ ಅತಿ ಹೆಚ್ಚು ಸಂಬಂಧಿಕರನ್ನು ಸೇರಿಸಿದರೆ {a}, ಕನಿಷ್ಠ {m}'],
+    '{a} every week for the most relatives who join': ['ഏറ്റവും കൂടുതൽ ബന്ധുക്കളെ ചേർക്കുന്നയാൾക്ക് ആഴ്ചതോറും {a}', 'सबसे ज़्यादा रिश्तेदार जोड़ने वाले को हर हफ़्ते {a}', 'ಅತಿ ಹೆಚ್ಚು ಸಂಬಂಧಿಕರನ್ನು ಸೇರಿಸುವವರಿಗೆ ಪ್ರತಿ ವಾರ {a}'],
+    'See who joined': ['ആരൊക്കെ ചേർന്നു എന്ന് കാണാം', 'देखें कौन जुड़ा', 'ಯಾರು ಸೇರಿದ್ದಾರೆ ನೋಡಿ'],
+    'Joined through my link': ['എന്റെ ലിങ്ക് വഴി ചേർന്നവർ', 'मेरे लिंक से जुड़े', 'ನನ್ನ ಲಿಂಕ್ ಮೂಲಕ ಸೇರಿದವರು'],
+    'Counted': ['എണ്ണി', 'गिना गया', 'ಎಣಿಕೆಯಾಗಿದೆ'],
+    'Counts when they open RootMap on one more day': ['മറ്റൊരു ദിവസം കൂടി RootMap തുറക്കുമ്പോൾ എണ്ണും', 'एक और दिन RootMap खोलने पर गिना जाएगा', 'ಇನ್ನೊಂದು ದಿನ RootMap ತೆರೆದಾಗ ಎಣಿಕೆಯಾಗುತ್ತದೆ'],
+    'Counts from Monday, {d}': ['തിങ്കൾ, {d} മുതൽ എണ്ണും', 'सोमवार, {d} से गिना जाएगा', 'ಸೋಮವಾರ, {d} ರಿಂದ ಎಣಿಕೆ'],
+    'Your own phone, does not count': ['നിങ്ങളുടെ സ്വന്തം ഫോൺ, എണ്ണില്ല', 'आपका ही फ़ोन, नहीं गिना जाता', 'ನಿಮ್ಮದೇ ಫೋನ್, ಎಣಿಕೆಯಿಲ್ಲ'],
+    'Does not count. Ask the admin.': ['എണ്ണില്ല. അഡ്മിനോട് ചോദിക്കൂ.', 'नहीं गिना जाता। एडमिन से पूछें।', 'ಎಣಿಕೆಯಿಲ್ಲ. ಅಡ್ಮಿನ್ ಅವರನ್ನು ಕೇಳಿ.'],
+    'Most relatives this week': ['ഈ ആഴ്ച ഏറ്റവും കൂടുതൽ ബന്ധുക്കൾ', 'इस हफ़्ते सबसे ज़्यादा रिश्तेदार', 'ಈ ವಾರ ಅತಿ ಹೆಚ್ಚು ಸಂಬಂಧಿಕರು'],
+    'Last winner: {n}': ['കഴിഞ്ഞ വിജയി: {n}', 'पिछले विजेता: {n}', 'ಕಳೆದ ವಿಜೇತರು: {n}'],
+    '{n} invited you to our family tree': ['{n} നിങ്ങളെ നമ്മുടെ കുടുംബവൃക്ഷത്തിലേക്ക് ക്ഷണിച്ചു', '{n} ने आपको हमारे परिवार वृक्ष में बुलाया है', '{n} ನಿಮ್ಮನ್ನು ನಮ್ಮ ಕುಟುಂಬ ವೃಕ್ಷಕ್ಕೆ ಆಹ್ವಾನಿಸಿದ್ದಾರೆ'],
+    'Log in with your mobile number to join.': ['ചേരാൻ മൊബൈൽ നമ്പർ വെച്ച് ലോഗിൻ ചെയ്യൂ.', 'जुड़ने के लिए अपने मोबाइल नंबर से लॉग इन करें।', 'ಸೇರಲು ನಿಮ್ಮ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯಿಂದ ಲಾಗಿನ್ ಆಗಿ.'],
+    'Join the family': ['കുടുംബത്തിൽ ചേരൂ', 'परिवार से जुड़ें', 'ಕುಟುಂಬಕ್ಕೆ ಸೇರಿ'],
     /* RM_AWARD */
     'Weekly awards': ['ആഴ്ചയിലെ അവാർഡുകൾ', 'हफ़्ते के अवॉर्ड', 'ವಾರದ ಪ್ರಶಸ್ತಿಗಳು'],
     'Weekly award': ['ആഴ്ചയിലെ അവാർഡ്', 'हफ़्ते का अवॉर्ड', 'ವಾರದ ಪ್ರಶಸ್ತಿ'],
