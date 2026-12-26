@@ -168,9 +168,10 @@
 
   /* ------------------------------ the list ------------------------------ */
   var GR = [['help', '💝', 'Help'], ['fun', '🎉', 'Entertain'], ['grow', '🌳', 'Grow']];
+  var PIC = { '🤝': 'care', '🎮': 'game', '🏆': 'trophy', '🍽️': 'share', '🌳': 'family', '🎙️': 'tale', '🍀': 'grow' }; // RM_SHOW: the first activities have a picture, new ones keep their emoji
   function actRow(a) {
     var b = by(a.id);
-    return '<button type="button" class="sn-act" data-sponsor="act" data-id="' + esc(a.id) + '"><span class="sn-ic">' + esc(a.e) + '</span><span class="sn-g"><b>' + esc(tr(a.t)) + (a.a ? ' <i>' + rs(a.a) + '</i>' : '') + '</b><small>' + esc(tr(a.n)) + '</small>' + (b ? '<small class="sn-by">🎁 ' + esc(b) + '</small>' : '') + '</span><span class="sn-go">›</span></button>';
+    return '<button type="button" class="sn-act" data-sponsor="act" data-id="' + esc(a.id) + '"><span class="sn-ic"' + (window.RMShow && PIC[a.e] ? ' style="width:76px">' + window.RMShow.art(PIC[a.e]) : '>' + esc(a.e)) + '</span><span class="sn-g"><b>' + esc(tr(a.t)) + (a.a ? ' <i>' + rs(a.a) + '</i>' : '') + '</b>' + (window.RMShow && PIC[a.e] ? '' : '<small>' + esc(tr(a.n)) + '</small>') /* RM_SHOW: the next screen says it */ + (b ? '<small class="sn-by">🎁 ' + esc(b) + '</small>' : '') + '</span><span class="sn-go">›</span></button>';
   }
   function body() {
     var i = info(); if (!i) return '<div class="spin"></div>';
@@ -181,7 +182,7 @@
     GR.forEach(function (g) { var l = i.acts.filter(function (a) { return a.g === g[0]; }); if (l.length) h += '<div class="sn-gr">' + g[1] + ' ' + esc(tr(g[2])) + '</div>' + l.map(actRow).join(''); });
     if (!i.guest) h += money(i);
     h += '<div class="sn-box"><b>' + esc(tr('Invite relatives to sponsor')) + '</b><div class="sn-btns"><button type="button" class="btn ok small" data-sponsor="share">📲 ' + esc(tr('Share on WhatsApp')) + '</button><button type="button" class="btn light small" data-sponsor="link">🔗 ' + esc(tr('Copy the link')) + '</button></div></div>';
-    return h + '<p class="small muted">' + esc(tr('For grown-ups (18 and above). Any amount, only if you wish. It is a gift to the family: it is not given back, and it does not change anyone\'s points or chance to win. If an activity has enough money, the admin uses the rest for another one.')) + '</p>';
+    return h + (window.RMShow ? '<p class="small">🎁 ' + esc(tr('It is a gift and is not given back. Only for 18 and above.')) + '</p>' + window.RMShow.fold('All the rules', '<p class="small muted">' + esc(tr('For grown-ups (18 and above). Any amount, only if you wish. It is a gift to the family: it is not given back, and it does not change anyone\'s points or chance to win. If an activity has enough money, the admin uses the rest for another one.')) + '</p>') : /* RM_SHOW */ '<p class="small muted">' + esc(tr('For grown-ups (18 and above). Any amount, only if you wish. It is a gift to the family: it is not given back, and it does not change anyone\'s points or chance to win. If an activity has enough money, the admin uses the rest for another one.')) + '</p>');
   }
   var ST = { said: ['⏳', 'The admin is checking'], received: ['✅', 'Received. Thank you!'], notfound: ['❓', 'The admin could not find this payment. Please talk to the admin.'] };
   function mine(i) {
@@ -201,7 +202,7 @@
   }
   function open() {
     css(); asked(); if (B().navAs) B().navAs('sponsor', function () { open(); });
-    B().openSheet('<div class="no-tr sn"><h2 style="margin:0 36px 6px 0">🎁 ' + esc(tr('Sponsor the family')) + '</h2><p style="margin:0 0 10px">' + esc(tr('Your money is used to help, entertain and grow our family. The admin pays the winners and writes down here what was used.')) + '</p>' +
+    B().openSheet('<div class="no-tr sn"><h2 style="margin:0 36px 6px 0">🎁 ' + esc(tr('Sponsor the family')) + '</h2>' + (window.RMShow ? window.RMShow.steps([['gift', 'You give'], ['share', 'The family enjoys'], ['account', 'You see where it went']]) : /* RM_SHOW */ '<p style="margin:0 0 10px">' + esc(tr('Your money is used to help, entertain and grow our family. The admin pays the winners and writes down here what was used.')) + '</p>') +
       (B().isAdmin() ? '<button type="button" class="btn light sn-wide" data-sponsor="admin">⚙️ Check payments (admin)</button>' : '') + '<div id="snBody">' + body() + '</div><div class="error small" id="snErr" role="alert"></div></div>');
     load().catch(function (e) { var x = $('#snErr'), b = $('#snBody'); if (x) x.textContent = msg(e); if (b && !info()) b.innerHTML = ''; });
   }
@@ -213,7 +214,7 @@
     var l = [50, 100, 250, 500, 1000]; if (a.a && l.indexOf(a.a) === -1) { l.push(a.a); l.sort(function (x, y) { return x - y; }); }
     B().openSheet('<div class="no-tr sn" id="snAmt"><h2 style="margin:0 36px 4px 0">' + esc(a.e + ' ' + tr(a.t)) + '</h2><p style="margin:0 0 8px">' + esc(tr(a.n)) + '</p><label for="snN"><b>' + esc(tr('How much would you like to give?')) + '</b></label><div class="sn-chips">' +
       l.map(function (n) { return '<button type="button" class="sn-chip" data-n="' + n + '" aria-pressed="false">' + rs(n) + '</button>'; }).join('') + '</div><div class="sn-in"><span>₹</span><input id="snN" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="' + esc(tr('or type an amount')) + '"></div>' +
-      '<div class="error small" id="snErr" role="alert"></div><button type="button" class="btn ok sn-wide" id="snGo">' + esc(tr('Continue')) + '</button><button type="button" class="link" style="min-height:44px" data-sponsor="share" data-id="' + esc(id) + '">📲 ' + esc(tr('Share this activity')) + '</button></div>');
+      (window.RMShow ? '<p class="small">🎁 ' + esc(tr('It is a gift and is not given back. Only for 18 and above.')) + '</p>' : '') /* RM_SHOW */ + '<div class="error small" id="snErr" role="alert"></div><button type="button" class="btn ok sn-wide" id="snGo">' + esc(tr('Continue')) + '</button><button type="button" class="link" style="min-height:44px" data-sponsor="share" data-id="' + esc(id) + '">📲 ' + esc(tr('Share this activity')) + '</button></div>');
     var inp = $('#snN'), mark = function () { $$('.sn-chip').forEach(function (c) { var y = c.getAttribute('data-n') === inp.value; c.classList.toggle('on', y); c.setAttribute('aria-pressed', y); }); };
     $('#snAmt').onclick = function (e) { var c = e.target.closest('.sn-chip'); if (c) { inp.value = c.getAttribute('data-n'); mark(); $('#snErr').textContent = ''; } };
     inp.oninput = function () { inp.value = inp.value.replace(/\D/g, ''); mark(); };
