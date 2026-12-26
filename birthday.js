@@ -3,6 +3,7 @@
  * List (data-bd="list", link #bday): my own birthday first, then my close family; day, month, year, Save.
  *   My own birthday is live at once (spinBdayOwn in Rewards.gs), all others wait for the admin (Admin > Tools > Birthdays approves many with one tap).
  * Card: drawn on this phone (canvas). The photo comes through shareImage, because Google Drive does not let a page draw its photos.
+ * Wishes (RM_WISH): Home shows the profile of the birthday person as a card; a wish becomes a post on that profile, up to 2 weeks after the birthday; link #wish=<id>.
  * A year is always needed: "1975" alone stays a birth year, a birthday needs the day and month too. */
 (function () {
   'use strict';
@@ -38,13 +39,76 @@
   }
   function when(x) { return x.n === 0 ? tr('Today') : x.n === 1 ? tr('Tomorrow') : x.d.toLocaleDateString(loc(), { weekday: 'short', day: 'numeric', month: 'short' }); }
 
+  /* ------------------------------ RM_WISH: wishes are posts on the profile ------------------------------
+   * A wish is a normal post of the kind "tribute" (kind words) about the person, and its words start with 🎂. So it stands on the profile and in Memories,
+   * the person is told about it, and likes and comments work. It can be sent on the birthday and up to LATE days after it. */
+  var LATE = 14;
+  function isWish(m) { return !!(m && m.kind === 'tribute' && m.about_id && /^🎂/.test(m.caption || '')); }
+  /** The birthdays of the last two weeks, the newest first. A child born in these days has no birthday yet. */
+  function past() {
+    var now = new Date(); now.setHours(0, 0, 0, 0);
+    return B().S.data.people.filter(function (p) { return full(p) && !B().isDeceased(p) && !B().isPh(p); }).map(function (p) {
+      var m = p.birth_date.split('-'), d = new Date(now.getFullYear(), +m[1] - 1, +m[2]); if (d > now) d = new Date(now.getFullYear() - 1, +m[1] - 1, +m[2]);
+      return { id: p.id, d: d, n: Math.round((now - d) / 864e5), y: d.getFullYear() - +m[0] };
+    }).filter(function (x) { return x.n > 0 && x.n <= LATE && x.y > 0; }).sort(function (a, b) { return a.n - b.n || (P(a.id).name < P(b.id).name ? -1 : 1); });
+  }
+  /** { n: days ago, 0 = today }, or null when this is not the time for a wish. */
+  function at(id) { return coming(0).concat(past()).filter(function (x) { return x.id === id; })[0] || null; }
+  function wishes(id) { var S = B().S; return (S.memOf && S.memOf[id] || []).map(function (k) { return S.memById[k]; }).filter(function (m) { return isWish(m) && m.about_id === id; }); }
+  function now2(id) { var x = at(id); return x ? wishes(id).filter(function (m) { return new Date(m.created_at) >= x.d; }) : []; }
+  function wished(id) { var me = B().meId(); return !!me && now2(id).some(function (m) { return m.uploader_id === me; }); }
+  function ago(x) { return x.n === 0 ? tr('Today') : x.n === 1 ? tr('Yesterday') : x.d.toLocaleDateString(loc(), { day: 'numeric', month: 'long' }); }
+  function head(id) { var x = at(id); return tf(x && x.n ? 'Belated happy birthday, {n}!' : 'Happy birthday, {n}!', { n: P(id).name }); }
+  function lateRows(l) { return l.map(function (x) { return '<div><button type="button" class="link" data-nav="' + esc(x.id) + '">🎂 ' + esc(P(x.id).name) + '</button><small>' + esc(ago(x)) + '</small><button type="button" class="link" data-bd-wish="' + esc(x.id) + '">🎉 ' + esc(tr('Wish')) + '</button></div>'; }).join(''); }
+  function count(id) { var n = now2(id).length; return n ? '<button type="button" class="link bd-n" data-bd-see="' + esc(id) + '">💐 ' + esc(tf(n === 1 ? '1 wish. See it' : '{n} wishes. See them', { n: n })) + ' ›</button>' : ''; }
+  /** The profile of the birthday person as a card on Home: photo, who it is, the newest memories, wish, chat, picture card. */
+  function dayCard(id) {
+    var x = at(id), p = P(id), me = B().meId(), S = B().S, r = me && me !== id && B().relTo ? B().relTo(id) : null, sub = [r && r.rel ? tr(r.rel) : '', p.place || ''].filter(String).join(' · ');
+    var mem = (S.memOf && S.memOf[id] || []).map(function (k) { return S.memById[k]; }).filter(function (m) { return m && !isWish(m); }).sort(function (a, b) { return (b.thumb_url || b.photo_url ? 1 : 0) - (a.thumb_url || a.photo_url ? 1 : 0); }).slice(0, 3);
+    var b = function (c, a, t) { return '<button type="button" class="btn ' + c + '" ' + a + '>' + esc(t) + '</button>'; };
+    return '<section class="bd-day no-tr"><div class="bd-top"><button type="button" class="bd-pic" data-bd-see="' + esc(id) + '" aria-label="' + esc(tr('See the profile')) + '">' + av(id) + '</button><div><small>🎂 ' + esc(id === me ? tr('Happy birthday!') : x.n === 0 ? tr('Birthday today') : tf('Birthday: {d}', { d: ago(x) })) + '</small><b>' + esc(p.name) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div></div>' +
+      (mem.length ? '<div class="bd-mem">' + mem.map(function (m) { return '<button type="button" data-bd-mem="' + esc(m.id) + '" aria-label="' + esc(tr('Open the memory')) + '">' + B().memTileInner(m) + '</button>'; }).join('') + '</div>' : '') +
+      (id === me ? '<p>' + esc(tr('The whole family is happy to have you. Have a wonderful day!')) + '</p>' : wished(id) ? '<p>✓ ' + esc(tr('You have sent your wish.')) + '</p>' : '<p>' + esc(tr(x.n ? 'It is not too late. Your wish is posted on the profile.' : 'Send a wish. It is posted on the profile.')) + '</p>') + count(id) +
+      '<div class="bd-b">' + (id === me ? '' : (wished(id) ? '' : b('ok', 'data-bd-wish="' + esc(id) + '"', '🎉 ' + tr(x.n ? 'Send a belated wish' : 'Send a wish'))) + b('light', 'data-bd-chat="' + esc(id) + '"', '💬 ' + tr('Chat'))) + b('light', 'data-bd-card="' + esc(id) + '"', '🎨 ' + tr('Make a birthday card')) + b('light', 'data-bd-see="' + esc(id) + '"', '👤 ' + tr('See the profile')) + '</div>' +
+      (id === me ? '' : '<button type="button" class="link" data-bd-ask="' + esc(id) + '">📣 ' + esc(tr('Ask the family to wish')) + '</button>') + '</section>';
+  }
+  /** On the profile (index.html, openPerson): the invitation, and all wishes. */
+  function profileHtml(id) {
+    if (!B() || !P(id)) return ''; css(); var x = B().isDeceased(P(id)) ? null : at(id), l = wishes(id), me = B().meId(); if (!x && !l.length) return '';
+    var row = function (m) { var pic = m.thumb_url || m.photo_url, w = String(m.caption || '').replace(/\s+/g, ' '), who = P(m.uploader_id) ? P(m.uploader_id).name : m.uploader_name; return '<button type="button" class="bd-wr" data-bd-mem="' + esc(m.id) + '">' + (pic ? '<span class="bd-wp">' + B().memTileInner(m) + '</span>' : P(m.uploader_id) ? av(m.uploader_id) : '') + '<span>' + esc(w.length > 200 ? w.slice(0, 198) + '…' : w) + '<small>♥ ' + esc(who) + ' · ' + esc(new Date(m.created_at).toLocaleDateString(loc(), { day: 'numeric', month: 'short', year: 'numeric' })) + '</small></span></button>'; };
+    return '<section class="bd-pro no-tr" id="bdPro"><h4>🎂 ' + esc(tr('Birthday wishes')) + (l.length ? ' (' + l.length + ')' : '') + '</h4>' +
+      (x && id !== me ? (wished(id) ? '<p>✓ ' + esc(tr('You have sent your wish.')) + '</p>' : '<p>' + esc(x.n ? tf('Birthday: {d}', { d: ago(x) }) + '. ' + tr('It is not too late to wish') + '.' : tr('Birthday today')) + '</p><button type="button" class="btn ok bd-w" data-bd-wish="' + esc(id) + '">🎉 ' + esc(tr(x.n ? 'Send a belated wish' : 'Send a wish')) + '</button>') + '<button type="button" class="link" data-bd-ask="' + esc(id) + '">📣 ' + esc(tr('Ask the family to wish')) + '</button>' : '') +
+      l.slice(0, 5).map(row).join('') + (l.length > 5 ? '<details><summary>' + esc(tf('{n} more wishes', { n: l.length - 5 })) + '</summary>' + l.slice(5).map(row).join('') + '</details>' : '') + '</section>';
+  }
+  function see(id) { B().openPerson(id); setTimeout(function () { var x = $('#bdPro'); if (x && now2(id).length) x.scrollIntoView({ block: 'center' }); }, 350); }
+  function openWish(id) {
+    css(); if (!P(id)) { B().toast(tr('This person was not found.'), true); return; }
+    if (!at(id) || B().isDeceased(P(id)) || id === B().meId()) { see(id); return; }
+    B().ensureMember(function () {
+      var me = B().meId(), k = 0, x = at(id); if (id === me || wished(id)) { see(id); return; } if (B().navAs) B().navAs('bdwish' + id, function () { openWish(id); });
+      B().openSheet('<div class="bd no-tr"><h2>🎉 ' + esc(tr(x.n ? 'Send a belated wish' : 'Send a wish')) + '</h2><div class="bd-top">' + av(id) + '<div><b>' + esc(P(id).name) + '</b><small>🎂 ' + esc(tf('Birthday: {d}', { d: ago(x) })) + '</small></div></div>' +
+        '<form id="bdWish"><p class="bd-hd">🎂 ' + esc(head(id)) + '</p><label>' + esc(tr('Your wish')) + '<textarea name="t" rows="3" maxlength="600">' + esc(tr(WISH[0])) + '</textarea></label><button type="button" class="link" id="bdOther">🔄 ' + esc(tr('Another wish')) + '</button>' +
+        '<p class="muted">' + esc(tf('It is posted on the profile of {n}. Everybody can see it.', { n: first(id) })) + '</p><button type="submit" class="btn ok bd-w">🎉 ' + esc(tr('Post my wish')) + '</button></form>' +
+        '<div class="bd-b"><button type="button" class="btn light" data-bd-card="' + esc(id) + '">🎨 ' + esc(tr('Make a birthday card')) + '</button><button type="button" class="btn light" data-bd-chat="' + esc(id) + '">💬 ' + esc(tr('Chat')) + '</button></div></div>');
+      $('#sheetContent').onclick = null; var f = $('#bdWish');
+      $('#bdOther').onclick = function () { k = (k + 1) % WISH.length; f.t.value = tr(WISH[k]); };
+      f.onsubmit = function (e) {
+        e.preventDefault(); if (f.done) return; f.done = 1; var S = B().S, op = B().newId(), live = (S.me && S.me.isAdmin) || !S.data.memoriesNeedApproval, words = f.t.value.trim();
+        var m = { uploader_id: me, uploader_name: P(me).name, caption: '🎂 ' + head(id) + (words ? '\n' + words : ''), tagged_ids: [id], memory_date: '', place: '', kind: 'tribute', about_id: id, link_url: '' };
+        B().queueSave('submitMemory', { memory: m, photo_data: '', video_data: '' }, { op: op, label: 'Birthday wish', opt: live ? { t: 'mem', memory: Object.assign({}, m, { id: 'T~' + op, created_at: new Date().toISOString(), thumb_url: '', photo_url: '', likes: 0, comment_count: 0, _local: 1, audience: '' }) } : null });
+        B().toast(live ? tf('Your wish is on the profile of {n} now! 🎉', { n: first(id) }) : tr('Thank you! The admin checks it.')); B().rerenderHome(); see(id);
+      };
+    }, 'Log in to send your wish.');
+  }
+
   /* ------------------------------ Home ------------------------------ */
   function homeHtml() {
     if (!B() || !B().ready()) return ''; css();
     var me = B().meId(), l = coming(7), out = '', mine = me && P(me);
-    l.filter(function (x) { return x.n === 0; }).slice(0, 3).forEach(function (x) {
-      out += '<div class="bd-day no-tr">' + av(x.id) + '<div><b>🎂 ' + esc(x.id === me ? tf('Happy birthday, {n}!', { n: first(x.id) }) : tf("Today is {n}'s birthday", { n: P(x.id).name })) + '</b><div class="bd-b"><button type="button" class="btn ok" data-bd-card="' + esc(x.id) + '">🎨 ' + esc(tr('Make a birthday card')) + '</button>' + (x.id === me ? '' : '<button type="button" class="btn light" data-rk-chat="' + esc(x.id) + '" data-rk-say="bday">💬 ' + esc(tr('Send wishes')) + '</button>') + '</div></div></div>';
-    });
+    var td = l.filter(function (x) { return x.n === 0; }), late = past().filter(function (x) { return x.id !== me && !wished(x.id); }); // RM_WISH
+    td.slice(0, 3).forEach(function (x) { out += dayCard(x.id); });
+    if (!td.length && late.length) out += dayCard(late.shift().id); // nobody today: the last one gets the big card
+    if (late.length) out += '<div class="bd-soon no-tr"><p>💝 <b>' + esc(tr('It is not too late to wish')) + '</b></p>' + lateRows(late.slice(0, 4)) + '</div>';
     var soon = l.filter(function (x) { return x.n > 0; }).slice(0, 4);
     if (soon.length) out += '<div class="bd-soon no-tr">' + soon.map(function (x) { return '<div><button type="button" class="link" data-nav="' + esc(x.id) + '">🎂 ' + esc(P(x.id).name) + '</button><small>' + esc(when(x)) + '</small><button type="button" class="link" data-bd-card="' + esc(x.id) + '">🎨 ' + esc(tr('Card')) + '</button></div>'; }).join('') + '</div>';
     if (mine && !full(mine) && !sent()[me]) out += ask(tr('When is your birthday?'), tr('Tell us, so that the family can wish you.'), tr('Add'));
@@ -61,6 +125,7 @@
       var up = coming(60).slice(0, 5), w = B().sender();
       B().openSheet('<div class="bd no-tr"><h2>🎂 ' + esc(tr('Birthdays')) + '</h2>' +
         (up.length ? '<h3>' + esc(tr('Coming soon')) + '</h3><div class="bd-soon">' + up.map(function (x) { return '<div><b>' + esc(P(x.id).name) + '</b><small>' + esc(when(x)) + '</small><button type="button" class="link" data-bd-card="' + esc(x.id) + '">🎨 ' + esc(tr('Card')) + '</button></div>'; }).join('') + '</div>' : '') +
+        (function (l) { return l.length ? '<h3>💝 ' + esc(tr('It is not too late to wish')) + '</h3><div class="bd-soon">' + lateRows(l) + '</div>' : ''; })(past().filter(function (x) { return x.id !== me && !wished(x.id); })) +
         '<h3>' + esc(tr('Whose birthday do you know?')) + '</h3>' +
         (B().phoneOk(w.phone) || (B().S.me && B().S.me.isAdmin) ? '' : '<label class="bd-ph">' + esc(tr('Your mobile number, once')) + '<input id="bdPhone" type="tel" inputmode="tel" autocomplete="tel" value="' + esc(w.phone || '') + '"></label>') +
         '<input id="bdFind" type="search" placeholder="' + esc(tr('Find a name')) + '" aria-label="' + esc(tr('Find a name')) + '" value="' + esc(W.find) + '"><div id="bdList">' + listInner() + '</div>' +
@@ -101,6 +166,7 @@
     if (!adm) noteSent(id);
     B().toast(own ? tr('Saved. The family can wish you now!') : adm ? tr('Saved ✓') : tr('Thank you! The admin checks it.'));
     if (own) pr.then(function (x) { return B().socialApiSoft('spinBdayOwn', { id: x.id }); }).then(function (x) { if (x && x.live && P(id)) { P(id).birth_date = r[1]; B().rerenderHome(); } }).catch(function () { /* stays with the admin */ });
+    if ($('#bdMe')) { B().closeSheet(); B().rerenderHome(); return; }
     var next = missing().filter(function (x) { return x.id !== id; })[0]; W.open = W.find ? '' : next ? next.id : ''; W.find = ''; var q = $('#bdFind'); if (q) q.value = ''; paint();
     B().rerenderHome();
   }, true);
@@ -132,7 +198,7 @@
     var s = 7, rnd = function () { s = (s * 16807) % 2147483647; return s / 2147483647; }, COL = [T[2], '#ffffff', '#ff8fab', '#8be9fd'];
     for (i = 0; i < 70; i++) { var y = rnd() * 1350, x = rnd() < 0.5 ? rnd() * 230 : 850 + rnd() * 230; if (y < 160) x = rnd() * 1080; g.save(); g.translate(x, y); g.rotate(rnd() * 6); g.globalAlpha = 0.75; g.fillStyle = COL[i % 4]; if (i % 3) g.fillRect(-9, -5, 18, 10); else { g.beginPath(); g.arc(0, 0, 8, 0, 7); g.fill(); } g.restore(); }
     [[92, 440, '#ff8fab'], [178, 310, T[2]], [988, 440, '#8be9fd'], [902, 310, T[2]]].forEach(function (b) { g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 3; g.beginPath(); g.moveTo(b[0], b[1] + 78); g.quadraticCurveTo(b[0] + 26, b[1] + 190, b[0], b[1] + 300); g.stroke(); g.fillStyle = b[2]; g.beginPath(); g.ellipse(b[0], b[1], 60, 76, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.45)'; g.beginPath(); g.ellipse(b[0] - 20, b[1] - 28, 12, 20, 0.5, 0, 7); g.fill(); });
-    g.fillStyle = '#fff'; var h = tr('Happy birthday!'); fit(g, h, 620, 92, 800); g.fillText(h, X, 180);
+    g.fillStyle = '#fff'; var z0 = at(C.id), h = tr(z0 && z0.n ? 'Belated happy birthday!' : 'Happy birthday!'); fit(g, h, 620, 92, 800); g.fillText(h, X, 180);
     var cy = 490, R = 245; g.fillStyle = T[2]; g.beginPath(); g.arc(X, cy, R + 18, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(X, cy, R + 7, 0, 7); g.fill();
     g.save(); g.beginPath(); g.arc(X, cy, R, 0, 7); g.clip();
     if (C.img) { var iw = C.img.width, ih = C.img.height, k = Math.max(2 * R / iw, 2 * R / ih), w = iw * k, hh = ih * k; g.drawImage(C.img, X - w / 2, cy - R - Math.max(0, hh - 2 * R) * 0.25, w, hh); }
@@ -146,7 +212,7 @@
   }
   function file(done) { $('#bdCv').toBlob(function (b) { done(new File([b], 'birthday-card.jpg', { type: 'image/jpeg' })); }, 'image/jpeg', 0.9); }
   function save(f) { var a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 9000); B().toast(tr('Saved ✓')); }
-  function caption() { return '🎂 ' + tf('Happy birthday, {n}!', { n: P(C.id).name }) + (C.text.trim() ? '\n' + C.text.trim() : ''); }
+  function caption() { return '🎂 ' + head(C.id) + (C.text.trim() ? '\n' + C.text.trim() : ''); }
 
   /* ------------------------------ admin: approve many at once ------------------------------ */
   var A = { d: null };
@@ -171,10 +237,15 @@
 
   /* ------------------------------ taps ------------------------------ */
   document.addEventListener('click', function (e) {
-    var t = B() && e.target.closest && e.target.closest('[data-bd],[data-bd-open],[data-bd-card],[data-bd-th]'); if (!t) return; e.preventDefault(); e.stopPropagation();
+    var t = B() && e.target.closest && e.target.closest('[data-bd],[data-bd-open],[data-bd-card],[data-bd-th],[data-bd-wish],[data-bd-see],[data-bd-mem],[data-bd-ask],[data-bd-chat]'); if (!t) return; e.preventDefault(); e.stopPropagation();
     var g = function (k) { return t.getAttribute('data-bd' + (k ? '-' + k : '')); }, k = g('');
     if (g('open')) { W.open = W.open === g('open') ? '' : g('open'); paint(); return; }
     if (g('card')) { openCard(g('card')); return; }
+    if (g('wish')) { openWish(g('wish')); return; }
+    if (g('chat')) { var ch = g('chat'), cx = at(ch); B().openChatWith(ch); setTimeout(function () { var i = $('#chatIn'); if (i && !i.value) { i.value = tr(cx && cx.n ? 'Belated happy birthday!' : 'Happy birthday!') + ' 🎂🎉'; i.dispatchEvent(new Event('input', { bubbles: true })); } }, 150); return; } // ready to send, the person decides
+    if (g('see')) { see(g('see')); return; }
+    if (g('mem')) { B().showMemory(g('mem')); return; }
+    if (g('ask')) { var ai = g('ask'), ax = at(ai); B().waShare('🎂 ' + (ax && ax.n ? tf('{n} had a birthday. It is not too late to send a wish!', { n: P(ai).name }) : tf("Today is {n}'s birthday", { n: P(ai).name }) + '! ' + tr('Let us all send a wish.')) + '\n👉 ' + location.origin + location.pathname + '#wish=' + encodeURIComponent(ai)); return; }
     if (g('th')) { C.t = +g('th'); Array.prototype.forEach.call(document.querySelectorAll('[data-bd-th]'), function (x) { x.classList.toggle('on', x === t); }); draw(); return; }
     if (k === 'list') { if (B().S.tab === 'admin') { /* the admin adds them in the same list */ } W.find = ''; W.more = 25; openList(); }
     else if (k === 'more') { W.more += 50; paint(); }
@@ -182,20 +253,38 @@
     else if (k === 'wish') { C.w = ((C.w || 0) + 1) % WISH.length; C.text = tr(WISH[C.w]); $('#bdTx').value = C.text; draw(); }
     else if (k === 'save') file(save);
     else if (k === 'send') file(function (f) { if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], text: caption() }).catch(function (er) { if (er && er.name !== 'AbortError') save(f); }); else save(f); });
-    else if (k === 'post') { var u = $('#bdCv').toDataURL('image/jpeg', 0.88), c = caption(), id = C.id; B().openMemory({ photo: u, caption: c, tags: [id] }); }
+    else if (k === 'post') { var u = $('#bdCv').toDataURL('image/jpeg', 0.88), c = caption(), id = C.id; B().openMemory(id === B().meId() ? { photo: u, caption: c, tags: [id] } : { photo: u, caption: c, about: id, kind: 'tribute' }); }
   }, true);
 
   /** The link #bday from WhatsApp opens the list, after the language and login screens. */
   function fromHash() {
-    if (!/^#bday$/.test(location.hash)) return; history.replaceState(null, '', location.pathname + location.search);
-    var go = function (n) { var sh = $('#sheet'); if (!B() || !B().ready() || (sh && !sh.classList.contains('hidden')) || $('.hm-intro')) { if (n) setTimeout(function () { go(n - 1); }, 700); return; } openList(); }; go(80);
+    var wm = location.hash.match(/^#wish=(.+)$/), w = wm && decodeURIComponent(wm[1]); if (!wm && !/^#bday$/.test(location.hash)) return; history.replaceState(null, '', location.pathname + location.search);
+    var go = function (n) { var sh = $('#sheet'); if (!B() || !B().ready() || (sh && !sh.classList.contains('hidden')) || $('.hm-intro')) { if (n) setTimeout(function () { go(n - 1); }, 700); return; } if (w) openWish(w === 'self' ? B().meId() : w); else openList(); }; go(80);
   }
   window.addEventListener('hashchange', fromHash); fromHash();
+
+  /* ---- RM_WISH_ASK (Ansar, 26 Dec, 13:33): somebody who is logged in and has no full birthday is asked for it, once in 7 days, on a quiet Home screen ---- */
+  var KQ = 'rm_bday_ask_v1', quietN = 0;
+  function askMe() {
+    var me = B().meId(), p = P(me), w = B().sender(); css(); try { localStorage.setItem(KQ, String(Date.now() + 7 * 864e5)); } catch (e) { /* private mode */ }
+    B().openSheet('<div class="bd no-tr" id="bdMe"><h2>🎂 ' + esc(tr('When is your birthday?')) + '</h2><div class="bd-top">' + av(me) + '<div><b>' + esc(p.name) + '</b><small>' + esc(tr('Takes 10 seconds')) + '</small></div></div>' +
+      '<ul class="bd-why"><li>🔔 ' + esc(tr('Your family members get notified on your birthday.')) + '</li><li>💐 ' + esc(tr('Their wishes come to your profile.')) + '</li><li>🎨 ' + esc(tr('They can make a birthday card with your photo.')) + '</li></ul>' +
+      (B().phoneOk(w.phone) || (B().S.me && B().S.me.isAdmin) ? '' : '<label class="bd-ph">' + esc(tr('Your mobile number, once')) + '<input id="bdPhone" type="tel" inputmode="tel" autocomplete="tel" value="' + esc(w.phone || '') + '"></label>') + form(p) +
+      '<p class="muted small">' + esc(tr('Everybody on RootMap can see your birthday.')) + '</p><button type="button" class="link" data-close>' + esc(tr('Not now')) + '</button></div>');
+    $('#sheetContent').onclick = null;
+  }
+  setInterval(function () {
+    var b = B(), me, sh = $('#sheet'), wait = 0; if (!b || document.hidden || !b.ready() || !(me = b.meId()) || !P(me) || full(P(me)) || b.isDeceased(P(me)) || sent()[me]) { quietN = 0; return; }
+    try { wait = +localStorage.getItem(KQ) || 0; } catch (e) { wait = Infinity; } if (wait > Date.now()) return;
+    var h = $('.hm-home'); if ((sh && !sh.classList.contains('hidden')) || $('.hm-intro') || $('.sp-ov') || b.playing() || b.popBusy() || !h || !h.getClientRects().length || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) { quietN = 0; return; }
+    if (++quietN >= 2) { quietN = 0; askMe(); }
+  }, 1500);
 
   function css() {
     if ($('#bdCss')) return; if (B() && B().addWords) B().addWords(WORDS);
     var s = document.createElement('style'); s.id = 'bdCss';
-    s.textContent = '.bd-day{display:flex;gap:12px;align-items:center;background:linear-gradient(120deg,#fff0f6,#fff9db);border:1px solid #f3b8d2;border-radius:14px;padding:12px;margin:8px 0}.bd-day>div{flex:1;min-width:0}.bd-day b{font-size:16.5px;overflow-wrap:anywhere}.bd-day .bd-av{width:64px;height:64px;box-shadow:0 0 0 3px #f59f00}' +
+    s.textContent = '.bd-day{background:linear-gradient(120deg,#fff0f6,#fff9db);border:1px solid #f3b8d2;border-radius:14px;padding:12px;margin:8px 0}.bd-top{display:flex;gap:12px;align-items:center}.bd-top>div{flex:1;min-width:0}.bd-top b{display:block;font-size:18px;line-height:1.25;overflow-wrap:anywhere}.bd-top small{display:block;font-size:14px;color:#51606f}.bd-pic{border:0;background:none;padding:3px;cursor:pointer}.bd-day p{margin:8px 0 0;font-size:15px}.bd-day>.link,.bd-pro .link{min-height:44px;text-align:left}.bd-mem{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}.bd-mem button{position:relative;aspect-ratio:1;min-width:0;border:0;border-radius:10px;padding:0;overflow:hidden;background:#fff;cursor:pointer;font:inherit}.bd-mem img,.bd-wp img{width:100%;height:100%;object-fit:cover}.bd-mem .qt{font-size:12.5px}.bd-soon p{margin:8px 0 2px}.bd-why{list-style:none;margin:12px 0;padding:0;font-size:15.5px;line-height:1.4}.bd-why li{padding:4px 0}.bd-hd{font-size:18px;font-weight:700;margin:12px 0 4px}#bdWish textarea{font-size:16px;width:100%}' +
+      '.bd-pro{background:linear-gradient(120deg,#fff0f6,#fff9db);border:1px solid #f3b8d2;border-radius:14px;padding:12px;margin:12px 0}.bd-pro h4{margin:0 0 4px}.bd-pro p{margin:4px 0}.bd-pro summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}.bd-wr{display:flex;gap:10px;align-items:flex-start;width:100%;border:0;border-top:1px solid #f3cfe0;background:none;font:inherit;color:var(--text);text-align:left;padding:10px 0;cursor:pointer}.bd-wr>span:last-child{flex:1;min-width:0;overflow-wrap:anywhere}.bd-wr small{display:block;color:#51606f;font-size:13.5px}.bd-wp{flex:none;width:64px;height:80px;border-radius:8px;overflow:hidden;position:relative}.bd-day .bd-av{width:64px;height:64px;box-shadow:0 0 0 3px #f59f00}' +
       '.bd-av{flex:none;width:44px;height:44px;border-radius:50%;background:#dbe4ee;color:var(--brand);font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden}.bd-av img{width:100%;height:100%;object-fit:cover}.bd-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.bd-b .btn{flex:1 1 130px;min-height:46px;margin:0;line-height:1.25}' +
       '.bd-soon{border:1px solid var(--line);border-radius:12px;padding:2px 12px;margin:8px 0;background:#fff}.bd-soon>div{display:flex;align-items:center;gap:10px;min-height:46px}.bd-soon>div+div{border-top:1px solid var(--line)}.bd-soon>div>:first-child{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}.bd-soon small{color:#51606f;font-size:13.5px}.bd-soon .link{min-height:44px}' +
       '.bd-ask{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid #f3b8d2;background:#fff5f9;color:var(--text);border-radius:14px;padding:10px 12px;margin:8px 0;font:inherit;cursor:pointer;min-height:56px}.bd-ask>span:first-child{font-size:26px}.bd-ask>span:nth-child(2){flex:1;min-width:0}.bd-ask b{display:block;font-size:15.5px}.bd-ask small{display:block;color:#51606f;font-size:13.5px}.bd-ask i{font-style:normal;font-weight:700;background:#a61e4d;color:#fff;border-radius:99px;padding:8px 14px;font-size:14px}' +
@@ -205,10 +294,45 @@
       '.bd-ar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fff}.bd-ar>div{flex:1 1 150px;min-width:0}.bd-ar b{overflow-wrap:anywhere}.bd-ar small{display:block;color:#51606f;font-size:13.5px}.bd-ar .bad{color:#b42318;font-weight:600}.bd-ar .btn,.bd-ar .link{min-height:44px;margin:0}';
     document.head.appendChild(s);
   }
-  window.RMBday = { homeHtml: homeHtml, list: openList, card: openCard, adminTools: adminTools };
+  window.RMBday = { isWish: isWish, profileHtml: profileHtml, wish: openWish, homeHtml: homeHtml, list: openList, card: openCard, adminTools: adminTools };
 
   /* Malayalam, Hindi, Kannada (written by Claude, not checked by a native speaker) */
   var WORDS = {
+    /* RM_WISH */
+    'Takes 10 seconds': ['10 സെക്കൻഡ് മതി', 'बस 10 सेकंड', '10 ಸೆಕೆಂಡ್ ಸಾಕು'],
+    'Your family members get notified on your birthday.': ['നിങ്ങളുടെ ജന്മദിനത്തിൽ കുടുംബാംഗങ്ങൾക്ക് അറിയിപ്പ് കിട്ടും.', 'आपके जन्मदिन पर परिवार के सदस्यों को सूचना मिलेगी।', 'ನಿಮ್ಮ ಹುಟ್ಟುಹಬ್ಬದಂದು ಕುಟುಂಬ ಸದಸ್ಯರಿಗೆ ಸೂಚನೆ ಸಿಗುತ್ತದೆ.'],
+    'Their wishes come to your profile.': ['അവരുടെ ആശംസകൾ നിങ്ങളുടെ പ്രൊഫൈലിൽ വരും.', 'उनकी बधाइयाँ आपकी प्रोफ़ाइल पर आएँगी।', 'ಅವರ ಶುಭಾಶಯಗಳು ನಿಮ್ಮ ಪ್ರೊಫೈಲ್‌ಗೆ ಬರುತ್ತವೆ.'],
+    'They can make a birthday card with your photo.': ['നിങ്ങളുടെ ഫോട്ടോ വെച്ച് ജന്മദിന കാർഡ് ഉണ്ടാക്കാം.', 'वे आपकी फ़ोटो से जन्मदिन कार्ड बना सकते हैं।', 'ಅವರು ನಿಮ್ಮ ಫೋಟೋದಿಂದ ಹುಟ್ಟುಹಬ್ಬದ ಕಾರ್ಡ್ ಮಾಡಬಹುದು.'],
+    'Everybody on RootMap can see your birthday.': ['RootMap-ൽ എല്ലാവർക്കും നിങ്ങളുടെ ജന്മദിനം കാണാം.', 'RootMap पर सब आपका जन्मदिन देख सकते हैं।', 'RootMap ನಲ್ಲಿ ಎಲ್ಲರೂ ನಿಮ್ಮ ಹುಟ್ಟುಹಬ್ಬ ನೋಡಬಹುದು.'],
+    'Not now': ['ഇപ്പോൾ വേണ്ട', 'अभी नहीं', 'ಈಗ ಬೇಡ'],
+    'Yesterday': ['ഇന്നലെ', 'कल', 'ನಿನ್ನೆ'],
+    'Belated happy birthday, {n}!': ['{n}, വൈകിയ ജന്മദിനാശംസകൾ!', '{n}, जन्मदिन की देर से ढेरों शुभकामनाएँ!', '{n}, ತಡವಾದ ಹುಟ್ಟುಹಬ್ಬದ ಶುಭಾಶಯಗಳು!'],
+    'Belated happy birthday!': ['വൈകിയ ജന്മദിനാശംസകൾ!', 'देर से जन्मदिन मुबारक!', 'ತಡವಾದ ಹುಟ್ಟುಹಬ್ಬದ ಶುಭಾಶಯ!'],
+    'It is not too late to wish': ['ആശംസിക്കാൻ ഇനിയും വൈകിയിട്ടില്ല', 'बधाई देने में अभी देर नहीं हुई', 'ಶುಭಾಶಯ ಹೇಳಲು ಇನ್ನೂ ತಡವಾಗಿಲ್ಲ'],
+    'It is not too late. Your wish is posted on the profile.': ['ഇനിയും വൈകിയിട്ടില്ല. നിങ്ങളുടെ ആശംസ പ്രൊഫൈലിൽ പോസ്റ്റ് ചെയ്യും.', 'अभी देर नहीं हुई। आपकी बधाई प्रोफ़ाइल पर पोस्ट होगी।', 'ಇನ್ನೂ ತಡವಾಗಿಲ್ಲ. ನಿಮ್ಮ ಶುಭಾಶಯ ಪ್ರೊಫೈಲ್‌ನಲ್ಲಿ ಪೋಸ್ಟ್ ಆಗುತ್ತದೆ.'],
+    'Send a wish. It is posted on the profile.': ['ഒരു ആശംസ അയക്കൂ. അത് പ്രൊഫൈലിൽ പോസ്റ്റ് ചെയ്യും.', 'बधाई भेजें। वह प्रोफ़ाइल पर पोस्ट होगी।', 'ಶುಭಾಶಯ ಕಳುಹಿಸಿ. ಅದು ಪ್ರೊಫೈಲ್‌ನಲ್ಲಿ ಪೋಸ್ಟ್ ಆಗುತ್ತದೆ.'],
+    'Wish': ['ആശംസിക്കൂ', 'बधाई दें', 'ಶುಭಾಶಯ'],
+    '1 wish. See it': ['1 ആശംസ. കാണൂ', '1 बधाई। देखें', '1 ಶುಭಾಶಯ. ನೋಡಿ'],
+    '{n} wishes. See them': ['{n} ആശംസകൾ. കാണൂ', '{n} बधाइयाँ। देखें', '{n} ಶುಭಾಶಯಗಳು. ನೋಡಿ'],
+    '{n} more wishes': ['{n} ആശംസകൾ കൂടി', '{n} और बधाइयाँ', 'ಇನ್ನೂ {n} ಶುಭಾಶಯಗಳು'],
+    'See the profile': ['പ്രൊഫൈൽ കാണൂ', 'प्रोफ़ाइल देखें', 'ಪ್ರೊಫೈಲ್ ನೋಡಿ'],
+    'Open the memory': ['ഓർമ്മ തുറക്കൂ', 'याद खोलें', 'ನೆನಪು ತೆರೆಯಿರಿ'],
+    'Birthday today': ['ഇന്ന് ജന്മദിനം', 'आज जन्मदिन है', 'ಇಂದು ಹುಟ್ಟುಹಬ್ಬ'],
+    'Birthday: {d}': ['ജന്മദിനം: {d}', 'जन्मदिन: {d}', 'ಹುಟ್ಟುಹಬ್ಬ: {d}'],
+    'You have sent your wish.': ['നിങ്ങളുടെ ആശംസ അയച്ചു.', 'आपने बधाई भेज दी है।', 'ನಿಮ್ಮ ಶುಭಾಶಯ ಕಳುಹಿಸಲಾಗಿದೆ.'],
+    'Send a wish': ['ആശംസ അയക്കൂ', 'बधाई भेजें', 'ಶುಭಾಶಯ ಕಳುಹಿಸಿ'],
+    'Send a belated wish': ['വൈകിയ ആശംസ അയക്കൂ', 'देर से बधाई भेजें', 'ತಡವಾದ ಶುಭಾಶಯ ಕಳುಹಿಸಿ'],
+    'Chat': ['ചാറ്റ്', 'चैट', 'ಚಾಟ್'],
+    'Ask the family to wish': ['ആശംസിക്കാൻ കുടുംബത്തോട് പറയൂ', 'परिवार से बधाई देने को कहें', 'ಶುಭಾಶಯ ಹೇಳಲು ಕುಟುಂಬಕ್ಕೆ ತಿಳಿಸಿ'],
+    'Birthday wishes': ['ജന്മദിനാശംസകൾ', 'जन्मदिन की बधाइयाँ', 'ಹುಟ್ಟುಹಬ್ಬದ ಶುಭಾಶಯಗಳು'],
+    'Birthday wish for': ['ജന്മദിനാശംസ:', 'जन्मदिन की बधाई:', 'ಹುಟ್ಟುಹಬ್ಬದ ಶುಭಾಶಯ:'],
+    'This person was not found.': ['ഈ ആളെ കണ്ടെത്തിയില്ല.', 'यह व्यक्ति नहीं मिला।', 'ಈ ವ್ಯಕ್ತಿ ಸಿಗಲಿಲ್ಲ.'],
+    'It is posted on the profile of {n}. Everybody can see it.': ['ഇത് {n}-ന്റെ പ്രൊഫൈലിൽ പോസ്റ്റ് ചെയ്യും. എല്ലാവർക്കും കാണാം.', 'यह {n} की प्रोफ़ाइल पर पोस्ट होगी। सब देख सकते हैं।', 'ಇದು {n} ಅವರ ಪ್ರೊಫೈಲ್‌ನಲ್ಲಿ ಪೋಸ್ಟ್ ಆಗುತ್ತದೆ. ಎಲ್ಲರೂ ನೋಡಬಹುದು.'],
+    'Post my wish': ['എന്റെ ആശംസ പോസ്റ്റ് ചെയ്യൂ', 'मेरी बधाई पोस्ट करें', 'ನನ್ನ ಶುಭಾಶಯ ಪೋಸ್ಟ್ ಮಾಡಿ'],
+    'Your wish is on the profile of {n} now! 🎉': ['നിങ്ങളുടെ ആശംസ {n}-ന്റെ പ്രൊഫൈലിൽ എത്തി! 🎉', 'आपकी बधाई अब {n} की प्रोफ़ाइल पर है! 🎉', 'ನಿಮ್ಮ ಶುಭಾಶಯ ಈಗ {n} ಅವರ ಪ್ರೊಫೈಲ್‌ನಲ್ಲಿದೆ! 🎉'],
+    'Log in to send your wish.': ['ആശംസ അയക്കാൻ ലോഗിൻ ചെയ്യൂ.', 'बधाई भेजने के लिए लॉग इन करें।', 'ಶುಭಾಶಯ ಕಳುಹಿಸಲು ಲಾಗಿನ್ ಮಾಡಿ.'],
+    '{n} had a birthday. It is not too late to send a wish!': ['{n}-ന്റെ ജന്മദിനം കഴിഞ്ഞു. ആശംസ അയക്കാൻ ഇനിയും വൈകിയിട്ടില്ല!', '{n} का जन्मदिन था। बधाई भेजने में अभी देर नहीं हुई!', '{n} ಅವರ ಹುಟ್ಟುಹಬ್ಬ ಆಗಿತ್ತು. ಶುಭಾಶಯ ಕಳುಹಿಸಲು ಇನ್ನೂ ತಡವಾಗಿಲ್ಲ!'],
+    'Let us all send a wish.': ['നമുക്കെല്ലാവർക്കും ആശംസ അയക്കാം.', 'आइए, हम सब बधाई भेजें।', 'ನಾವೆಲ್ಲರೂ ಶುಭಾಶಯ ಕಳುಹಿಸೋಣ.'],
     'Birthdays': ['ജന്മദിനങ്ങൾ', 'जन्मदिन', 'ಹುಟ್ಟುಹಬ್ಬಗಳು'],
     'Happy birthday, {n}!': ['{n}, ജന്മദിനാശംസകൾ!', '{n}, जन्मदिन मुबारक हो!', '{n}, ಹುಟ್ಟುಹಬ್ಬದ ಶುಭಾಶಯಗಳು!'],
     'Happy birthday!': ['ജന്മദിനാശംസകൾ!', 'जन्मदिन मुबारक!', 'ಹುಟ್ಟುಹಬ್ಬದ ಶುಭಾಶಯಗಳು!'],
