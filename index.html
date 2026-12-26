@@ -1615,6 +1615,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
           <div class="panel adm-sec" id="scTop"></div>
           <div class="panel adm-sec" id="wkAdmin"></div><!-- RM_WEEK -->
           <div class="panel adm-sec" id="bdAdmin"></div><!-- RM_BDAY -->
+          <div class="panel adm-sec" id="ezAdmin"></div><!-- RM_LESS -->
           <div class="panel adm-sec" id="dcAdmin"></div><!-- RM_CHAL -->
           <div class="panel adm-sec" id="pfAdmin"></div><!-- RM_PERF -->
           <div class="panel adm-sec" id="rkPrizeAd"></div>
@@ -3018,7 +3019,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
       '<div class="grid2"><div><label>Date of birth</label><input name="birth_date" placeholder="e.g. 1965" value="' + v('birth_date') + '"></div>' +
       '<div><label>Alive?</label><select name="is_living"><option value="UNKNOWN">Not sure</option><option value="YES">Yes</option><option value="NO">No, passed away</option></select></div></div>' +
       '<div id="deathRow"><label>Date of death</label><input name="death_date" placeholder="e.g. 2001" value="' + v('death_date') + '"></div>' +
-      '<label>Place (town / city)</label><input name="place" value="' + v('place') + '">' +
+      '<label>Place (town / city)</label><input name="place" data-ez-place="' + esc((isEdit && orig.id) || pre.spouse_id || pre.father_id || pre.mother_id || pre.child_id || meId() || '') + '" value="' + v('place') + '">' +
       '<fieldset><legend>Parents</legend>' +
       '<label>Father</label><div id="fatherHost"></div>' +
       '<label>Mother</label><div id="motherHost"></div>' +
@@ -3038,7 +3039,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
       '<button type="button" class="link small hidden" id="phAdjust" style="margin-left:8px">✂️ Adjust crop</button>' +
       '<div class="muted small" id="phInfo">A clear face photo works best. It is resized automatically.</div></div></div>' +
       '<details' + (isEdit && (orig.phone || orig.email || orig.notes || orig.instagram) ? ' open' : '') + '><summary class="small muted">Contact and notes</summary>' +
-      '<div class="grid2"><div><label>Phone</label><input name="phone" type="tel" value="' + v('phone') + '">' +
+      '<div class="grid2"><div><label>Phone</label><input name="phone" type="tel" inputmode="tel" value="' + v('phone') + '">' +
         (isEdit && orig.id && (orig.id === meId() || (S.me && S.me.isAdmin)) ? '<label class="jn-share small"><input type="checkbox" name="phone_public"' + (orig.phone_public === 'YES' ? ' checked' : '') + '> <span>' + (orig.id === meId() ? 'Show my number to family members' : 'Show this number to the family (only with their permission)') + '</span></label>' : '<div class="muted small">🔒 <span>Private: only the admin sees it.</span></div>') + '</div>' +
       '<div><label>Email</label><input name="email" type="email" value="' + v('email') + '"></div></div>' +
       '<label>Instagram (optional)</label><input name="instagram" placeholder="@username" autocapitalize="none" autocomplete="off" value="' + v('instagram') + '">' +
@@ -3589,6 +3590,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
       if (!admin || form.sub_name) localStorage.setItem(SUBMITTER_KEY, JSON.stringify({ name: who.name, phone: who.phone }));
       var person = { name: name, gender: st.gender, is_living: 'UNKNOWN', father_id: st.father, mother_id: st.mother,
         father_type: st.father ? 'biological' : '', mother_type: st.mother ? 'biological' : '' };
+      var ezTel = form.ez_tel ? form.ez_tel.value : ''; if (ezTel) { person.phone = ezTel; person.is_living = 'YES'; } // RM_LESS: from the contacts
       var spouse = pre.spouse_id ? { id: pre.spouse_id, status: 'married', start_date: '' } : null;
       var sub = { name: who.name, phone: who.phone, relation: '' };
       var needPh = !!(opts.sibNoParents && !st.father && !st.mother && S.byId[opts.sibOf]);
@@ -3606,7 +3608,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
             { label: 'Link ' + S.byId[c].name, opt: { t: 'edit', admin: adm, id: c, person: link } });
         });
         toast(adm ? 'Saved ✓' : 'Sent! The admin will review it. Track it under "Mine".');
-        openEnrich({ ref: tid, amendRef: 'Q~' + op1, pending: !adm, name: name, gender: st.gender,
+        openEnrich({ tel: ezTel, ref: tid, amendRef: 'Q~' + op1, pending: !adm, name: name, gender: st.gender,
           kind: kind, who: sub, opts: opts, again: { prefill: { father_id: st.father, mother_id: st.mother, spouse_id: pre.spouse_id, gender: '' } }, res: { id: 'Q~' + op1 } });
         return;
       }
@@ -3631,7 +3633,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
         else toast('Sent! The admin will review it. Track it under "Mine".');
         load();
         if (opts.onDone && opts.skipDetails) { closeSheet(); opts.onDone(res, name); return; }
-        openEnrich({ ref: res.autoApproved ? res.result_id : res.id, pending: !res.autoApproved, name: name, gender: st.gender,
+        openEnrich({ tel: ezTel, ref: res.autoApproved ? res.result_id : res.id, pending: !res.autoApproved, name: name, gender: st.gender,
           kind: kind, who: sub, opts: opts, again: { prefill: { father_id: st.father, mother_id: st.mother, spouse_id: pre.spouse_id, gender: '' } }, res: res });
       }).catch(function (e2) { err.textContent = e2.message; }).finally(function () { busy(false); });
     };
@@ -3650,6 +3652,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
       var base = E.only || (askFam ? ['living', 'birth', 'family', 'photo', 'place', 'alt'] : ['living', 'birth', 'photo', 'place', 'alt']);
       base.forEach(function (s) { l.push(s); if (s === 'living' && E.ans.is_living === 'NO') l.push('death'); });
       if (!E.only && E.ans.is_living === 'YES') { l.push('phone'); l.push('insta'); }
+      if (E.tel) l = l.filter(function (s) { return s !== 'living' && s !== 'phone'; }); // RM_LESS
       if (E.needWho) l.push('who'); // asked last, only once: answering first feels easier
       return l;
     };
@@ -7994,7 +7997,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
         (window.RMPic ? '<div id="evPic"></div>' : '') + /* RM_PIC_FIELD */ '<div class="grid2"><div><label>Date *</label><input id="evDate" type="date" value="' + esc(e.date || '') + '" min="' + (e.id ? '' : todayStr()) + '"></div>' +
         '<div><label>Time (optional)</label><input id="evTime" type="time" value="' + esc(e.time || '') + '"></div></div>' +
         '<label>Ends at (optional)</label><input id="evEnd" type="time" value="' + esc(e.end_time || '') + '">' +
-        '<label>Where (optional)</label><input id="evPlace" maxlength="200" placeholder="House, hall or town" value="' + esc(e.place || '') + '">' +
+        '<label>Where (optional)</label><input id="evPlace" data-ez-place="' + esc(meId() || '') + '" maxlength="200" placeholder="House, hall or town" value="' + esc(e.place || '') + '">' +
         '<label>Details (optional)</label><textarea id="evDet" rows="3" maxlength="1500" placeholder="Programme, what to bring, dress code, contact…">' + esc(e.details || '') + '</textarea>' +
         '<label>Who is invited?</label><div class="chips aud" id="evAud">' + opts.map(function (o) { return '<button type="button" class="pchip' + (o[0] === aud ? ' on' : '') + '" data-evaud="' + esc(o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>' +
         '<div id="evErr" class="error small"></div><button type="button" class="btn ok qa-main" id="evGo">✓ <span>' + (e.id ? 'Save' : 'Add event') + '</span></button>');
@@ -9032,6 +9035,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
     { k: 'perf', i: '📈', t: 'Portal performance', d: 'Opens, shares, link clicks, memories: day, week, month', w: 'dashboard report graph chart trend statistics analytics numbers visitors users influencers usage time minutes', s: ['pfAdmin'], r: function () { if (window.RMPerf) window.RMPerf.adminTools(); } }, // RM_PERF
     { k: 'daily', i: '🏁', t: 'Daily challenge', d: 'Choose what the family does today, points and rules', w: 'challenge of the day today task rules points rupees plan week engagement login', s: ['dcAdmin'], r: function () { if (window.RMDaily) window.RMDaily.adminTools(); } }, // RM_CHAL
     { k: 'bdays', i: '🎂', t: 'Birthdays', d: 'Approve many birthdays with one tap', w: 'date of birth dob birthday wish approve', s: ['bdAdmin'], r: function () { if (window.RMBday) window.RMBday.adminTools(); } }, // RM_BDAY
+    { k: 'phones', i: '📇', t: 'Mobile numbers', d: 'Add many from your contacts', w: 'phone contact picker number whatsapp', s: ['ezAdmin'], r: function () { if (window.RMEasy) window.RMEasy.adminTools(); } }, // RM_LESS
     { k: 'topper', i: '👑', t: 'Topper of the week', d: 'Give last week\'s reward', w: 'leaderboard scratch card pay money week', s: ['scTop'], r: admSpin },
     { k: 'prize', i: '🏆', t: 'Prize with a countdown', d: 'Start it, choose the winner', w: '500 rupees money last day points', s: ['rkPrizeAd'], r: admStreak },
     { k: 'points', i: '🔥', t: 'Streaks and points', d: 'How many points for what', w: 'leaderboard daily', s: ['rkAdmin'], r: admStreak },
@@ -9048,7 +9052,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
     { k: 'export', i: '💾', t: 'Export / backup', d: 'Save a copy of the tree', w: 'csv gedcom download', s: ['exportPanel'] },
     { k: 'out', i: '🚪', t: 'Log out of admin', d: 'On this phone or computer', w: 'passcode', go: 'out' }
   ];
-  var ADM_GROUPS = [['How RootMap is doing', ['perf']], ['People and login', ['login', 'idcheck', 'unlink']], ['Family tree records', ['bdays', 'fix', 'merge', 'marriage', 'export']], ['Rewards and money', ['daily', 'week', 'wheel', 'topper', 'prize', 'points', 'sponsor']],
+  var ADM_GROUPS = [['How RootMap is doing', ['perf']], ['People and login', ['login', 'idcheck', 'unlink']], ['Family tree records', ['bdays', 'phones', 'fix', 'merge', 'marriage', 'export']], ['Rewards and money', ['daily', 'week', 'wheel', 'topper', 'prize', 'points', 'sponsor']],
     ['Messages and alerts', ['cast', 'push', 'gold', 'mail']], ['Stories and chats', ['stories', 'about', 'mc', 'bot']], ['This device', ['out']]];
   function admP(k) { return ADM_PAGES.filter(function (p) { return p.k === k; })[0]; }
   function admOn() { return !!(S.me && S.me.isAdmin); }
@@ -9262,7 +9266,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
       S.adminReqCount = list.length;
       ADM.q = list; admBadge();
       if (!list.length) { host.innerHTML = ADM_NONE; return; }
-      host.innerHTML = list.map(function (r) {
+      host.innerHTML = (window.RMEasy ? window.RMEasy.adminBar(list) : '') /* RM_LESS */ + list.map(function (r) {
         var isAdd = r.type === 'add_person';
         var who = function (d) { var pid = /_id$/.test(d.field) && r.raw && r.raw[d.field], q = pid && S.byId[pid]; return q && d.after ? q.name + (lifeText(q) ? ' · ' + lifeText(q) : '') : String(d.after || '').replace(/ \(P[\w-]+\)/, ''); };
         var rows = r.diff.filter(function (d) { return !(/_type$/.test(d.field) && d.after === 'biological' && !d.before); }).map(function (d) {
@@ -11886,7 +11890,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
       '<label>' + (ap ? 'Anyone else in this memory? (tag them)' : 'Who is in this memory? (tag them)') + '</label><div id="mTags" class="chips"></div><div id="mTagHost"></div><div id="mTagSugg" class="chips"></div>' +
       '<label>Who can see this?</label><div id="mAud" class="chips aud"></div><div id="mAudHint" class="muted small"></div>' +
       '<div class="grid2"><div><label>When (optional)</label><input name="mdate" placeholder="e.g. 1998" value="' + esc(d.date) + '"></div>' +
-      '<div><label>Where (optional)</label><input name="mplace" placeholder="Town / house" value="' + esc(d.place) + '"></div></div>' +
+      '<div><label>Where (optional)</label><input name="mplace" data-ez-place="' + esc(meId() || '') + '" placeholder="Town / house" value="' + esc(d.place) + '"></div></div>' +
       '<div id="mErr" class="error small"></div>' +
       '<div class="actions"><button class="btn ok" type="submit">' + (S.me && S.me.isAdmin ? 'Post' : 'Send') + '</button><button class="btn ghost" type="button" data-close>Cancel</button></div>' +
       '</form>';
@@ -13525,7 +13529,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   Object.assign(window.RM_BRIDGE, { groupsAll: groupsAll, siteUrl: siteUrl, openLogin: openLogin }); // RM_POLL_BRIDGE
   Object.assign(window.RM_BRIDGE, { navAs: navAs, back: navBack }); // RM_NAV_BRIDGE
   Object.assign(window.RM_BRIDGE, { showMemory: showMemory, relTo: relTo, deEdit: deEdit, deWhoHtml: deWhoHtml, deWhoRead: deWhoRead }); // RM_HOME2_BRIDGE
-  Object.assign(window.RM_BRIDGE, { adminAsk: admAsk, adminPage: admOpen, openComplete: openComplete, openMemory: openMemoryForm /* RM_WEEK */, queueSave: queueSave, sender: qaWho, phoneOk: phoneFull, siteUrl: siteUrl /* RM_BDAY */, cropPhoto: cropPhoto, openEdit: function (id) { openForm('edit', { person: S.byId[id] }); } /* RM_GAP */ }); // RM_ADM_BRIDGE
+  Object.assign(window.RM_BRIDGE, { adminAsk: admAsk, adminPage: admOpen, openComplete: openComplete, openMemory: openMemoryForm /* RM_WEEK */, queueSave: queueSave, sender: qaWho, phoneOk: phoneFull, siteUrl: siteUrl /* RM_BDAY */, cropPhoto: cropPhoto, openEdit: function (id) { openForm('edit', { person: S.byId[id] }); } /* RM_GAP */, phon: jnPhon, famOf: famOf, famTypeahead: famTypeahead, adminDecide: adminDecide /* RM_LESS */ }); // RM_ADM_BRIDGE
   // exposed for automated tests only
   window.__ft = { toGedcom: toGedcom, siblingsOf: function (id) { return siblingsOf(S.byId[id]); }, state: S, openMemoryForm: openMemoryForm, openMemory: openMemory, ask: function (q) { return answerQuestion(q).html; } };
 
@@ -13535,13 +13539,14 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   </script>
   <script src="chatfiles.js?v=20261223" defer></script><!-- RM_CHATFILE_JS -->
   <script src="shop.js?v=20261224u" defer></script><!-- RM_SHOP_JS -->
-  <script src="rewards.js?v=20261226d" defer></script><!-- RM_SPIN_JS -->
+  <script src="rewards.js?v=20261226e" defer></script><!-- RM_SPIN_JS -->
   <script src="weekly.js?v=20261226j" defer></script><!-- RM_WEEK_JS: after rewards.js -->
   <script src="birthday.js?v=20261226e" defer></script><!-- RM_BDAY_JS -->
-  <script src="tasks.js?v=20261226a" defer></script><!-- RM_GAP_JS -->
+  <script src="tasks.js?v=20261226b" defer></script><!-- RM_GAP_JS -->
   <script src="daily.js?v=20261226a" defer></script><!-- RM_CHAL_JS -->
   <script src="perf.js?v=20261226b" defer></script><!-- RM_PERF_JS -->
-  <script src="roots.js?v=20261226a" defer></script><!-- RM_ROOTS_JS -->
+  <script src="roots.js?v=20261226b" defer></script><!-- RM_ROOTS_JS -->
+  <script src="easy.js?v=20261226a" defer></script><!-- RM_LESS_JS -->
   <script src="insta.js?v=20261226a" defer></script><!-- RM_INSTA_JS -->
   <script src="streaks.js?v=20261226u" defer></script><!-- RM_STREAK_JS -->
   <script src="push.js?v=20261226c" defer></script><!-- RM_PUSH_JS -->
