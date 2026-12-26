@@ -84,7 +84,7 @@
 
   /* ------------------------------ influencers ------------------------------ */
   /* RM_CLEAR (Ansar, Dec 26): "how will the user know that he is logged in as influencer?" A line on top of Home, a badge on the own picture, and the own account page. */
-  function whoInner() { return sees() ? '<button type="button" class="wk-who no-tr" data-wk="how"><i>📣</i><b>' + esc(tf('{n}, you are logged in as an influencer', { n: first(B().meId()) })) + '</b><span>' + esc(tr('My page')) + ' ›</span></button>' : ''; }
+  function whoInner() { return sees() ? '<button type="button" class="wk-who no-tr" data-wk="how"><i>📣</i><b>' + esc(tf('{n}, you are logged in as an influencer', { n: first(B().meId()) })) + '</b><span>' + esc(tr('My page')) + ' ›</span></button>' + waAsk() : ''; }
   function badge() { css(); return sees() ? '<span class="wk-bdg" title="' + esc(tr('Influencer')) + '">📣<em> ' + esc(tr('Influencer')) + '</em></span>' : ''; }
   function account() {
     var d = data(), m = mine(); if (!d || !d.inf || !m || (m.inf && m.inf.stop)) return ''; css();
@@ -96,13 +96,38 @@
   function infBtns() { return linkBox(data(), mine(), true) + '<div class="wk-b"><button type="button" class="btn light" data-wk="list">📋 ' + esc(tr('Complete a profile')) + '</button></div><button type="button" class="link" data-wk="how">' + esc(tr('My influencer page')) + ' ›</button> <button type="button" class="link" data-er-mine style="float:right">👛 ' + esc(tr('My wallet')) + '</button>'; }
   /* RM_WA: the WhatsApp group for questions and feedback. The link comes only with my own login. After the first tap it becomes one small line. */
   var KG = 'rm_wa_v1';
+  /* RM_WA_JOIN (Ansar, Dec 26): every influencer joins the group with one tap. Only WhatsApp can add somebody, so RootMap opens the group, and asks until the person says "I am in". */
+  var KI = 'rm_wa_in_v1', KN = 'rm_wa_ask_v1', WA_PIC = '<i class="wk-wl0" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></i>';
+  function waLink(m) { return m && /^https:\/\/chat\.whatsapp\.com\/[\w-]+$/.test(m.wa || '') ? m.wa : ''; }
+  /** '' = not yet, TAP = opened the group, IN = is in; for an influencer only */
+  function waState(m) { var l = waLink(m); return !l || m.wg === 'IN' || lsGet(KI, '') === m.id + l ? 'IN' : m.wg === 'TAP' || lsGet(KG, '') === l ? 'TAP' : ''; }
+  function waSave(st) { if (sees()) B().socialApiSoft('spinInfJoin', { wa: st }).catch(function () { /* the old script: this phone remembers it */ }); }
+  function waAsk(big) {
+    var m = mine(), l = waLink(m), s = waState(m), go = function (c, t) { return '<a class="btn ' + c + '" href="' + esc(l) + '" target="_blank" rel="noopener" data-wa-go>' + esc(tr(t)) + '</a>'; };
+    if (s === 'IN') return '';
+    return '<div class="wk-wa wk-wj no-tr' + (big ? ' big' : '') + '"><div>' + WA_PIC + '<span><b>' + esc(tr(s ? 'Are you in the WhatsApp group now?' : big ? 'One last step: join our WhatsApp group' : 'Join our WhatsApp group')) + '</b><small>' + esc(tr(s ? 'In WhatsApp you must also tap Join.' : 'For all influencers: questions, news and help')) + '</small></span></div>' +
+      (s ? '<div class="wk-b"><button type="button" class="btn ok" data-wk="wain">✓ ' + esc(tr('Yes, I am in')) + '</button>' + go('light', 'No, open it again') + '</div>' : go('', 'Join the group')) +
+      (m.kid ? '<small>👨‍👩‍👧 ' + esc(tr('Under 18? Ask your father or mother first.')) + '</small>' : '') + (s ? '' : '<small>' + esc(tr('Everybody in the group can see your phone number.')) + '</small>') + '</div>';
+  }
+  function openWa() {
+    css(); var k = lsGet(KN, null) || {}; lsSet(KN, { n: (k.n || 0) + 1, at: Date.now() });
+    B().openSheet('<div class="wk-s no-tr"><div id="wkWaS">' + waAsk(true) + '</div><button type="button" class="link" data-wk="how">' + esc(tr('My influencer page')) + ' ›</button></div>'); $('#sheetContent').onclick = null;
+  }
+  /** Who joined before and is not in the group: one friendly page, three times at most, three days apart. The card on Home stays until "I am in". */
+  function waPop(n) {
+    clearTimeout(W.wp); var m = mine(), k = lsGet(KN, null) || {}; if (!sees() || waState(m) === 'IN' || (k.n || 0) >= 3 || Date.now() - (k.at || 0) < 3 * 864e5) return;
+    var sh = $('#sheet'), a = document.activeElement, busy = document.hidden || !B().ready() || (B().popBusy && B().popBusy()) || (sh && !sh.classList.contains('hidden')) || $('.sp-ov, .crop-ov, .hm-intro, .rk-pop, .pf') || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || (window.RMStreak && window.RMStreak.dayDone && !window.RMStreak.dayDone());
+    if (busy || n < 3) { if (n < 300) W.wp = setTimeout(function () { waPop(busy ? Math.max(n, 1) + 1 : n + 1); }, 1500); return; }
+    openWa();
+  }
   function waHtml(line) {
     var m = mine(), l = m && m.wa; if (!l || !/^https:\/\/chat\.whatsapp\.com\/[\w-]+$/.test(l)) return '';
+    if (sees() && waState(m) !== 'IN') return line ? '' : waAsk(); // on Home the card stands on top
     var a = function (c, t) { return '<a class="' + c + '" href="' + esc(l) + '" target="_blank" rel="noopener" data-wa-go>💬 ' + esc(tr(t)) + '</a>'; };
-    if (line && lsGet(KG, '') === l) return a('link wk-wl', 'Open the WhatsApp group');
-    return '<div class="wk-wa"><b>' + esc(tr('Join our WhatsApp group')) + '</b><small>' + esc(tr('Ask questions, talk with us and tell us what to improve.')) + '</small>' + a('btn', lsGet(KG, '') === l ? 'Open the WhatsApp group' : 'Join the group') + '<small>' + esc(tr('Everybody in the group can see your phone number.')) + '</small></div>';
+    if (line && (sees() || lsGet(KG, '') === l)) return a('link wk-wl', 'Open the WhatsApp group');
+    return '<div class="wk-wa"><b>' + esc(tr('Join our WhatsApp group')) + '</b><small>' + esc(tr('Ask questions, talk with us and tell us what to improve.')) + '</small>' + a('btn', sees() || lsGet(KG, '') === l ? 'Open the WhatsApp group' : 'Join the group') + '<small>' + esc(tr('Everybody in the group can see your phone number.')) + '</small></div>';
   }
-  document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-wa-go]'); if (t) { lsSet(KG, t.getAttribute('href')); setTimeout(paint, 800); } });
+  document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-wa-go]'); if (t) { lsSet(KG, t.getAttribute('href')); if (waState(mine()) !== 'IN') waSave('TAP'); setTimeout(paint, 800); } });
   function joinCard(d, m, h) {
     var t = d.top5 && d.top5.length ? '<p>👑 ' + esc(tf('First this week: {n}', { n: d.top5.slice(0, 1).map(function (x) { return P(x[0]) ? P(x[0]).name : ''; }).join('') })) + '</p>' : '';
     return '<div class="wk no-tr">' + h(d.live ? leftText(d) : tf('Starts on Monday, {d}', { d: day(d.from) })) + '<p>' + esc(tf('Bring the family to RootMap and earn up to {a} a week, and a spin for {b}.', { a: rs(d.levels[d.levels.length - 1][1]), b: rs(d.big) })) + '</p>' +
@@ -137,7 +162,7 @@
       li('🔎', 'The admin checks every week', 'Whoever cheats is removed.') + '</ul>';
     if (m && m.inf.stop) return h + '<div class="warnbox">' + esc(tr('Please ask the admin about joining again.')) + '</div>';
     if (!m) return h + '<button type="button" class="btn ok wk-w" data-wk="join">📣 ' + esc(tr('Log in and join')) + '</button>';
-    return h + '<form id="wkJoin"><label class="wk-on"><input type="checkbox" name="ok"> <span>' + esc(tr('I follow the rules. If I am under 18, my father or mother agrees.')) + '</span></label><div class="error small" role="alert"></div><button type="submit" class="btn ok wk-w">📣 ' + esc(tr('Join as an influencer')) + '</button></form>';
+    return h + '<form id="wkJoin"><label class="wk-on"><input type="checkbox" name="ok"> <span>' + esc(tr('I follow the rules. If I am under 18, my father or mother agrees.')) + '</span></label>' + (d.wa ? '<p class="muted">💬 ' + esc(tr('Next step: the WhatsApp group of the influencers.')) + '</p>' : '') + '<div class="error small" role="alert"></div><button type="submit" class="btn ok wk-w">📣 ' + esc(tr('Join as an influencer')) + '</button></form>';
   }
   /* RM_LINK (Ansar, Dec 26): my invite link, who joined through it, what each of them gives, and the reward for the most in a week */
   function bring(d) { return d && d.aw ? d.aw.l.filter(function (x) { return x[0] === 'bring'; })[0] : null; }
@@ -194,7 +219,7 @@
     if (on) return h + '<div class="wk-b"><button type="button" class="btn light" data-er-mine>👛 ' + esc(tr('My wallet')) + '</button></div><button type="button" class="link" data-wk="leave">' + esc(tr('Leave the influencer program')) + '</button>';
     if (m && m.inf.stop) return h + '<div class="warnbox">' + esc(tr('Please ask the admin about joining again.')) + '</div>';
     if (!m) return h + '<button type="button" class="btn ok wk-w" data-wk="join">📣 ' + esc(tr('Log in and join')) + '</button>';
-    return h + '<form id="wkJoin"><label class="wk-on"><input type="checkbox" name="ok"> <span>' + esc(tr('I follow the rules. If I am under 18, my father or mother agrees.')) + '</span></label><div class="error small" role="alert"></div><button type="submit" class="btn ok wk-w">📣 ' + esc(tr('Join as an influencer')) + '</button></form>';
+    return h + '<form id="wkJoin"><label class="wk-on"><input type="checkbox" name="ok"> <span>' + esc(tr('I follow the rules. If I am under 18, my father or mother agrees.')) + '</span></label>' + (d.wa ? '<p class="muted">💬 ' + esc(tr('Next step: the WhatsApp group of the influencers.')) + '</p>' : '') + '<div class="error small" role="alert"></div><button type="submit" class="btn ok wk-w">📣 ' + esc(tr('Join as an influencer')) + '</button></form>';
   }
   /* ------------------------------ RM_AWARD: weekly awards ------------------------------ */
   var AW = { daily: ['🏁', 'Daily challenge', '', ''] /* RM_CHAL */, sur: ['🎁', 'Weekly surprise', '', ''] /* RM_SUR */, top: ['👑', 'Topper of the week, everything together', 'Most points of the week', 'points'], like: ['❤️', 'Most liked memories', 'Different relatives who liked', 'people'], add: ['🌳', 'Added the most family members', 'Approved by the admin', 'members'], full: ['📋', 'Most 100% profiles', 'Name, clear photo, birth year, place and family link', 'profiles'], bring: ['👥', 'Brought the most relatives', 'With their own link', 'relatives'], story: ['🎤', 'Most voice stories', 'Heard by the admin', 'stories'], bday: ['🎂', 'Added the most birthdays', 'Day, month and year', 'birthdays'], fix: ['✏️', 'Corrected the most profiles', 'Each person counts once', 'profiles'], time: ['⏰', 'Most time on RootMap', 'At most 60 minutes a day count', 'minutes'], days: ['📅', 'Came on the most days', 'Days of the week', 'days'], zero: ['✅', 'Zero rejections', 'Everything they sent was approved', 'approved'] };
@@ -214,7 +239,7 @@
   document.addEventListener('submit', function (e) {
     if (!e.target || e.target.id !== 'wkJoin') return; e.preventDefault(); var f = e.target, E = $('.error', f);
     if (!f.ok.checked) { E.textContent = tr('Please tick the box first.'); return; }
-    joinGo({ agree: 1 }, function () { if (window.RMSpin.confetti) window.RMSpin.confetti(); B().toast(tr('Welcome! You are a RootMap influencer now.')); openHow(); }).catch(function (er) { E.textContent = tr(er.message); });
+    joinGo({ agree: 1 }, function () { if (window.RMSpin.confetti) window.RMSpin.confetti(); B().toast(tr('Welcome! You are a RootMap influencer now.')); if (waState(mine()) === 'IN') openHow(); else openWa(); }).catch(function (er) { E.textContent = tr(er.message); });
   }, true);
 
   function paint() {
@@ -223,6 +248,8 @@
     var wh = $('#wkWho'); if (wh) wh.innerHTML = whoInner();
     var w = $('#wkWallet'); if (w) w.innerHTML = walletInner();
     if ($('#wkHow')) $('#wkHow').innerHTML = howInner();
+    var ws = $('#wkWaS'); if (ws) { var wt = waAsk(true); if (wt) ws.innerHTML = wt; else openHow(); }
+    if (B() && !W.wp) waPop(0);
   }
 
   /* ------------------------------ how it works ------------------------------ */
@@ -351,6 +378,17 @@
       (w.list.length ? w.list.map(function (x) { return person(w, x); }).join('') : '<p class="muted">No full profile' + (over ? ' was sent in this week.' : ' yet.') + '</p>') +
       '<div class="wk-t"><span>' + n + ' to pay' + (big ? ', ' + big + ' in the spin for ' + rs(d.big) : '') + '</span><b>' + rs(sum) + (big ? ' + ' + rs(d.big) : '') + '</b></div>' +
       (over ? '<button type="button" class="btn ok wk-w" data-wk-settle="' + esc(w.week) + '">✓ Settle this week</button>' : '');
+  }
+  /* RM_WA_JOIN: who is not in the WhatsApp group yet, with a ready message for that person */
+  function waOn(d) { return d.wa && d.wa.link && (d.infs || []).some(function (x) { return x.wg != null; }); }
+  function waSum(d) {
+    if (!waOn(d)) return ''; var l = d.infs.filter(function (x) { return x.st === 'YES'; }), n = l.filter(function (x) { return x.wg === 'IN'; }).length;
+    return '<div class="' + (n === l.length ? 'okbox' : 'warnbox') + '">💬 WhatsApp group: ' + n + ' of ' + l.length + ' influencers say they are in.<br><small>WhatsApp does not tell RootMap who is a member. Compare with the member list in the group.</small></div>';
+  }
+  function waAdm(d, x) {
+    if (!waOn(d) || x.st !== 'YES') return ''; if (x.wg === 'IN') return '<small>💬 ✓ in the WhatsApp group</small>';
+    var p = P(x.id) || {}, n = String(p.phone || '').replace(/\D/g, '').replace(/^0+/, ''); if (n.length === 10) n = '91' + n;
+    return '<small>💬 ' + (x.wg === 'TAP' ? 'opened the group link, did not confirm' : 'not in the WhatsApp group yet') + (n.length > 10 ? '</small><a class="link wk-wl" target="_blank" rel="noopener" href="https://wa.me/' + n + '?text=' + encodeURIComponent('Hi ' + String(p.name || '').split(/\s+/)[0] + ', please join the WhatsApp group of the RootMap influencers. Tap the link, then tap Join:\n' + d.wa.link) + '">Send the group link ›</a>' : ' · no mobile number</small>');
   }
   function kid(id) { var y = P(id) && parseInt(String(P(id).birth_date).slice(0, 4), 10); return !!y && new Date().getFullYear() - y < 18; }
   /* RM_AWARD: give after the week is over; switch on, price and least number */
@@ -506,7 +544,7 @@
     var body = (d.old ? '<div class="warnbox">The Streaks script is still the old one, so nothing can be counted. Upload Streaks of the weekly pack too.</div>' : '') + (!d.on ? '<div class="warnbox">The weekly rewards are switched off.</div>' : !d.live ? '<div class="okbox">📅 Starts on Monday, ' + dayE(d.from) + '. Until Sunday the old rewards count, and influencers see the new plan on Home.</div>' : '') + surAdmin(d) /* RM_SUR */ +
       d.open.map(function (w) { return weekBox(w, true); }).join('') + (d.now ? weekBox(d.now, false) : '') +
       (d.past.length ? '<div class="wk-g"><b>✅ Settled weeks</b></div>' + d.past.map(function (x) { return '<div class="wk-r"><div><b>' + dayE(x.week) + ' to ' + dayE(x.week, 6) + '</b><small>' + x.n + ' paid' + (x.of ? ' · 🎡 ' + x.of + ' in the spin, ' + (x.spun ? '<span class="no-tr">' + esc(first(x.win)) + '</span> won ' + rs(x.wa) : 'the winner has not spun yet') : '') + '</small></div><strong>' + rs(x.a + (x.spun ? x.wa : 0)) + '</strong></div>'; }).join('') : '') +
-      (d.inf ? '<div class="wk-g"><b>📣 Influencers (' + (d.infs || []).filter(function (x) { return x.st === 'YES'; }).length + ')</b><small>Only they earn money. Relatives of all ages can join; remove whoever cheats. Pay a child through a parent. Only they see rewards, points and streaks.</small></div><button type="button" class="btn light wk-w" data-wk-send aria-expanded="' + !!A.po + '">📣 Invite influencers: picture and message</button>' + (A.po ? pitchHtml(d) : '') + ((d.infs || []).map(function (x) { return '<div class="wk-r">' + av(x.id) + '<div><b class="no-tr">' + esc(P(x.id) ? P(x.id).name : x.id) + '</b><small>' + (kid(x.id) ? '👦 under 18, pay a parent · ' : '') + (x.st === 'LEFT' ? 'left' : x.st === 'STOP' ? 'removed by you' : 'joined ' + new Date(x.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })) + ' · brought ' + x.r + (x.w ? ', ' + x.w + ' logged in once' : '') + '</small>' + (x.same ? '<small class="bad">⚠️ ' + x.same + ' new login' + (x.same === 1 ? '' : 's') + ' on the influencer\'s own phone, not counted</small>' : '') + '</div>' + (x.st === 'LEFT' ? '' : '<button type="button" class="link" data-wk-inf="' + esc(x.id) + '" data-on="' + (x.st === 'YES' ? 0 : 1) + '">' + (x.st === 'YES' ? 'Remove' : 'Let back in') + '</button>') + '</div>'; }).join('') || '<p class="muted">Nobody has joined yet.</p>') : '') +
+      (d.inf ? '<div class="wk-g"><b>📣 Influencers (' + (d.infs || []).filter(function (x) { return x.st === 'YES'; }).length + ')</b><small>Only they earn money. Relatives of all ages can join; remove whoever cheats. Pay a child through a parent. Only they see rewards, points and streaks.</small></div><button type="button" class="btn light wk-w" data-wk-send aria-expanded="' + !!A.po + '">📣 Invite influencers: picture and message</button>' + (A.po ? pitchHtml(d) : '') + waSum(d) + ((d.infs || []).map(function (x) { return '<div class="wk-r">' + av(x.id) + '<div><b class="no-tr">' + esc(P(x.id) ? P(x.id).name : x.id) + '</b><small>' + (kid(x.id) ? '👦 under 18, pay a parent · ' : '') + (x.st === 'LEFT' ? 'left' : x.st === 'STOP' ? 'removed by you' : 'joined ' + new Date(x.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })) + ' · brought ' + x.r + (x.w ? ', ' + x.w + ' logged in once' : '') + '</small>' + waAdm(d, x) + (x.same ? '<small class="bad">⚠️ ' + x.same + ' new login' + (x.same === 1 ? '' : 's') + ' on the influencer\'s own phone, not counted</small>' : '') + '</div>' + (x.st === 'LEFT' ? '' : '<button type="button" class="link" data-wk-inf="' + esc(x.id) + '" data-on="' + (x.st === 'YES' ? 0 : 1) + '">' + (x.st === 'YES' ? 'Remove' : 'Let back in') + '</button>') + '</div>'; }).join('') || '<p class="muted">Nobody has joined yet.</p>') : '') +
       (window.RMTasks ? window.RMTasks.adminHtml(d) : '') /* RM_GAP */ + lnAdmin(d) + awAdmin(d) +
       (d.wa ? '<div class="wk-g"><b>💬 WhatsApp group</b><small>For questions, discussion and feedback. Only relatives who are logged in see the link.</small></div>' + (d.wa.link ? '' : '<div class="warnbox">No group link yet, so nobody is asked to join.</div>') +
         '<form id="waSet"><label>Invite link<input name="link" type="url" inputmode="url" placeholder="https://chat.whatsapp.com/…" value="' + esc(d.wa.link) + '"></label><small class="muted">In WhatsApp: open the group, tap its name, Invite via link, Copy link. Leave it empty to stop asking.</small>' +
@@ -554,6 +592,7 @@
     var id = t.getAttribute('data-wk-do'), k = t.getAttribute('data-wk');
     if (id) { var n = need(P(id)); if (n.length === 1 && n[0] === 'link') B().openPerson(id); else B().openComplete(id, n[0]); return; }
     if (k === 'nojoin') { lsSet('rm_inf_no_v3', Date.now() + 14 * 864e5); paint(); B().toast(tr('Hidden. You find it again in More.')); return; }
+    if (k === 'wain') { var wm = mine(); if (wm) { lsSet(KI, wm.id + wm.wa); waSave('IN'); paint(); B().toast('✓ ' + tr('Thank you! See you in the group.')); } return; }
     if (k === 'login') { B().ensureMember(function () { load(true); }, 'Log in'); return; }
     if (k === 'how') openHow(); else if (k === 'list') openList(); else if (k === 'join') B().ensureMember(function () { load(true).then(function () { if (data() && data().inf) openHow(); else openList(); }); }, 'Log in to take part.');
     else if (k === 'share') shareLink(); else if (k === 'post') B().openMemory({});
@@ -579,6 +618,7 @@
       '.wk-who{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;margin:8px 0;padding:7px 12px;border:1px solid #8fd0a3;border-radius:12px;background:#e3f5ea;color:#14532d;font:inherit;text-align:left;cursor:pointer}.wk-who i{flex:none;font-style:normal;font-size:20px}.wk-who b{flex:1;min-width:0;font-size:15px;line-height:1.3;overflow-wrap:anywhere}.wk-who span{flex:none;max-width:40%;font-size:14.5px;font-weight:700;text-decoration:underline}.wk-who.no{border-color:#d5deea;background:#f4f7fb;color:#33445a}.wk-bdg{flex:none;font-size:13px;font-weight:700}.wk-bdg em{font-style:normal}@media (max-width:760px){.mechip .wk-bdg{position:absolute;left:-7px;top:-6px;width:21px;height:21px;border-radius:50%;background:#ffd84d;font-size:12px;line-height:21px;text-align:center}.mechip .wk-bdg em{display:none}}' +
       '.wk-r{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}.wk-r>span{font-size:20px}.wk-r>div{flex:1;min-width:0}.wk-r b{font-size:15px;overflow-wrap:anywhere}.wk-r small{display:block;color:#51606f;font-size:13.5px;line-height:1.35}.wk-r strong{font-size:19px;color:#1b5e33;white-space:nowrap}.wk-r .link{min-height:44px}#wkTo{border:1px solid #bcd0ee;background:#eef4ff;border-radius:12px;padding:10px 12px;margin:8px 0}#wkTo label{margin:0}#wkTo small{display:block;font-weight:400;color:#51606f;font-size:13.5px}#wkTo>div:not(.error){display:flex;gap:8px;margin-top:8px}#wkTo input{flex:1;min-width:0;font-size:18px}#wkTo .btn{margin:0;min-height:46px}' +
       '.wk-aw{display:block;width:100%;text-align:left;border:1px solid #f0d28a;background:#fff8e1;color:#4d3800;border-radius:12px;padding:11px 12px;margin:8px 0;font:inherit;font-size:15px;min-height:46px;cursor:pointer}.wk-first{color:#1b5e33!important;font-weight:600}.wk-ad{align-items:flex-start}.wk-ag{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px}.wk-ag .btn{flex:none;min-height:44px}.wk-ag small{display:inline}.wk-as{border-top:1px solid var(--line);padding:6px 0 10px}.wk-as>div{padding-left:30px}.wk-as input[type=number]{width:74px;min-height:44px}' +
+      '.wk-wj>div:first-child{display:flex;align-items:center;gap:10px}.wk-wj span{min-width:0;flex:1}.wk-wl0{flex:none;display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:#25d366}.wk-wl0 svg{width:26px;height:26px;fill:#fff}.wk-wj .wk-b .btn{flex:1 1 130px;margin:8px 0 6px}.wk-wj .btn.light{background:#fff;color:#0b6b3a;border:1px solid #0b6b3a}.wk-wj.big{padding:16px 14px;margin:34px 0 10px}.wk-wj.big b{font-size:19px;line-height:1.3}.wk-wj.big .wk-wl0{width:60px;height:60px}.wk-wj.big .wk-wl0 svg{width:36px;height:36px}.wk-wj.big a.btn:not(.light){min-height:54px;font-size:18px}' +
       '.wk-wa{background:#e7f8ee;border:1px solid #9bd8b3;border-radius:12px;padding:10px 12px;margin:10px 0}.wk-wa b{display:block;font-size:16px}.wk-wa small{display:block;color:#3f5247;font-size:13.5px;line-height:1.35}.wk-wa .btn{display:flex;align-items:center;justify-content:center;min-height:46px;margin:8px 0 6px;background:#0b6b3a;color:#fff;text-decoration:none;text-align:center}.wk-wl{display:flex;align-items:center;min-height:44px;font-size:15px}#waSet input[type=url]{width:100%;min-height:46px}#waSet input[type=radio]{width:22px;height:22px;margin:0}' +
       '.wk-ec{position:relative;margin:8px 0;padding:14px;border-radius:16px;background:linear-gradient(135deg,#064e3b,#0b7a55);color:#fff;overflow:hidden}.wk-ec .wk-jx{position:absolute;top:2px;right:2px;color:#d3f2e4;z-index:1}.wk-et{display:flex;align-items:center;gap:8px}.wk-et>div:first-child{flex:1;min-width:0}.wk-ec h3{margin:0;font-size:23px;line-height:1.25;color:#fff}.wk-ec small{font-size:13.5px;color:#c9efde}.wk-em{margin:6px 0 0;font-size:15px}.wk-em strong{display:block;font-size:40px;line-height:1.1;color:#ffd84d}.wk-ey{position:relative;flex:0 0 104px;height:104px;margin-top:14px}.wk-ey b{position:absolute;left:18px;bottom:0;font-size:64px;line-height:1.1}.wk-ey i{position:absolute;width:32px;height:32px;border-radius:50%;background:#ffd84d;border:3px solid #e0a800;color:#7a5200;font:800 17px/26px system-ui,sans-serif;text-align:center;box-sizing:border-box}.wk-ey i:nth-child(1){left:6px;top:12px}.wk-ey i:nth-child(2){left:38px;top:0}.wk-ey i:nth-child(3){left:70px;top:14px}@media (prefers-reduced-motion:no-preference){.wk-ey i{animation:wkCoin 2.4s ease-in-out infinite}.wk-ey i:nth-child(2){animation-delay:.4s}.wk-ey i:nth-child(3){animation-delay:.8s}}@keyframes wkCoin{0%,100%{transform:none}50%{transform:translateY(9px)}}' +
       '.wk-eb{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.13);font-size:15px;font-weight:600}.wk-el{display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:6px;margin:10px 0}.wk-el div{min-width:0;padding:8px 2px;border-radius:10px;background:#fff;text-align:center}.wk-el b{display:block;font-size:18px;color:#064e3b}.wk-el small{display:block;font-size:13px;color:#41554c}.wk-es{margin:0 0 10px;font-size:14.5px;line-height:1.4}.wk-ec .btn{display:block;background:#ffd84d;color:#3b2a00;font-weight:800;min-height:50px;margin:0;font-size:17px}.wk-ef{display:block;margin-top:8px;text-align:center}html.big-text .wk-el{grid-template-columns:1fr 1fr}' +
@@ -689,6 +729,15 @@
     'All ages can join.': ['എല്ലാ പ്രായക്കാർക്കും ചേരാം.', 'हर उम्र के लोग जुड़ सकते हैं।', 'ಎಲ್ಲ ವಯಸ್ಸಿನವರೂ ಸೇರಬಹುದು.'],
     'Please type the number of your father or mother.': ['അച്ഛന്റെയോ അമ്മയുടെയോ നമ്പർ എഴുതൂ.', 'कृपया अपने पिता या माता का नंबर लिखें।', 'ದಯವಿಟ್ಟು ನಿಮ್ಮ ತಂದೆ ಅಥವಾ ತಾಯಿಯ ಸಂಖ್ಯೆ ಬರೆಯಿರಿ.'],
     /* RM_WA */
+    'One last step: join our WhatsApp group': ['അവസാന പടി: ഞങ്ങളുടെ WhatsApp ഗ്രൂപ്പിൽ ചേരൂ', 'आख़िरी कदम: हमारे WhatsApp ग्रुप से जुड़ें', 'ಕೊನೆಯ ಹಂತ: ನಮ್ಮ WhatsApp ಗುಂಪಿಗೆ ಸೇರಿ'],
+    'For all influencers: questions, news and help': ['എല്ലാ ഇൻഫ്ലുവൻസർമാർക്കും: ചോദ്യങ്ങൾ, വാർത്തകൾ, സഹായം', 'सभी इन्फ्लुएंसरों के लिए: सवाल, खबरें और मदद', 'ಎಲ್ಲಾ ಇನ್‌ಫ್ಲುಯೆನ್ಸರ್‌ಗಳಿಗೆ: ಪ್ರಶ್ನೆ, ಸುದ್ದಿ, ಸಹಾಯ'],
+    'Are you in the WhatsApp group now?': ['നിങ്ങൾ ഇപ്പോൾ WhatsApp ഗ്രൂപ്പിൽ ഉണ്ടോ?', 'क्या आप अब WhatsApp ग्रुप में हैं?', 'ನೀವು ಈಗ WhatsApp ಗುಂಪಿನಲ್ಲಿದ್ದೀರಾ?'],
+    'In WhatsApp you must also tap Join.': ['WhatsApp-ലും Join എന്നതിൽ തൊടണം.', 'WhatsApp में भी Join दबाना है।', 'WhatsApp ನಲ್ಲಿಯೂ Join ಒತ್ತಬೇಕು.'],
+    'Yes, I am in': ['അതെ, ഞാനുണ്ട്', 'हाँ, मैं हूँ', 'ಹೌದು, ಇದ್ದೇನೆ'],
+    'No, open it again': ['ഇല്ല, വീണ്ടും തുറക്കൂ', 'नहीं, फिर से खोलें', 'ಇಲ್ಲ, ಮತ್ತೆ ತೆರೆಯಿರಿ'],
+    'Under 18? Ask your father or mother first.': ['18 വയസ്സിൽ താഴെയാണോ? ആദ്യം അച്ഛനോടോ അമ്മയോടോ ചോദിക്കൂ.', '18 से कम उम्र? पहले अपने पिता या माँ से पूछें।', '18 ಕ್ಕಿಂತ ಕಡಿಮೆ ವಯಸ್ಸೇ? ಮೊದಲು ತಂದೆ ಅಥವಾ ತಾಯಿಯನ್ನು ಕೇಳಿ.'],
+    'Thank you! See you in the group.': ['നന്ദി! ഗ്രൂപ്പിൽ കാണാം.', 'धन्यवाद! ग्रुप में मिलते हैं।', 'ಧನ್ಯವಾದ! ಗುಂಪಿನಲ್ಲಿ ಸಿಗೋಣ.'],
+    'Next step: the WhatsApp group of the influencers.': ['അടുത്ത പടി: ഇൻഫ്ലുവൻസർമാരുടെ WhatsApp ഗ്രൂപ്പ്.', 'अगला कदम: इन्फ्लुएंसरों का WhatsApp ग्रुप।', 'ಮುಂದಿನ ಹಂತ: ಇನ್‌ಫ್ಲುಯೆನ್ಸರ್‌ಗಳ WhatsApp ಗುಂಪು.'],
     'Join our WhatsApp group': ['ഞങ്ങളുടെ WhatsApp ഗ്രൂപ്പിൽ ചേരൂ', 'हमारे WhatsApp ग्रुप से जुड़ें', 'ನಮ್ಮ WhatsApp ಗುಂಪಿಗೆ ಸೇರಿ'],
     'Ask questions, talk with us and tell us what to improve.': ['സംശയങ്ങൾ ചോദിക്കൂ, സംസാരിക്കൂ, എന്ത് മെച്ചപ്പെടുത്തണമെന്ന് പറയൂ.', 'सवाल पूछें, बात करें और बताएँ कि क्या बेहतर हो सकता है।', 'ಪ್ರಶ್ನೆ ಕೇಳಿ, ಮಾತನಾಡಿ, ಏನು ಉತ್ತಮಪಡಿಸಬೇಕೆಂದು ತಿಳಿಸಿ.'],
     'Join the group': ['ഗ്രൂപ്പിൽ ചേരൂ', 'ग्रुप से जुड़ें', 'ಗುಂಪಿಗೆ ಸೇರಿ'],
