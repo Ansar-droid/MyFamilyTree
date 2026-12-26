@@ -329,8 +329,9 @@
       if (g.sending) html += '<p class="gm-note">' + esc(tr('Saving your score…')) + '</p>';
       if (g.err) html += '<div class="gm-note bad">⚠ ' + esc(g.err) + ' <button type="button" class="btn light small" data-gm-retry>' + esc(tr('Try again')) + '</button></div>';
       if (!a) html += btn('data-gm-play', '▶ ' + esc(tr('Play')));
-      if (!me) html += '<div class="gm-note">🔥 ' + esc(tr('Log in to keep this score and earn points for the family leaderboard.')) + btn('data-gm-login', esc(tr('Log in')), 'light') + '</div>';
-      else if (plays.some(function (p) { return !p.me && !p.v; }) && plays.filter(function (p) { return p.v; }).length < 2) html += '<p class="gm-note">🔥 ' + esc(tr('Leaderboard points come when a logged-in relative finishes this game too.')) + '</p>';
+      var pts = !!(window.RMStreak && window.RMStreak.live()); // RM_ONLY
+      if (!me) html += '<div class="gm-note">' + esc(tr('Log in to keep this score.')) + btn('data-gm-login', esc(tr('Log in')), 'light') + '</div>';
+      else if (pts && plays.some(function (p) { return !p.me && !p.v; }) && plays.filter(function (p) { return p.v; }).length < 2) html += '<p class="gm-note">🔥 ' + esc(tr('Leaderboard points come when a logged-in relative finishes this game too.')) + '</p>';
       html += btn('data-gm-share=""', '📤 ' + esc(tr('Challenge more family')));
     }
     html += G.solo ? btn('data-gm-invite', '👨‍👩‍👧 ' + esc(tr('Invite and play'))) + btn('data-gm-solo', '🔁 ' + esc(tr('Practise again')), 'light')
@@ -450,7 +451,7 @@
     else if (has('data-gm-next')) next();
     else if (has('data-gm-say')) say();
     else if (has('data-gm-iam')) { G.g.as = g('data-gm-iam'); G.g.name = P(G.g.as).name; submit(G.g); result(); }
-    else if (has('data-gm-login')) { var gg = G.g; B().ensureMember(function () { G.g = gg; submit(gg); result(); }, tr('Log in to keep this score and earn points for the family leaderboard.')); }
+    else if (has('data-gm-login')) { var gg = G.g; B().ensureMember(function () { G.g = gg; submit(gg); result(); }, tr('Log in to keep this score.')); }
     else if (has('data-gm-retry')) { if (G.g.failed) { G.g.failed = ''; push(G.g, G.g.invited); } submit(G.g); result(true); }
     else if (has('data-gm-again')) { var me = myId(); create((G.g.host === me ? G.g.invited : [G.g.host]).concat(G.g.plays.filter(function (p) { return p.v; }).map(function (p) { return p.p; })).filter(function (x, i, l2) { return x && x !== me && P(x) && l2.indexOf(x) === i; })); }
     else if (has('data-gm-add')) { if (myId()) B().openMfSheet(myId()); else B().ensureMember(function (m) { B().openMfSheet(m.id); }); }
@@ -573,6 +574,7 @@
     "Saving your score…": ["സ്കോർ സേവ് ചെയ്യുന്നു…", "स्कोर सेव हो रहा है…", "ಅಂಕ ಉಳಿಸುತ್ತಿದೆ…"],
     "Try again": ["വീണ്ടും ശ്രമിക്കൂ", "फिर कोशिश करें", "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ"],
     "Log in": ["ലോഗിൻ", "लॉग इन", "ಲಾಗಿನ್"],
+    "Log in to keep this score.": ["ഈ സ്കോർ സൂക്ഷിക്കാൻ ലോഗിൻ ചെയ്യൂ.", "यह स्कोर रखने के लिए लॉग इन करें।", "ಈ ಸ್ಕೋರ್ ಉಳಿಸಲು ಲಾಗಿನ್ ಮಾಡಿ."],
     "Log in to keep this score and earn points for the family leaderboard.": ["ഈ സ്കോർ സൂക്ഷിക്കാനും ലീഡർബോർഡിൽ പോയിന്റ് നേടാനും ലോഗിൻ ചെയ്യൂ.", "यह स्कोर रखने और लीडरबोर्ड के अंक पाने के लिए लॉग इन करें।", "ಈ ಅಂಕ ಉಳಿಸಲು ಮತ್ತು ಲೀಡರ್‌ಬೋರ್ಡ್ ಅಂಕ ಗಳಿಸಲು ಲಾಗಿನ್ ಆಗಿ."],
     "Leaderboard points come when a logged-in relative finishes this game too.": ["ലോഗിൻ ചെയ്ത ഒരു ബന്ധു കൂടി ഈ ഗെയിം പൂർത്തിയാക്കിയാൽ ലീഡർബോർഡ് പോയിന്റ് കിട്ടും.", "जब लॉग इन किया हुआ कोई रिश्तेदार भी यह गेम पूरा करेगा, तब लीडरबोर्ड के अंक मिलेंगे।", "ಲಾಗಿನ್ ಆದ ಸಂಬಂಧಿಯೂ ಈ ಆಟ ಮುಗಿಸಿದಾಗ ಲೀಡರ್‌ಬೋರ್ಡ್ ಅಂಕ ಸಿಗುತ್ತದೆ."],
     "Challenge more family": ["കൂടുതൽ പേരെ വെല്ലുവിളിക്കൂ", "और रिश्तेदारों को चुनौती दें", "ಇನ್ನಷ್ಟು ಜನರಿಗೆ ಸವಾಲು ಹಾಕಿ"],
