@@ -8314,7 +8314,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
     var m = member(), p = m && S.byId[m.id], admin = S.me && S.me.isAdmin;
     if (p) {
       b.className = 'chip mechip no-tr';
-      b.innerHTML = '<span class="mav' + '">' + avatarInner(p) + '</span><span class="mnm">' + esc(p.name.split(/\s+/)[0]) + '</span>' + (window.RMStreak ? window.RMStreak.chip(p.id) : '') /* RM_STREAK_CHIP */ + (admin ? '<span class="key" title="Admin">🔑</span>' : '');
+      b.innerHTML = '<span class="mav' + '">' + avatarInner(p) + '</span><span class="mnm">' + esc(p.name.split(/\s+/)[0]) + '</span>' + (window.RMWeek && window.RMWeek.badge ? window.RMWeek.badge() : '') /* RM_CLEAR */ + (window.RMStreak ? window.RMStreak.chip(p.id) : '') /* RM_STREAK_CHIP */ + (admin ? '<span class="key" title="Admin">🔑</span>' : '');
       b.setAttribute('aria-label', p.name);
     } else {
       b.className = 'chip mechip anon';
@@ -8329,7 +8329,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
       navAs('acc', function () { openAccount(); }); openSheet('<h2 style="margin:0 36px 8px 0">This phone is linked to</h2>' +
         '<div class="acct"><span class="av' + (isOnline(p.id) ? ' on' : '') + '">' + avatarInner(p) + '</span><div><b class="no-tr" style="font-size:18px">' + esc(p.name) + '</b>' +
         '<div class="small muted no-tr">' + esc(whoDesc(p)) + '</div><div class="small"><b class="no-tr">' + followersOf(p.id).length + '</b> <span>followers</span> · <b class="no-tr">' + followingOf(p.id).length + '</b> <span>following</span></div></div></div>' +
-        '<div class="acct-btns"><button type="button" class="btn" data-acc="profile">👤 <span>My profile</span></button>' +
+        (window.RMWeek && window.RMWeek.account ? window.RMWeek.account() : '') + '<div class="acct-btns"><button type="button" class="btn" data-acc="profile">👤 <span>My profile</span></button>' +
         (window.RMSpin && window.RMWeek && window.RMWeek.sees && window.RMWeek.sees() ? '<button type="button" class="btn light" data-er-mine>👛 <span>My wallet</span></button>' : '') + // RM_MYEARN
         '<button type="button" class="btn light" data-acc="pw">🔐 <span>Mobile login & password</span></button>' +
         '<button type="button" class="btn light" data-acc="inbox">🔔 <span>Notifications</span></button>' +
@@ -13529,7 +13529,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   <script src="chatfiles.js?v=20261223" defer></script><!-- RM_CHATFILE_JS -->
   <script src="shop.js?v=20261224u" defer></script><!-- RM_SHOP_JS -->
   <script src="rewards.js?v=20261226c" defer></script><!-- RM_SPIN_JS -->
-  <script src="weekly.js?v=20261226g" defer></script><!-- RM_WEEK_JS: after rewards.js -->
+  <script src="weekly.js?v=20261226h" defer></script><!-- RM_WEEK_JS: after rewards.js -->
   <script src="birthday.js?v=20261226d" defer></script><!-- RM_BDAY_JS -->
   <script src="insta.js?v=20261226a" defer></script><!-- RM_INSTA_JS -->
   <script src="streaks.js?v=20261226t" defer></script><!-- RM_STREAK_JS -->
@@ -13537,8 +13537,8 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   <script src="game.js?v=20261226c" defer></script><!-- RM_GAME_JS -->
   <script src="pictures.js?v=20261224" defer></script><!-- RM_PIC_JS: before polls.js -->
   <script src="polls.js?v=20261224v" defer></script><!-- RM_POLL_JS -->
-  <script src="sponsor.js?v=20261224zh" defer></script><!-- RM_SPONSOR_JS -->
-  <script src="home.js?v=20261226i" defer></script><!-- RM_HOME_JS -->
+  <script src="sponsor.js?v=20261226a" defer></script><!-- RM_SPONSOR_JS -->
+  <script src="home.js?v=20261226j" defer></script><!-- RM_HOME_JS -->
   <script src="story.js?v=20261224h" defer></script><!-- RM_STORY_JS -->
 </body>
 </html>
