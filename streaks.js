@@ -1135,14 +1135,16 @@
   function hidden() { var h = lsGet(KX, {}); return h.day === today() ? h.k || [] : []; } // closed with ✕ today
   /** The order for one screen: a different kind each time, never the same card twice. */
   function plan(place) {
-    var calmH = lsGet('rm_quiet_v1', 0), src = { win: calmH ? [] : wins(), top: calmH ? [] : toppers(), on: online(), story: stories(), add: helpers(), feat: features(place), spon: sponsors(place) };
+    var calmH = lsGet('rm_quiet_v1', 0), src = { win: calmH ? [] : wins(), top: calmH ? [] : toppers(), on: online(), story: stories(), add: helpers(), feat: features(place), spon: sponsors(place),
+      soc: window.RMHome && window.RMHome.followCard ? [{ k: 'social', c: 'soc', id: '' }] : [] }; // RM_SOCIAL_FEED: WhatsApp, Facebook, Instagram
     if (src.spon.length) src.feat = src.feat.filter(function (x) { return x.k !== 'feat-sponsor'; }); // the named card asks already
-    var turnOf = { mem: ['spon', 'win', 'feat', 'top', 'feat', 'story', 'feat', 'on', 'feat', 'win', 'feat', 'add', 'feat'], people: ['win', 'feat', 'on', 'feat', 'top', 'feat', 'story', 'feat', 'win', 'add'], tree: ['feat', 'win', 'add', 'story'], browse: ['win', 'top', 'story', 'add'], chat: ['win', 'on', 'feat', 'top', 'feat'] }[place], out = [], any = true, no = hidden();
+    var turnOf = { mem: ['spon', 'soc', 'win', 'feat', 'top', 'feat', 'story', 'feat', 'on', 'feat', 'win', 'feat', 'add', 'feat'], people: ['win', 'soc', 'feat', 'on', 'feat', 'top', 'feat', 'story', 'feat', 'win', 'add'], tree: ['feat', 'win', 'add', 'story'], browse: ['win', 'top', 'story', 'add'], chat: ['win', 'on', 'feat', 'top', 'feat'] }[place], out = [], any = true, no = hidden();
     while (any && out.length < 12) { any = false; turnOf.forEach(function (k) { var x = src[k].shift(); if (x) { if (no.indexOf(x.k) === -1) out.push(x); any = true; } }); }
     return out;
   }
 
   function cardHtml(o) {
+    if (o.c === 'soc') return '<button type="button" class="rf-x" data-rf-x aria-label="' + esc(tf('Hide')) + '">✕</button><div>' + window.RMHome.followCard() + '</div>';
     var p = P(o.id), face = o.face ? o.face : p ? B().avatarInner(p) : esc((o.t || '?').charAt(0).toUpperCase());
     if (!p && o.c === 'win' && !o.face) face = '🎉'; // a winner whose number is not linked to anyone in the tree
     return '<button type="button" class="rf-x" data-rf-x aria-label="' + esc(tf('Hide')) + '">✕</button><div class="rf-row">' +
