@@ -182,7 +182,7 @@
       '<label class="btn light bd-up">📷 ' + esc(tr('Choose a photo')) + '<input type="file" id="bdPic" accept="image/*"></label></div>' +
       '<label>' + esc(tr('Your wish')) + '<textarea id="bdTx" rows="2" maxlength="140">' + esc(C.text) + '</textarea></label><button type="button" class="link" data-bd="wish">🔄 ' + esc(tr('Another wish')) + '</button>' +
       '<label>' + esc(tr('From')) + '<input id="bdFr" maxlength="40" value="' + esc(C.from) + '"></label>' +
-      '<div class="bd-b"><button type="button" class="btn ok" data-bd="send">📤 ' + esc(tr('Share the card')) + '</button><button type="button" class="btn light" data-bd="post">📸 ' + esc(tr('Post to the family')) + '</button></div><button type="button" class="link" data-bd="save">⬇️ ' + esc(tr('Save the picture')) + '</button></div>');
+      '<div class="bd-b"><button type="button" class="btn ok" data-bd="send">📤 ' + esc(tr('Share the card')) + '</button><button type="button" class="btn light" data-bd="post">📸 ' + esc(tr('Post to the family')) + '</button></div>' + (window.RMInsta ? '<button type="button" class="btn light bd-w ig-btn" data-bd="insta">' + window.RMInsta.logo() + esc(tr('Post on Instagram')) + '</button>' : '') + '<button type="button" class="link" data-bd="save">⬇️ ' + esc(tr('Save the picture')) + '</button></div>');
     $('#sheetContent').onclick = null;
     $('#bdTx').oninput = function (e) { C.text = e.target.value; draw(); }; $('#bdFr').oninput = function (e) { C.from = e.target.value; draw(); };
     $('#bdPic').onchange = function (e) { var f = e.target.files[0], c = C; if (f) B().shrinkImage(f, 1000, 0.9).then(function (u) { c.own = 1; load(c, u); }).catch(function () { B().toast(tr('This photo could not be opened.'), true); }); };
@@ -208,7 +208,7 @@
     g.fillStyle = 'rgba(255,255,255,.96)'; var z = 50, l; do { g.font = '500 ' + z + 'px "Noto Sans Malayalam","Noto Sans Devanagari","Noto Sans Kannada",system-ui,sans-serif'; l = wrap(g, C.text.trim(), 820); z -= 3; } while (l.length > 4 && z > 30);
     l.slice(0, 5).forEach(function (q, j) { g.fillText(q, X, 1005 + j * (z + 18)); });
     if (C.from.trim()) { g.fillStyle = T[2]; var fr = '♥ ' + C.from.trim(); fit(g, fr, 820, 46, 700); g.fillText(fr, X, 1250); }
-    g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '500 28px system-ui,sans-serif'; g.fillText('🌳 ' + B().brand(), X, 1312);
+    g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '600 34px system-ui,sans-serif'; g.fillText('🌳 ' + B().brand() + (window.RMInsta ? '  ·  @rootm_ap' : ''), X, 1312);
   }
   function file(done) { $('#bdCv').toBlob(function (b) { done(new File([b], 'birthday-card.jpg', { type: 'image/jpeg' })); }, 'image/jpeg', 0.9); }
   function save(f) { var a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 9000); B().toast(tr('Saved ✓')); }
@@ -252,6 +252,7 @@
     else if (k === 'invite') B().waShare('🎂 ' + tr('When is your birthday? Tell our family tree, so that nobody forgets to wish you. It takes 10 seconds:') + '\n👉 ' + location.origin + location.pathname + '#bday');
     else if (k === 'wish') { C.w = ((C.w || 0) + 1) % WISH.length; C.text = tr(WISH[C.w]); $('#bdTx').value = C.text; draw(); }
     else if (k === 'save') file(save);
+    else if (k === 'insta') window.RMInsta.open({ canvas: $('#bdCv'), name: 'birthday-card.jpg', text: caption() });
     else if (k === 'send') file(function (f) { if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], text: caption() }).catch(function (er) { if (er && er.name !== 'AbortError') save(f); }); else save(f); });
     else if (k === 'post') { var u = $('#bdCv').toDataURL('image/jpeg', 0.88), c = caption(), id = C.id; B().openMemory(id === B().meId() ? { photo: u, caption: c, tags: [id] } : { photo: u, caption: c, about: id, kind: 'tribute' }); }
   }, true);
