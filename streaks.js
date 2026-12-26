@@ -305,7 +305,7 @@
     return out + '<button type="button" class="btn ok rk-wide" data-rk-share="board">📤 <span>' + esc(tr('Share on WhatsApp')) + '</span></button>';
   }
   var CAT = [['visit', '📅', 'Opening every day'], ['streak', '🔥', 'Days in a row'], ['time', '⏱️', 'Time spent'], ['chat', '💬', 'Chatting'], ['order', '🛍️', 'Family Business orders'], ['add', '👨‍👩‍👧', 'Missing members added'],
-    ['inlaw', '💍', "Husband's / wife's family added"], ['edit', '✎', 'Details filled'], ['memory', '📸', 'Memories shared'], ['comment', '💭', 'Comments'], ['game', '🎮', 'Family games'], /* RM_GAME_POINTS */ ['poll', '📊', 'Family polls'], ['story', '🎙️', 'Stories recorded'], ['try', '🧭', 'Exploring RootMap'], ['all3', '✅', "Today's 3 steps"]];
+    ['full', '📋', 'Full profiles'], ['luck', '🍀', 'Lucky wheel points'], /* RM_WEEK */ ['inlaw', '💍', "Husband's / wife's family added"], ['edit', '✎', 'Details filled'], ['memory', '📸', 'Memories shared'], ['comment', '💭', 'Comments'], ['game', '🎮', 'Family games'], /* RM_GAME_POINTS */ ['poll', '📊', 'Family polls'], ['story', '🎙️', 'Stories recorded'], ['try', '🧭', 'Exploring RootMap'], ['all3', '✅', "Today's 3 steps"]];
   function meHtml() {
     var m = mine(); if (!m) return '';
     var nx = ST.d.miles.filter(function (z) { return z[0] > m.s; })[0], b = badges([m.s, m.t, m.w, m.b, m.add + m.inlaw]);
@@ -383,6 +383,7 @@
       '<h3 class="rk-hd">🌳 <span>' + esc(tr('Grow the family tree')) + '</span></h3><ul class="rk-how">' +
       row('💍', sp ? tf('Add the family of {n}', { n: first(sp) }) : tr("Add your husband's / wife's family"), 'After the admin approves', p.inlaw, sp ? 'data-rk-help="' + esc(sp) + '"' : '') +
       row('👨‍👩‍👧', tr('Add a missing family member'), 'After the admin approves', p.add, me ? 'data-rk-help="' + esc(me) + '"' : 'data-rk-join') +
+      (window.RMWeek && window.RMWeek.live() ? row('📋', tr('Full profiles'), 'Complete 10 in a day, or reach the weekly levels', window.RMWeek.plan().day[1], 'data-wk="list"') : '') + // RM_WEEK
       row('✎', tr('Fill a missing detail'), 'After the admin approves', p.edit, me && S().data.helperBot !== false ? go('bot') : '') +
       row('🛍️', tr('Order from a family business'), 'After the shop confirms the order', p.order, 'data-shop-open') + '</ul>';
     var l = PARTS.filter(function (x) { return !x[4] || x[4](); }), got = (m && m.tried) || [], n = l.filter(function (x) { return got.indexOf(x[0]) !== -1; }).length, on = !!p['try'];
@@ -537,7 +538,8 @@
         money ? tf('Let them speak. Get {a} for a genuine story', { a: '₹' + nf(lk.card) }) : 'Let them speak and keep their voice for the family', 'Let them speak', me ? 'data-sc-rec' : go('story'), voice],
       ['play', '▶️', 'You can watch your family tree play', 'See how everyone is connected, one by one', 'Play', go('play'), 1],
       ['chats', '💬', 'You can chat with your whole family here', 'Make a family group and talk together', 'Open chats', go('chats'), 1],
-      ['luck', '🍀', 'Every missing member you add gives you a spin', 'Some spins win a surprise cash prize', 'Try your luck', 'data-sp-add', lk && lk.left > 0],
+      ['luck', '🍀', 'Every missing member you add gives you a spin', lk && lk.pts ? 'The wheel gives you extra points' : 'Some spins win a surprise cash prize', 'Try your luck', 'data-sp-add', lk && lk.left > 0],
+      ['week', '📣', lk && lk.week && lk.week.inf ? 'Join as an influencer' : 'Complete profiles, earn every week', lk && lk.week && lk.week.inf ? 'Bring relatives to RootMap. Payments every Monday' : 'A photo, birth year and place are enough. Payments every Monday', 'How it works', 'data-wk="how"', window.RMWeek && lk && lk.week && window.RMWeek.inf() !== 2], // RM_WEEK
       ['polls', '📊', 'You can ask the whole family a question', 'Make a poll: where to meet, what to cook, which date', 'Family polls', 'data-poll="all"', window.RMPoll],
       ['memories', '📸', 'You can share old family photos', 'Relatives can like them and write what they remember', 'Share a photo', 'data-rk-mem', 1],
       ['ask', '🤖', 'You can ask anything about the family', 'For example: who is the brother of my grandfather?', 'Ask now', go('ask'), 1],
@@ -892,6 +894,11 @@
     "{n} is just behind you. Stay ahead!": ["{n} തൊട്ടു പിന്നിലുണ്ട്. മുന്നിൽ തന്നെ തുടരൂ!", "{n} ठीक आपके पीछे हैं। आगे बने रहें!", "{n} ನಿಮ್ಮ ಹಿಂದೆಯೇ ಇದ್ದಾರೆ. ಮುಂದೆಯೇ ಇರಿ!"],
     "Do these today": ["ഇന്ന് ഇവ ചെയ്യൂ", "आज ये करें", "ಇಂದು ಇವನ್ನು ಮಾಡಿ"],
     "Grow the family tree": ["കുടുംബവൃക്ഷം വളർത്തൂ", "वंशवृक्ष बढ़ाएँ", "ವಂಶವೃಕ್ಷವನ್ನು ಬೆಳೆಸಿ"],
+    "Lucky wheel points": ["ഭാഗ്യചക്രത്തിലെ പോയിന്റ്", "लकी व्हील के अंक", "ಅದೃಷ್ಟ ಚಕ್ರದ ಅಂಕಗಳು"],
+    "The wheel gives you extra points": ["ചക്രം നിങ്ങൾക്ക് കൂടുതൽ പോയിന്റ് തരും", "पहिया आपको अतिरिक्त अंक देता है", "ಚಕ್ರ ನಿಮಗೆ ಹೆಚ್ಚುವರಿ ಅಂಕ ನೀಡುತ್ತದೆ"],
+    "A photo, birth year and place are enough. Payments every Monday": ["ഒരു ഫോട്ടോ, ജനിച്ച വർഷം, സ്ഥലം മതി. എല്ലാ തിങ്കളാഴ്ചയും പണം", "एक फ़ोटो, जन्म का साल और जगह काफ़ी है। भुगतान हर सोमवार", "ಒಂದು ಫೋಟೋ, ಹುಟ್ಟಿದ ವರ್ಷ, ಸ್ಥಳ ಸಾಕು. ಪ್ರತಿ ಸೋಮವಾರ ಪಾವತಿ"],
+    "Bring relatives to RootMap. Payments every Monday": ["ബന്ധുക്കളെ RootMap-ൽ എത്തിക്കൂ. എല്ലാ തിങ്കളാഴ്ചയും പണം", "रिश्तेदारों को RootMap पर लाएँ। भुगतान हर सोमवार", "ಸಂಬಂಧಿಕರನ್ನು RootMap ಗೆ ಕರೆತನ್ನಿ. ಪ್ರತಿ ಸೋಮವಾರ ಪಾವತಿ"],
+    "Complete 10 in a day, or reach the weekly levels": ["ഒരു ദിവസം 10 എണ്ണം, അല്ലെങ്കിൽ ആഴ്ചയിലെ നിലകൾ", "एक दिन में 10 पूरी करें, या हफ़्ते के स्तर तक पहुँचें", "ದಿನಕ್ಕೆ 10 ಪೂರ್ಣಗೊಳಿಸಿ, ಅಥವಾ ವಾರದ ಹಂತ ತಲುಪಿ"],
     "Explore everything": ["എല്ലാം പരീക്ഷിച്ചു നോക്കൂ", "सब कुछ आज़माएँ", "ಎಲ್ಲವನ್ನೂ ನೋಡಿ"],
     "+{n} the first time you open each one. Every 5: +{p} bonus.": ["ഓരോന്നും ആദ്യമായി തുറക്കുമ്പോൾ +{n}. ഓരോ 5 എണ്ണത്തിനും +{p} ബോണസ്.", "हर एक को पहली बार खोलने पर +{n}। हर 5 पर +{p} बोनस।", "ಪ್ರತಿಯೊಂದನ್ನು ಮೊದಲ ಬಾರಿ ತೆರೆದಾಗ +{n}. ಪ್ರತಿ 5ಕ್ಕೆ +{p} ಬೋನಸ್."],
     "Answer a family poll": ["ഒരു കുടുംബ പോളിന് ഉത്തരം നൽകൂ", "परिवार के पोल का जवाब दें", "ಕುಟುಂಬದ ಪೋಲ್‌ಗೆ ಉತ್ತರಿಸಿ"],
