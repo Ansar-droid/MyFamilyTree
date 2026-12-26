@@ -434,7 +434,8 @@ body.adm-on .fab { display: none; } /* it covered the admin's buttons; ＋ is in
 .invite { margin: 12px 0 4px; padding: 12px 14px; border-radius: 14px; background: linear-gradient(135deg, #fff7e6, #fdeef3); border: 1px solid #f3d9b1; }
 .invite.gone { background: linear-gradient(135deg, #f3f0fa, #eef3fb); border-color: #d9d2ee; }
 .invite .ih { font-weight: 700; font-size: 16px; overflow-wrap: anywhere; }
-.invite p { margin: 4px 0 8px; font-size: 14px; color: #4a5568; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } /* RM_SHOW */
+.invite p:not(.sr-only) { margin: 4px 0 8px; font-size: 14px; color: #4a5568; }
 .iacts { display: flex; flex-wrap: wrap; gap: 8px; }
 .iacts .btn { margin: 0; }
 .invite-note { margin: 2px 0 8px; color: #4a5568; }
@@ -1507,7 +1508,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
 
       <!-- MEMORIES (family feed) -->
       <div id="tab-memories" class="tab hidden">
-        <div class="composer big"><span class="av">✍️</span><button class="composer-btn" id="memShareBtn">What's happening in the family? Post anything…</button><div class="post-acts"><button type="button" data-post="photo"><span class="e">📷</span><span>Photo</span></button><button type="button" data-post="video"><span class="e">🎬</span><span>Video</span></button><button type="button" data-post="reel" id="memIgBtn"><span class="igs igsv"></span><span>Reel</span></button><button type="button" data-post="text"><span class="e">✍️</span><span>Write</span></button></div><p class="post-nudge">Wishes, news, old photos, a short video, a reel you liked: everyone in the family sees it here. 💚</p></div>
+        <div class="composer big"><span class="av">✍️</span><button class="composer-btn" id="memShareBtn">What's happening in the family? Post anything…</button><div class="post-acts"><button type="button" data-post="photo"><span class="e">📷</span><span>Photo</span></button><button type="button" data-post="video"><span class="e">🎬</span><span>Video</span></button><button type="button" data-post="reel" id="memIgBtn"><span class="igs igsv"></span><span>Reel</span></button><button type="button" data-post="text"><span class="e">✍️</span><span>Write</span></button></div><p class="post-nudge" data-sh="post">Wishes, news, old photos, a short video, a reel you liked: everyone in the family sees it here. 💚</p></div>
         <div id="memFeed"></div>
         <button id="memMore" class="btn ghost hidden" style="width:100%">Show more memories</button>
       </div>
@@ -1560,7 +1561,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
       <div id="tab-mine" class="tab hidden">
         <div class="panel">
           <h3>My submissions</h3>
-          <p class="muted small">Everything you send is checked by the admin. You can follow it here.</p>
+          <div data-sh="flow"><p class="muted small">Everything you send is checked by the admin. You can follow it here.</p></div><!-- RM_SHOW -->
           <ul id="myList" class="plain-list"></ul>
         </div>
       </div>
@@ -2211,7 +2212,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
       (window.RMPoll ? tile('data-poll="all"', '🗳️', 'Family polls') : '') /* RM_POLL_MORE */ + (stOn() ? tile('data-mo="story"', '🎙️', 'Tell a story') : '') + tile('data-shop-open', '🛍️', 'Family Business') /* RM_SHOP_MORE */ + tile('data-mo="ask"', '🤖', 'Ask about the family') + (window.RMHome && window.RMHome.followTiles ? window.RMHome.followTiles(tile) : '') /* RM_CHANNEL */ +
       head(window.RMWeek && window.RMWeek.sees && window.RMWeek.sees() ? 'Fun and rewards' : 'Fun') /* RM_ONLY */ + tile('data-game-open', '🎮', 'Know Your Family') /* RM_GAME_MORE */ + (window.RMWeek && window.RMWeek.sees && window.RMWeek.sees() ? tile('data-spin-open', '🍀', 'Try your luck') : '') /* RM_SPIN_MORE */ +
       (window.RMStreak && window.RMStreak.live() ? tile('data-streak-open', '🔥', 'Streak & leaderboard') : '') /* RM_STREAK_MORE */ + (window.RMSponsor ? tile('data-sponsor="open"', '🎁', 'Sponsor the family') : '') /* RM_SPONSOR_MORE */ +
-      head('For me') + (window.RMSpin ? (window.RMWeek && window.RMWeek.sees && window.RMWeek.sees() ? tile('data-er-mine', '👛', 'My wallet') : '') + (window.RMWeek && window.RMWeek.inf() ? tile('data-wk="how"', '📣', 'Influencers') : '') /* RM_WEEK */ : '') /* RM_MYEARN */ + (window.RMTasks ? (window.RMTasks.on() ? tile('data-tk="list"', '🎯', 'My tasks') : '') + (meId() ? tile('data-tk="kids"', '👨‍👩‍👧', 'Birthdays of my family') + tile('data-tk="me"', '✏️', 'Update my details') : '') : '') /* RM_GAP */ + tile('data-mt="mine"', '📝', 'My submissions', b('#mineBadge')) + (botOn() ? tile('data-mo="bot"', '👋', 'Help me fill my details') : '') + (window.RMPush ? tile('data-push-open', '⏰', 'Phone reminders') : '') /* RM_PUSH_MORE */ +
+      head('For me') + (window.RMSpin ? (window.RMWeek && window.RMWeek.sees && window.RMWeek.sees() ? tile('data-er-mine', '👛', 'My wallet') : '') + (window.RMWeek && window.RMWeek.inf() ? tile('data-wk="how"', '📣', 'Influencers') : '') /* RM_WEEK */ : '') /* RM_MYEARN */ + (window.RMTasks ? (window.RMTasks.on() ? tile('data-tk="list"', '🎯', 'My tasks') : '') + (meId() ? tile('data-tk="kids"', '👨‍👩‍👧', 'Birthdays of my family') + (window.RMEasy && window.RMEasy.hub && meId() ? tile('data-ez="hub"', '⚡', 'Fill in many at once') : '') /* RM_LESS2 */ + tile('data-tk="me"', '✏️', 'Update my details') : '') : '') /* RM_GAP */ + tile('data-mt="mine"', '📝', 'My submissions', b('#mineBadge')) + (botOn() ? tile('data-mo="bot"', '👋', 'Help me fill my details') : '') + (window.RMPush ? tile('data-push-open', '⏰', 'Phone reminders') : '') /* RM_PUSH_MORE */ +
       head('Settings') + tile('data-mo="big"', '🔎', document.documentElement.classList.contains('big-text') ? 'Normal text size' : 'Bigger text') /* RM_UX */ + tile('data-mo="lang"', '🌐', 'Language') + tile('data-mo="refresh"', '⟳', 'Refresh') +
       '</div><div class="up-ver no-tr">' + esc(trText('This version')) + ': ' + esc(upWhen(UP.mine)) + '<br><button type="button" class="link" data-mo="update">' + esc(trText('Check for a new version')) + '</button>' +
       (admin ? '' : '<br><button type="button" class="link" data-mo="admin">🔑 ' + esc(trText('Admin login')) + '</button>') + '</div>'); // RM_UPDATE
@@ -2608,7 +2609,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
     html += socialRow(id);
     if (window.RMStreak) html += window.RMStreak.profile(id); // RM_STREAK_PROFILE
     if (window.RMStory && window.RMStory.profile) html += window.RMStory.profile(id); // RM_STORY_PROFILE
-    html += completeBox(id, 'data-act');
+    html += completeBox(id, 'data-act') + (window.RMEasy && window.RMEasy.phoneRow ? window.RMEasy.phoneRow(id) : ''); // RM_LESS2
 
     // Parents
     html += '<div class="rel-block"><h4>Parents</h4>';
@@ -2652,7 +2653,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
     var gone = isDeceased(p);
     html += '<div class="invite' + (gone ? ' gone' : '') + '">' +
       '<div class="ih">' + (gone ? '🕯️ <span>Remember</span> ' : '💐 <span>Say something nice about</span> ') + '<b class="no-tr">' + esc(p.name) + '</b></div>' +
-      '<p>' + (gone
+      (window.RMShow ? window.RMShow.hero(gone ? 'candle' : 'flowers') : '') + '<p' + (window.RMShow ? ' class="sr-only"' : '') /* RM_SHOW */ + '>' + (gone
         ? 'Share a moment, a story, a saying or something you learned. It helps the younger ones know them too.'
         : 'A good quality, a thank-you, or a happy moment together. A few words are enough; a photo is optional.') + '</p>' +
       '<div class="iacts">' + (gone
@@ -2673,12 +2674,12 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
       (pPics.length > 9 ? '<div class="small muted" style="margin-top:4px">and ' + (pPics.length - 9) + ' more in the Memories tab</div>' : '');
     html += '</div>';
     html += '<div class="actions pacts">' +
-      '<button class="btn" data-act="center">Show in tree</button>' +
-      '<button class="btn light" data-act="edit">✎ Suggest a correction</button>' +
-      '<button class="btn light' + (qaLocked('spouse', p.id) ? ' ql-on' : '') + '" data-act="addspouse">' + (qaLocked('spouse', p.id) ? '<span>' + qlLabel('spouse') + '</span> 🔒' : '＋ Add marriage') + '</button>' +
-      '<button class="btn light' + (qaLocked('child', p.id) ? ' ql-on' : '') + '" data-act="addchild">' + (qaLocked('child', p.id) ? '<span>' + qlLabel('child') + '</span> 🔒' : '＋ Add child') + '</button>' +
-      '<button class="btn light" data-act="share">Share</button>' +
-      '<button class="btn ghost" data-act="remove">Ask to remove</button>' +
+      '<button class="btn" data-act="center"><span class="no-tr">🌳</span> <span>Show in tree</span></button>' +
+      '<button class="btn light" data-act="edit"><span class="no-tr">✏️</span> <span>Suggest a correction</span></button>' +
+      '<button class="btn light' + (qaLocked('spouse', p.id) ? ' ql-on' : '') + '" data-act="addspouse">' + (qaLocked('spouse', p.id) ? '<span>' + qlLabel('spouse') + '</span> 🔒' : '<span class="no-tr">💍</span> <span>Add marriage</span>') + '</button>' +
+      '<button class="btn light' + (qaLocked('child', p.id) ? ' ql-on' : '') + '" data-act="addchild">' + (qaLocked('child', p.id) ? '<span>' + qlLabel('child') + '</span> 🔒' : '<span class="no-tr">👶</span> <span>Add child</span>') + '</button>' +
+      '<button class="btn light" data-act="share"><span class="no-tr">📤</span> <span>Share</span></button>' +
+      '<button class="btn ghost" data-act="remove"><span class="no-tr">🗑️</span> <span>Ask to remove</span></button>' +
       '</div>';
     html += '<p class="muted small">Last updated ' + esc(fmtDate(p.updated_at)) + ' · ID ' + esc(p.id) + '</p>';
     navAs('p' + id, function () { openPerson(id); }); openSheet(html);
@@ -3471,6 +3472,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
       '<label class="qa-lbl">' + (opts.self ? 'Your full name' : 'Full name') + '</label>' +
       '<input name="name" class="qa-big" placeholder="Type the name" autocapitalize="words" enterkeyhint="go" value="' + esc(pre.name || '') + '">' +
       '<div id="dupBox"></div>' +
+      (anchor && !opts.onDone && window.RMEasy && window.RMEasy.kids ? '<button type="button" class="btn light ez-b no-tr" data-qa-kids>👶 ' + esc(trText('Several children? All on one screen')) + '</button>' : '') + /* RM_LESS2 */
       (needGender ? '<div class="qa-seg" role="radiogroup">' + gLabels.map(function (g) {
         return '<button type="button" class="qa-choice' + (st.gender === g[0] ? ' on' : '') + '" data-qa-g="' + g[0] + '"><span class="qa-ico">' + g[1] + '</span><span>' + g[2] + '</span></button>'; }).join('') + '</div>' : '') +
       (opts.sibNoParents ? '<div class="qa-sibnote small">👍 <span>No need to know the parents. They will be linked as brothers and sisters.</span></div>' +
@@ -3535,6 +3537,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
           '<div><label>Your phone *</label><input name="sub_phone" type="tel" autocomplete="tel" value="' + esc(who.phone) + '"></div></div></div>';
         return;
       }
+      if (e.target.closest('[data-qa-kids]')) { window.RMEasy.kids(anchorId, st[otherKey]); return; } // RM_LESS2
       if (e.target.closest('[data-qa-full]')) {
         var p2 = {}; Object.keys(pre).forEach(function (k) { p2[k] = pre[k]; });
         p2.name = form.name.value.trim(); p2.gender = st.gender; p2.father_id = st.father; p2.mother_id = st.mother;
@@ -3775,7 +3778,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
       } else if (step === 'done' && complete) {
         var nxt = nextToComplete(E.ref);
         h = '<div class="qa-final"><div class="qa-big-ico">🙏</div><div class="qa-q big">Thank you!</div>' +
-          '<p class="muted small">' + (S.me && S.me.isAdmin ? 'Saved to the tree.' : 'The admin will check it, then it appears in the tree.') + '</p>' +
+          (window.RMShow && !(S.me && S.me.isAdmin) ? window.RMShow.flow() : /* RM_SHOW */ '<p class="muted small">' + (S.me && S.me.isAdmin ? 'Saved to the tree.' : 'The admin will check it, then it appears in the tree.') + '</p>') +
           '<div class="qa-grid one">' +
           (nxt ? '<button type="button" class="qa-choice" data-qa-nextp="' + esc(nxt) + '"><span class="qa-ico">🧩</span><span><span>Help with</span> <b class="no-tr">' + esc(S.byId[nxt].name) + '</b></span></button>' : '') +
           '<button type="button" class="qa-choice wa" data-qa-wa><span class="qa-ico">📲</span><span>Ask the family on WhatsApp</span></button>' +
@@ -3783,7 +3786,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
       } else if (step === 'done') {
         var again = E.kind === 'child' ? 'Add another child' : E.kind === 'sibling' ? 'Add another brother / sister' : E.kind === 'none' ? 'Add another person' : '';
         h = '<div class="qa-final"><div class="qa-big-ico">🎉</div><div class="qa-q big">' + nm + ' <span>' + (E.pending ? 'has been sent to the admin.' : 'is in the family tree.') + '</span></div>' +
-          '<p class="muted small">' + (E.pending ? 'It will appear in the tree once the admin approves it. Track it under "Mine".' : 'You can add or correct details any time from their profile.') + '</p>' +
+          (E.pending && window.RMShow ? window.RMShow.flow() : /* RM_SHOW */ '<p class="muted small">' + (E.pending ? 'It will appear in the tree once the admin approves it. Track it under "Mine".' : 'You can add or correct details any time from their profile.') + '</p>') +
           '<div class="qa-grid one">' +
           (again ? '<button type="button" class="qa-choice" data-qa-again><span class="qa-ico">＋</span><span>' + again + '</span></button>' : '') +
           '<button type="button" class="qa-choice wa" data-qa-wa><span class="qa-ico">📲</span><span>Tell the family on WhatsApp</span></button>' +
@@ -3845,7 +3848,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
       if (e.target.closest('[data-qa-wa]')) { waShare(complete ? askText(E.ref) : addedText(E)); return; }
       var np = e.target.closest('[data-qa-nextp]');
       if (np) { openComplete(np.getAttribute('data-qa-nextp')); return; }
-      if (e.target.closest('[data-qa-again]')) { var o = E.opts; openQuickAdd({ prefill: E.again.prefill, rel: E.kind === 'none' ? '' : E.kind, of: o.of, title: o.title }); return; }
+      if (e.target.closest('[data-qa-again]')) { var o = E.opts; if (E.kind === 'child' && o.of && !o.onDone && window.RMEasy && window.RMEasy.kids) { window.RMEasy.kids(o.of, E.again.prefill[(S.byId[o.of] || {}).gender === 'female' ? 'father_id' : 'mother_id']); return; } /* RM_LESS2 */ openQuickAdd({ prefill: E.again.prefill, rel: E.kind === 'none' ? '' : E.kind, of: o.of, title: o.title }); return; }
       if (e.target.closest('[data-qa-open]')) { var id = S.byId[E.ref] ? E.ref : realId(E.ref); closeSheet(); if (S.byId[id]) { focusTree(id); openPerson(id); } return; }
       if (e.target.closest('[data-qa-close]')) { var cb = E.opts.onDone; closeSheet(); if (cb) cb(E.res, E.name); }
     };
@@ -4298,7 +4301,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
     opts = opts || {};
     if (typeof opts === 'function') opts = { then: opts };
     openSheet('<div class="jn lg ez"><form id="lgForm" autocomplete="on" action="#" onsubmit="return false">' +
-      '<div id="lgS1">' + jnHead(opts.first ? '👋 <span>Welcome to RootMap</span>' : '📱 <span>Log in</span>') +
+      '<div id="lgS1">' + jnHead(opts.first ? '👋 <span>Welcome to RootMap</span>' : '📱 <span>Log in</span>') + (opts.first && window.RMShow ? window.RMShow.row([['family', 'See our family'], ['album', 'Old photos'], ['chat', 'Talk together']]) : '') + /* RM_SHOW */
         (opts.msg ? '<div class="warnbox">' + esc(opts.msg) + '</div>' : '') +
         '<label class="jn-sub" for="lgPh" style="display:block">📞 <span>Type your mobile number</span></label>' +
         '<input id="lgPh" name="username" class="qa-big" type="tel" inputmode="tel" autocomplete="username" placeholder="98765 43210" value="' + esc(opts.phone || pwHint()) + '">' +
@@ -4665,7 +4668,8 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
     o = o || {};
     var tab = o.tab || 'ask', adm = botHostName ? botHostName() : 'the admin';
     var head = jnHead(tab === 'code' ? '🔢 <span>Use your reset code</span>' : '🤝 <span>Get help to log in</span><!-- RM_EASY_HELP3 -->',
-      tab === 'code' ? '<span>Type your mobile number, the 6-digit code from the admin, and a new password.</span>' : esc(trText('No problem. Ask {a} on WhatsApp. You get a link back. Tap it and you are in.' /* RM_HELP_T1 */).replace('{a}', adm)) /* RM_EASY_HELP */);
+      tab === 'code' ? '<span>Type your mobile number, the 6-digit code from the admin, and a new password.</span>' : window.RMShow ? '' /* RM_SHOW */ : esc(trText('No problem. Ask {a} on WhatsApp. You get a link back. Tap it and you are in.' /* RM_HELP_T1 */).replace('{a}', adm)) /* RM_EASY_HELP */) +
+      (tab !== 'code' && window.RMShow ? window.RMShow.steps([['number', 'Type your number'], ['whatsapp', 'Ask on WhatsApp now'], ['link', 'Tap the link you get']]) : '');
     var body = tab === 'code'
       ? '<label class="lg-l" for="rcPh">📞 <span>Mobile number</span></label><input id="rcPh" name="username" class="qa-big" type="tel" inputmode="tel" autocomplete="username" placeholder="' + esc(trText('Mobile number')) + '" value="' + esc(o.phone || pwHint()) + '">' +
         '<label class="lg-l" for="rcCode">🔢 <span>Reset code</span></label><input id="rcCode" class="qa-big" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="' + esc(trText('6-digit code')) + '" value="' + esc(o.code || '') + '">' +
@@ -4914,11 +4918,11 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
       '<div class="jn-hero"><div class="jn-tree">🌳</div><div class="jn-brand no-tr">' + esc(brandName(S.data.familyName)) + '</div><div class="small muted">' + esc(TAGLINE) + '</div></div>' +
       (faces.length ? '<div class="jn-faces">' + faces.map(function (p) { return jnAv(p.id, 'sm'); }).join('') + '</div>' : '') +
       '<p class="jn-count"><b class="no-tr">' + n + '</b> <span>family members are already here</span></p>' +
-      '<div class="jn-why">' +
+      (window.RMShow ? window.RMShow.row([['family', 'See our family'], ['me', 'Find yourself']]) + window.RMShow.row([['album', 'Old photos'], ['home', 'Only our family. Free.']]) : /* RM_SHOW */ '<div class="jn-why">' +
         '<div><i>👨‍👩‍👧‍👦</i><span>Our whole family in one place: grandparents, uncles, aunts and cousins, with photos.</span></div>' +
         '<div><i>🙋</i><span>Find yourself, then add your photo, your children and your parents.</span></div>' +
         '<div><i>📸</i><span>Share old photos and memories. Chat with relatives.</span></div>' +
-        '<div><i>🔒</i><span>Only for our family. Free. No app needed.</span></div></div>' +
+        '<div><i>🔒</i><span>Only for our family. Free. No app needed.</span></div></div>') +
       '<button type="button" class="btn ok jn-big" data-jn-start>🙋 <span>Find myself</span></button>' +
       '<button type="button" class="btn light jn-mid" data-jn-later>👀 <span>Just look around</span></button>' +
       '<div class="jn-alt"><button type="button" class="link" data-jn-login>🔑 <span>Already joined? Log in</span></button></div></div>');
@@ -8226,7 +8230,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
           var fol = followingOf(m.id).filter(function (x) { return !list.some(function (c) { return c.other === x; }); }).slice(0, 8);
           var tabs = ctTabs();
           host.innerHTML = (tabs.length ? '<div class="small muted" style="margin:0 0 4px">🗂️ <span>Your open chats</span></div><div class="ct-bar" style="margin-right:0">' + ctHtml('') + '</div>' : '') + ghHeroHtml(m) + mcHubHtml() +
-            (rows.length ? '<ul class="nlist">' + rows.join('') + '</ul>' : loading ? '<div class="spin"></div>' : '<div class="empty small">No chats yet. Open any relative\'s profile and tap 💬 Message, or make a family group.</div>') +
+            (rows.length ? '<ul class="nlist">' + rows.join('') + '</ul>' : loading ? '<div class="spin"></div>' : window.RMShow ? window.RMShow.steps([['person', 'Open a relative'], ['message', 'Tap 💬 and write']]) /* RM_SHOW */ : '<div class="empty small">No chats yet. Open any relative\'s profile and tap 💬 Message, or make a family group.</div>') +
             '<button type="button" class="link small gh-bot" data-ib-bot>🤖 <span>Questions about the family? Ask here</span></button>' +
             (fol.length && !loading ? '<div class="small muted" style="margin-top:10px">Start a chat with someone you follow</div><div class="qa-quick">' + fol.map(function (x) { return '<button type="button" class="qa-pchip no-tr" data-chat="' + esc(x) + '">💬 ' + esc(S.byId[x].name) + '</button>'; }).join('') + '</div>' : '');
         };
@@ -8990,7 +8994,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
       return '<li class="is-local"><div class="row" style="justify-content:space-between"><span>' + esc(x.label) + '</span><span class="status ' + (x.failed ? 'rejected' : 'pending') + '">' + (x.failed ? 'not saved' : 'sending…') + '</span></div>' +
         (x.failed ? '<button class="link small" data-ob-open>See why</button>' : '<div class="muted small">On this phone, sending in the background</div>') + '</li>';
     }).join('');
-    if (!ids.length && !queued) { $('#myList').innerHTML = '<li class="empty">You have not sent anything from this phone yet. Tap ＋ to add a family member.</li>'; return; }
+    if (!ids.length && !queued) { $('#myList').innerHTML = '<li class="empty">' + (window.RMShow ? 'Tap ＋ to add a family member.' /* RM_SHOW */ : 'You have not sent anything from this phone yet. Tap ＋ to add a family member.') + '</li>'; return; }
     var paint = function (list) {
       $('#myList').innerHTML = queued + (list.length ? list.map(function (r) {
         return '<li><div class="row" style="justify-content:space-between"><span>' + esc(r.summary) + '</span><span class="status ' + esc(r.status) + '">' + esc(r.status) + '</span></div>' +
@@ -8998,7 +9002,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
           (r.admin_note ? '<div class="small">Admin note: ' + esc(r.admin_note) + '</div>' : '') +
           (r.status === 'approved' && S.byId[r.result_id] ? '<button class="link small" data-open="' + esc(r.result_id) + '">View in tree</button>' : '') +
           (r.memory_id && S.memById[r.memory_id] ? '<button class="link small" data-mem-open="' + esc(r.memory_id) + '">View memory</button>' : '') + '</li>';
-      }).join('') : (queued ? '' : '<li class="empty">You have not sent anything yet. Tap ＋ to add a family member.</li>'));
+      }).join('') : (queued ? '' : '<li class="empty">' + (window.RMShow ? 'Tap ＋ to add a family member.' : 'You have not sent anything yet. Tap ＋ to add a family member.') + '</li>'));
       var ob = $('[data-ob-open]', $('#myList')); if (ob) ob.onclick = openOutbox;
     };
     var cached = null; try { cached = JSON.parse(localStorage.getItem(MINE_KEY) || 'null'); } catch (e) { cached = null; }
@@ -9031,11 +9035,11 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
     { k: 'idcheck', i: '🧑‍🤝‍🧑', t: 'New members: family check', d: 'Who said a relative is wrong', w: 'joined photos wrong name', s: ['idCheckPanel'], r: function () { renderAdminTools('id'); } },
     { k: 'unlink', i: '📵', t: 'Unlink a lost phone', d: 'Logs out every phone of a person', w: 'remove password stolen changed wrong name', s: ['unlinkPanel'], r: function () { renderAdminTools('unlink'); } },
     { k: 'wheel', i: '💸', t: 'Pay rewards', d: 'Who gets money, who is paid, wheel budget', w: 'lucky wheel rewards spin upi pay money prize winners payments scratch card', s: ['spAdmin'], r: admSpin },
-    { k: 'week', i: '📋', t: 'Weekly rewards and influencers', d: 'Check, settle on Monday, influencers, tasks, levels', w: 'tasks missing details phone number photo birthday points awards topper likes time stories corrections whatsapp group questions feedback influencer invite link likes full profile monday money levels settle fake duplicate 500 spin', s: ['wkAdmin'], r: function () { if (window.RMWeek) window.RMWeek.adminTools(); } }, // RM_WEEK
+    { k: 'week', i: '📋', t: 'Weekly rewards and influencers', d: 'Weekly surprise, settle on Monday, influencers, tasks, levels', w: 'surprise release bonus tasks missing details phone number photo birthday points awards topper likes time stories corrections whatsapp group questions feedback influencer invite link likes full profile monday money levels settle fake duplicate 500 spin', s: ['wkAdmin'], r: function () { if (window.RMWeek) window.RMWeek.adminTools(); } }, // RM_WEEK
     { k: 'perf', i: '📈', t: 'Portal performance', d: 'Opens, shares, link clicks, memories: day, week, month', w: 'dashboard report graph chart trend statistics analytics numbers visitors users influencers usage time minutes', s: ['pfAdmin'], r: function () { if (window.RMPerf) window.RMPerf.adminTools(); } }, // RM_PERF
     { k: 'daily', i: '🏁', t: 'Daily challenge', d: 'Choose what the family does today, points and rules', w: 'challenge of the day today task rules points rupees plan week engagement login', s: ['dcAdmin'], r: function () { if (window.RMDaily) window.RMDaily.adminTools(); } }, // RM_CHAL
     { k: 'bdays', i: '🎂', t: 'Birthdays', d: 'Approve many birthdays with one tap', w: 'date of birth dob birthday wish approve', s: ['bdAdmin'], r: function () { if (window.RMBday) window.RMBday.adminTools(); } }, // RM_BDAY
-    { k: 'phones', i: '📇', t: 'Mobile numbers', d: 'Add many from your contacts', w: 'phone contact picker number whatsapp', s: ['ezAdmin'], r: function () { if (window.RMEasy) window.RMEasy.adminTools(); } }, // RM_LESS
+    { k: 'phones', i: '📇', t: 'Fill in many at once', d: 'Numbers from contacts, places, alive or not', w: 'mobile numbers place alive passed away phone contact picker number whatsapp', s: ['ezAdmin'], r: function () { if (window.RMEasy) window.RMEasy.adminTools(); } }, // RM_LESS
     { k: 'topper', i: '👑', t: 'Topper of the week', d: 'Give last week\'s reward', w: 'leaderboard scratch card pay money week', s: ['scTop'], r: admSpin },
     { k: 'prize', i: '🏆', t: 'Prize with a countdown', d: 'Start it, choose the winner', w: '500 rupees money last day points', s: ['rkPrizeAd'], r: admStreak },
     { k: 'points', i: '🔥', t: 'Streaks and points', d: 'How many points for what', w: 'leaderboard daily', s: ['rkAdmin'], r: admStreak },
@@ -9078,7 +9082,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
     var stories = d.newStoryCount || 0;
     return [['changes', S.adminReqCount == null ? d.pendingCount || 0 : S.adminReqCount, 'Check and approve'], ['login', (d.pwHelp || []).length, 'They cannot log in'], ['mem', d.pendingMemoryCount || 0, 'Photos and words for the feed'],
       ['stories', stories, stories + ' to hear'], ['about', d.newProfileCount || 0, 'What they said in the memorial chat'],
-      ['sponsor', (s.sp || {}).n || 0, 'Payments and given prizes to check'], ['wheel', (sp.n || 0) + (c.n || 0) + (c.top || 0) + (c.help || 0), ((sp.rs || 0) + (c.rs || 0) ? m((sp.rs || 0) + (c.rs || 0)) + ' to pay' : '') + (c.help ? ((sp.rs || 0) + (c.rs || 0) ? ', ' : '') + c.help + ' helpers to thank' : '')], ['week', c.wk || 0, 'Last week is over: check and settle it'], /* RM_WEEK */ ['topper', c.give || 0, 'Give last week\'s reward'],
+      ['sponsor', (s.sp || {}).n || 0, 'Payments and given prizes to check'], ['wheel', (sp.n || 0) + (c.n || 0) + (c.top || 0) + (c.help || 0), ((sp.rs || 0) + (c.rs || 0) ? m((sp.rs || 0) + (c.rs || 0)) + ' to pay' : '') + (c.help ? ((sp.rs || 0) + (c.rs || 0) ? ', ' : '') + c.help + ' helpers to thank' : '')], ['week', c.wk || 0, 'Last week is over: check, settle, give the surprise'], /* RM_WEEK */ ['topper', c.give || 0, 'Give last week\'s reward'],
       ['prize', (st.win || 0) + (st.pay || 0), st.win ? 'The last day is over: choose the winner of ' + m(st.rs) : 'Pay ' + m(st.rs) + ' to the winner']].filter(function (x) { return x[1] > 0; });
   }
   /** Not urgent, but something does not work until it is done. */
@@ -11541,7 +11545,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   }
   function openPostChooser() {
     openSheet('<h2 style="margin:0 36px 4px 0">＋ <span>Post to the family</span></h2>' +
-      '<p class="muted small">Wishes, news, old photos, a short video, a reel you liked: everyone in the family sees it in the feed.</p>' +
+      '<p class="muted small">' + (window.RMShow ? '👨‍👩‍👧 Everyone in the family sees it' /* RM_SHOW */ : 'Wishes, news, old photos, a short video, a reel you liked: everyone in the family sees it in the feed.') + '</p>' +
       '<div class="post-acts" style="margin-top:10px"><button type="button" data-pk="photo"><span class="e">📷</span><span>Photo</span></button><button type="button" data-pk="video"><span class="e">🎬</span><span>Video</span></button>' +
       '<button type="button" data-pk="reel"><span class="igs">' + IG_SVG + '</span><span>Reel</span></button><button type="button" data-pk="text"><span class="e">✍️</span><span>Write</span></button></div>');
     $('#sheetContent').onclick = function (e) { var b = e.target.closest('[data-pk]'); if (b) { var k = b.getAttribute('data-pk'); switchTab('memories'); openPost(k); } };
@@ -12679,7 +12683,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
     navAs('mf' + id, function () { openMfSheet(id, rel); }); openSheet('<div class="mf-sh"><span class="mf-av big">' + avatarInner(p) + '</span><div><h2 class="no-tr" style="margin:0 36px 2px 0">' + esc(p.name) + (dead ? ' †' : '') + '</h2>' +
       '<div class="small muted">' + (rel ? '<span>' + esc(trText(rel)) + '</span> · ' : '') + '<span class="no-tr">' + esc([lifeText(p), whoDesc(p)].filter(String).join(' · ')) + '</span></div></div></div>' +
       (sent && (c.miss.length || c.noFather || c.noMother) ? '<div class="okbox small">⏳ <span>You already sent details for this person. They show once the admin approves them.</span></div>' : '') +
-      completeBox(id, 'data-mfa') +
+      completeBox(id, 'data-mfa') + (window.RMEasy && window.RMEasy.phoneRow ? window.RMEasy.phoneRow(id) : '') /* RM_LESS2 */ +
       '<div class="qa-q small"><span>Add a relative of</span> <b class="no-tr">' + esc(firstName(id)) + '</b></div>' +
       '<div class="qa-grid">' + btn('sibling', '🧑', 'Brother / Sister') + btn('child', '👶', 'Child') + btn('spouse', '💍', p.gender === 'female' ? 'Husband' : 'Wife') +
         (dead ? '' : btn('photo', '📷', /^https:\/\//i.test(p.photo_url || '') ? 'Change photo' : 'Add photo')) +
@@ -12988,11 +12992,13 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
       var nm = $('[data-sib-name]', r).value.trim(), g = $('[data-sib-g].on', r), e = '';
       if (nm) {
         e = dvName(nm, { not: [p.name], notMsg: 'This is the same name as ' + p.name + '. Please check.' });
-        if (!e && known.some(function (k) { return mcSameName(k, nm); })) e = 'Already in the family tree.';
+        var eq = function (k) { return norm(k).trim() === norm(nm).trim(); }, twin = filled().filter(function (o) { return o !== r; }).map(function (o) { return $('[data-sib-name]', o).value; }); /* RM_LESS2: Safa and Safiya are two people */
+        if (!e && known.some(eq)) e = 'Already in the family tree.';
         if (!e && f && S.byId[f] && !isPh(S.byId[f]) && mcSameName(S.byId[f].name, nm)) e = 'This is the father\'s name.';
         if (!e && m && mcSameName(S.byId[m].name, nm)) e = 'This is the mother\'s name.';
-        if (!e && all && filled().filter(function (o) { return o !== r && mcSameName($('[data-sib-name]', o).value, nm); }).length) e = 'Written twice.';
+        if (!e && all && twin.some(eq)) e = 'Written twice.';
         if (!e && all && !g) e = 'Tap brother or sister.';
+        if (!e && r._near !== nm && known.concat(twin).some(function (k) { return mcSameName(k, nm); })) { e = 'This sounds like a name that is already here. Is it another person? Then tap Save again.'; if (all) r._near = nm; }
       }
       $('.sb-err', r).textContent = e ? trText(e) : ''; r.classList.toggle('bad', !!e);
       return !e;
@@ -13025,6 +13031,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
       list.forEach(function (r) {
         var nm = $('[data-sib-name]', r).value.trim(), gg = $('[data-sib-g].on', r).getAttribute('data-sib-g');
         var person = { name: nm, gender: gg, is_living: 'UNKNOWN', father_id: fa, mother_id: mo, father_type: fa ? 'biological' : '', mother_type: mo ? 'biological' : '' };
+        if (r.getAttribute('data-tel')) { person.phone = r.getAttribute('data-tel'); person.is_living = 'YES'; } // RM_LESS2: picked from the contacts
         var op = obNewId();
         queueSave('submitRequest', { request: { type: 'add_person', person: person, spouse: null, submitter: sub, photo_data: '' } },
           { op: op, label: 'Add ' + nm, opt: { t: 'add', admin: adm, person: Object.assign({}, person, { id: tempId(op) }) } });
@@ -13250,7 +13257,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
       relToHtml(id) + '<div class="fstats3">' + stat('👶', kids.length, 'Children') + stat('💍', unions.length, 'Marriages') + stat('📷', memN, 'Memories') + '</div>' +
       (spIds.length ? '<div class="fsec"><div class="fsl">💍 <span>' + (spIds.length > 1 ? 'Spouses' : 'Spouse') + '</span></div><div class="frel">' + spIds.map(chip).join('') + '</div></div>' : '') +
       (kids.length ? '<div class="fsec"><div class="fsl">👶 <span>Children</span> <span class="cnt no-tr">' + kids.length + '</span></div><div class="frel">' + kids.slice(0, 12).map(chip).join('') + (kids.length > 12 ? '<span class="muted small no-tr">+' + (kids.length - 12) + '</span>' : '') + '</div></div>' : '') +
-      socialRow(id) + completeBox(id, 'data-nav-act') +
+      socialRow(id) + completeBox(id, 'data-nav-act') + (window.RMEasy && window.RMEasy.phoneRow ? window.RMEasy.phoneRow(id, true) : '') /* RM_LESS2 */ +
       '<div class="ffoot"><button type="button" class="btn small light" data-nav-act="memory">' + (isDeceased(p) ? '🕯️ Remember' : '💐 Say something nice') + '</button>' +
         '<span class="fhint">Full details ›</span></div></div>';
 
@@ -13529,7 +13536,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   Object.assign(window.RM_BRIDGE, { groupsAll: groupsAll, siteUrl: siteUrl, openLogin: openLogin }); // RM_POLL_BRIDGE
   Object.assign(window.RM_BRIDGE, { navAs: navAs, back: navBack }); // RM_NAV_BRIDGE
   Object.assign(window.RM_BRIDGE, { showMemory: showMemory, relTo: relTo, deEdit: deEdit, deWhoHtml: deWhoHtml, deWhoRead: deWhoRead }); // RM_HOME2_BRIDGE
-  Object.assign(window.RM_BRIDGE, { adminAsk: admAsk, adminPage: admOpen, openComplete: openComplete, openMemory: openMemoryForm /* RM_WEEK */, queueSave: queueSave, sender: qaWho, phoneOk: phoneFull, siteUrl: siteUrl /* RM_BDAY */, cropPhoto: cropPhoto, openEdit: function (id) { openForm('edit', { person: S.byId[id] }); } /* RM_GAP */, phon: jnPhon, famOf: famOf, famTypeahead: famTypeahead, adminDecide: adminDecide /* RM_LESS */ }); // RM_ADM_BRIDGE
+  Object.assign(window.RM_BRIDGE, { adminAsk: admAsk, adminPage: admOpen, openComplete: openComplete, openMemory: openMemoryForm /* RM_WEEK */, queueSave: queueSave, sender: qaWho, phoneOk: phoneFull, siteUrl: siteUrl /* RM_BDAY */, cropPhoto: cropPhoto, openEdit: function (id) { openForm('edit', { person: S.byId[id] }); } /* RM_GAP */, phon: jnPhon, famOf: famOf, famTypeahead: famTypeahead, adminDecide: adminDecide /* RM_LESS */, less: { kidsOf: kidsOf, dvName: dvName, same: mcSameName, tempId: tempId, whoHtml: deWhoHtml, whoRead: deWhoRead } /* RM_LESS2 */ }); // RM_ADM_BRIDGE
   // exposed for automated tests only
   window.__ft = { toGedcom: toGedcom, siblingsOf: function (id) { return siblingsOf(S.byId[id]); }, state: S, openMemoryForm: openMemoryForm, openMemory: openMemory, ask: function (q) { return answerQuestion(q).html; } };
 
@@ -13537,24 +13544,26 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
 })();
 
   </script>
+  <script src="show.js?v=20261226a" defer></script><!-- RM_SHOW_JS: first, the others draw with it -->
   <script src="chatfiles.js?v=20261223" defer></script><!-- RM_CHATFILE_JS -->
   <script src="shop.js?v=20261224u" defer></script><!-- RM_SHOP_JS -->
-  <script src="rewards.js?v=20261226e" defer></script><!-- RM_SPIN_JS -->
-  <script src="weekly.js?v=20261226j" defer></script><!-- RM_WEEK_JS: after rewards.js -->
+  <script src="rewards.js?v=20261226z" defer></script><!-- RM_SPIN_JS -->
+  <script src="weekly.js?v=20261226z_pic" defer></script><!-- RM_WEEK_JS: after rewards.js -->
   <script src="birthday.js?v=20261226e" defer></script><!-- RM_BDAY_JS -->
-  <script src="tasks.js?v=20261226b" defer></script><!-- RM_GAP_JS -->
+  <script src="tasks.js?v=20261226c_pic" defer></script><!-- RM_GAP_JS -->
   <script src="daily.js?v=20261226a" defer></script><!-- RM_CHAL_JS -->
   <script src="perf.js?v=20261226b" defer></script><!-- RM_PERF_JS -->
-  <script src="roots.js?v=20261226b" defer></script><!-- RM_ROOTS_JS -->
-  <script src="easy.js?v=20261226a" defer></script><!-- RM_LESS_JS -->
+  <script src="roots.js?v=20261226b_pic" defer></script><!-- RM_ROOTS_JS -->
+  <script src="easy.js?v=20261226b" defer></script><!-- RM_LESS_JS -->
   <script src="insta.js?v=20261226a" defer></script><!-- RM_INSTA_JS -->
-  <script src="streaks.js?v=20261226u" defer></script><!-- RM_STREAK_JS -->
-  <script src="push.js?v=20261226c" defer></script><!-- RM_PUSH_JS -->
+  <script src="points.js?v=20261226a" defer></script><!-- RM_FLY_JS: before streaks.js -->
+  <script src="streaks.js?v=20261226z" defer></script><!-- RM_STREAK_JS -->
+  <script src="push.js?v=20261226c_pic" defer></script><!-- RM_PUSH_JS -->
   <script src="game.js?v=20261226c" defer></script><!-- RM_GAME_JS -->
   <script src="pictures.js?v=20261224" defer></script><!-- RM_PIC_JS: before polls.js -->
   <script src="polls.js?v=20261224v" defer></script><!-- RM_POLL_JS -->
-  <script src="sponsor.js?v=20261226a" defer></script><!-- RM_SPONSOR_JS -->
+  <script src="sponsor.js?v=20261226a_pic" defer></script><!-- RM_SPONSOR_JS -->
   <script src="home.js?v=20261226l" defer></script><!-- RM_HOME_JS -->
-  <script src="story.js?v=20261224h" defer></script><!-- RM_STORY_JS -->
+  <script src="story.js?v=20261224h_pic" defer></script><!-- RM_STORY_JS -->
 </body>
 </html>
