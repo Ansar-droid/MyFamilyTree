@@ -73,13 +73,24 @@
     return /^https:\/\/chat\.whatsapp\.com\/[\w-]+$/.test(l || '') ? l : '';
   }
   function followKeys() { return Object.keys(FOLLOW).filter(followUrl); }
-  function channel() {
-    if (lsGet(KCH, 0) > Date.now()) return '';
-    var l = followKeys();
-    return '<div class="hm-ch no-tr"><div class="hm-chh"><span><b>' + esc(tr('Get frequent updates')) + '</b><small>' + esc(tr('Click a logo to join or follow us')) + '</small></span><button type="button" data-follow="x" aria-label="' + esc(tr('Hide')) + '">✕</button></div><div class="hm-chg' + (l.length % 2 ? ' odd' : '') + '">' +
+  function channel() { return lsGet(KCH, 0) > Date.now() ? '' : '<div class="hm-ch no-tr">' + followCard('<button type="button" data-follow="x" aria-label="' + esc(tr('Hide')) + '">✕</button>') + '</div>'; }
+  /** RM_SOCIAL_FEED: the inside of the card; streaks.js puts the same card between the posts and names. */
+  function followCard(x) {
+    var l = followKeys(); css();
+    return '<div class="hm-chh"><span><b>' + esc(tr('Get frequent updates')) + '</b><small>' + esc(tr('Click a logo to join or follow us')) + '</small></span>' + (x || '') + '</div><div class="hm-chg' + (l.length % 2 ? ' odd' : '') + '">' +
       l.map(function (k) { var f = FOLLOW[k]; return '<a href="' + esc(followUrl(k)) + '" target="_blank" rel="noopener" data-follow="' + k + '"' + (k === 'wg' ? ' data-wa-go' : '') + '>' + logo(f[0]) + '<span><b>' + f[2] + '</b><small>' + esc(tr(f[3])) + '</small></span></a>'; }).join('') + '</div>' +
-      (l.indexOf('wg') !== -1 ? '<small class="hm-chn">' + esc(tr('Everybody in the group can see your phone number.')) + '</small>' : '') + '</div>';
+      (l.indexOf('wg') !== -1 ? '<small class="hm-chn">' + esc(tr('Everybody in the group can see your phone number.')) + '</small>' : '');
   }
+  /** The card pops up when it comes into view: on Home once, in the lists each time a new one is there. Not for people who switched movement off. */
+  var popped = false;
+  function popIn() {
+    if (calmMotion()) return;
+    Array.prototype.forEach.call(document.querySelectorAll('.hm-ch:not(.did),.rf-soc:not(.did)'), function (e) {
+      var r = e.getBoundingClientRect(), home = e.classList.contains('hm-ch'); if (!r.height || r.top > innerHeight - 90 || r.bottom < 60) return;
+      e.classList.add('did'); if (home && popped) return; if (home) popped = true; e.classList.add('hm-pop');
+    });
+  }
+  window.addEventListener('scroll', popIn, { passive: true, capture: true });
   /** The same links as buttons in More; tile() belongs to index.html. */
   function followTiles(tile) { return followKeys().map(function (k) { return tile('data-follow="' + k + '"', logo(FOLLOW[k][0]), FOLLOW[k][4]); }).join(''); }
   document.addEventListener('click', function (e) {
@@ -153,7 +164,7 @@
   /* ------------------------------ RM_HOME3: the family album ------------------------------
    * The newest memories as printed photos under a string of lights. One is in front, the next one slides in by itself; swipe or tap to go on, tap the front one to open it. */
   var A = { id: '', hold: 0, next: Date.now() + 5000, swiped: 0, x: null, shown: false };
-  function memList() { return (S().memories || []).slice(0, 10); }
+  function memList() { var b = window.RMBday; return (S().memories || []).filter(function (m) { return !(b && b.isWish && b.isWish(m) && !(m.thumb_url || m.photo_url)); }).slice(0, 10); } // RM_WISH: written wishes stand on the profile, they do not push the photos out
   function ago(iso) {
     var t = new Date(iso).getTime(); if (!t) return '';
     var m = Math.max(0, (Date.now() - t) / 60000), u = m < 60 ? ['minute', m] : m < 1440 ? ['hour', m / 60] : m < 43200 ? ['day', m / 1440] : m < 525600 ? ['month', m / 43200] : ['year', m / 525600];
@@ -489,7 +500,7 @@
     if (m && !CAME_FOR && (lsGet(K.seen, {})[m.id] || {}).day !== india()) { H.want = Date.now() + 120000; tick(); }
     setInterval(tick, 400);
   }
-  window.RMHome = { followTiles: followTiles, html: html, play: play, fresh: fresh, loggedIn: loggedIn, busy: function () { return !!H.on || H.want > Date.now(); } };
+  window.RMHome = { followTiles: followTiles, followCard: followCard, html: html, play: play, fresh: fresh, loggedIn: loggedIn, busy: function () { return !!H.on || H.want > Date.now(); } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { boot(); }); else setTimeout(boot, 0);
 
   /* ------------------------------ look ------------------------------ */
@@ -497,7 +508,7 @@
     if ($('#hmCss')) return;
     var s = document.createElement('style'); s.id = 'hmCss';
     s.textContent = [
-      '.hm-ch{margin:0 0 10px;padding:4px 12px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card,#fff);color:var(--text)}.hm-chh{display:flex;align-items:center;justify-content:space-between}.hm-chh span{min-width:0;padding-top:6px}.hm-ch b{display:block;font-size:15px;line-height:1.25}.hm-chh b{font-size:17px}.hm-ch small{display:block;font-size:13.5px;line-height:1.35;color:var(--muted)}.hm-chh button{flex:0 0 44px;min-height:44px;margin-right:-10px;border:0;background:none;color:var(--muted);font-size:16px;cursor:pointer}.hm-chg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.hm-chg.odd a:first-child{grid-column:1/-1}.hm-chg a{display:flex;align-items:center;gap:8px;min-width:0;min-height:56px;padding:6px 8px;border:1px solid var(--line);border-radius:12px;color:inherit;text-decoration:none}.hm-chg a>span:last-child{min-width:0}.hm-chn{margin-top:8px}html.big-text .hm-chg{grid-template-columns:1fr}.hm-lg{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:11px}.hm-lg svg{width:24px;height:24px;fill:#fff}.hm-lg.wa{background:#25d366}.hm-lg.ig{background:radial-gradient(circle at 30% 107%,#fdf497 0,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285aeb 90%)}.hm-lg.fb{background:#fff}.hm-lg.fb svg{width:38px;height:38px;fill:#0866ff}.more-t .hm-lg{width:28px;height:28px;border-radius:8px}.more-t .hm-lg svg{width:18px;height:18px}.more-t .hm-lg.fb svg{width:28px;height:28px}@media (max-width:345px){.hm-chg a{gap:6px;padding:6px}.hm-chg b{font-size:14px}.hm-chg .hm-lg{width:32px;height:32px}.hm-chg .hm-lg svg{width:21px;height:21px}.hm-chg .hm-lg.fb svg{width:32px;height:32px}}',
+      '@keyframes hmPop{0%{transform:scale(.6);opacity:0}65%{transform:scale(1.05);opacity:1}100%{transform:none}}.hm-pop{animation:hmPop .55s ease-out}.rf.rf-soc{background:var(--card,#fff);color:var(--text);border:2px solid #25d366;text-align:left}.rf.rf-soc:before,.rf.rf-soc:after{display:none}.rf.rf-soc .rf-x{color:var(--muted)}.rf-soc .hm-chh{padding-right:30px}.rf-soc>div{flex:1}.rf-soc .hm-chh b{font-size:17px}.rf-soc b{display:block;font-size:15px;line-height:1.25}.rf-soc small{display:block;font-size:13.5px;line-height:1.35;color:var(--muted)}.hm-ch{margin:0 0 10px;padding:4px 12px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card,#fff);color:var(--text)}.hm-chh{display:flex;align-items:center;justify-content:space-between}.hm-chh span{min-width:0;padding-top:6px}.hm-ch b{display:block;font-size:15px;line-height:1.25}.hm-chh b{font-size:17px}.hm-ch small{display:block;font-size:13.5px;line-height:1.35;color:var(--muted)}.hm-chh button{flex:0 0 44px;min-height:44px;margin-right:-10px;border:0;background:none;color:var(--muted);font-size:16px;cursor:pointer}.hm-chg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.hm-chg.odd a:first-child{grid-column:1/-1}.hm-chg a{display:flex;align-items:center;gap:8px;min-width:0;min-height:56px;padding:6px 8px;border:1px solid var(--line);border-radius:12px;color:inherit;text-decoration:none}.hm-chg a>span:last-child{min-width:0}.hm-chn{margin-top:8px}html.big-text .hm-chg{grid-template-columns:1fr}.hm-lg{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:11px}.hm-lg svg{width:24px;height:24px;fill:#fff}.hm-lg.wa{background:#25d366}.hm-lg.ig{background:radial-gradient(circle at 30% 107%,#fdf497 0,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285aeb 90%)}.hm-lg.fb{background:#fff}.hm-lg.fb svg{width:38px;height:38px;fill:#0866ff}.more-t .hm-lg{width:28px;height:28px;border-radius:8px}.more-t .hm-lg svg{width:18px;height:18px}.more-t .hm-lg.fb svg{width:28px;height:28px}@media (max-width:345px){.hm-chg a{gap:6px;padding:6px}.hm-chg b{font-size:14px}.hm-chg .hm-lg{width:32px;height:32px}.hm-chg .hm-lg svg{width:21px;height:21px}.hm-chg .hm-lg.fb svg{width:32px;height:32px}}',
       '.hm-home .hc-acts{flex-wrap:wrap}',
       '.hm-g{flex:1 1 auto;min-width:0}',
       '.hm-av{flex:0 0 auto;width:52px;height:52px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#e4ecf6;color:var(--brand);font-weight:700;font-size:20px;position:relative}',
