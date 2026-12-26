@@ -111,7 +111,8 @@
     if (late.length) out += '<div class="bd-soon no-tr"><p>💝 <b>' + esc(tr('It is not too late to wish')) + '</b></p>' + lateRows(late.slice(0, 4)) + '</div>';
     var soon = l.filter(function (x) { return x.n > 0; }).slice(0, 4);
     if (soon.length) out += '<div class="bd-soon no-tr">' + soon.map(function (x) { return '<div><button type="button" class="link" data-nav="' + esc(x.id) + '">🎂 ' + esc(P(x.id).name) + '</button><small>' + esc(when(x)) + '</small><button type="button" class="link" data-bd-card="' + esc(x.id) + '">🎨 ' + esc(tr('Card')) + '</button></div>'; }).join('') + '</div>';
-    if (mine && !full(mine) && !sent()[me]) out += ask(tr('When is your birthday?'), tr('Tell us, so that the family can wish you.'), tr('Add'));
+    var fam = window.RMTasks && window.RMTasks.kidsLine ? window.RMTasks.kidsLine() : ''; // RM_GAP: a parent fills in all children on one screen
+    if (fam) out += fam; else if (mine && !full(mine) && !sent()[me]) out += ask(tr('When is your birthday?'), tr('Tell us, so that the family can wish you.'), tr('Add'));
     else { var n = missing().length; if (n) out += ask(tf('{n} relatives have no birthday here yet', { n: n }), tr('Add the ones you know. It takes 10 seconds each.'), tr('Add')); }
     return out;
   }
@@ -126,7 +127,7 @@
       B().openSheet('<div class="bd no-tr"><h2>🎂 ' + esc(tr('Birthdays')) + '</h2>' +
         (up.length ? '<h3>' + esc(tr('Coming soon')) + '</h3><div class="bd-soon">' + up.map(function (x) { return '<div><b>' + esc(P(x.id).name) + '</b><small>' + esc(when(x)) + '</small><button type="button" class="link" data-bd-card="' + esc(x.id) + '">🎨 ' + esc(tr('Card')) + '</button></div>'; }).join('') + '</div>' : '') +
         (function (l) { return l.length ? '<h3>💝 ' + esc(tr('It is not too late to wish')) + '</h3><div class="bd-soon">' + lateRows(l) + '</div>' : ''; })(past().filter(function (x) { return x.id !== me && !wished(x.id); })) +
-        '<h3>' + esc(tr('Whose birthday do you know?')) + '</h3>' +
+        (window.RMTasks && window.RMTasks.kidsLine ? window.RMTasks.kidsLine(1) : '') + '<h3>' + esc(tr('Whose birthday do you know?')) + '</h3>' +
         (B().phoneOk(w.phone) || (B().S.me && B().S.me.isAdmin) ? '' : '<label class="bd-ph">' + esc(tr('Your mobile number, once')) + '<input id="bdPhone" type="tel" inputmode="tel" autocomplete="tel" value="' + esc(w.phone || '') + '"></label>') +
         '<input id="bdFind" type="search" placeholder="' + esc(tr('Find a name')) + '" aria-label="' + esc(tr('Find a name')) + '" value="' + esc(W.find) + '"><div id="bdList">' + listInner() + '</div>' +
         '<button type="button" class="btn light bd-w" data-bd="invite">💬 ' + esc(tr('Ask the family on WhatsApp')) + '</button></div>');
@@ -295,7 +296,7 @@
       '.bd-ar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fff}.bd-ar>div{flex:1 1 150px;min-width:0}.bd-ar b{overflow-wrap:anywhere}.bd-ar small{display:block;color:#51606f;font-size:13.5px}.bd-ar .bad{color:#b42318;font-weight:600}.bd-ar .btn,.bd-ar .link{min-height:44px;margin:0}';
     document.head.appendChild(s);
   }
-  window.RMBday = { isWish: isWish, profileHtml: profileHtml, wish: openWish, homeHtml: homeHtml, list: openList, card: openCard, adminTools: adminTools };
+  window.RMBday = { full: full, months: months, check: check, sent: sent, noteSent: noteSent, css: css, /* RM_GAP */ isWish: isWish, profileHtml: profileHtml, wish: openWish, homeHtml: homeHtml, list: openList, card: openCard, adminTools: adminTools };
 
   /* Malayalam, Hindi, Kannada (written by Claude, not checked by a native speaker) */
   var WORDS = {
