@@ -313,7 +313,7 @@
     return out + '<button type="button" class="btn ok rk-wide" data-rk-share="board">📤 <span>' + esc(tr('Share on WhatsApp')) + '</span></button>';
   }
   var CAT = [['visit', '📅', 'Opening every day'], ['streak', '🔥', 'Days in a row'], ['time', '⏱️', 'Time spent'], ['chat', '💬', 'Chatting'], ['order', '🛍️', 'Family Business orders'], ['add', '👨‍👩‍👧', 'Missing members added'],
-    ['full', '📋', 'Full profiles'], ['luck', '🍀', 'Lucky wheel points'], /* RM_WEEK */ ['inlaw', '💍', "Husband's / wife's family added"], ['edit', '✎', 'Details filled'], ['memory', '📸', 'Memories shared'], ['comment', '💭', 'Comments'], ['game', '🎮', 'Family games'], /* RM_GAME_POINTS */ ['poll', '📊', 'Family polls'], ['story', '🎙️', 'Stories recorded'], ['try', '🧭', 'Exploring RootMap'], ['all3', '✅', "Today's 3 steps"]];
+    ['bring', '🔗', 'Joined through my link'], /* RM_LINK */ ['full', '📋', 'Full profiles'], ['luck', '🍀', 'Lucky wheel points'], /* RM_WEEK */ ['inlaw', '💍', "Husband's / wife's family added"], ['edit', '✎', 'Details filled'], ['memory', '📸', 'Memories shared'], ['comment', '💭', 'Comments'], ['game', '🎮', 'Family games'], /* RM_GAME_POINTS */ ['poll', '📊', 'Family polls'], ['story', '🎙️', 'Stories recorded'], ['try', '🧭', 'Exploring RootMap'], ['all3', '✅', "Today's 3 steps"]];
   function meHtml() {
     var m = mine(); if (!m) return '';
     var nx = ST.d.miles.filter(function (z) { return z[0] > m.s; })[0], b = badges([m.s, m.t, m.w, m.b, m.add + m.inlaw]);
