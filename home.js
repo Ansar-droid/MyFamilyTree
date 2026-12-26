@@ -36,7 +36,7 @@
     var b = B();
     return '<div class="welcome hm-home">' + [
       b.broadcastHtml, album, /* RM_HOME3 */ function () { return window.RMPoll && window.RMPoll.topHtml ? window.RMPoll.topHtml() : ''; }, /* RM_POLL_TOP: questions waiting for an answer */
-      quiet() ? quietLine : board, quiet() ? none : prizeCard, dates, function () { return !quiet() && window.RMSpin && window.RMSpin.earnedHtml ? window.RMSpin.earnedHtml() : ''; }, /* RM_EARNED */ /* RM_NO_NEWS: the news card is not shown any more (Ansar, Dec 24) */
+      quiet() ? quietLine : board, quiet() ? none : prizeCard, function () { return !quiet() && window.RMWeek ? window.RMWeek.homeHtml() : ''; }, /* RM_WEEK */ dates, function () { return !quiet() && window.RMSpin && window.RMSpin.earnedHtml ? window.RMSpin.earnedHtml() : ''; }, /* RM_EARNED */ /* RM_NO_NEWS: the news card is not shown any more (Ansar, Dec 24) */
       function () { return window.RMSponsor ? window.RMSponsor.homeHtml() : ''; }, /* RM_SPONSOR_HOME, up here since RM_SPONSOR_CARD */
       b.ftpPlayCardHtml, family, function () { return strip(true); }, function () { return window.RMPush && window.RMPush.goldHtml ? window.RMPush.goldHtml() : ''; }, /* RM_GOLD_HOME: one line */ whatsNew, function () { return window.RMPoll ? window.RMPoll.homeHtml() : ''; }, /* RM_POLL_HOME */
       missing, online, remember, story,
