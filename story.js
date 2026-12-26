@@ -352,7 +352,7 @@
         '<div class="rms-safe">✓ ' + esc(tr('Saved on this phone until it is sent.')) + '</div>' + facesHtml('Whose voice is this?') + agreeHtml() + aboutHtml() + whoHtml();
     } else {
       var live = Q.state === 'rec' || Q.state === 'pause';
-      if (!live) h += listenHtml() + '<p class="rms-sub">' + esc(tr(Q.about ? 'Press the red button and speak, in any language.' : 'Sit beside them, press the red button and let them speak. Any language is fine.')) + '</p>' + cardNote('start') + waitHtml();
+      if (!live) h += listenHtml() + (window.RMShow ? window.RMShow.steps(Q.about ? [['press', 'Press the red button'], ['speak', 'Speak, any language']] : [['beside', 'Sit beside them'], ['press', 'Press the red button'], ['speak', 'They speak, any language']]) : /* RM_SHOW */ '<p class="rms-sub">' + esc(tr(Q.about ? 'Press the red button and speak, in any language.' : 'Sit beside them, press the red button and let them speak. Any language is fine.')) + '</p>') + cardNote('start') + waitHtml();
       if (Q.about) h += aboutHtml(); else if (!live) h += facesHtml('Whose story is it?');
       h += questionHtml();
       if (!live) h += '<p class="rms-lock">🔒 ' + esc(tr('The admin listens first. The family can hear it only if the speaker agrees.')) + '</p>';
