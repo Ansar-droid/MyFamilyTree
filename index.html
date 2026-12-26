@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script>window.RM_URL0 = location.href;/* RM_PERF: the link with which the page was opened, before anything changes it */</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#1f3a5f">
@@ -1615,6 +1616,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
           <div class="panel adm-sec" id="wkAdmin"></div><!-- RM_WEEK -->
           <div class="panel adm-sec" id="bdAdmin"></div><!-- RM_BDAY -->
           <div class="panel adm-sec" id="dcAdmin"></div><!-- RM_CHAL -->
+          <div class="panel adm-sec" id="pfAdmin"></div><!-- RM_PERF -->
           <div class="panel adm-sec" id="rkPrizeAd"></div>
           <div class="panel adm-sec" id="rkAdmin"></div>
           <div class="panel adm-sec" id="rpAdmin"></div>
@@ -2584,6 +2586,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   }
 
   function openPerson(id) {
+    if (window.RMPerf) window.RMPerf.page('profile'); // RM_PERF
     var p = S.byId[id];
     if (!p) { toast('That person is not in the tree (yet).', true); return; }
     history.replaceState(null, '', '#p=' + encodeURIComponent(id));
@@ -9026,6 +9029,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
     { k: 'unlink', i: '📵', t: 'Unlink a lost phone', d: 'Logs out every phone of a person', w: 'remove password stolen changed wrong name', s: ['unlinkPanel'], r: function () { renderAdminTools('unlink'); } },
     { k: 'wheel', i: '💸', t: 'Pay rewards', d: 'Who gets money, who is paid, wheel budget', w: 'lucky wheel rewards spin upi pay money prize winners payments scratch card', s: ['spAdmin'], r: admSpin },
     { k: 'week', i: '📋', t: 'Weekly rewards and influencers', d: 'Check, settle on Monday, influencers, tasks, levels', w: 'tasks missing details phone number photo birthday points awards topper likes time stories corrections whatsapp group questions feedback influencer invite link likes full profile monday money levels settle fake duplicate 500 spin', s: ['wkAdmin'], r: function () { if (window.RMWeek) window.RMWeek.adminTools(); } }, // RM_WEEK
+    { k: 'perf', i: '📈', t: 'Portal performance', d: 'Opens, shares, link clicks, memories: day, week, month', w: 'dashboard report graph chart trend statistics analytics numbers visitors users influencers usage time minutes', s: ['pfAdmin'], r: function () { if (window.RMPerf) window.RMPerf.adminTools(); } }, // RM_PERF
     { k: 'daily', i: '🏁', t: 'Daily challenge', d: 'Choose what the family does today, points and rules', w: 'challenge of the day today task rules points rupees plan week engagement login', s: ['dcAdmin'], r: function () { if (window.RMDaily) window.RMDaily.adminTools(); } }, // RM_CHAL
     { k: 'bdays', i: '🎂', t: 'Birthdays', d: 'Approve many birthdays with one tap', w: 'date of birth dob birthday wish approve', s: ['bdAdmin'], r: function () { if (window.RMBday) window.RMBday.adminTools(); } }, // RM_BDAY
     { k: 'topper', i: '👑', t: 'Topper of the week', d: 'Give last week\'s reward', w: 'leaderboard scratch card pay money week', s: ['scTop'], r: admSpin },
@@ -9044,7 +9048,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
     { k: 'export', i: '💾', t: 'Export / backup', d: 'Save a copy of the tree', w: 'csv gedcom download', s: ['exportPanel'] },
     { k: 'out', i: '🚪', t: 'Log out of admin', d: 'On this phone or computer', w: 'passcode', go: 'out' }
   ];
-  var ADM_GROUPS = [['People and login', ['login', 'idcheck', 'unlink']], ['Family tree records', ['bdays', 'fix', 'merge', 'marriage', 'export']], ['Rewards and money', ['daily', 'week', 'wheel', 'topper', 'prize', 'points', 'sponsor']],
+  var ADM_GROUPS = [['How RootMap is doing', ['perf']], ['People and login', ['login', 'idcheck', 'unlink']], ['Family tree records', ['bdays', 'fix', 'merge', 'marriage', 'export']], ['Rewards and money', ['daily', 'week', 'wheel', 'topper', 'prize', 'points', 'sponsor']],
     ['Messages and alerts', ['cast', 'push', 'gold', 'mail']], ['Stories and chats', ['stories', 'about', 'mc', 'bot']], ['This device', ['out']]];
   function admP(k) { return ADM_PAGES.filter(function (p) { return p.k === k; })[0]; }
   function admOn() { return !!(S.me && S.me.isAdmin); }
@@ -13322,6 +13326,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   }
 
   function switchTab(tab) {
+    if (window.RMPerf) window.RMPerf.page(tab === 'tree' && S.view === 'family' ? 'home' : tab); // RM_PERF
     navTab(tab);
     S.tab = tab;
     $$('.bottomnav button[data-tab]').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === tab); });
@@ -13535,6 +13540,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   <script src="birthday.js?v=20261226e" defer></script><!-- RM_BDAY_JS -->
   <script src="tasks.js?v=20261226a" defer></script><!-- RM_GAP_JS -->
   <script src="daily.js?v=20261226a" defer></script><!-- RM_CHAL_JS -->
+  <script src="perf.js?v=20261226a" defer></script><!-- RM_PERF_JS -->
   <script src="insta.js?v=20261226a" defer></script><!-- RM_INSTA_JS -->
   <script src="streaks.js?v=20261226u" defer></script><!-- RM_STREAK_JS -->
   <script src="push.js?v=20261226c" defer></script><!-- RM_PUSH_JS -->
