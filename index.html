@@ -289,13 +289,15 @@ body.adm-on .fab { display: none; } /* it covered the admin's buttons; ＋ is in
 .mem.post .pic { border: 0; background: none; font-size: 20px; color: #5b6470; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; line-height: 1; }
 .mem.post .pic:active { background: #eef1f4; }
 .mem.post .mem-cap { padding: 2px 12px 8px; font-size: 15px; line-height: 1.45; }
-.mem.post [data-like]:not(.liked) .ic { filter: grayscale(1); opacity: .75; }
+.mi-like svg, .mi-com svg, .mi-send svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; display: block; } /* RM_STORIES */
+.liked .mi-like svg { fill: #ed4956; stroke: #ed4956; }
+.mem.post .cap-by { font-weight: 700; }
 .mem.post .mem-cap.clamp { padding-bottom: 0; margin-bottom: 2px; }
 .mem.post .clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; }
 .mem.post .mem-quote.clamp { -webkit-line-clamp: 6; }
 .mem-more { border: 0; background: none; color: #5b6470; font: inherit; font-size: 15px; padding: 0 12px 8px; cursor: pointer; display: block; margin: 0 0 0 auto; }
 .mem.post .mem-bar { border-top: 0; justify-content: flex-start; gap: 4px; padding: 2px 6px 4px; }
-.mem.post .mem-bar button { flex: 0 0 auto; min-width: 64px; display: inline-flex; align-items: center; gap: 6px; justify-content: center; font-size: 16px; color: #4b5563; }
+.mem.post .mem-bar button { flex: 0 0 auto; min-width: 58px; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; justify-content: center; font-size: 16px; color: #4b5563; }
 .mem.post .mem-bar .ic { font-size: 20px; }
 .mem.post .mem-photo img { max-height: min(560px, 70vh); }
 .igb { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 8px; background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%); vertical-align: middle; flex: 0 0 auto; }
@@ -1508,7 +1510,9 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
 
       <!-- MEMORIES (family feed) -->
       <div id="tab-memories" class="tab hidden">
+        <div id="memStories" class="no-tr"></div><!-- RM_STORIES -->
         <div class="composer big"><span class="av">✍️</span><button class="composer-btn" id="memShareBtn">What's happening in the family? Post anything…</button><div class="post-acts"><button type="button" data-post="photo"><span class="e">📷</span><span>Photo</span></button><button type="button" data-post="video"><span class="e">🎬</span><span>Video</span></button><button type="button" data-post="reel" id="memIgBtn"><span class="igs igsv"></span><span>Reel</span></button><button type="button" data-post="text"><span class="e">✍️</span><span>Write</span></button></div><p class="post-nudge" data-sh="post">Wishes, news, old photos, a short video, a reel you liked: everyone in the family sees it here. 💚</p></div>
+        <div id="memSug"></div>
         <div id="memFeed"></div>
         <button id="memMore" class="btn ghost hidden" style="width:100%">Show more memories</button>
       </div>
@@ -1759,7 +1763,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   function popBusy(isChat) {
     if (spinBusy()) return true; // RM_SPIN2_POP
     if (typingNow()) return true; // RM_AUDIT: pop-ups wait while somebody searches or types
-    if ((window.RMHome && window.RMHome.busy()) || FTP.open || document.querySelector('.rmf-ov') /* RM_FILM */) return true;
+    if ((window.RMHome && window.RMHome.busy()) || FTP.open || document.querySelector('.rmf-ov, .ms-ov') /* RM_FILM */) return true;
     var box = $('#chatPop');
     if (box && !box.classList.contains('hidden') && !(isChat && /^(chat|bot)$/.test(box.getAttribute('data-kind') || ''))) return true;
     return !$('#sheet').classList.contains('hidden') && !(S.chatWith && $('#chatList'));
@@ -2515,7 +2519,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   })();
   function navSheetOn() { var s = $('#sheet'); return !!s && !s.classList.contains('hidden'); }
   function navStep() { return EZB.fn && navSheetOn() && $('#sheetContent .ez') ? 1 : 0; } // the login has its own steps
-  function navOver() { return document.querySelectorAll('body > .ca-ov, body > .crop-ov, body > .sp-ov, body > .rmf-ov'); } // RM_SPIN2_NAV
+  function navOver() { return document.querySelectorAll('body > .ca-ov, body > .crop-ov, body > .sp-ov, body > .rmf-ov, body > .ms-ov'); } // RM_SPIN2_NAV
   function navDepth() { return (window.RMHome && window.RMHome.deep && window.RMHome.deep() ? 1 : 0) /* RM_TABS */ + NAV.tabs.length + NAV.fam.length + (S.tab === 'admin' && ADM.page ? 1 : 0) /* RM_ADM_NAV */ + (FTP.open ? 1 : 0) + (navSheetOn() ? 1 + NAV.stack.length + navStep() : 0) + navOver().length; }
   function navAs(key, fn) { NAV.next = { key: key, fn: fn }; }
   function navOpen() {
@@ -3709,7 +3713,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
     }
     function head(stepName) {
       var l = steps(), n = l.indexOf(stepName) + 1;
-      return (complete ? '<div class="qa-done">🧩 <span>Help complete the profile of</span> <b class="no-tr">' + esc(E.name) + '</b></div>'
+      return (complete ? '<div class="qa-done">🧩 <span>Help complete the profile of</span> <b class="no-tr">' + esc(E.name) + '</b></div>' + (window.RMConnect ? window.RMConnect.html(E.ref) : '') /* RM_CONNECT */
         : '<div class="qa-done">✓ <b class="no-tr">' + esc(E.name) + '</b> <span>' + (E.pending ? 'sent for approval' : 'added to the tree') + '</span></div>') +
         '<div class="qa-prog"><span>' + esc((complete ? 'Question ' : 'Optional detail ') + n + ' of ' + l.length) + '</span><i style="width:' + Math.round(n * 100 / l.length) + '%"></i></div>';
     }
@@ -3962,9 +3966,10 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
     var me = meId(), r = id === me ? null : relTo(id), kid = kidsOf(id)[0], fam = whoDesc(p);
     if (!fam && kid) fam = trText(p.gender === 'female' ? 'mother of' : p.gender === 'male' ? 'father of' : 'parent of') + ' ' + S.byId[kid].name;
     var mine = !r ? '' : r.rel ? trText(r.rel) : r.path.length < 5 ? r.path.map(function (s) { return trText(s.w); }).join(' › ') : '';
+    var way = window.RMConnect ? window.RMConnect.html(id) : ''; if (way && r && !r.rel && fam) mine = ''; // RM_CONNECT
     var by = p.added_by || (String(p.version || '') === '1' ? p.updated_by : ''); // an old Apps Script has no added_by: the first version was written by the one who added them
     return '<div class="askmeta no-tr"><span>🔗 ' + (mine ? '<b>' + esc(trText('Your relation')) + ':</b> ' + esc(mine) + (fam ? ' · ' : '') : '') + esc(fam || (mine ? '' : trText('Not connected to the family yet'))) + '</span>' +
-      (by ? '<span>✍️ ' + esc(trText('Added by')) + ' <b>' + esc(by) + '</b>' + (p.created_at ? ' · ' + esc(fmtDate(p.created_at)) : '') + '</span>' : '') + '</div>';
+      (by ? '<span>✍️ ' + esc(trText('Added by')) + ' <b>' + esc(by) + '</b>' + (p.created_at ? ' · ' + esc(fmtDate(p.created_at)) : '') + '</span>' : '') + '</div>' + way;
   }
   /** Home card: one missing fact at a time ("Do you know when X was born?") */
   function helpCardHtml() {
@@ -6711,6 +6716,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   function refreshSocialUi(id) {
     $$('[data-socrow="' + id + '"]').forEach(function (el) {
       if (el.classList.contains('pcard')) { var k = el.getAttribute('data-pc') || ''; el.outerHTML = netCard(id, { open: /open/.test(k), dismiss: /dismiss/.test(k), extra: (el.querySelector('.pc-tag') || {}).innerHTML || '' }); }
+      else if (el.classList.contains('ms-c')) el.outerHTML = window.RMStories.card(id); // RM_STORIES
       else el.outerHTML = socialRow(id);
     });
   }
@@ -11397,7 +11403,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   function trButton(text) { return needsTranslation(text) ? '<button type="button" class="link small tr-btn" data-tr>See translation</button>' : ''; }
   var trCache = {};
   function toggleTranslation(btn) {
-    var box = btn.previousElementSibling; if (!box) return;
+    var art = btn.closest('.mem'), box = (art && art.querySelector('.cap-t, .mem-quote')) || btn.previousElementSibling; if (!box) return; /* RM_STORIES */
     if (box.getAttribute('data-orig') !== null) {
       box.textContent = box.getAttribute('data-orig'); box.removeAttribute('data-orig');
       btn.textContent = trText('See translation'); return;
@@ -11502,7 +11508,9 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   var HIDDEN_MEM_KEY = 'ft_hidden_mem_v1';
   try { localStorage.removeItem(HIDDEN_MEM_KEY); } catch (e) { /* posts hidden with the old ✕ come back */ }
   function hiddenMems() { return {}; }
-  function likeInner(m, liked) { return '<span class="ic">' + '👍' + '</span> <span class="no-tr">' + esc(m.likes || 0) + '</span>'; }
+  /* RM_STORIES: line icons like Instagram */
+  function memIcon(k) { return '<span class="ic mi-' + k + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + { like: 'M12 20.3S3.2 15.2 3.2 8.9A4.7 4.7 0 0 1 12 6.6a4.7 4.7 0 0 1 8.800 2.300c0 6.300-8.800 11.400-8.800 11.400z', com: 'M20.500 17.200A9 9 0 1 0 17 20.600l4 .9z', send: 'M21.500 3 10 14.200M21.500 3l-7 18.500-4.500-7.300L2.500 9.800z' }[k] + '"/></svg></span>'; }
+  function likeInner(m, liked) { return memIcon('like') + ' <span class="no-tr">' + esc(m.likes || 0) + '</span>'; }
   function memCardHtml(m, full) {
     var up = personName(m.uploader_id, m.uploader_name), upP = S.byId[m.uploader_id];
     var liked = !!likedSet()[m.id];
@@ -11514,7 +11522,11 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
     if (m.place) when.push('📍 ' + m.place);
     var cap = String(m.caption || ''), long = cap.length > 160 || (cap.match(/\n/g) || []).length > 2;
     var av = upP && /^https:\/\//i.test(upP.photo_url || '') ? '<img src="' + esc(upP.photo_url) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : esc((String(up || '?').trim().charAt(0) || '?').toUpperCase());
-    var capHtml = function (cls) { return '<div class="' + cls + (long && !full ? ' clamp' : '') + '">' + linkify(cap) + '</div>' + (long && !full ? '<button type="button" class="mem-more" data-more><span>more</span></button>' : ''); };
+    var capHtml = function (cls) { return '<div class="' + cls + (long && !full ? ' clamp' : '') + '"><b class="cap-by">' + esc(up) + '</b> <span class="cap-t">' + linkify(cap) + '</span></div>' + (long && !full ? '<button type="button" class="mem-more" data-more><span>more</span></button>' : ''); };
+    var bar = '<div class="mem-bar">' + // RM_STORIES: under the photo, like Instagram
+        '<button data-like="' + esc(m.id) + '" class="' + (liked ? 'liked' : '') + '" aria-label="Like">' + likeInner(m, liked) + '</button>' +
+        '<button data-mem-open="' + esc(m.id) + '" aria-label="Comments">' + memIcon('com') + ' <span class="no-tr">' + esc(m.comment_count || 0) + '</span></button>' +
+        (audienceTag(m) ? '' : '<button data-mem-wa="' + esc(m.id) + '" aria-label="Share">' + memIcon('send') + '</button>') + '</div>';
     return '<article class="mem post' + (full ? ' mem-full' : '') + '" data-mem="' + esc(m.id) + '">' +
       '<div class="mem-head"><span class="av pav' + (upP && isOnline(upP.id) ? ' on' : '') + '"' + (upP ? ' data-open="' + esc(upP.id) + '" role="button"' : '') + '>' + av + '</span><div class="ph-who">' +
         (upP ? '<button class="link pnm no-tr" data-open="' + esc(m.uploader_id) + '">' + esc(up) + '</button>' : '<b class="pnm no-tr">' + esc(up) + '</b>') +
@@ -11522,22 +11534,17 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
         '<div class="psub">' + esc(when.join(' · ')) + ' · ' + (audienceTag(m) ? '<span class="audtag">' + audienceTag(m) + '</span>' : '🌳') + '</div></div>' +
         '<div class="ph-acts"><button type="button" class="pic" data-mem-open="' + esc(m.id) + '" aria-label="More">⋮</button>' + '</div></div>' +
       (about ? '<div class="mem-about">' + aboutLabel(m) + ' <button class="link no-tr" data-open="' + esc(about) + '">' + esc(S.byId[about].name) + '</button></div>' : '') +
-      ((m.video_id || m._video_src) ? (cap ? capHtml('mem-cap') : '') + vidBlock(m, full)
-      : m.link_url && igPost(m.link_url) ? (cap ? capHtml('mem-cap') : '') + igBlock(m, full)
+      ((m.video_id || m._video_src) ? vidBlock(m, full) + bar + (cap ? capHtml('mem-cap') : '')
+      : m.link_url && igPost(m.link_url) ? igBlock(m, full) + bar + (cap ? capHtml('mem-cap') : '')
       : hasPhoto
-        ? (cap ? capHtml('mem-cap') : '') + '<button class="mem-photo" data-mem-open="' + esc(m.id) + '" aria-label="Open memory"><img src="' + esc(full ? m.photo_url : (m.thumb_url || m.photo_url)) + '" alt="' + esc(m.caption) + '" loading="lazy" referrerpolicy="no-referrer"></button>'
+        ? '<button class="mem-photo" data-mem-open="' + esc(m.id) + '" aria-label="Open memory"><img src="' + esc(full ? m.photo_url : (m.thumb_url || m.photo_url)) + '" alt="' + esc(m.caption) + '" loading="lazy" referrerpolicy="no-referrer"></button>' + bar + (cap ? capHtml('mem-cap') : '')
         : (full ? '<div class="mem-quote' + (m.kind === 'tribute' ? ' tribute' : '') + '">' + linkify(cap) + '</div>'
-                : '<div class="mem-quote' + (m.kind === 'tribute' ? ' tribute' : '') + '" data-mem-open="' + esc(m.id) + '" role="button">' + linkify(cap) + '</div>')) +
+                : '<div class="mem-quote' + (m.kind === 'tribute' ? ' tribute' : '') + '" data-mem-open="' + esc(m.id) + '" role="button">' + linkify(cap) + '</div>') + bar) +
       trButton(m.caption) +
       (tags.length ? '<div class="mem-tags"><span class="muted">With</span>' + tags.map(function (t) {
         return S.byId[t] ? '<button class="pchip" data-open="' + esc(t) + '">' + esc(S.byId[t].name) + '</button>' : '<span class="pchip">' + esc(S.pendingById[t].name) + '</span>';
       }).join('') + '</div>' : '') +
-      '<div class="mem-bar">' +
-        '<button data-like="' + esc(m.id) + '" class="' + (liked ? 'liked' : '') + '" aria-label="Like">' + likeInner(m, liked) + '</button>' +
-        '<button data-mem-open="' + esc(m.id) + '" aria-label="Comments"><span class="ic">💬</span> <span class="no-tr">' + esc(m.comment_count || 0) + '</span></button>' +
-        (audienceTag(m) ? '' : '<button data-mem-share="' + esc(m.id) + '" aria-label="Share"><span class="ic">🔁</span></button>' +
-        '<button data-mem-wa="' + esc(m.id) + '" aria-label="Send on WhatsApp"><span class="ic">➤</span></button>') +
-      '</div></article>';
+      '</article>';
   }
   /* ---- Post anything: one button, four kinds ---- */
   function openPost(kind) {
@@ -11673,11 +11680,11 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
     var list = S.memories || [];
     if (!list.length) {
       host.innerHTML = '<div class="empty">No memories yet.<br>Be the first: share an old family photo and a few words about it. 📷</div>';
-      show('#memMore', false); return;
+      show('#memMore', false); if (window.RMStories) window.RMStories.paint(); return;
     }
     var hid = hiddenMems();
     host.innerHTML = fcMix(list.filter(function (m) { return !hid[m.id]; }).slice(0, S.memLimit));
-    show('#memMore', list.length > S.memLimit);
+    show('#memMore', list.length > S.memLimit); if (window.RMStories) window.RMStories.paint(); // RM_STORIES
   }
 
   /** RM_MEM_SHOW: a small picture on Home opens the Memories tab at that same post. */
@@ -13536,6 +13543,8 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   Object.assign(window.RM_BRIDGE, { popBusy: typeof popBusy === 'function' ? popBusy : function () { return false; } }); // RM_PUSH_BRIDGE
   Object.assign(window.RM_BRIDGE, { groupsAll: groupsAll, siteUrl: siteUrl, openLogin: openLogin }); // RM_POLL_BRIDGE
   Object.assign(window.RM_BRIDGE, { navAs: navAs, back: navBack, navSync: navSync, cropPhoto: cropPhoto }); // RM_NAV_BRIDGE
+  Object.assign(window.RM_BRIDGE, { memKit: { open: openMemory, like: toggleLike, liked: function (id) { return !!likedSet()[id]; }, likeInner: likeInner, icon: memIcon, share: openMemoryShare, audienceTag: audienceTag, igPost: igPost, igFrame: igFrame, vidFrame: vidFrame, shortAgo: shortAgo, personName: personName, meId: meId,
+    post: openPostChooser, tab: switchTab, suggest: growSuggestions, following: isFollowing, desc: whoDesc, netCard: netCard, pcardClick: pcardClick, socialClick: socialClick, dismiss: function (id) { var d = dismissed(); d[id] = Date.now(); localStorage.setItem(DISMISS_KEY, JSON.stringify(d)); } } }); // RM_STORIES
   Object.assign(window.RM_BRIDGE, { showMemory: showMemory, relTo: relTo, deEdit: deEdit, deWhoHtml: deWhoHtml, deWhoRead: deWhoRead }); // RM_HOME2_BRIDGE
   Object.assign(window.RM_BRIDGE, { adminAsk: admAsk, adminPage: admOpen, openComplete: openComplete, openMemory: openMemoryForm /* RM_WEEK */, queueSave: queueSave, sender: qaWho, phoneOk: phoneFull, siteUrl: siteUrl /* RM_BDAY */, cropPhoto: cropPhoto, openEdit: function (id) { openForm('edit', { person: S.byId[id] }); } /* RM_GAP */, phon: jnPhon, famOf: famOf, famTypeahead: famTypeahead, adminDecide: adminDecide /* RM_LESS */, less: { kidsOf: kidsOf, dvName: dvName, same: mcSameName, tempId: tempId, whoHtml: deWhoHtml, whoRead: deWhoRead } /* RM_LESS2 */ }); // RM_ADM_BRIDGE
   // exposed for automated tests only
@@ -13550,25 +13559,27 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   <script src="shop.js?v=20261224u" defer></script><!-- RM_SHOP_JS -->
   <script src="rewards.js?v=20261226z" defer></script><!-- RM_SPIN_JS -->
   <script src="weekly.js?v=20261226zb" defer></script><!-- RM_WEEK_JS: after rewards.js -->
-  <script src="birthday.js?v=20261227a" defer></script><!-- RM_BDAY_JS -->
+  <script src="connect.js?v=20261227b" defer></script><!-- RM_CONNECT: before birthday.js -->
+  <script src="birthday.js?v=20261227b" defer></script><!-- RM_BDAY_JS -->
   <script src="tasks.js?v=20261226c_pic" defer></script><!-- RM_GAP_JS -->
   <script src="daily.js?v=20261226a" defer></script><!-- RM_CHAL_JS -->
   <script src="perf.js?v=20261226b" defer></script><!-- RM_PERF_JS -->
   <script src="roots.js?v=20261227a" defer></script><!-- RM_ROOTS_JS -->
   <script src="easy.js?v=20261226c" defer></script><!-- RM_LESS_JS -->
-  <script src="insta.js?v=20261227a" defer></script><!-- RM_INSTA_JS -->
-  <script src="rootplay.js?v=20261227a" defer></script><!-- RM_ROOTPLAY -->
+  <script src="insta.js?v=20261227b" defer></script><!-- RM_INSTA_JS -->
+  <script src="memories.js?v=20261227b" defer></script><!-- RM_STORIES -->
+  <script src="rootplay.js?v=20261227b" defer></script><!-- RM_ROOTPLAY -->
   <script src="smart.js?v=20261226a" defer></script><!-- RM_SMART -->
   <script src="family-wa.js?v=20261226a" defer></script><!-- RM_NUM -->
   <script src="music.js?v=20261226a" defer></script><!-- RM_MUSIC -->
   <script src="points.js?v=20261226b" defer></script><!-- RM_FLY_JS: before streaks.js -->
-  <script src="streaks.js?v=20261227a" defer></script><!-- RM_STREAK_JS -->
+  <script src="streaks.js?v=20261227b" defer></script><!-- RM_STREAK_JS -->
   <script src="push.js?v=20261226c_pic" defer></script><!-- RM_PUSH_JS -->
   <script src="game.js?v=20261226c" defer></script><!-- RM_GAME_JS -->
   <script src="pictures.js?v=20261224" defer></script><!-- RM_PIC_JS: before polls.js -->
   <script src="polls.js?v=20261227a" defer></script><!-- RM_POLL_JS -->
   <script src="sponsor.js?v=20261226a_pic" defer></script><!-- RM_SPONSOR_JS -->
-  <script src="home.js?v=20261227a" defer></script><!-- RM_HOME_JS -->
+  <script src="home.js?v=20261227b" defer></script><!-- RM_HOME_JS -->
   <script src="story.js?v=20261224h_pic" defer></script><!-- RM_STORY_JS -->
 </body>
 </html>
