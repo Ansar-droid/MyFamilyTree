@@ -622,6 +622,7 @@
     }));
   }
   function guideNext() {
+    var cm = window.RMCalm; if (cm && !cm.ok('guide')) { G.due = cm.early() ? Date.now() + 13000 : 0; G.on = false; G.run = 0; G.again = Date.now() + GUIDE_REST; return; } // RM_WED
     var m = mine(); G.due = 0; G.on = false; if ((quiet() && sees()) || (!m && myId() && (sees() || (window.RMWeek && !window.RMWeek.known()))) || !ST.d || !ST.d.max) return; // "most cards a day" = 0 switches the guide off
     var g = gGet(), all = guideList(m), l = all.filter(function (x) { return !g.seen[x.k]; }), c = l[0], up = m && G.t0 ? m.t - G.t0 : 0; G.t0 = 0;
     if (!c && !G.run && all.length) { g.seen = {}; c = all[0]; } // everything was offered already: start again from the best one
@@ -633,7 +634,7 @@
       guideCard({ k: 'bye', h: tr('Well done today!'), pic: '<span class="rk-ic">🏆</span>', title: esc(tf('Come back tomorrow for +{n} points', { n: loginPts({ s: m.s + 1 }) })), line: above(m), btn: '📤 ' + tr('Tell the family'), a: 'data-rk-share="board"', other: '<button type="button" class="btn light" data-streak-open="how">' + esc(tr('All tasks')) + '</button>' });
       return;
     }
-    g.seen[c.k] = 1; g.n++; g.at = Date.now(); lsSet(K.guide, g); G.run++;
+    if (cm) cm.take('guide'); g.seen[c.k] = 1; g.n++; g.at = Date.now(); lsSet(K.guide, g); G.run++;
     if (G.ev && /^(up|dn)/.test(c.k)) G.ev = null;
     if (c.k === 'tip-sponsor') window.RMSponsor.asked(); // RM_SPONSOR_ASKED
     c.a += ' data-act'; c.h = c.h || tr('Earn more points'); // RM_GAIN: points earned have their own card, never the head line of another task
