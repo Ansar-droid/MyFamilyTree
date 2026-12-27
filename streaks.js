@@ -552,6 +552,7 @@
       ['week', '📣', lk && lk.week && lk.week.inf ? 'Join as an influencer' : 'Complete profiles, earn every week', lk && lk.week && lk.week.inf ? 'Bring relatives to RootMap. Payments every Monday' : 'A photo, birth year and place are enough. Payments every Monday', 'How it works', 'data-wk="how"', window.RMWeek && lk && lk.week && window.RMWeek.inf() !== 2], // RM_WEEK
       ['polls', '📊', 'You can ask the whole family a question', 'Make a poll: where to meet, what to cook, which date', 'Family polls', 'data-poll="all"', window.RMPoll],
       ['memories', '📸', 'You can share old family photos', 'Relatives can like them and write what they remember', 'Share a photo', 'data-rk-mem', 1],
+      ['recap', '🎬', 'Your 2026 with your family, in a video', 'Made from your family photos, with music', 'Play', 'data-recap-open', window.RMRecap && window.RMRecap.on()], // RM_RECAP
       ['circles', '⭕', 'See your family in stories', 'Tap a circle to see the photos of a relative', 'See the stories', 'data-ms-open', window.RMStories && window.RMStories.ready()], // RM_STORIES
       ['ask', '🤖', 'You can ask anything about the family', 'For example: who is the brother of my grandfather?', 'Ask now', go('ask'), 1],
       ['game', '🎮', 'You can play a quiz about your own family', '7 picture questions. Invite someone to play with you', 'Play', 'data-game-open', window.RMGame],
