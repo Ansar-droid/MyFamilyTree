@@ -554,6 +554,8 @@
       ['memories', '📸', 'You can share old family photos', 'Relatives can like them and write what they remember', 'Share a photo', 'data-rk-mem', 1],
       ['ask', '🤖', 'You can ask anything about the family', 'For example: who is the brother of my grandfather?', 'Ask now', go('ask'), 1],
       ['game', '🎮', 'You can play a quiz about your own family', '7 picture questions. Invite someone to play with you', 'Play', 'data-game-open', window.RMGame],
+      ['insta', '📷', 'RootMap is on Instagram', 'See the newest pictures and follow us', 'See the posts', 'data-ig-feed', window.RMInsta && window.RMInsta.feed && !window.RMInsta.followed()], // RM_IGFEED
+      ['roots', '🌳', 'You can play your roots', 'You, your parents, grandparents and so on', 'Play my roots', 'data-ig-roots', me && window.RMRootPlay], // RM_FILM
       ['events', '📅', 'You can invite the family to a wedding or a gathering', 'Tell everyone the date and see who is coming', 'Events', 'data-ev-all', 1],
       ['board', '🏆', 'The topper of the week is celebrated here', lk && lk.top ? tf('The topper on Sunday night gets {a}', { a: '₹' + nf(lk.top) }) : 'You get points for visiting, chatting and adding people', 'See the leaderboard', 'data-rk-tab="week"', live()],
       ['sell', '🏪', 'You can show your own business here, free', 'Relatives order from you on WhatsApp', 'Show my business', go('sell'), window.RMShop],
@@ -1183,7 +1185,7 @@
     },
     tree: function (late) {
       var h = $('#FamilyNav'), home = h && $('.hm-home', h); if (!h) return;
-      if (home) { var a = $('.hm-row', home), kids = Array.prototype.slice.call(home.children), i = kids.indexOf(a), b = kids[i + 5]; if (i !== -1) put('tree', h, b ? [a, b] : [a], '', late); return; }
+      if (home) { var a = $('.hm-row', home), kids = a ? Array.prototype.slice.call(a.parentNode.children) : [] /* RM_TABS */, i = kids.indexOf(a), b = kids[i + 5]; if (i !== -1) put('tree', h, b ? [a, b] : [a], '', late); return; }
       put('browse', h, Array.prototype.slice.call(h.querySelectorAll('.nsec')).slice(2, 3), '', late);
     },
     chat: function () { var h = $('#ibBody'), u = h && $('.gh-hero', h) && h.querySelector('.nlist'); if (!u) return; var n = u.children.length, end = h.lastElementChild; put('chat', h, n > 11 ? nth(u.children, 3, 8, 3) : n > 5 ? [u.children[2], u.children[n - 1]] : end !== u ? [u, end] : [u], n > 5 ? 'li' : ''); }
