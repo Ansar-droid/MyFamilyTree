@@ -120,10 +120,10 @@
     document.body.appendChild(d);
   }
   function maybeAsk(force) {
-    if (force ? busyScreen() : Date.now() - T0 < 8000 || ST.asking || !mayAsk()) return;
+    if (force ? busyScreen() : Date.now() - T0 < 8000 || ST.asking || (window.RMCalm && !window.RMCalm.ok('push')) /* RM_WED */ || !mayAsk()) return;
     if (force) { askCard(); return; }
     ST.asking = true; // first be sure the script can really do it, then ask
-    info().then(function () { if (mayAsk()) askCard(); }).catch(function () { ST.off = ST.off || 'later'; }).then(function () { ST.asking = false; });
+    info().then(function () { if (mayAsk() && (!window.RMCalm || window.RMCalm.ok('push'))) { if (window.RMCalm) window.RMCalm.take('push'); askCard(); } }).catch(function () { ST.off = ST.off || 'later'; }).then(function () { ST.asking = false; });
   }
 
   /* ------------------------------ the reminders page ------------------------------ */
