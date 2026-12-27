@@ -26,7 +26,7 @@
   document.addEventListener('visibilitychange', function () { if (document.hidden) send(); });
 
   /** What kind of RootMap link stands in a text: '' = none, or a login link, which is not a share. */
-  var KINDS = [[/[#&](in|help|login|rc|admin)\b/, ''], [/[#&](fix|kids|root)\b/, 'task'] /* RM_ROOTS */, [/[#&]wish=/, 'birthday'], [/#m=/, 'memory'], [/[#&]album=/, 'album'] /* RM_WED */, [/[#&]ev=/, 'event'], [/[#&]poll=/, 'poll'], [/[#&]game=/, 'game'], [/[#&]shop=/, 'shop'], [/[#&]story\b|[?&]go=story/, 'story'], [/[#&]sponsor\b/, 'sponsor'], [/[#&](p|bot)=/, 'person'], [/[?&]by=/, 'invite']];
+  var KINDS = [[/[#&]recap=1/, 'recap'] /* RM_RECAP */, [/[#&](in|help|login|rc|admin)\b/, ''], [/[#&](fix|kids|root)\b/, 'task'] /* RM_ROOTS */, [/[#&]wish=/, 'birthday'], [/#m=/, 'memory'], [/[#&]album=/, 'album'] /* RM_WED */, [/[#&]ev=/, 'event'], [/[#&]poll=/, 'poll'], [/[#&]game=/, 'game'], [/[#&]shop=/, 'shop'], [/[#&]story\b|[?&]go=story/, 'story'], [/[#&]sponsor\b/, 'sponsor'], [/[#&](p|bot)=/, 'person'], [/[?&]by=/, 'invite']];
   function kindOf(url) { for (var i = 0; i < KINDS.length; i++) if (KINDS[i][0].test(url)) return KINDS[i][1]; return 'site'; }
   function linkIn(text) { var s = String(text || ''), i = s.indexOf(location.origin + location.pathname.replace(/[^\/]*$/, '')); return i === -1 ? '' : s.slice(i).split(/\s/)[0]; }
   function shared(text, files) { var l = linkIn(text), k = l ? kindOf(l) : files ? 'picture' : ''; if (k) add('share:' + k); }
@@ -62,8 +62,8 @@
     ['new', '🔑', 'First logins', 'Relatives who logged in for the first time.'], ['inf', '🌟', 'New influencers', 'Relatives who joined as influencer.'],
     ['add', '🌳', 'Relatives added', 'Sent on that day. Rejected ones are left out.'], ['fix', '✏️', 'Details updated', 'Corrections and missing details, sent on that day. Rejected ones are left out.'],
     ['story', '🎙️', 'Voice stories', 'Stories that were recorded.'], ['poll', '📊', 'Poll answers', 'Family polls that were answered.'], ['game', '🎮', 'Games played', 'Family games that were finished.']];
-  var PAGES = { home: 'Home', tree: 'Family tree', profile: 'A profile', memories: 'Memories', people: 'People', stats: 'Family dashboard', live: 'Active now', mine: 'My requests' };
-  var LINKS = { memory: '📸 Memory', person: '🧑 Profile', invite: '👥 Invite link of a relative', task: '🎯 Update link for missing details', birthday: '🎂 Birthday wishes', event: '📅 Event', album: '📸 Photo album', poll: '📊 Poll', game: '🎮 Family game', shop: '🛒 Family business', story: '🎙️ Story', sponsor: '🎁 Sponsor page', picture: '🖼️ Picture only, no link', site: '🌐 RootMap itself, no special link' };
+  var PAGES = { home: 'Home', tree: 'Family tree', profile: 'A profile', memories: 'Memories', people: 'People', stats: 'Family dashboard', live: 'Active now', mine: 'My requests', recap: 'Recap 2026', recapvideo: 'Recap video made' };
+  var LINKS = { memory: '📸 Memory', person: '🧑 Profile', invite: '👥 Invite link of a relative', task: '🎯 Update link for missing details', birthday: '🎂 Birthday wishes', event: '📅 Event', album: '📸 Photo album', recap: '🎬 Recap 2026', poll: '📊 Poll', game: '🎮 Family game', shop: '🛒 Family business', story: '🎙️ Story', sponsor: '🎁 Sponsor page', picture: '🖼️ Picture only, no link', site: '🌐 RootMap itself, no special link' };
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   function num(n) { return Math.round(n).toLocaleString('en-IN'); }
   function T(s) { return Date.parse(s + 'T00:00:00Z'); }
