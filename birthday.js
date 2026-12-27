@@ -24,10 +24,20 @@
   var KS = 'rm_bday_sent_v1';
   function sent() { try { var o = JSON.parse(localStorage.getItem(KS) || '{}'); Object.keys(o).forEach(function (k) { if (Date.now() - o[k] > 14 * 864e5) delete o[k]; }); return o; } catch (e) { return W.sent; } }
   function noteSent(id) { var o = sent(); o[id] = Date.now(); W.sent = o; try { localStorage.setItem(KS, JSON.stringify(o)); } catch (e) { /* private mode */ } }
+  /** RM_NEAR (Ansar, 27 Dec: "the direct connections list first, then next connection like that"). r = order, c = circle: 0 me, 1 parents, husband or wife, children, brothers and sisters,
+   *  2 grandparents, grandchildren, in-laws, 3 uncles, aunts, cousins, nieces, 4 the others, by the number of steps through the tree. w = the relation in one word. */
+  var RING = ['This is you', 'Direct connections', 'Grandparents, grandchildren and in-laws', 'Uncles, aunts, cousins, nephews and nieces', 'Other relatives, the nearest first'], NR = {};
+  function near() {
+    var S = B().S, me = B().meId(); if (NR.d === S.data && NR.me === me && NR.r) return NR; NR = { d: S.data, me: me, r: {}, c: {}, w: {} }; if (!me || !P(me)) return NR; NR.r[me] = 0; NR.c[me] = 0;
+    B().connectedOf(me).forEach(function (x, i) { NR.r[x.id] = x.tier * 1000 + i; NR.c[x.id] = x.tier; NR.w[x.id] = x.rel; });
+    var d = {}, q = [me], n = 0; d[me] = 0; while (n < q.length) { var id = q[n++], p = P(id), l = [p.father_id, p.mother_id].concat(S.childrenOf && S.childrenOf[id] || [], (S.unionsOf[id] || []).map(function (u) { return u.spouseId; })); l.forEach(function (y) { y = y && y.id || y; if (P(y) && d[y] == null) { d[y] = d[id] + 1; q.push(y); } }); }
+    q.forEach(function (y) { if (NR.r[y] == null) { NR.r[y] = 4000 + d[y] * 1000; NR.c[y] = 4; } }); return NR;
+  }
+  function ring(id) { var c = near().c[id]; return c == null ? 4 : c; }
   function missing() {
-    var me = B().meId(), rank = {}, s = sent(); if (me) { rank[me] = 0.5; B().connectedOf(me).forEach(function (x, i) { rank[x.id] = i + 1; }); }
+    var rank = near().r, s = sent();
     return B().S.data.people.filter(function (p) { return !B().isPh(p) && !B().isDeceased(p) && !full(p) && !s[p.id]; })
-      .sort(function (a, b) { return (rank[a.id] || 9999) - (rank[b.id] || 9999) || (year(b) ? 1 : 0) - (year(a) ? 1 : 0) || (a.name < b.name ? -1 : 1); });
+      .sort(function (a, b) { return (rank[a.id] == null ? 9e6 : rank[a.id]) - (rank[b.id] == null ? 9e6 : rank[b.id]) || (year(b) ? 1 : 0) - (year(a) ? 1 : 0) || (a.name < b.name ? -1 : 1); });
   }
   /** Birthdays of living relatives in the next n days, the nearest first. Somebody born on 29 February is wished on 1 March in other years. */
   function coming(n) {
@@ -113,9 +123,15 @@
     if (soon.length) out += '<div class="bd-soon no-tr">' + soon.map(function (x) { return '<div><button type="button" class="link" data-nav="' + esc(x.id) + '">🎂 ' + esc(P(x.id).name) + '</button><small>' + esc(when(x)) + '</small><button type="button" class="link" data-bd-card="' + esc(x.id) + '">🎨 ' + esc(tr('Card')) + '</button></div>'; }).join('') + '</div>';
     var fam = window.RMTasks && window.RMTasks.kidsLine ? window.RMTasks.kidsLine() : ''; // RM_GAP: a parent fills in all children on one screen
     if (fam) out += fam; else if (mine && !full(mine) && !sent()[me]) out += ask(tr('When is your birthday?'), tr('Tell us, so that the family can wish you.'), tr('Add'));
-    else { var n = missing().length; if (n) out += ask(tf('{n} relatives have no birthday here yet', { n: n }), tr('Add the ones you know. It takes 10 seconds each.'), tr('Add')); }
+    else { var n = missing().length; if (n && me && B().phoneOk(B().sender().phone)) out += quick(n); else if (n) out += ask(tf('{n} relatives have no birthday here yet', { n: n }), tr('Add the ones you know. It takes 10 seconds each.'), tr('Add')); }
     return out;
   }
+  /** One question on Home, answered in the card: the nearest relative without a birthday. "Not sure" goes on to the next one. */
+  function quick(n) {
+    var l = missing().filter(function (p) { return !(W.skip || {})[p.id]; }), p = l[0]; if (!p) return ask(tf('{n} relatives have no birthday here yet', { n: n }), tr('Add the ones you know. It takes 10 seconds each.'), tr('Add')); var rel = near().w[p.id], c = l.filter(function (x) { return ring(x.id) === 1; }).length;
+    return '<section class="bd-qk no-tr"><div class="bd-top">' + av(p.id) + '<div><b>🎂 ' + esc(tf('When is the birthday of {n}?', { n: p.name })) + '</b><small>' + esc([rel ? tr(rel) : '', c ? tf(c === 1 ? '1 direct connection left' : '{n} direct connections left', { n: c }) : tf('{n} left', { n: n })].filter(String).join(' · ')) + '</small></div></div>' + form(p) + '<div class="bd-lk"><button type="button" class="link" data-bd-skip="' + esc(p.id) + '">' + esc(tr('Not sure')) + ' ›</button><button type="button" class="link" data-bd="list">' + esc(tr('See all')) + '</button></div></section>';
+  }
+  document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-bd-skip]'); if (!t || !B()) return; e.preventDefault(); e.stopPropagation(); W.skip = W.skip || {}; W.skip[t.getAttribute('data-bd-skip')] = 1; W.dr = null; var s = t.closest('.bd-qk'); s.outerHTML = quick(missing().length); }, true);
   function ask(a, b, c) { return '<button type="button" class="bd-ask no-tr" data-bd="list"><span>🎂</span><span><b>' + esc(a) + '</b><small>' + esc(b) + '</small></span><i>' + esc(c) + '</i></button>'; }
 
   /* ------------------------------ the list ------------------------------ */
@@ -125,7 +141,7 @@
       var l0 = missing(); if (!l0.some(function (p) { return p.id === W.open; })) W.open = l0.length ? l0[0].id : ''; // the first one is open already: me, then my close family
       var up = coming(60).slice(0, 5), w = B().sender();
       B().openSheet('<div class="bd no-tr"><h2>🎂 ' + esc(tr('Birthdays')) + '</h2>' +
-        (up.length ? '<h3>' + esc(tr('Coming soon')) + '</h3><div class="bd-soon">' + up.map(function (x) { return '<div><b>' + esc(P(x.id).name) + '</b><small>' + esc(when(x)) + '</small><button type="button" class="link" data-bd-card="' + esc(x.id) + '">🎨 ' + esc(tr('Card')) + '</button></div>'; }).join('') + '</div>' : '') +
+        (up.length ? '<details class="bd-cs"><summary>📅 ' + esc(tr('Coming soon')) + ' · ' + esc(P(up[0].id).name) + ', ' + esc(when(up[0])) + '</summary><div class="bd-soon">' + up.map(function (x) { return '<div><b>' + esc(P(x.id).name) + '</b><small>' + esc(when(x)) + '</small><button type="button" class="link" data-bd-card="' + esc(x.id) + '">🎨 ' + esc(tr('Card')) + '</button></div>'; }).join('') + '</div></details>' : '') +
         (function (l) { return l.length ? '<h3>💝 ' + esc(tr('It is not too late to wish')) + '</h3><div class="bd-soon">' + lateRows(l) + '</div>' : ''; })(past().filter(function (x) { return x.id !== me && !wished(x.id); })) +
         (window.RMTasks && window.RMTasks.kidsLine ? window.RMTasks.kidsLine(1) : '') + '<h3>' + esc(tr('Whose birthday do you know?')) + '</h3>' +
         (B().phoneOk(w.phone) || (B().S.me && B().S.me.isAdmin) ? '' : '<label class="bd-ph">' + esc(tr('Your mobile number, once')) + '<input id="bdPhone" type="tel" inputmode="tel" autocomplete="tel" value="' + esc(w.phone || '') + '"></label>') +
@@ -138,15 +154,17 @@
   function listInner() {
     var q = B().norm(W.find).trim(), l = missing().filter(function (p) { return !q || B().norm(p.name + ' ' + (p.alt_name || '')).indexOf(q) !== -1; }), me = B().meId();
     if (!l.length) return '<div class="okbox">' + esc(tr(q ? 'Nobody without a birthday has this name.' : 'Every birthday is here. Wonderful!')) + '</div>';
-    return '<p class="muted">' + esc(tf('{n} left. Your own family comes first.', { n: l.length })) + '</p>' + l.slice(0, W.more).map(function (p) {
-      var sub = p.id === me ? tr('This is you') : (P(p.father_id) || P(p.mother_id)) ? tf('child of {n}', { n: (P(p.father_id) || P(p.mother_id)).name }) : p.place || '';
-      return '<div class="bd-p"><button type="button" data-bd-open="' + esc(p.id) + '" aria-expanded="' + (W.open === p.id) + '">' + av(p.id) + '<span><b>' + esc(p.name) + '</b><small>' + esc([sub, year(p) ? tf('born {y}', { y: year(p) }) : ''].filter(String).join(' · ')) + '</small></span><u>' + (W.open === p.id ? '▴' : '＋') + '</u></button>' + (W.open === p.id ? form(p) : '') + '</div>';
+    var last = -1, cnt = {}; l.forEach(function (p) { var c = ring(p.id); cnt[c] = (cnt[c] || 0) + 1; });
+    return (me && !q && !cnt[1] ? '<p class="okbox">✓ ' + esc(tr('Every birthday of your direct connections is here or waits for the admin.')) + '</p>' : '') + l.slice(0, W.more).map(function (p) {
+      var c = ring(p.id), hd = me && c !== last && c ? '<h4 class="bd-rg">' + esc(tr(RING[c])) + ' <i>' + cnt[c] + '</i></h4>' : '', rel = near().w[p.id]; last = c;
+      var sub = p.id === me ? tr('This is you') : rel ? tr(rel) : (P(p.father_id) || P(p.mother_id)) ? tf('child of {n}', { n: (P(p.father_id) || P(p.mother_id)).name }) : p.place || '';
+      return hd + '<div class="bd-p"><button type="button" data-bd-open="' + esc(p.id) + '" aria-expanded="' + (W.open === p.id) + '">' + av(p.id) + '<span><b>' + esc(p.name) + '</b><small>' + esc([sub, year(p) ? tf('born {y}', { y: year(p) }) : ''].filter(String).join(' · ')) + '</small></span><u>' + (W.open === p.id ? '▴' : '＋') + '</u></button>' + (W.open === p.id ? form(p) : '') + '</div>';
     }).join('') + (l.length > W.more ? '<button type="button" class="btn light bd-w" data-bd="more">' + esc(tr('Show more')) + '</button>' : '');
   }
   function form(p) {
-    var d = '<option value="">' + esc(tr('Day')) + '</option>', m = '<option value="">' + esc(tr('Month')) + '</option>'; for (var i = 1; i < 32; i++) d += '<option>' + i + '</option>';
-    months().forEach(function (x, k) { m += '<option value="' + (k + 1) + '">' + esc(x) + '</option>'; });
-    return '<form class="bd-f" data-id="' + esc(p.id) + '"><div><select name="d" aria-label="' + esc(tr('Day')) + '">' + d + '</select><select name="m" aria-label="' + esc(tr('Month')) + '">' + m + '</select><input name="y" type="text" inputmode="numeric" maxlength="4" placeholder="' + esc(tr('Year')) + '" aria-label="' + esc(tr('Year')) + '" value="' + esc(year(p)) + '"></div><div class="error small" role="alert"></div><button type="submit" class="btn ok bd-w">✓ ' + esc(tr('Save birthday')) + '</button></form>';
+    var d = '<option value="">' + esc(tr('Day')) + '</option>', m = '<option value="">' + esc(tr('Month')) + '</option>'; var D = W.dr && W.dr.id === p.id ? W.dr : {}; for (var i = 1; i < 32; i++) d += '<option' + (+D.d === i ? ' selected' : '') + '>' + i + '</option>';
+    months().forEach(function (x, k) { m += '<option value="' + (k + 1) + '"' + (+D.m === k + 1 ? ' selected' : '') + '>' + esc(x) + '</option>'; });
+    return '<form class="bd-f" data-id="' + esc(p.id) + '"><div><select name="d" aria-label="' + esc(tr('Day')) + '">' + d + '</select><select name="m" aria-label="' + esc(tr('Month')) + '">' + m + '</select><input name="y" type="text" inputmode="numeric" maxlength="4" placeholder="' + esc(tr('Year')) + '" aria-label="' + esc(tr('Year')) + '" value="' + esc(D.y != null ? D.y : year(p)) + '"></div><div class="error small" role="alert"></div><button type="submit" class="btn ok bd-w">✓ ' + esc(tr('Save birthday')) + '</button></form>';
   }
   function check(p, d, m, y) {
     if (!d || !m) return [tr('Choose the day and the month.')];
@@ -162,15 +180,22 @@
     var id = f.getAttribute('data-id'), p = P(id), E = $('.error', f), r = check(p, f.d.value, f.m.value, f.y.value.trim()), w = B().sender(), adm = !!(B().S.me && B().S.me.isAdmin), ph = $('#bdPhone');
     if (r[0]) { E.textContent = r[0]; return; }
     if (!adm && ph) { w.phone = ph.value.trim(); if (!B().phoneOk(w.phone)) { E.textContent = tr('Please type your mobile number above.'); ph.focus(); return; } }
+    store(p, r[1], w); W.dr = null;
+    if ($('#bdMe')) { B().closeSheet(); B().rerenderHome(); return; }
+    var next = missing().filter(function (x) { return x.id !== id; })[0]; W.open = W.find ? '' : next ? next.id : ''; W.find = ''; var q = $('#bdFind'); if (q) q.value = ''; paint();
+    B().rerenderHome();
+  }, true);
+  /** What is typed stays when the page is drawn again. */
+  document.addEventListener('input', function (e) { var f = e.target && e.target.closest && e.target.closest('.bd-f'); if (f) W.dr = { id: f.getAttribute('data-id'), d: f.d.value, m: f.m.value, y: f.y.value }; }, true);
+  /** Send one full birthday; also used by the film (rootplay.js). */
+  function store(p, date, w) {
+    var id = p.id, r = ['', date], adm = !!(B().S.me && B().S.me.isAdmin); w = w || B().sender();
     var me = B().meId(), own = id === me && !adm; if (!w.name && P(me)) w.name = P(me).name;
     var pr = B().queueSave('submitRequest', { request: { type: 'edit_person', target_id: id, person: { birth_date: r[1] }, submitter: { name: w.name, phone: w.phone, relation: own ? 'self' : '' } } }, { label: 'Birthday of ' + p.name, opt: { t: 'edit', admin: adm, id: id, person: { birth_date: r[1] } } });
     if (!adm) noteSent(id);
     B().toast(own ? tr('Saved. The family can wish you now!') : adm ? tr('Saved ✓') : tr('Thank you! The admin checks it.'));
     if (own) pr.then(function (x) { return B().socialApiSoft('spinBdayOwn', { id: x.id }); }).then(function (x) { if (x && x.live && P(id)) { P(id).birth_date = r[1]; B().rerenderHome(); } }).catch(function () { /* stays with the admin */ });
-    if ($('#bdMe')) { B().closeSheet(); B().rerenderHome(); return; }
-    var next = missing().filter(function (x) { return x.id !== id; })[0]; W.open = W.find ? '' : next ? next.id : ''; W.find = ''; var q = $('#bdFind'); if (q) q.value = ''; paint();
-    B().rerenderHome();
-  }, true);
+  }
 
   /* ------------------------------ the birthday card ------------------------------ */
   var TH = [['#7b2cbf', '#e0479e', '#ffd166'], ['#0b5d3b', '#1fa67a', '#ffe08a'], ['#12305c', '#2f7fd1', '#ffc857'], ['#a63a00', '#f59f00', '#fff3bf']], C = null;
@@ -289,17 +314,21 @@
       '.bd-pro{background:linear-gradient(120deg,#fff0f6,#fff9db);border:1px solid #f3b8d2;border-radius:14px;padding:12px;margin:12px 0}.bd-pro h4{margin:0 0 4px}.bd-pro p{margin:4px 0}.bd-pro summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}.bd-wr{display:flex;gap:10px;align-items:flex-start;width:100%;border:0;border-top:1px solid #f3cfe0;background:none;font:inherit;color:var(--text);text-align:left;padding:10px 0;cursor:pointer}.bd-wr>span:last-child{flex:1;min-width:0;overflow-wrap:anywhere}.bd-wr small{display:block;color:#51606f;font-size:13.5px}.bd-wp{flex:none;width:64px;height:80px;border-radius:8px;overflow:hidden;position:relative}.bd-day .bd-av{width:64px;height:64px;box-shadow:0 0 0 3px #f59f00}' +
       '.bd-av{flex:none;width:44px;height:44px;border-radius:50%;background:#dbe4ee;color:var(--brand);font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden}.bd-av img{width:100%;height:100%;object-fit:cover}.bd-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.bd-b .btn{flex:1 1 130px;min-height:46px;margin:0;line-height:1.25}' +
       '.bd-soon{border:1px solid var(--line);border-radius:12px;padding:2px 12px;margin:8px 0;background:#fff}.bd-soon>div{display:flex;align-items:center;gap:10px;min-height:46px}.bd-soon>div+div{border-top:1px solid var(--line)}.bd-soon>div>:first-child{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}.bd-soon small{color:#51606f;font-size:13.5px}.bd-soon .link{min-height:44px}' +
-      '.bd-ask{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid #f3b8d2;background:#fff5f9;color:var(--text);border-radius:14px;padding:10px 12px;margin:8px 0;font:inherit;cursor:pointer;min-height:56px}.bd-ask>span:first-child{font-size:26px}.bd-ask>span:nth-child(2){flex:1;min-width:0}.bd-ask b{display:block;font-size:15.5px}.bd-ask small{display:block;color:#51606f;font-size:13.5px}.bd-ask i{font-style:normal;font-weight:700;background:#a61e4d;color:#fff;border-radius:99px;padding:8px 14px;font-size:14px}' +
+      '.bd-qk{border:1px solid #f3b8d2;background:#fff5f9;border-radius:14px;padding:12px 12px 2px;margin:8px 0}.bd-qk .bd-top{margin-bottom:10px}.bd-qk .bd-top b{font-size:16.5px}.bd-qk .bd-f{padding:0}.bd-lk{display:flex;justify-content:space-between}.bd-lk .link{min-height:46px}.bd-rg{margin:14px 0 4px;font-size:15px;color:#a61e4d}.bd-rg i{font-style:normal;background:#fde3ee;border-radius:99px;padding:2px 9px;font-size:13.5px}.bd-cs summary{min-height:46px;display:flex;align-items:center;cursor:pointer;font-weight:600}.bd-ask{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid #f3b8d2;background:#fff5f9;color:var(--text);border-radius:14px;padding:10px 12px;margin:8px 0;font:inherit;cursor:pointer;min-height:56px}.bd-ask>span:first-child{font-size:26px}.bd-ask>span:nth-child(2){flex:1;min-width:0}.bd-ask b{display:block;font-size:15.5px}.bd-ask small{display:block;color:#51606f;font-size:13.5px}.bd-ask i{font-style:normal;font-weight:700;background:#a61e4d;color:#fff;border-radius:99px;padding:8px 14px;font-size:14px}' +
       '.bd h2{margin:0 36px 8px 0}.bd h3{margin:14px 0 6px}.bd-w{width:100%;min-height:46px;margin:8px 0 0}#bdFind{width:100%;min-height:46px;margin:0}.bd-p{border-top:1px solid var(--line)}.bd-p>button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;font:inherit;color:var(--text);text-align:left;padding:10px 2px;cursor:pointer}.bd-p>button>span:nth-child(2){flex:1;min-width:0}.bd-p b{display:block;overflow-wrap:anywhere}.bd-p small{display:block;color:#51606f;font-size:13.5px}.bd-p u{text-decoration:none;font-size:22px;color:#a61e4d}' +
       '.bd-f{padding:0 0 12px}.bd-f>div:first-child{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);gap:8px}.bd-f select,.bd-f input{width:100%;min-height:48px;font-size:16px;margin:0;padding:8px}.bd-ph input{min-height:46px}' +
       '#bdCv{display:block;width:100%;max-width:300px;height:auto;margin:0 auto 10px;border-radius:14px;box-shadow:0 4px 16px rgba(0,0,0,.2)}.bd-th{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:center;margin-bottom:8px}.bd-th>button{width:44px;height:44px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #adb5bd;padding:0;cursor:pointer}.bd-th>button.on{box-shadow:0 0 0 3px #1f3a5f}.bd-up{margin:0;min-height:44px;display:inline-flex;align-items:center;position:relative;overflow:hidden}.bd-up input{position:absolute;inset:0;opacity:0;cursor:pointer}.bd .link{min-height:44px}' +
       '.bd-ar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fff}.bd-ar>div{flex:1 1 150px;min-width:0}.bd-ar b{overflow-wrap:anywhere}.bd-ar small{display:block;color:#51606f;font-size:13.5px}.bd-ar .bad{color:#b42318;font-weight:600}.bd-ar .btn,.bd-ar .link{min-height:44px;margin:0}';
     document.head.appendChild(s);
   }
-  window.RMBday = { full: full, months: months, check: check, sent: sent, noteSent: noteSent, css: css, /* RM_GAP */ isWish: isWish, profileHtml: profileHtml, wish: openWish, homeHtml: homeHtml, list: openList, card: openCard, adminTools: adminTools };
+  window.RMBday = { store: store, near: near, full: full, months: months, check: check, sent: sent, noteSent: noteSent, css: css, /* RM_GAP */ isWish: isWish, profileHtml: profileHtml, wish: openWish, homeHtml: homeHtml, list: openList, card: openCard, adminTools: adminTools };
 
   /* Malayalam, Hindi, Kannada (written by Claude, not checked by a native speaker) */
   var WORDS = {
+    'Direct connections': ['അടുത്ത ബന്ധുക്കൾ', 'सबसे क़रीबी', 'ಹತ್ತಿರದ ಸಂಬಂಧಿಗಳು'], 'Grandparents, grandchildren and in-laws': ['മുത്തച്ഛൻ, മുത്തശ്ശി, പേരക്കുട്ടികൾ, വിവാഹബന്ധുക്കൾ', 'दादा-दादी, नाना-नानी, पोते-पोतियाँ, ससुराल', 'ಅಜ್ಜ-ಅಜ್ಜಿ, ಮೊಮ್ಮಕ್ಕಳು, ಮದುವೆಯ ಸಂಬಂಧಿಗಳು'],
+    'Uncles, aunts, cousins, nephews and nieces': ['അമ്മാവന്മാർ, അമ്മായിമാർ, കസിൻസ്, മരുമക്കൾ', 'चाचा, मामा, बुआ, मौसी, कज़िन, भतीजे, भांजे', 'ಚಿಕ್ಕಪ್ಪ, ಮಾವ, ಅತ್ತೆ, ಕಸಿನ್ಸ್, ಸೋದರಳಿಯರು'], 'Other relatives, the nearest first': ['മറ്റു ബന്ധുക്കൾ, അടുത്തവർ ആദ്യം', 'दूसरे रिश्तेदार, क़रीबी पहले', 'ಇತರ ಸಂಬಂಧಿಗಳು, ಹತ್ತಿರದವರು ಮೊದಲು'],
+    'Every birthday of your direct connections is here or waits for the admin.': ['അടുത്ത ബന്ധുക്കളുടെ ജന്മദിനങ്ങളെല്ലാം ആയി.', 'आपके सबसे क़रीबी लोगों के सब जन्मदिन हो गए।', 'ಹತ್ತಿರದ ಸಂಬಂಧಿಗಳ ಎಲ್ಲಾ ಜನ್ಮದಿನಗಳು ಆಗಿವೆ.'], 'When is the birthday of {n}?': ['{n}: ജന്മദിനം എന്നാണ്?', '{n} का जन्मदिन कब है?', '{n} ಅವರ ಜನ್ಮದಿನ ಯಾವಾಗ?'],
+    '1 direct connection left': ['അടുത്ത ബന്ധു 1 ബാക്കി', '1 क़रीबी बाकी', '1 ಹತ್ತಿರದ ಸಂಬಂಧಿ ಬಾಕಿ'], '{n} direct connections left': ['അടുത്ത ബന്ധുക്കൾ {n} ബാക്കി', '{n} क़रीबी बाकी', '{n} ಹತ್ತಿರದ ಸಂಬಂಧಿಗಳು ಬಾಕಿ'], '{n} left': ['{n} ബാക്കി', '{n} बाकी', '{n} ಬಾಕಿ'], 'Not sure': ['ഉറപ്പില്ല', 'पक्का नहीं', 'ಖಚಿತವಿಲ್ಲ'],
     /* RM_WISH */
     'Takes 10 seconds': ['10 സെക്കൻഡ് മതി', 'बस 10 सेकंड', '10 ಸೆಕೆಂಡ್ ಸಾಕು'],
     'Your family members get notified on your birthday.': ['നിങ്ങളുടെ ജന്മദിനത്തിൽ കുടുംബാംഗങ്ങൾക്ക് അറിയിപ്പ് കിട്ടും.', 'आपके जन्मदिन पर परिवार के सदस्यों को सूचना मिलेगी।', 'ನಿಮ್ಮ ಹುಟ್ಟುಹಬ್ಬದಂದು ಕುಟುಂಬ ಸದಸ್ಯರಿಗೆ ಸೂಚನೆ ಸಿಗುತ್ತದೆ.'],
