@@ -1772,7 +1772,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   function popBusy(isChat) {
     if (spinBusy()) return true; // RM_SPIN2_POP
     if (typingNow()) return true; // RM_AUDIT: pop-ups wait while somebody searches or types
-    if ((window.RMHome && window.RMHome.busy()) || FTP.open || document.querySelector('.rmf-ov, .ms-ov, .wd-ov') /* RM_FILM, RM_WED */) return true;
+    if ((window.RMHome && window.RMHome.busy()) || FTP.open || document.querySelector('.rmf-ov, .ms-ov, .wd-ov, .rc-ov') /* RM_FILM, RM_WED, RM_RECAP */) return true;
     var box = $('#chatPop');
     if (box && !box.classList.contains('hidden') && !(isChat && /^(chat|bot)$/.test(box.getAttribute('data-kind') || ''))) return true;
     return !$('#sheet').classList.contains('hidden') && !(S.chatWith && $('#chatList'));
@@ -2225,7 +2225,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
       if (!S.hashDone) handleHash();
       if ((hashParams().p || location.hash.match(/^#m=/)) && !member() && hashParams().me !== '1' && hashParams().play !== '1') S.welcomeAfterShare = true; // came from a WhatsApp link: ask who they are once they close it
       if (S.easyLink) { /* RM_EASY_FIRST: one-tap login link, its own screen is open */ }
-      else if (window.RM_ALBUM_LINK || /[#&]album=/.test(location.hash)) { /* RM_WED: the album is open, nothing else */ }
+      else if (window.RM_ALBUM_LINK || window.RM_RECAP_LINK /* RM_RECAP */ || /[#&]album=/.test(location.hash)) { /* RM_WED: the album is open, nothing else */ }
       else if (window.RM_TASK_LINK || /^#(fix|kids|root)\b/.test(location.hash) /* RM_GAP, RM_ROOTS: the update link, no login first */ || window.RM_GAME_LINK || /[#&]game=/.test(location.hash) || window.RM_SPONSOR_LINK || /^#sponsor\b/.test(location.hash) /* RM_SPONSOR_LINK_FIRST */ || window.RM_POLL_LINK || /[#&]poll=/.test(location.hash) /* RM_POLL_LINK_FIRST: the poll first, log-in when an answer is tapped */) { S.welcomeAfterShare = false; } // RM_GAME_LINK_FIRST: game.js opens the game
       else if (S.loginFromHash) { /* #login link: the log-in screen is already open */ }
       else if (!LANG && !hashParams().p && !location.hash.match(/^#m=/)) openLangSheet(true);
@@ -2250,7 +2250,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
     var head = function (h) { return '<div class="more-h">' + esc(trText(h)) + '</div>'; }; // RM_UX10: four groups instead of 20 equal buttons
     navAs('more', function () { openMoreSheet(); }); openSheet('<h2 style="margin:0 36px 4px 0">☰ <span>More</span></h2><div class="qa-grid more-grid">' +
       (admin ? tile('data-mt="admin"', '✅', 'Admin', b('#adminBadge')) : '') +
-      head('Our family') + (window.RMRoots ? tile('data-rt="open"', '🌳', 'My roots') : '') /* RM_ROOTS */ + tile('data-mo="play"', '▶', 'Play family tree') + tile('data-mt="stats"', '📊', 'Dashboard') + tile('data-mt="live"', '🟢', 'Active now', b('#liveBadge')) + tile('data-mo="events"', '📅', 'Events') + (window.RMBday ? tile('data-bd="list"', '🎂', 'Birthdays') : '') /* RM_BDAY */ +
+      head('Our family') + (window.RMRoots ? tile('data-rt="open"', '🌳', 'My roots') : '') /* RM_ROOTS */ + (window.RMRecap && window.RMRecap.on() ? tile('data-recap-open', '🎬', 'Recap 2026') : '') /* RM_RECAP */ + tile('data-mo="play"', '▶', 'Play family tree') + tile('data-mt="stats"', '📊', 'Dashboard') + tile('data-mt="live"', '🟢', 'Active now', b('#liveBadge')) + tile('data-mo="events"', '📅', 'Events') + (window.RMBday ? tile('data-bd="list"', '🎂', 'Birthdays') : '') /* RM_BDAY */ +
       (window.RMPoll ? tile('data-poll="all"', '🗳️', 'Family polls') : '') /* RM_POLL_MORE */ + (stOn() ? tile('data-mo="story"', '🎙️', 'Tell a story') : '') + tile('data-shop-open', '🛍️', 'Family Business') /* RM_SHOP_MORE */ + tile('data-mo="ask"', '🤖', 'Ask about the family') + (window.RMHome && window.RMHome.followTiles ? window.RMHome.followTiles(tile) : '') /* RM_CHANNEL */ +
       head(window.RMWeek && window.RMWeek.sees && window.RMWeek.sees() ? 'Fun and rewards' : 'Fun') /* RM_ONLY */ + tile('data-game-open', '🎮', 'Know Your Family') /* RM_GAME_MORE */ + (window.RMWeek && window.RMWeek.sees && window.RMWeek.sees() ? tile('data-spin-open', '🍀', 'Try your luck') : '') /* RM_SPIN_MORE */ +
       (window.RMStreak && window.RMStreak.live() ? tile('data-streak-open', '🔥', 'Streak & leaderboard') : '') /* RM_STREAK_MORE */ + (window.RMSponsor ? tile('data-sponsor="open"', '🎁', 'Sponsor the family') : '') /* RM_SPONSOR_MORE */ +
@@ -2557,8 +2557,8 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   })();
   function navSheetOn() { var s = $('#sheet'); return !!s && !s.classList.contains('hidden'); }
   function navStep() { return EZB.fn && navSheetOn() && $('#sheetContent .ez') ? 1 : 0; } // the login has its own steps
-  function navOver() { return document.querySelectorAll('body > .ca-ov, body > .crop-ov, body > .sp-ov, body > .rmf-ov, body > .ms-ov, body > .wd-ov'); } // RM_SPIN2_NAV, RM_WED
-  function navDepth() { return (window.RMHome && window.RMHome.deep && window.RMHome.deep() ? 1 : 0) /* RM_TABS */ + NAV.tabs.length + NAV.fam.length + (S.tab === 'admin' && ADM.page ? 1 : 0) /* RM_ADM_NAV */ + (FTP.open ? 1 : 0) + (navSheetOn() ? 1 + NAV.stack.length + navStep() : 0) + navOver().length + (window.RMWed && window.RMWed.deep() > 1 ? 1 : 0) /* RM_WED: an open photo */; }
+  function navOver() { return document.querySelectorAll('body > .ca-ov, body > .crop-ov, body > .sp-ov, body > .rmf-ov, body > .ms-ov, body > .wd-ov, body > .rc-ov'); } // RM_SPIN2_NAV, RM_WED, RM_RECAP
+  function navDepth() { return (window.RMHome && window.RMHome.deep && window.RMHome.deep() ? 1 : 0) /* RM_TABS */ + NAV.tabs.length + NAV.fam.length + (S.tab === 'admin' && ADM.page ? 1 : 0) /* RM_ADM_NAV */ + (FTP.open ? 1 : 0) + (navSheetOn() ? 1 + NAV.stack.length + navStep() : 0) + navOver().length + (window.RMWed && window.RMWed.deep() > 1 ? 1 : 0) /* RM_WED: an open photo */ + (window.RMRecap ? window.RMRecap.deep() : 0) /* RM_RECAP */; }
   function navAs(key, fn) { NAV.next = { key: key, fn: fn }; }
   function navOpen() {
     var n = NAV.next, b = NAV.back, body = $('.sheet-body'); NAV.next = null; NAV.back = null;
@@ -11762,7 +11762,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
       show('#memMore', false); if (window.RMStories) window.RMStories.paint(); return;
     }
     var hid = hiddenMems();
-    host.innerHTML = fcMix(list.filter(function (m) { return !hid[m.id]; }).slice(0, S.memLimit));
+    host.innerHTML = (window.RMRecap ? window.RMRecap.card() : '') /* RM_RECAP */ + fcMix(list.filter(function (m) { return !hid[m.id]; }).slice(0, S.memLimit));
     show('#memMore', list.length > S.memLimit); if (window.RMStories) window.RMStories.paint(); // RM_STORIES
   }
 
@@ -13525,7 +13525,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
     $('#exportCsv').onclick = function () { exp('people'); };
     $('#exportUnionsCsv').onclick = function () { exp('unions'); };
     $('#exportGed').onclick = function () { exp('ged'); };
-    window.addEventListener('hashchange', function () { if (window.RMWed && window.RMWed.fromHash()) return; /* RM_WED */ handleHash(); });
+    window.addEventListener('hashchange', function () { if (window.RMWed && window.RMWed.fromHash()) return; /* RM_WED */ if (window.RMRecap && window.RMRecap.fromHash()) return; /* RM_RECAP */ handleHash(); });
     // tree search
     personPicker($('#treeSearchHost'), { placeholder: 'Find a person…', onChange: function (id) { if (id) { focusTree(id); setTimeout(function () { renderTreeSearch(); }, 50); } } });
   }
@@ -13626,7 +13626,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
     post: openPostChooser, tab: switchTab, suggest: growSuggestions, following: isFollowing, desc: whoDesc, netCard: netCard, pcardClick: pcardClick, socialClick: socialClick, dismiss: function (id) { var d = dismissed(); d[id] = Date.now(); localStorage.setItem(DISMISS_KEY, JSON.stringify(d)); } } }); // RM_STORIES
   Object.assign(window.RM_BRIDGE, { showMemory: showMemory, relTo: relTo, deEdit: deEdit, deWhoHtml: deWhoHtml, deWhoRead: deWhoRead }); // RM_HOME2_BRIDGE
   Object.assign(window.RM_BRIDGE, { adminAsk: admAsk, adminPage: admOpen, openComplete: openComplete, openMemory: openMemoryForm /* RM_WEEK */, queueSave: queueSave, sender: qaWho, phoneOk: phoneFull, siteUrl: siteUrl /* RM_BDAY */, cropPhoto: cropPhoto, openEdit: function (id) { openForm('edit', { person: S.byId[id] }); } /* RM_GAP */, phon: jnPhon, famOf: famOf, famTypeahead: famTypeahead, adminDecide: adminDecide /* RM_LESS */, less: { kidsOf: kidsOf, dvName: dvName, same: mcSameName, tempId: tempId, whoHtml: deWhoHtml, whoRead: deWhoRead } /* RM_LESS2 */ }); // RM_ADM_BRIDGE
-  Object.assign(window.RM_BRIDGE, { claimAs: claimAs, showMyFamily: showMyFamily, openWelcome: function () { openWelcome(); }, isPh: isPh, noPwAsk: function (id) { localStorage.setItem(PW_NUDGE_KEY + id, String(Date.now() + 27 * 864e5)); localStorage.setItem(JN_INTRO_KEY, '1'); } }); // RM_WED
+  Object.assign(window.RM_BRIDGE, { famLinks: famLinks /* RM_RECAP */, claimAs: claimAs, showMyFamily: showMyFamily, openWelcome: function () { openWelcome(); }, isPh: isPh, noPwAsk: function (id) { localStorage.setItem(PW_NUDGE_KEY + id, String(Date.now() + 27 * 864e5)); localStorage.setItem(JN_INTRO_KEY, '1'); } }); // RM_WED
   // exposed for automated tests only
   window.__ft = { toGedcom: toGedcom, siblingsOf: function (id) { return siblingsOf(S.byId[id]); }, state: S, openMemoryForm: openMemoryForm, openMemory: openMemory, ask: function (q) { return answerQuestion(q).html; } };
 
@@ -13634,6 +13634,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
 })();
 
   </script>
+  <script src="recap.js?v=20261227a" defer></script><!-- RM_RECAP -->
   <script src="wedding.js?v=20261227a" defer></script><!-- RM_WED: qr.js is loaded by it when somebody opens the QR code -->
   <script src="show.js?v=20261226a" defer></script><!-- RM_SHOW_JS: first, the others draw with it -->
   <script src="chatfiles.js?v=20261223" defer></script><!-- RM_CHATFILE_JS -->
@@ -13644,7 +13645,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   <script src="birthday.js?v=20261227w" defer></script><!-- RM_BDAY_JS -->
   <script src="tasks.js?v=20261226c_pic" defer></script><!-- RM_GAP_JS -->
   <script src="daily.js?v=20261226a" defer></script><!-- RM_CHAL_JS -->
-  <script src="perf.js?v=20261227w" defer></script><!-- RM_PERF_JS -->
+  <script src="perf.js?v=20261227r" defer></script><!-- RM_PERF_JS -->
   <script src="roots.js?v=20261227a" defer></script><!-- RM_ROOTS_JS -->
   <script src="easy.js?v=20261226c" defer></script><!-- RM_LESS_JS -->
   <script src="insta.js?v=20261227w" defer></script><!-- RM_INSTA_JS -->
@@ -13654,13 +13655,13 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   <script src="family-wa.js?v=20261226a" defer></script><!-- RM_NUM -->
   <script src="music.js?v=20261226a" defer></script><!-- RM_MUSIC -->
   <script src="points.js?v=20261226b" defer></script><!-- RM_FLY_JS: before streaks.js -->
-  <script src="streaks.js?v=20261227w" defer></script><!-- RM_STREAK_JS -->
+  <script src="streaks.js?v=20261227r" defer></script><!-- RM_STREAK_JS -->
   <script src="push.js?v=20261227w" defer></script><!-- RM_PUSH_JS -->
   <script src="game.js?v=20261226c" defer></script><!-- RM_GAME_JS -->
   <script src="pictures.js?v=20261224" defer></script><!-- RM_PIC_JS: before polls.js -->
   <script src="polls.js?v=20261227a" defer></script><!-- RM_POLL_JS -->
   <script src="sponsor.js?v=20261226a_pic" defer></script><!-- RM_SPONSOR_JS -->
-  <script src="home.js?v=20261227w" defer></script><!-- RM_HOME_JS -->
+  <script src="home.js?v=20261227r" defer></script><!-- RM_HOME_JS -->
   <script src="story.js?v=20261224h_pic" defer></script><!-- RM_STORY_JS -->
 </body>
 </html>
