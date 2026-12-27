@@ -81,12 +81,15 @@
   function css() {
     if ($('#igCss')) return; if (B() && B().addWords) B().addWords(WORDS);
     var s = document.createElement('style'); s.id = 'igCss';
-    s.textContent = '.ig-lg{flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;vertical-align:middle;background:radial-gradient(circle at 30% 107%,#fdf497 0,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285aeb 90%)}.ig-lg svg{width:19px;height:19px;fill:#fff}.ig h2{margin:0 36px 10px 0}.ig-pic{display:flex;align-items:center;justify-content:center;min-height:120px;margin-bottom:10px}.ig-pic canvas{display:block;width:min(100%,300px);height:auto;border-radius:12px}.ig textarea{width:100%;font-size:16px}' +
+    s.textContent = '.igf-h{display:flex;align-items:center;gap:10px;margin:0 40px 8px 0}.igf-h h2{margin:0;font-size:20px;line-height:1.2}.igf-h small{color:#51606f;font-size:14px}.igf-h svg,.igf-c svg{width:36px;height:36px;flex:none}.igf-f{position:relative;height:min(48vh,440px);min-height:220px;overflow:hidden auto;border:1px solid var(--line);border-radius:14px;background:#fff}.igf-f iframe{position:relative;display:block;width:100%;height:560px;border:0}.igf-f .spin{position:absolute;left:50%;top:90px;margin-left:-14px}.igf-f.on .spin{display:none}.igf p{margin:10px 0 8px;font-size:15.5px}.igf-go{display:flex;align-items:center;justify-content:center;min-height:52px;font-size:17px;width:100%;box-sizing:border-box;text-decoration:none;margin:0;background:#c13584;border-color:#c13584}.igf-l{display:flex;justify-content:space-between;align-items:center;min-height:48px}.igf-l .link{min-height:46px}.igf-c{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;border:1px solid var(--line);border-radius:14px;background:#fff;font:inherit;color:inherit;text-align:left;padding:10px 14px;margin:8px 0;cursor:pointer}.igf-c span{flex:1;min-width:0}.igf-c b,.igf-c small{display:block}.igf-c small{color:#51606f;font-size:14px}.igf-c i{font-style:normal;font-size:22px;color:#c13584}.ig-lg{flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;vertical-align:middle;background:radial-gradient(circle at 30% 107%,#fdf497 0,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285aeb 90%)}.ig-lg svg{width:19px;height:19px;fill:#fff}.ig h2{margin:0 36px 10px 0}.ig-pic{display:flex;align-items:center;justify-content:center;min-height:120px;margin-bottom:10px}.ig-pic canvas{display:block;width:min(100%,300px);height:auto;border-radius:12px}.ig textarea{width:100%;font-size:16px}' +
       '.ig .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;margin:8px 0 0;text-align:center;line-height:1.25;text-decoration:none}.ig .ig-go{background:#b3186d;color:#fff;font-size:17px}.ig .ig-go:disabled{opacity:.55}.ig ol{list-style:none;margin:12px 0 0;padding:0}.ig li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:15.5px;line-height:1.4}.ig li i{flex:none;width:26px;height:26px;border-radius:50%;background:#fbe3ef;color:#8a1254;font:700 15px/26px system-ui,sans-serif;text-align:center}.ig li b{user-select:all}.ig .link{min-height:44px}.ig-btn{display:flex!important;align-items:center;justify-content:center;gap:8px}';
     document.head.appendChild(s);
   }
   /* Malayalam, Hindi, Kannada (written by Claude, not checked by a native speaker) */
   var WORDS = {
+    'RootMap on Instagram': ['Instagram-ൽ RootMap', 'Instagram पर RootMap', 'Instagram ನಲ್ಲಿ RootMap'], 'Follow us': ['ഫോളോ ചെയ്യൂ', 'हमें फ़ॉलो करें', 'ನಮ್ಮನ್ನು ಫಾಲೋ ಮಾಡಿ'], 'Follow us for new pictures, tips and family stories.': ['പുതിയ ചിത്രങ്ങൾക്കും കുടുംബ കഥകൾക്കും ഞങ്ങളെ ഫോളോ ചെയ്യൂ.', 'नई तस्वीरों और परिवार की कहानियों के लिए हमें फ़ॉलो करें।', 'ಹೊಸ ಚಿತ್ರಗಳು ಮತ್ತು ಕುಟುಂಬದ ಕಥೆಗಳಿಗಾಗಿ ನಮ್ಮನ್ನು ಫಾಲೋ ಮಾಡಿ.'],
+    'I already follow': ['ഞാൻ ഫോളോ ചെയ്യുന്നുണ്ട്', 'मैं पहले से फ़ॉलो करता/करती हूँ', 'ನಾನು ಈಗಾಗಲೇ ಫಾಲೋ ಮಾಡುತ್ತಿದ್ದೇನೆ'], 'Thank you for following!': ['ഫോളോ ചെയ്തതിന് നന്ദി!', 'फ़ॉलो करने के लिए धन्यवाद!', 'ಫಾಲೋ ಮಾಡಿದ್ದಕ್ಕೆ ಧನ್ಯವಾದ!'], 'See the newest pictures and follow us': ['പുതിയ ചിത്രങ്ങൾ കാണൂ, ഫോളോ ചെയ്യൂ', 'नई तस्वीरें देखें और फ़ॉलो करें', 'ಹೊಸ ಚಿತ್ರಗಳನ್ನು ನೋಡಿ, ಫಾಲೋ ಮಾಡಿ'], 'RootMap is on Instagram': ['RootMap Instagram-ൽ ഉണ്ട്', 'RootMap Instagram पर है', 'RootMap Instagram ನಲ್ಲಿದೆ'], 'See the posts': ['പോസ്റ്റുകൾ കാണൂ', 'पोस्ट देखें', 'ಪೋಸ್ಟ್ ನೋಡಿ'],
+    'You can play your roots': ['നിങ്ങളുടെ വേരുകൾ കാണാം', 'आप अपनी जड़ें देख सकते हैं', 'ನಿಮ್ಮ ಬೇರುಗಳನ್ನು ನೋಡಬಹುದು'], 'You, your parents, grandparents and so on': ['നിങ്ങൾ, മാതാപിതാക്കൾ, മുത്തച്ഛന്മാർ', 'आप, माता-पिता, दादा-दादी और आगे', 'ನೀವು, ತಂದೆ-ತಾಯಿ, ಅಜ್ಜ-ಅಜ್ಜಿ'],
     'Post on Instagram': ['ഇൻസ്റ്റാഗ്രാമിൽ പോസ്റ്റ് ചെയ്യൂ', 'इंस्टाग्राम पर पोस्ट करें', 'ಇನ್‌ಸ್ಟಾಗ್ರಾಮ್‌ನಲ್ಲಿ ಪೋಸ್ಟ್ ಮಾಡಿ'],
     'With the tag of RootMap': ['RootMap-നെ ടാഗ് ചെയ്ത്', 'RootMap के टैग के साथ', 'RootMap ಟ್ಯಾಗ್ ಜೊತೆಗೆ'],
     'Making the picture…': ['ചിത്രം തയ്യാറാക്കുന്നു…', 'तस्वीर बन रही है…', 'ಚಿತ್ರ ಸಿದ್ಧವಾಗುತ್ತಿದೆ…'],
@@ -107,5 +110,32 @@
     'Find your name': ['നിങ്ങളുടെ പേര് കണ്ടെത്തൂ', 'अपना नाम ढूँढें', 'ನಿಮ್ಮ ಹೆಸರು ಹುಡುಕಿ'], 'See your family': ['കുടുംബത്തെ കാണൂ', 'अपना परिवार देखें', 'ಕುಟುಂಬವನ್ನು ನೋಡಿ'], 'Add your photo': ['ഫോട്ടോ ചേർക്കൂ', 'अपनी फ़ोटो जोड़ें', 'ಫೋಟೋ ಸೇರಿಸಿ'],
     'Are you family? Message me for the link.': ['നമ്മുടെ കുടുംബമാണോ? ലിങ്കിന് എനിക്ക് മെസേജ് അയയ്ക്കൂ.', 'क्या आप हमारे परिवार से हैं? लिंक के लिए मुझे मैसेज करें।', 'ನೀವು ನಮ್ಮ ಕುಟುಂಬದವರೇ? ಲಿಂಕ್‌ಗಾಗಿ ನನಗೆ ಸಂದೇಶ ಕಳುಹಿಸಿ.']
   };
-  window.RMInsta = { open: open, logo: logo };
+  /* ------------------------------ RM_IGFEED (Ansar, 27 Dec): the newest posts of RootMap in a pop-up card, and "Follow us" ------------------------------
+   * The posts come from Instagram's own profile embed (instagram.com/<name>/embed/): the six newest, by itself, no key and no copying. The page must be public with "Embeds" switched on.
+   * Instagram is contacted only when the card opens. A website cannot see who follows: a tap on Follow or "I already follow" ends the question on this phone. */
+  var KF = 'rm_ig_f_v1', DAY = 864e5, page = 'https://www.instagram.com/' + TAG + '/', T0 = Date.now(), calm = 0;
+  function mem() { try { return JSON.parse(localStorage.getItem(KF) || '{}') || {}; } catch (e) { return { ok: 1 }; } }
+  function keep(o) { try { localStorage.setItem(KF, JSON.stringify(o)); } catch (e) { /* private mode */ } }
+  function followed() { return !!mem().ok; }
+  function feed() {
+    css(); var m = mem(); m.n = (m.n || 0) + 1; m.at = Date.now(); keep(m); if (B().navAs) B().navAs('igfeed', feed);
+    B().openSheet('<div class="no-tr igf"><div class="igf-h">' + logo() + '<div><h2>' + esc(tr('RootMap on Instagram')) + '</h2><small>@' + TAG + '</small></div></div><div class="igf-f"><div class="spin"></div><iframe src="' + page + 'embed/" title="' + esc(tr('RootMap on Instagram')) + '" scrolling="no" referrerpolicy="no-referrer"></iframe></div>' +
+      '<p>' + esc(tr('Follow us for new pictures, tips and family stories.')) + '</p><a class="btn ok igf-go" href="' + page + '" target="_blank" rel="noopener" data-ig-ok>' + esc(tr('Follow us')) + ' ›</a><div class="igf-l">' + (followed() ? '<span>✓ ' + esc(tr('Thank you for following!')) + '</span>' : '<button type="button" class="link" data-ig-ok="1">✓ ' + esc(tr('I already follow')) + '</button>') + '<button type="button" class="link" data-close>' + esc(tr('Later')) + '</button></div></div>');
+    var c = document.getElementById('sheetContent'); if (c) c.onclick = null; var f = document.querySelector('.igf iframe'); if (f) f.onload = function () { f.parentNode.classList.add('on'); };
+  }
+  function homeHtml() { if (!B()) return ''; css(); return '<button type="button" class="igf-c no-tr" data-ig-feed>' + logo() + '<span><b>' + esc(tr('RootMap on Instagram')) + '</b><small>' + esc(tr('See the newest pictures and follow us')) + '</small></span><i>›</i></button>'; }
+  document.addEventListener('click', function (e) {
+    var t = B() && e.target.closest && e.target.closest('[data-ig-feed],[data-ig-ok],[data-ig-roots],a[data-follow=ig]'); if (!t) return;
+    if (t.hasAttribute('data-ig-ok') || t.hasAttribute('data-follow')) { var m = mem(); m.ok = 1; keep(m); if (t.getAttribute('data-ig-ok') === '1') { e.preventDefault(); B().closeSheet(); B().toast(tr('Thank you for following!')); } return; } // the link itself opens Instagram
+    e.preventDefault(); if (t.hasAttribute('data-ig-roots')) { if (window.RMRootPlay) window.RMRootPlay.play(); } else feed();
+  });
+  /** By itself: on a quiet Home, 40 seconds after opening at the earliest; again after 3 days, from the third time on after 30 days. */
+  setInterval(function () {
+    var b = B(), m = mem(); if (!b || !b.ready() || document.hidden || Date.now() - T0 < 40000 || m.ok || Date.now() - (m.at || 0) < (m.n > 2 ? 30 : 3) * DAY) return;
+    var h = document.querySelector('.hm-home'), a = document.activeElement; if (!h || !h.getClientRects().length || b.playing() || (b.popBusy && b.popBusy()) || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || document.querySelector('.rp-ask, #rpAsk, .hm-intro, .crop-ov, #spBanner, .pf')) { calm = 0; return; }
+    var x = document.querySelector('.rk-pop [data-rk-x]'); if (x || document.querySelector('.rk-pop')) { if (!x || Date.now() - T0 < 90000) { calm = 0; return; } } // the small guide cards come one after the other: after 90 seconds they make room and go on later (streaks.js)
+    if (++calm >= 2) { calm = 0; if (x) x.click(); feed(); }
+  }, 1500);
+
+  window.RMInsta = { open: open, logo: logo, feed: feed, followed: followed, homeHtml: homeHtml };
 })();
