@@ -7,7 +7,7 @@
   'use strict';
   var B = function () { return window.RM_BRIDGE; };
   var K = { tip: 'rm_home_tip_v1', fam: 'rm_home_fam_v1', still: 'rm_home_still_v1', seen: 'rm_home_seen_v1', hush: 'rm_home_hush_v1', quiet: 'rm_quiet_v1' };
-  var H = { on: null, want: 0, pos: 0, holdTo: 0, hover: false, raf: 0, last: 0 };
+  var H = { tab: 'you', on: null, want: 0, pos: 0, holdTo: 0, hover: false, raf: 0, last: 0 };
   var CAME_FOR = /[#&?]\w/.test(location.hash); // opened from a link to a person, a game, a memory…: go straight there, no animation
 
   /* ------------------------------ small helpers ------------------------------ */
@@ -34,22 +34,33 @@
     if (S().navTrail.length > 1) return '<div class="welcome">' + strip(false) + '</div>'; // moving around the tree: only the buttons
     var part = function (f) { try { return f() || ''; } catch (e) { console.warn('home card: ' + e.message); return ''; } };
     var b = B();
-    return '<div class="welcome hm-home">' + [
-      function () { return window.RMWeek && window.RMWeek.whoHtml ? window.RMWeek.whoHtml() : ''; }, /* RM_CLEAR: logged in as an influencer */
-      b.broadcastHtml, function () { return window.RMRoots ? window.RMRoots.homeHtml() : ''; }, /* RM_ROOTS: my ancestors first */ function () { return window.RMSmart ? window.RMSmart.homeHtml() : ''; }, /* RM_SMART */ function () { return window.RMFamWa ? window.RMFamWa.homeHtml() : ''; }, /* RM_NUM */ function () { return window.RMDaily ? window.RMDaily.homeHtml() : ''; }, /* RM_CHAL: the challenge of today */ album, /* RM_HOME3 */ function () { return window.RMPoll && window.RMPoll.topHtml ? window.RMPoll.topHtml() : ''; }, /* RM_POLL_TOP: questions waiting for an answer */
-      quiet() && sees() ? quietLine : board, quiet() ? none : prizeCard, function () { return !(quiet() && sees()) && window.RMWeek ? window.RMWeek.homeHtml() : ''; }, /* RM_WEEK */ function () { return !quiet() && window.RMTasks ? window.RMTasks.homeHtml() : ''; }, /* RM_GAP */ dates, channel, function () { return !quiet() && window.RMSpin && window.RMSpin.earnedHtml ? window.RMSpin.earnedHtml() : ''; }, /* RM_EARNED */ /* RM_NO_NEWS: the news card is not shown any more (Ansar, Dec 24) */
-      function () { return window.RMSponsor ? window.RMSponsor.homeHtml() : ''; }, /* RM_SPONSOR_HOME, up here since RM_SPONSOR_CARD */
-      b.ftpPlayCardHtml, family, function () { return strip(true); }, function () { return window.RMPush && window.RMPush.goldHtml ? window.RMPush.goldHtml() : ''; }, /* RM_GOLD_HOME: one line */ whatsNew, function () { return window.RMPoll ? window.RMPoll.homeHtml() : ''; }, /* RM_POLL_HOME */
-      missing, online, remember, story,
-      function () { return !quiet() && window.RMSpin ? window.RMSpin.homeHtml() : ''; },
-      function () { // RM_UX10: a shorter Home; one tap opens the rest
-        var l = [game, playOther, function () { return window.RMShop ? window.RMShop.homeHtml() : ''; }, b.pulseHtml].map(part).join('');
-        return l ? '<details class="hm-fold"' + (H.fold ? ' open' : '') + '><summary>' + esc(tr('More on Home')) + ' <small>' + esc(tr('Family game, business, progress')) + '</small></summary>' + l + '</details>' : '';
-      }
-    ].map(part).join('') + '</div>';
+    var W = function (k, f) { return function () { return window[k] && window[k][f] ? window[k][f]() : ''; }; }, me = B().meId(), earn = sees();
+    /* RM_TABS (Ansar, 27 Dec: "better design and organising a better UI which helps the portal and user"): Home was 22 cards in one row, about 9 screens. The same cards, in four groups.
+     * A new card goes into one of these lists. An empty group has no button. The rewards are a group of their own only for those who see rewards. */
+    var G = {
+      you: [W('RMWeek', 'whoHtml'), b.broadcastHtml, W('RMRoots', 'homeHtml'), W('RMPoll', 'topHtml'), dates, W('RMSmart', 'homeHtml'), album],
+      fam: [W('RMFamWa', 'homeHtml'), family, missing, online, remember],
+      win: [W('RMDaily', 'homeHtml'), quiet() && earn ? quietLine : board, quiet() ? none : prizeCard, function () { return !(quiet() && earn) && window.RMWeek ? window.RMWeek.homeHtml() : ''; },
+        function () { return !quiet() && window.RMTasks ? window.RMTasks.homeHtml() : ''; }, function () { return !quiet() && window.RMSpin && window.RMSpin.earnedHtml ? window.RMSpin.earnedHtml() : ''; }, function () { return !quiet() && window.RMSpin ? window.RMSpin.homeHtml() : ''; }],
+      fun: [b.ftpPlayCardHtml, story, function () { return strip(true); }, whatsNew, game, playOther, W('RMPoll', 'homeHtml'), W('RMInsta', 'homeHtml'), function () { return window.RMPush && window.RMPush.goldHtml ? window.RMPush.goldHtml() : ''; }, W('RMShop', 'homeHtml'), b.pulseHtml]
+    }, h = {}, end = [channel, W('RMSponsor', 'homeHtml')];
+    if (!earn) { G.you = G.you.concat(G.win); G.win = []; } G.you = G.you.concat(end);
+    Object.keys(G).forEach(function (k) { h[k] = G[k].map(part).join(''); });
+    var l = TABS.filter(function (x) { return h[x[0]].replace(/<div id="[^"]*"><\/div>/g, '').trim(); }); if (!l.some(function (x) { return x[0] === H.tab; })) H.tab = 'you';
+    return '<div class="welcome hm-home' + (me && S().mainId === me ? ' hm-own' : '') + '" data-ht="' + H.tab + '">' + (l.length > 1 ? '<div class="hm-tabs no-tr" role="group" aria-label="' + esc(tr('Home')) + '">' + l.map(function (x) { return '<button type="button" data-ht-go="' + x[0] + '" aria-pressed="' + (x[0] === H.tab) + '"><i>' + x[1] + '</i><span>' + esc(tr(x[2])) + '</span></button>'; }).join('') + '</div>' : '') +
+      l.map(function (x) { return '<div class="hm-p" data-p="' + x[0] + '">' + h[x[0]] + '</div>'; }).join('') + '</div>';
   }
+  var TABS = [['you', '🏠', 'For you'], ['fam', '👪', 'My family'], ['win', '⭐', 'Rewards'], ['fun', '🎈', 'Play & more']];
+  /** Show one group. keep = do not move the page. */
+  function tab(k, keep) {
+    H.tab = k; var e = $('.hm-home'); if (!e) return; if (!$('.hm-p[data-p=' + k + ']', e)) k = H.tab = 'you'; e.setAttribute('data-ht', k); Array.prototype.forEach.call(e.querySelectorAll('[data-ht-go]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-ht-go') === k)); });
+    var f = $('#FamilyNav'); if (f && !keep) f.scrollTop = 0; if (B().navSync) B().navSync();
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-ht-go]'); if (t) { e.preventDefault(); e.stopPropagation(); tab(t.getAttribute('data-ht-go')); return; }
+    if (e.target.closest && e.target.closest('button[data-tab=tree]') && S().tab === 'tree') tab('you'); // Home tapped while on Home: back to the start
+  }, true);
 
-  document.addEventListener('toggle', function (e) { if (e.target.classList && e.target.classList.contains('hm-fold')) H.fold = e.target.open; }, true);
   /** RM_HOME3: relatives who do not play for points hide them on this phone. Their points still count. */
   function quiet() { return !!lsGet(K.quiet, 0); }
   function none() { return ''; }
@@ -301,7 +312,7 @@
     if ((x = t.closest('[data-hm-play]'))) { B().openFamilyPlayer(x.getAttribute('data-hm-play')); return; }
     // Eldest / Me: the person now sits below the feed, so go there
     if (t.closest('[data-hm-go]') && $('.net-box.hidden')) { S().netOpen = true; B().rerenderHome(); } // RM_AUDIT
-    if (t.closest('[data-hm-go]')) setTimeout(function () { var n = $('.hm-home') && $('#FamilyNav .nfocus'); if (n) n.scrollIntoView({ block: 'start', behavior: calmMotion() ? 'auto' : 'smooth' }); }, 60);
+    if (t.closest('[data-hm-go]')) setTimeout(function () { if ($('.hm-own')) tab('fam', true); var n = $('.hm-home') && $('#FamilyNav .nfocus'); if (n) n.scrollIntoView({ block: 'start', behavior: calmMotion() ? 'auto' : 'smooth' }); }, 60);
   });
 
   /* ------------------------------ the moving strip ------------------------------ */
@@ -501,7 +512,7 @@
     if (m && !CAME_FOR && (lsGet(K.seen, {})[m.id] || {}).day !== india()) { H.want = Date.now() + 120000; tick(); }
     setInterval(tick, 400);
   }
-  window.RMHome = { followTiles: followTiles, followCard: followCard, html: html, play: play, fresh: fresh, loggedIn: loggedIn, busy: function () { return !!H.on || H.want > Date.now(); } };
+  window.RMHome = { tab: tab, deep: function () { return H.tab !== 'you' && !!$('.hm-home'); }, followTiles: followTiles, followCard: followCard, html: html, play: play, fresh: fresh, loggedIn: loggedIn, busy: function () { return !!H.on || H.want > Date.now(); } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { boot(); }); else setTimeout(boot, 0);
 
   /* ------------------------------ look ------------------------------ */
@@ -510,12 +521,13 @@
     var s = document.createElement('style'); s.id = 'hmCss';
     s.textContent = [
       '@keyframes hmPop{0%{transform:scale(.6);opacity:0}65%{transform:scale(1.05);opacity:1}100%{transform:none}}.hm-pop{animation:hmPop .55s ease-out}.rf.rf-soc{background:var(--card,#fff);color:var(--text);border:2px solid #25d366;text-align:left}.rf.rf-soc:before,.rf.rf-soc:after{display:none}.rf.rf-soc .rf-x{color:var(--muted)}.rf-soc .hm-chh{padding-right:30px}.rf-soc>div{flex:1}.rf-soc .hm-chh b{font-size:17px}.rf-soc b{display:block;font-size:15px;line-height:1.25}.rf-soc small{display:block;font-size:13.5px;line-height:1.35;color:var(--muted)}.hm-ch{margin:0 0 10px;padding:4px 12px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card,#fff);color:var(--text)}.hm-chh{display:flex;align-items:center;justify-content:space-between}.hm-chh span{min-width:0;padding-top:6px}.hm-ch b{display:block;font-size:15px;line-height:1.25}.hm-chh b{font-size:17px}.hm-ch small{display:block;font-size:13.5px;line-height:1.35;color:var(--muted)}.hm-chh button{flex:0 0 44px;min-height:44px;margin-right:-10px;border:0;background:none;color:var(--muted);font-size:16px;cursor:pointer}.hm-chg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.hm-chg.odd a:first-child{grid-column:1/-1}.hm-chg a{display:flex;align-items:center;gap:8px;min-width:0;min-height:56px;padding:6px 8px;border:1px solid var(--line);border-radius:12px;color:inherit;text-decoration:none}.hm-chg a>span:last-child{min-width:0}.hm-chn{margin-top:8px}html.big-text .hm-chg{grid-template-columns:1fr}.hm-lg{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:11px}.hm-lg svg{width:24px;height:24px;fill:#fff}.hm-lg.wa{background:#25d366}.hm-lg.ig{background:radial-gradient(circle at 30% 107%,#fdf497 0,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285aeb 90%)}.hm-lg.fb{background:#fff}.hm-lg.fb svg{width:38px;height:38px;fill:#0866ff}.more-t .hm-lg{width:28px;height:28px;border-radius:8px}.more-t .hm-lg svg{width:18px;height:18px}.more-t .hm-lg.fb svg{width:28px;height:28px}@media (max-width:345px){.hm-chg a{gap:6px;padding:6px}.hm-chg b{font-size:14px}.hm-chg .hm-lg{width:32px;height:32px}.hm-chg .hm-lg svg{width:21px;height:21px}.hm-chg .hm-lg.fb svg{width:32px;height:32px}}',
+      '.hm-tabs{position:sticky;top:0;z-index:6;display:flex;gap:4px;padding:6px 4px;margin:0 -2px 6px;background:var(--bg,#f4f6f9);box-shadow:0 -12px 0 var(--bg,#f4f6f9);border-radius:0 0 14px 14px}.hm-tabs button{flex:1 1 0;min-width:0;min-height:52px;border:0;border-radius:12px;background:#fff;color:#33445a;font:inherit;font-size:13.5px;font-weight:600;line-height:1.15;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;box-shadow:0 1px 2px rgba(20,40,70,.12)}.hm-tabs i{font-style:normal;font-size:19px;line-height:1}.hm-tabs span{max-width:100%;overflow-wrap:anywhere}.hm-tabs [aria-pressed=true]{background:#1f3a5f;color:#fff}.hm-tabs button:focus-visible{outline:3px solid #1b7f4b;outline-offset:1px}.hm-home .hm-p{display:none}' + TABS.map(function (x) { return '.hm-home[data-ht=' + x[0] + ']>.hm-p[data-p=' + x[0] + ']'; }).join(',') + '{display:block}.hm-own:not([data-ht=fam])~*{display:none}',
       '.hm-home .hc-acts{flex-wrap:wrap}',
       '.hm-g{flex:1 1 auto;min-width:0}',
       '.hm-av{flex:0 0 auto;width:52px;height:52px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#e4ecf6;color:var(--brand);font-weight:700;font-size:20px;position:relative}',
       '.hm-av img{width:100%;height:100%;object-fit:cover;border-radius:50%}.hm-av.s{width:28px;height:28px;font-size:13px}',
       '.hm-av.live::after{content:"";position:absolute;right:1px;bottom:1px;width:12px;height:12px;border-radius:50%;background:#1fa855;border:2px solid #fff}.hm-av.s.live::after{width:8px;height:8px}',
-      '.hm-fam .mf,.hm-home>.mf-join{border-color:#cfe0c8;background:linear-gradient(#eef7ea,#fff 60%);overflow:hidden}.hm-fam .mf::before,.hm-home>.mf-join::before{content:"";display:block;height:clamp(118px,30vw,190px);margin:-12px -10px 8px;background:' + famPic() + ' center bottom/cover no-repeat}',
+      '.hm-fam .mf,.hm-p>.mf-join{border-color:#cfe0c8;background:linear-gradient(#eef7ea,#fff 60%);overflow:hidden}.hm-fam .mf::before,.hm-p>.mf-join::before{content:"";display:block;height:clamp(118px,30vw,190px);margin:-12px -10px 8px;background:' + famPic() + ' center bottom/cover no-repeat}',
       '.hm-fam{position:relative}.hm-fam .mf-hd{padding-right:0}',
       '.hm-tog{display:inline-flex;align-items:center;gap:5px;min-height:38px;padding:0 13px;border:1px solid #c9d8ea;border-radius:999px;background:#fff;color:var(--brand);font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}.hm-tog i{font-style:normal}',
       '.hm-fam>.hm-tog{position:absolute;top:8px;right:10px;z-index:1}',
@@ -547,7 +559,7 @@
       '.hm-card.on{background:#effaf3;border-color:#c5e8d2}.hm-card.game{background:#fff4e6;border-color:#f6d9b0}.hm-card.tree{background:#eef5ff;border-color:#d6e4f5}',
       '.hm-card.rem{margin:22px 0;background:#f6f3ee;border-color:#e2dacd;padding-right:44px}.hm-card.rem .hm-av{width:60px;height:60px;filter:grayscale(.35)}.hm-card.rem .hm-kick{color:#7a6850;margin:0 0 2px}.hm-card.rem .btn:not(.light){background:#5d5140;border-color:#5d5140;color:#fff}',
       '.hm-x{position:absolute;top:4px;right:4px;width:40px;height:40px;border:0;background:none;color:#8b7d68;font-size:15px;cursor:pointer}',
-      '.hm-reveal .welcome>*{animation:hmUp .45s both cubic-bezier(.2,.7,.3,1)}.hm-reveal .welcome>*:nth-child(2){animation-delay:.08s}.hm-reveal .welcome>*:nth-child(3){animation-delay:.16s}.hm-reveal .welcome>*:nth-child(n+4){animation-delay:.24s}',
+      '.hm-reveal .hm-p>*{animation:hmUp .45s both cubic-bezier(.2,.7,.3,1)}.hm-reveal .hm-p>*:nth-child(2){animation-delay:.08s}.hm-reveal .hm-p>*:nth-child(3){animation-delay:.16s}.hm-reveal .hm-p>*:nth-child(n+4){animation-delay:.24s}',
       '@keyframes hmUp{from{opacity:0;transform:translateY(22px)}}@keyframes hmPop{from{opacity:0;transform:scale(.3)}}@keyframes hmDraw{from{stroke-dashoffset:1;opacity:0}15%{opacity:1}to{stroke-dashoffset:0}}@keyframes hmIn{from{opacity:0}}@keyframes hmFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}@keyframes hmRise{from{transform:scaleY(0)}}',
       '.hm-intro{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}.hm-intro img{pointer-events:none;-webkit-user-drag:none}.hm-intro.hold .hm-prog i::after{animation-play-state:paused!important}.hm-intro.hold .hm-prog::after{content:"⏸";position:absolute;left:50%;top:16px;transform:translateX(-50%);font-size:22px;line-height:1}',
       '.hm-intro{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#1f3a5f,#245a55 70%,#2f6d5a);color:#fff;text-align:center;cursor:pointer;animation:hmIn .2s both;transition:opacity .35s,transform .35s;padding:70px 16px 60px;box-sizing:border-box;overflow:auto}.hm-intro.out{opacity:0;transform:scale(1.06);pointer-events:none}',
@@ -570,6 +582,7 @@
 
   /* ------------------------------ words in Malayalam, Hindi, Kannada (written by Claude, not checked by a native speaker) ------------------------------ */
   var WORDS = {
+    'For you': ['നിങ്ങൾക്ക്', 'आपके लिए', 'ನಿಮಗಾಗಿ'], 'My family': ['എന്റെ കുടുംബം', 'मेरा परिवार', 'ನನ್ನ ಕುಟುಂಬ'], 'Rewards': ['സമ്മാനങ്ങൾ', 'इनाम', 'ಬಹುಮಾನ'], 'Play & more': ['കളിയും മറ്റും', 'खेल और बाकी', 'ಆಟ, ಇನ್ನಷ್ಟು'],
     'More on Home': ['കൂടുതൽ കാണുക', 'और देखें', 'ಇನ್ನಷ್ಟು ನೋಡಿ'], 'Family game, business, progress': ['കുടുംബ കളി, ബിസിനസ്, പുരോഗതി', 'पारिवारिक खेल, व्यवसाय, प्रगति', 'ಕುಟುಂಬ ಆಟ, ವ್ಯವಹಾರ, ಪ್ರಗತಿ'],
     'Your relation': ['നിങ്ങളുടെ ബന്ധം', 'आपका रिश्ता', 'ನಿಮ್ಮ ಸಂಬಂಧ'],
     'Added by': ['ചേർത്തത്', 'जोड़ने वाले', 'ಸೇರಿಸಿದವರು'],
