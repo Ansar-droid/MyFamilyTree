@@ -304,7 +304,8 @@
     var b = B(), me, sh = $('#sheet'), wait = 0; if (!b || document.hidden || !b.ready() || !(me = b.meId()) || !P(me) || full(P(me)) || b.isDeceased(P(me)) || sent()[me]) { quietN = 0; return; }
     try { wait = +localStorage.getItem(KQ) || 0; } catch (e) { wait = Infinity; } if (wait > Date.now()) return;
     var h = $('.hm-home'); if ((sh && !sh.classList.contains('hidden')) || $('.hm-intro') || $('.sp-ov') || b.playing() || b.popBusy() || !h || !h.getClientRects().length || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) { quietN = 0; return; }
-    if (++quietN >= 2) { quietN = 0; askMe(); }
+    if (window.RMCalm && !window.RMCalm.ok('bday')) return; // RM_WED
+    if (++quietN >= 2) { quietN = 0; if (window.RMCalm) window.RMCalm.take('bday'); askMe(); }
   }, 1500);
 
   function css() {
