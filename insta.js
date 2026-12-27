@@ -138,10 +138,10 @@
   });
   /** By itself: on a quiet Home, 40 seconds after opening at the earliest; again after 3 days, from the third time on after 30 days. */
   setInterval(function () {
-    var b = B(), m = mem(); if (!b || !b.ready() || document.hidden || Date.now() - T0 < 40000 || m.ok || Date.now() - (m.at || 0) < (m.n > 2 ? 30 : 3) * DAY) return;
+    var b = B(), m = mem(); if (!b || !b.ready() || document.hidden || Date.now() - T0 < 40000 || (window.RMCalm && !window.RMCalm.ok('insta')) /* RM_WED */ || m.ok || Date.now() - (m.at || 0) < (m.n > 2 ? 30 : 3) * DAY) return;
     var h = document.querySelector('.hm-home'), a = document.activeElement; if (!h || !h.getClientRects().length || b.playing() || (b.popBusy && b.popBusy()) || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || document.querySelector('.rp-ask, #rpAsk, .hm-intro, .crop-ov, #spBanner, .pf')) { calm = 0; return; }
     var x = document.querySelector('.rk-pop [data-rk-x]'); if (x || document.querySelector('.rk-pop')) { if (!x || Date.now() - T0 < 90000) { calm = 0; return; } } // the small guide cards come one after the other: after 90 seconds they make room and go on later (streaks.js)
-    if (++calm >= 2) { calm = 0; if (x) x.click(); feed(); }
+    if (++calm >= 2) { calm = 0; if (x) x.click(); if (window.RMCalm) window.RMCalm.take('insta'); feed(); }
   }, 1500);
 
   window.RMInsta = { open: open, logo: logo, feed: feed, followed: followed, homeHtml: homeHtml, box: box };
