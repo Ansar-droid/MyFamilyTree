@@ -1628,6 +1628,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
           <div class="panel adm-sec" id="scTop"></div>
           <div class="panel adm-sec" id="wkAdmin"></div><!-- RM_WEEK -->
           <div class="panel adm-sec" id="bdAdmin"></div><!-- RM_BDAY -->
+          <div class="panel adm-sec" id="wdAdmin"></div><!-- RM_WED -->
           <div class="panel adm-sec" id="ezAdmin"></div><!-- RM_LESS -->
           <div class="panel adm-sec" id="dcAdmin"></div><!-- RM_CHAL -->
           <div class="panel adm-sec" id="pfAdmin"></div><!-- RM_PERF -->
@@ -1771,7 +1772,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   function popBusy(isChat) {
     if (spinBusy()) return true; // RM_SPIN2_POP
     if (typingNow()) return true; // RM_AUDIT: pop-ups wait while somebody searches or types
-    if ((window.RMHome && window.RMHome.busy()) || FTP.open || document.querySelector('.rmf-ov, .ms-ov') /* RM_FILM */) return true;
+    if ((window.RMHome && window.RMHome.busy()) || FTP.open || document.querySelector('.rmf-ov, .ms-ov, .wd-ov') /* RM_FILM, RM_WED */) return true;
     var box = $('#chatPop');
     if (box && !box.classList.contains('hidden') && !(isChat && /^(chat|bot)$/.test(box.getAttribute('data-kind') || ''))) return true;
     return !$('#sheet').classList.contains('hidden') && !(S.chatWith && $('#chatList'));
@@ -1789,8 +1790,36 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   var POP_WAIT = {};
   function popLater(key, fn) { if (POP_WAIT[key]) return; POP_WAIT[key] = 1; setTimeout(function () { delete POP_WAIT[key]; fn(); }, 2000); }
 
+  /* ---- RM_WED (27 Dec): quiet for new people. Nothing opens by itself on the first three visits of a phone, afterwards one thing a day at most.
+   * Influencers keep their cards. Real messages from the family, and "was it you?" for a second phone, are not held back. */
+  var CALM = (function () {
+    var K = 'ft_calm_v1', T0 = Date.now(), c; try { c = JSON.parse(localStorage.getItem(K) || '{}') || {}; } catch (e) { c = {}; }
+    var save = function () { c.at = Date.now(); try { localStorage.setItem(K, JSON.stringify(c)); } catch (e) { /* private mode */ } };
+    if (Date.now() - (c.at || 0) > 25 * 6e4) c.n = (c.n || 0) + 1; save();
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - (c.at || 0) > 25 * 6e4) c.n++; save(); });
+    var free = function () { return !!(window.RMWeek && window.RMWeek.sees && window.RMWeek.sees()); };
+    return {
+      ok: function (kind) { if (free()) return true; if (c.n <= 3 || c.day === new Date().toDateString()) return false; return /^(push|login)$/.test(kind) || Date.now() - T0 > 12000; }, // the question about reminders goes first: it is what brings people back
+      take: function (kind) { if (free()) return; c.day = new Date().toDateString(); c.last = kind; save(); },
+      early: function () { return c.n > 3 && Date.now() - T0 <= 12000; }, visits: function () { return c.n; }
+    };
+  })();
+  window.RMCalm = CALM;
+  /* The family key: it comes with every link that a relative sends on WhatsApp (&fk=...). With it the page shows everything and joining is one tap. */
+  var FK_KEY = 'ft_fk_v1', FK = (function () {
+    try { var m = location.hash.match(/[#&]fk=([0-9a-f]{12})\b/); if (m) localStorage.setItem(FK_KEY, m[1]); return localStorage.getItem(FK_KEY) || ''; } catch (e) { return ''; }
+  })();
+  function famLinks(text) {
+    var k = S.data && S.data.fk, base = location.origin + location.pathname; if (!k) return text;
+    return String(text).split(base).map(function (part, i) {
+      if (!i) return part; var m = part.match(/^[^\s]*/)[0]; if (/[#&](fk|in|login|rc|help|album|card|earn|admin)\b/.test(m)) return part;
+      return m + (m.indexOf('#') === -1 ? '#' : '&') + 'fk=' + k + part.slice(m.length);
+    }).join(base);
+  }
+
   function api(action, args) {
     var body = Object.assign({ action: action, adminCode: S.adminCode || '' }, args || {});
+    if (/^(bootstrap|activity|checkDuplicates|submitRequest|claimMe|events|albumLink)$/.test(action)) { var fm = member(); if (fm && !body.me) { body.me = fm.id; body.secret = fm.secret; } if (FK) body.fk = FK; } // RM_WED: strangers get names and photos only
     if (window.RMStreak) { try { window.RMStreak.sign(body); } catch (eK) { /* never break saving */ } } // RM_STREAK_SIGN
     var retryErr = function (msg) { var e = new Error(msg); e.retry = true; return e; };
     return fetch(CFG.API_URL, {
@@ -2146,7 +2175,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   function brandName(n) { n = String(n || '').trim(); return !n || n === 'Our Family Tree' || n === 'Family Tree' ? BRAND : n; }
   function setData(d, fromCache) {
     applyScriptNames(d);
-    S.data = d; S.me = d.me;
+    S.data = d; S.me = d.me; if (d.fk && !d.visitor && member() && FK !== d.fk) { FK = d.fk; try { localStorage.setItem(FK_KEY, FK); } catch (e) { /* private mode */ } } // RM_WED
     S.byId = {}; S.pendingById = {}; S.childrenOf = {}; S.unionsOf = {};
     d.people.forEach(function (p) { S.byId[p.id] = p; S.childrenOf[p.id] = []; S.unionsOf[p.id] = []; });
     (d.pendingAdds || []).forEach(function (p) { S.pendingById[p.id] = p; });
@@ -2196,6 +2225,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
       if (!S.hashDone) handleHash();
       if ((hashParams().p || location.hash.match(/^#m=/)) && !member() && hashParams().me !== '1' && hashParams().play !== '1') S.welcomeAfterShare = true; // came from a WhatsApp link: ask who they are once they close it
       if (S.easyLink) { /* RM_EASY_FIRST: one-tap login link, its own screen is open */ }
+      else if (window.RM_ALBUM_LINK || /[#&]album=/.test(location.hash)) { /* RM_WED: the album is open, nothing else */ }
       else if (window.RM_TASK_LINK || /^#(fix|kids|root)\b/.test(location.hash) /* RM_GAP, RM_ROOTS: the update link, no login first */ || window.RM_GAME_LINK || /[#&]game=/.test(location.hash) || window.RM_SPONSOR_LINK || /^#sponsor\b/.test(location.hash) /* RM_SPONSOR_LINK_FIRST */ || window.RM_POLL_LINK || /[#&]poll=/.test(location.hash) /* RM_POLL_LINK_FIRST: the poll first, log-in when an answer is tapped */) { S.welcomeAfterShare = false; } // RM_GAME_LINK_FIRST: game.js opens the game
       else if (S.loginFromHash) { /* #login link: the log-in screen is already open */ }
       else if (!LANG && !hashParams().p && !location.hash.match(/^#m=/)) openLangSheet(true);
@@ -2509,9 +2539,9 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
     navClosed();
     if (typeof aiStop === 'function' && $('.wa-chat, #mcLog')) aiStop();
     runSheetHook(); show('#sheet', false); $('#sheet').classList.remove('wa-mode'); $('#sheetContent').innerHTML = ''; mfReplayIfMissed(); if (FTP.open) setTimeout(ftpRefresh, 80); // added someone from ▶ Play: draw them in if (/^#[pm]=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
-    if (S.welcomeAfterShare && LANG && !member() && S.data && Date.now() - parseInt(localStorage.getItem(WELCOME_LATER_KEY) || '0', 10) > 864e5) {
+    if (S.welcomeAfterShare && CALM.ok('login') /* RM_WED */ && LANG && !member() && S.data && Date.now() - parseInt(localStorage.getItem(WELCOME_LATER_KEY) || '0', 10) > 864e5) {
       S.welcomeAfterShare = false;
-      setTimeout(function () { if ($('#sheet').classList.contains('hidden') && !member()) openLogin({ first: true }); }, 350);
+      setTimeout(function () { if ($('#sheet').classList.contains('hidden') && !member()) { CALM.take('login'); openLogin({ first: true }); } }, 350);
     }
   }
 
@@ -2527,8 +2557,8 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   })();
   function navSheetOn() { var s = $('#sheet'); return !!s && !s.classList.contains('hidden'); }
   function navStep() { return EZB.fn && navSheetOn() && $('#sheetContent .ez') ? 1 : 0; } // the login has its own steps
-  function navOver() { return document.querySelectorAll('body > .ca-ov, body > .crop-ov, body > .sp-ov, body > .rmf-ov, body > .ms-ov'); } // RM_SPIN2_NAV
-  function navDepth() { return (window.RMHome && window.RMHome.deep && window.RMHome.deep() ? 1 : 0) /* RM_TABS */ + NAV.tabs.length + NAV.fam.length + (S.tab === 'admin' && ADM.page ? 1 : 0) /* RM_ADM_NAV */ + (FTP.open ? 1 : 0) + (navSheetOn() ? 1 + NAV.stack.length + navStep() : 0) + navOver().length; }
+  function navOver() { return document.querySelectorAll('body > .ca-ov, body > .crop-ov, body > .sp-ov, body > .rmf-ov, body > .ms-ov, body > .wd-ov'); } // RM_SPIN2_NAV, RM_WED
+  function navDepth() { return (window.RMHome && window.RMHome.deep && window.RMHome.deep() ? 1 : 0) /* RM_TABS */ + NAV.tabs.length + NAV.fam.length + (S.tab === 'admin' && ADM.page ? 1 : 0) /* RM_ADM_NAV */ + (FTP.open ? 1 : 0) + (navSheetOn() ? 1 + NAV.stack.length + navStep() : 0) + navOver().length + (window.RMWed && window.RMWed.deep() > 1 ? 1 : 0) /* RM_WED: an open photo */; }
   function navAs(key, fn) { NAV.next = { key: key, fn: fn }; }
   function navOpen() {
     var n = NAV.next, b = NAV.back, body = $('.sheet-body'); NAV.next = null; NAV.back = null;
@@ -2948,7 +2978,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
       var id = hp.p;
       if (S.byId[id]) {
         if (S.view !== 'family' || window.innerWidth >= 760) focusTree(id); else { S.mainId = id; renderFamilyNav(); }
-        if (hp.me === '1' && !member()) { S.welcomeAfterShare = false; jnFromInvite(id); }
+        if (hp.me === '1' && !member()) { S.welcomeAfterShare = false; if (window.RMWed && (FK || S.data.joinLink === false || !S.data.visitor)) RMWed.invite(id); else jnFromInvite(id); } // RM_WED
         else if (hp.play === '1') { S.welcomeAfterShare = false; closeSheet(); openFamilyPlayer(id); }
         else if (hp.ask && missingOf(S.byId[id]).length) openComplete(id); else openPerson(id);
       } else if (S.pendingById && S.pendingById[id]) { closeSheet(); toast('This person is waiting for the admin to approve them.'); }
@@ -3876,9 +3906,10 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
     var base = location.origin + location.pathname, p = S.byId[id] || (id && S.byId[tempIdOf(id)]);
     if (!id) return base + (LANG && LANG !== 'en' ? '#l=' + LANG : '');
     return base + '#p=' + encodeURIComponent(id) + (p ? '&n=' + encodeURIComponent(p.name) + (relDesc(p) ? '&r=' + encodeURIComponent(relDesc(p)) : '') : '') +
-      (LANG ? '&l=' + LANG : '') + (ask ? '&ask=1' : '');
+      (LANG && !LANG_GUESS /* RM_WED: only a language that somebody chose goes into a link */ ? '&l=' + LANG : '') + (ask ? '&ask=1' : '');
   }
   function waShare(text) {
+    text = famLinks(text); // RM_WED
     var url = 'https://wa.me/?text=' + encodeURIComponent(text);
     var w = window.open(url, '_blank');
     if (!w) location.href = url;
@@ -3890,6 +3921,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   function missingOf(p) {
     var m = [];
     if (isPh(p)) return m;
+    if (S.data && S.data.visitor) return /^https:\/\//i.test(p.photo_url || '') ? m : ['photo']; // RM_WED: birthdays and places are hidden for strangers, not missing
     if (p.is_living !== 'YES' && p.is_living !== 'NO' && !p.death_date) m.push('living');
     if (!p.birth_date) m.push('birth');
     if (!/^https:\/\//i.test(p.photo_url || '')) m.push('photo');
@@ -4183,7 +4215,8 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
       if (args.phone) { localStorage.setItem(PW_HINT_KEY, args.phone); credStore(args.phone, args.password, S.byId[id] && S.byId[id].name); }
       linkedAs(id, r, then, 'linked');
     }).catch(function (e) {
-      if (/^CLAIMED_PW/.test(e.message)) openLogin({ then: then, phone: args.phone || '', msg: pwErrText(e) });
+      if (/^NEED_LINK/.test(e.message)) openPwHelp({ personId: id, name: S.byId[id].name, phone: args.phone || '', msg: trText('Only relatives can join. {a} can let you in, just ask on WhatsApp.').replace('{a}', botHostName ? botHostName() : trText('the admin')) }); // RM_WED
+      else if (/^CLAIMED_PW/.test(e.message)) openLogin({ then: then, phone: args.phone || '', msg: pwErrText(e) });
       else if (/^CLAIMED/.test(e.message) || /already linked|code is wrong/.test(e.message)) pairSheet(id, e.message.replace(/^CLAIMED:\s*/, ''), then, args.phone);
       else if (/^(PW_WEAK|PHONE_BAD|PHONE_USED)/.test(e.message) && onCredErr) onCredErr(pwErrText(e));
       else toast(pwErrText(e), true);
@@ -4253,6 +4286,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
       closeSheet();
       S.mfJoinedAt = Date.now(); mfAnimate();
       if (S.tab === 'tree' && S.view === 'family') { S.mainId = id; S.navTrail = []; renderFamilyNav(); }
+      if (S.data.visitor) load(); // RM_WED: now with all details
       if (then) then(member());
       else if (how === 'login') showMyFamily(id); // logged in on a new phone: straight to their own family
     };
@@ -4331,9 +4365,10 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   /** Opening the site without being logged in: the log-in screen comes first (Ansar, Dec 21). */
   function loginFirst() {
     if (member() || (S.me && S.me.isAdmin)) return;
+    if (!CALM.ok('login')) return; // RM_WED: first the family; the welcome card on Home has Log in and Find my name
     if (Date.now() - parseInt(localStorage.getItem(LOGIN_LATER_KEY) || '0', 10) < 4 * 36e5) { if (botOn()) setTimeout(botPop, 1500); return; }
     if (typeof BOT !== 'undefined') BOT.popped = true; // the helper chat waits: "New here?" opens it
-    credLogin('silent').then(function (ok) { if (!ok && !member()) openLogin({ first: true }); });
+    credLogin('silent').then(function (ok) { if (!ok && !member()) { CALM.take('login'); openLogin({ first: true }); } });
   }
 /* RM_EASY_LOGIN */
   /** 🔓 Log in (Dec 23, Ansar: people above 40 were confused): one question per screen, large words.
@@ -4591,7 +4626,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
       api('easyLogin', { token: token, device: deviceId() }).then(function (r) {
         clean(); localStorage.removeItem(LOGIN_LATER_KEY); localStorage.setItem(JN_INTRO_KEY, '1');
         if (!r.hasPassword) localStorage.setItem(PW_NUDGE_KEY + r.person_id, String(Date.now() + 27 * 864e5)); // do not ask an elder for a password in the first month
-        linkedAs(r.person_id, r, null, 'login');
+        linkedAs(r.person_id, r, window.RMWed ? function () { showMyFamily(r.person_id); RMWed.photoAsk(r.person_id); } : null, 'login'); // RM_WED
       }).catch(function (e) { if (/^EASY_USED/.test(e.message)) ask('used', id); else if (/^EASY_OLD/.test(e.message)) ask('old', id); else if (/not in the tree/.test(e.message)) { clean(); toast(e.message, true); } else ask('net', id); })
         .finally(function () { busy(false); });
     };
@@ -4602,6 +4637,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
       if (r.state !== 'ok') { ask(r.state, id); return; }
       var p = S.byId[id];
       if (!p) { ask('old'); return; }
+      if (window.RMWed) { RMWed.hello(id, { warn: m && S.byId[m.id] ? trText('This phone is used by {n} now. If you tap Yes, it changes to you.').replace('{n}', S.byId[m.id].name) : '', yes: function () { enter(id); }, no: function () { clean(); if (member()) closeSheet(); else { toast('This link is for someone else. Please log in with your own number.'); openLogin({ first: true }); } } }); return; } // RM_WED
       openSheet('<div class="jn ez">' + jnHead('👋 <span>Hello!</span> <span>Is this you?</span>') +
         '<div class="jn-me">' + jnAv(id, 'xl') + '<b class="no-tr">' + esc(p.name) + '</b><small class="no-tr">' + esc(whoDesc(p)) + '</small></div>' +
         (m && S.byId[m.id] ? '<div class="warnbox">' + esc(trText('This phone is used by {n} now. If you tap Yes, it changes to you.').replace('{n}', S.byId[m.id].name)) + '</div>' : '') +
@@ -4725,7 +4761,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
         '<label class="lg-l" for="rcNm">🙂 <span>Your name</span></label><input id="rcNm" class="qa-big" autocomplete="name" placeholder="' + esc(trText('Your name')) + '" value="' + esc(o.name || mePerson().name || savedSubmitter().name || '') + '">' +
         '<div id="rcErr" class="error small"></div><button type="button" class="btn ok jn-big" data-rc-ask>💬 <span class="no-tr">' + esc(trText('Ask {a} on WhatsApp').replace('{a}', adm)) /* RM_HELP_T2 */ + '</span><!-- RM_EASY_HELP2 --></button>' +
         '<div class="jn-alt"><button type="button" class="link small" data-rc-tab="code">I already have a code</button> · <button type="button" class="link small" data-rc-login>Back to log in</button></div>';
-    openSheet('<div class="jn lg ez">' + head + body + '</div>'); /* RM_EASY_HELP4 */
+    openSheet('<div class="jn lg ez">' + head + (o.msg ? '<div class="warnbox no-tr">' + esc(o.msg) + '</div>' : '') /* RM_WED */ + body + '</div>'); /* RM_EASY_HELP4 */
     var err = $('#rcErr');
     $('#sheetContent').onclick = function (e) {
       var t = e.target;
@@ -4805,7 +4841,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   function pwNudgeTick() {
     var m = member(), bar = $('#pwNudge');
     var sheetOpen = !$('#sheet').classList.contains('hidden');
-    var ok = !!(m && S.data && S.byId && S.byId[m.id] && !sheetOpen && !FTP.open && !JN_NUDGE.on && $('#chatPop').classList.contains('hidden') && !$('.rk-pop, #spBanner, #rpAsk'));
+    var ok = !!(m && S.data && S.byId && S.byId[m.id] && (PW_NUDGE.on || CALM.ok('pw')) /* RM_WED */ && !sheetOpen && !FTP.open && !JN_NUDGE.on && $('#chatPop').classList.contains('hidden') && !$('.rk-pop, #spBanner, #rpAsk'));
     if (m && S.data && S.byId && S.byId[m.id] && PW_NUDGE.checked !== m.id) { // once per visit: is this phone's key still good? (if not, socialApi logs back in)
       PW_NUDGE.checked = m.id;
       socialApi('pwInfo', {}).then(function (r) { S.pwInfo = r; easyAskLater(r); /* RM_EASY_ASK */ if (r.hasPassword) localStorage.setItem(PW_NUDGE_KEY + m.id, 'done'); else PW_NUDGE.need = true; }).catch(function () { /* older Apps Script */ });
@@ -5776,6 +5812,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   /** The pop-up, like a real chat message. Guests: on every visit until they find their name. Members: once a day, only if something is missing. */
   function botPop() {
     if (!botOn() || BOT.popped) return false;
+    if (!CALM.ok('bot')) { if (CALM.early()) setTimeout(botPop, 13000); return false; } // RM_WED
     if (popBusy() /* RM_HOME_BOT */ || $('.rk-pop') || $('.jn-nudge.in')) { setTimeout(botPop, 2500); return false; } // wait until the screen is free
     var host = botHost(), me = meId(), mem = member() && S.byId[me];
     if (me && me === host) return false;
@@ -5786,7 +5823,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
       localStorage.setItem(pk, today);
     } else if (Date.now() - parseInt(localStorage.getItem(BOT_LATER_KEY) || '0', 10) < 4 * 36e5) return false;
     BOT.force = false;
-    BOT.popped = true;
+    BOT.popped = true; CALM.take('bot');
     var hp = S.byId[host], box = $('#chatPop'); popMark('bot');
     box.innerHTML = '<button type="button" class="cpx" data-bp="later" aria-label="Close">×</button>' +
       '<div class="bp1"><span class="av on">' + (hp ? avatarInner(hp) : '🌳') + '</span><span class="tx"><b class="no-tr">' + esc(botHostName()) + '</b><span>wants to chat with you</span></span><button type="button" class="btn ok" data-bp="go">Reply</button></div>'; // RM_UX10: one slim line
@@ -6409,7 +6446,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   var JN_NUDGE = { at: Date.now(), on: false };
   function jnNudgeTick() {
     var sheetOpen = !$('#sheet').classList.contains('hidden'), bar = $('#jnNudge');
-    var need = !!(S.data && S.data.people && S.data.people.length && LANG && !member() && !(S.me && S.me.isAdmin) && !sheetOpen && !FTP.open && !$('#loading:not(.hidden)') && $('#chatPop').classList.contains('hidden') && !$('.rk-pop, #spBanner, #rpAsk'));
+    var need = !!(S.data && S.data.people && S.data.people.length && LANG && !member() && (JN_NUDGE.on || CALM.ok('nudge')) /* RM_WED */ && !(S.me && S.me.isAdmin) && !sheetOpen && !FTP.open && !$('#loading:not(.hidden)') && $('#chatPop').classList.contains('hidden') && !$('.rk-pop, #spBanner, #rpAsk'));
     if (!need) { JN_NUDGE.at = Date.now(); if (JN_NUDGE.on && bar) { bar.classList.remove('in'); JN_NUDGE.on = false; } return; }
     if (JN_NUDGE.on || Date.now() - JN_NUDGE.at < 15000) return;
     if (!bar) {
@@ -6421,7 +6458,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
         if (e.target.closest('[data-nudge-go]')) { bar.classList.remove('in'); JN_NUDGE.on = false; JN_NUDGE.at = Date.now(); openLogin({ first: true }); }
       };
     }
-    JN_NUDGE.on = true; void bar.offsetWidth; bar.classList.add('in');
+    JN_NUDGE.on = true; CALM.take('nudge'); void bar.offsetWidth; bar.classList.add('in');
     if (jnVoiceOn()) jnSay(['Who are you?', 'Tap to log in or find your name']);
   }
   setInterval(function () { try { jnNudgeTick(); stFabPaint(); document.body.classList.toggle('nudge-on', !!(JN_NUDGE.on || PW_NUDGE.on)); /* RM_STORY_FAB */ } catch (e) { /* page still starting */ } }, 1000);
@@ -8003,7 +8040,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
       ((r.maybe || []).length ? '<div class="small" style="margin-top:6px">🤔 <b>Maybe</b></div><div class="chips">' + names('maybe') + '</div>' : '') +
       ((r.no || []).length ? '<div class="small" style="margin-top:6px">❌ <b>Not going</b></div><div class="chips">' + names('no') + '</div>' : '') +
       '<div class="acct-btns" style="margin-top:12px"><a class="btn light" href="' + esc(gcalUrl(e)) + '" target="_blank" rel="noopener">📅 <span>Add to Google Calendar</span></a>' +
-      '<button type="button" class="btn light" data-ev-ics>🗓️ <span>Add to phone calendar</span></button>' +
+      (window.RMWed ? RMWed.eventBtn(e) : '') /* RM_WED */ + '<button type="button" class="btn light" data-ev-ics>🗓️ <span>Add to phone calendar</span></button>' +
       (e.audience === 'all' ? '<button type="button" class="btn light wa" data-ev-wa>📲 <span>Invite on WhatsApp</span></button>' : '') +
       (canEdit ? '<button type="button" class="btn light" data-ev-edit>✎ <span>Edit</span></button><button type="button" class="btn light" data-ev-cancel>' + (e.status === 'cancelled' ? '↩ <span>Restore event</span>' : '🚫 <span>Cancel event</span>') + '</button>' : '') + '</div></div>');
     $('#sheetContent').onclick = function (ev) {
@@ -8069,7 +8106,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   }
   /** A new public event from the fast check: pop-up with "Are you coming?". */
   function eventPop(ev) {
-    if (!ev || !ev.id) return;
+    if (!ev || !ev.id || (!member() && !CALM.ok('event')) /* RM_WED */) return;
     var seen = lsJson(EV_SEEN_KEY, {}); if (seen[ev.id]) return;
     if (popBusy()) { popLater('e' + ev.id, function () { eventPop(ev); }); return; } // RM_UX
     seen[ev.id] = 1; lsSet(EV_SEEN_KEY, seen);
@@ -8418,7 +8455,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
       if (k === 'admin') adminSheet();
       if (k === 'switch') {
         if (!confirmInline(b, trText('Tap again to log out'))) return;
-        savedKeep(member(), localStorage.getItem(PW_HINT_KEY)); /* RM_REMEMBER */ setMember(null); localStorage.removeItem(ME_KEY); localStorage.removeItem(LOGIN_AT_KEY); credForget(); if (window.RMChatFiles) window.RMChatFiles.forget(); /* RM_CHATFILE_OUT */
+        savedKeep(member(), localStorage.getItem(PW_HINT_KEY)); /* RM_REMEMBER */ setMember(null); localStorage.removeItem(CACHE_KEY); /* RM_WED */ localStorage.removeItem(ME_KEY); localStorage.removeItem(LOGIN_AT_KEY); credForget(); if (window.RMChatFiles) window.RMChatFiles.forget(); /* RM_CHATFILE_OUT */
         S.act.online = S.act.online.filter(function (x) { return x !== p.id; });
         renderMeChip(); renderBell(); RELOGIN.offered = true; openLogin({ noCred: true });
       }
@@ -9077,6 +9114,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
     { k: 'stories', i: '🎙️', t: 'Voice stories', d: 'Listen, reward, share · settings', w: 'audio recording drive folder tell a story scratch card genuine', s: ['admin-stories', 'stCfg'], part: 'story', r: function () { renderAdminStories(); admCfg(); } },
     { k: 'about', i: '🧑', t: 'About relatives', d: 'What they said in the memorial chat', s: ['admin-profiles'], r: function () { renderAdminProfiles(); } },
     { k: 'login', i: '🔑', t: 'Login help', d: 'Send a one-tap login or a reset code', w: 'password help 0000 whatsapp number forgot members', s: ['pwPanel'], r: function () { renderPwAdmin(); } },
+    { k: 'famlink', i: '🔗', t: 'Family link', d: 'Who can see details and join', w: 'privacy stranger invite join whatsapp group link key security', s: ['wdAdmin'], r: function () { if (window.RMWed) window.RMWed.adminTools(); } }, // RM_WED
     { k: 'idcheck', i: '🧑‍🤝‍🧑', t: 'New members: family check', d: 'Who said a relative is wrong', w: 'joined photos wrong name', s: ['idCheckPanel'], r: function () { renderAdminTools('id'); } },
     { k: 'unlink', i: '📵', t: 'Unlink a lost phone', d: 'Logs out every phone of a person', w: 'remove password stolen changed wrong name', s: ['unlinkPanel'], r: function () { renderAdminTools('unlink'); } },
     { k: 'wheel', i: '💸', t: 'Pay rewards', d: 'Who gets money, who is paid, wheel budget', w: 'lucky wheel rewards spin upi pay money prize winners payments scratch card', s: ['spAdmin'], r: admSpin },
@@ -9101,7 +9139,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
     { k: 'export', i: '💾', t: 'Export / backup', d: 'Save a copy of the tree', w: 'csv gedcom download', s: ['exportPanel'] },
     { k: 'out', i: '🚪', t: 'Log out of admin', d: 'On this phone or computer', w: 'passcode', go: 'out' }
   ];
-  var ADM_GROUPS = [['How RootMap is doing', ['perf']], ['People and login', ['login', 'idcheck', 'unlink']], ['Family tree records', ['bdays', 'phones', 'fix', 'merge', 'marriage', 'export']], ['Rewards and money', ['daily', 'week', 'wheel', 'topper', 'prize', 'points', 'sponsor']],
+  var ADM_GROUPS = [['How RootMap is doing', ['perf']], ['People and login', ['famlink', 'login', 'idcheck', 'unlink']], ['Family tree records', ['bdays', 'phones', 'fix', 'merge', 'marriage', 'export']], ['Rewards and money', ['daily', 'week', 'wheel', 'topper', 'prize', 'points', 'sponsor']],
     ['Messages and alerts', ['cast', 'push', 'gold', 'mail']], ['Stories and chats', ['stories', 'about', 'mc', 'bot']], ['This device', ['out']]];
   function admP(k) { return ADM_PAGES.filter(function (p) { return p.k === k; })[0]; }
   function admOn() { return !!(S.me && S.me.isAdmin); }
@@ -10691,14 +10729,16 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   var LANG_KEY = 'ft_lang_v1';
   var LANGS = [['en', 'English', 'EN'], ['ml', 'മലയാളം', 'മല'], ['hi', 'हिन्दी', 'हि'], ['kn', 'ಕನ್ನಡ', 'ಕ']];
   var LANG_IDX = { ml: 0, hi: 1, kn: 2 };
-  var LANG = (function () {
+  var LANG_GUESS = false, LANG = (function () {
     try {
       var l = localStorage.getItem(LANG_KEY) || '';
       // first visit from a shared link: use the sender's language (they can change it with 🌐)
       var m = !l && location.hash.match(/[#&]l=(en|ml|hi|kn)(&|$)/);
       if (m) { l = m[1]; localStorage.setItem(LANG_KEY, l); }
+      // RM_WED: no language question any more. The phone's own language if we have it, else English; the row on top of the first page changes it.
+      if (!l) { LANG_GUESS = true; (navigator.languages || [navigator.language || '']).some(function (x) { var y = String(x).slice(0, 2).toLowerCase(); if (/^(ml|hi|kn)$/.test(y)) l = y; return !!l; }); l = l || 'en'; }
       return l;
-    } catch (e) { return ''; }
+    } catch (e) { return 'en'; }
   })();
   var SCRIPT_RX = { ml: /[\u0D00-\u0D7F]/, hi: /[\u0900-\u097F]/, kn: /[\u0C80-\u0CFF]/ };
   var NO_TR = 'script,style,textarea,.mem-cap,.mem-quote,.qt,.cmt .t,#familyName,.no-tr';
@@ -13485,7 +13525,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
     $('#exportCsv').onclick = function () { exp('people'); };
     $('#exportUnionsCsv').onclick = function () { exp('unions'); };
     $('#exportGed').onclick = function () { exp('ged'); };
-    window.addEventListener('hashchange', handleHash);
+    window.addEventListener('hashchange', function () { if (window.RMWed && window.RMWed.fromHash()) return; /* RM_WED */ handleHash(); });
     // tree search
     personPicker($('#treeSearchHost'), { placeholder: 'Find a person…', onChange: function (id) { if (id) { focusTree(id); setTimeout(function () { renderTreeSearch(); }, 50); } } });
   }
@@ -13586,6 +13626,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
     post: openPostChooser, tab: switchTab, suggest: growSuggestions, following: isFollowing, desc: whoDesc, netCard: netCard, pcardClick: pcardClick, socialClick: socialClick, dismiss: function (id) { var d = dismissed(); d[id] = Date.now(); localStorage.setItem(DISMISS_KEY, JSON.stringify(d)); } } }); // RM_STORIES
   Object.assign(window.RM_BRIDGE, { showMemory: showMemory, relTo: relTo, deEdit: deEdit, deWhoHtml: deWhoHtml, deWhoRead: deWhoRead }); // RM_HOME2_BRIDGE
   Object.assign(window.RM_BRIDGE, { adminAsk: admAsk, adminPage: admOpen, openComplete: openComplete, openMemory: openMemoryForm /* RM_WEEK */, queueSave: queueSave, sender: qaWho, phoneOk: phoneFull, siteUrl: siteUrl /* RM_BDAY */, cropPhoto: cropPhoto, openEdit: function (id) { openForm('edit', { person: S.byId[id] }); } /* RM_GAP */, phon: jnPhon, famOf: famOf, famTypeahead: famTypeahead, adminDecide: adminDecide /* RM_LESS */, less: { kidsOf: kidsOf, dvName: dvName, same: mcSameName, tempId: tempId, whoHtml: deWhoHtml, whoRead: deWhoRead } /* RM_LESS2 */ }); // RM_ADM_BRIDGE
+  Object.assign(window.RM_BRIDGE, { claimAs: claimAs, showMyFamily: showMyFamily, openWelcome: function () { openWelcome(); }, isPh: isPh, noPwAsk: function (id) { localStorage.setItem(PW_NUDGE_KEY + id, String(Date.now() + 27 * 864e5)); localStorage.setItem(JN_INTRO_KEY, '1'); } }); // RM_WED
   // exposed for automated tests only
   window.__ft = { toGedcom: toGedcom, siblingsOf: function (id) { return siblingsOf(S.byId[id]); }, state: S, openMemoryForm: openMemoryForm, openMemory: openMemory, ask: function (q) { return answerQuestion(q).html; } };
 
@@ -13593,32 +13634,33 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
 })();
 
   </script>
+  <script src="wedding.js?v=20261227a" defer></script><!-- RM_WED: qr.js is loaded by it when somebody opens the QR code -->
   <script src="show.js?v=20261226a" defer></script><!-- RM_SHOW_JS: first, the others draw with it -->
   <script src="chatfiles.js?v=20261223" defer></script><!-- RM_CHATFILE_JS -->
   <script src="shop.js?v=20261224u" defer></script><!-- RM_SHOP_JS -->
   <script src="rewards.js?v=20261226z" defer></script><!-- RM_SPIN_JS -->
   <script src="weekly.js?v=20261226zb" defer></script><!-- RM_WEEK_JS: after rewards.js -->
   <script src="connect.js?v=20261227b" defer></script><!-- RM_CONNECT: before birthday.js -->
-  <script src="birthday.js?v=20261227b" defer></script><!-- RM_BDAY_JS -->
+  <script src="birthday.js?v=20261227w" defer></script><!-- RM_BDAY_JS -->
   <script src="tasks.js?v=20261226c_pic" defer></script><!-- RM_GAP_JS -->
   <script src="daily.js?v=20261226a" defer></script><!-- RM_CHAL_JS -->
-  <script src="perf.js?v=20261226b" defer></script><!-- RM_PERF_JS -->
+  <script src="perf.js?v=20261227w" defer></script><!-- RM_PERF_JS -->
   <script src="roots.js?v=20261227a" defer></script><!-- RM_ROOTS_JS -->
   <script src="easy.js?v=20261226c" defer></script><!-- RM_LESS_JS -->
-  <script src="insta.js?v=20261227b" defer></script><!-- RM_INSTA_JS -->
+  <script src="insta.js?v=20261227w" defer></script><!-- RM_INSTA_JS -->
   <script src="memories.js?v=20261227b" defer></script><!-- RM_STORIES -->
   <script src="rootplay.js?v=20261227b" defer></script><!-- RM_ROOTPLAY -->
   <script src="smart.js?v=20261226a" defer></script><!-- RM_SMART -->
   <script src="family-wa.js?v=20261226a" defer></script><!-- RM_NUM -->
   <script src="music.js?v=20261226a" defer></script><!-- RM_MUSIC -->
   <script src="points.js?v=20261226b" defer></script><!-- RM_FLY_JS: before streaks.js -->
-  <script src="streaks.js?v=20261227b" defer></script><!-- RM_STREAK_JS -->
-  <script src="push.js?v=20261226c_pic" defer></script><!-- RM_PUSH_JS -->
+  <script src="streaks.js?v=20261227w" defer></script><!-- RM_STREAK_JS -->
+  <script src="push.js?v=20261227w" defer></script><!-- RM_PUSH_JS -->
   <script src="game.js?v=20261226c" defer></script><!-- RM_GAME_JS -->
   <script src="pictures.js?v=20261224" defer></script><!-- RM_PIC_JS: before polls.js -->
   <script src="polls.js?v=20261227a" defer></script><!-- RM_POLL_JS -->
   <script src="sponsor.js?v=20261226a_pic" defer></script><!-- RM_SPONSOR_JS -->
-  <script src="home.js?v=20261227b" defer></script><!-- RM_HOME_JS -->
+  <script src="home.js?v=20261227w" defer></script><!-- RM_HOME_JS -->
   <script src="story.js?v=20261224h_pic" defer></script><!-- RM_STORY_JS -->
 </body>
 </html>
