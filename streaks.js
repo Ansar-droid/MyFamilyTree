@@ -552,6 +552,7 @@
       ['week', '📣', lk && lk.week && lk.week.inf ? 'Join as an influencer' : 'Complete profiles, earn every week', lk && lk.week && lk.week.inf ? 'Bring relatives to RootMap. Payments every Monday' : 'A photo, birth year and place are enough. Payments every Monday', 'How it works', 'data-wk="how"', window.RMWeek && lk && lk.week && window.RMWeek.inf() !== 2], // RM_WEEK
       ['polls', '📊', 'You can ask the whole family a question', 'Make a poll: where to meet, what to cook, which date', 'Family polls', 'data-poll="all"', window.RMPoll],
       ['memories', '📸', 'You can share old family photos', 'Relatives can like them and write what they remember', 'Share a photo', 'data-rk-mem', 1],
+      ['circles', '⭕', 'See your family in stories', 'Tap a circle to see the photos of a relative', 'See the stories', 'data-ms-open', window.RMStories && window.RMStories.ready()], // RM_STORIES
       ['ask', '🤖', 'You can ask anything about the family', 'For example: who is the brother of my grandfather?', 'Ask now', go('ask'), 1],
       ['game', '🎮', 'You can play a quiz about your own family', '7 picture questions. Invite someone to play with you', 'Play', 'data-game-open', window.RMGame],
       ['insta', '📷', 'RootMap is on Instagram', 'See the newest pictures and follow us', 'See the posts', 'data-ig-feed', window.RMInsta && window.RMInsta.feed && !window.RMInsta.followed()], // RM_IGFEED
@@ -1148,6 +1149,7 @@
 
   function cardHtml(o) {
     if (o.c === 'soc') return '<button type="button" class="rf-x" data-rf-x aria-label="' + esc(tf('Hide')) + '">✕</button><div>' + window.RMHome.followCard() + '</div>';
+    if (o.k === 'feat-insta' && window.RMInsta && window.RMInsta.box) return '<button type="button" class="rf-x" data-rf-x aria-label="' + esc(tf('Hide')) + '">✕</button>' + window.RMInsta.box(); // RM_IGDIRECT
     var p = P(o.id), face = o.face ? o.face : p ? B().avatarInner(p) : esc((o.t || '?').charAt(0).toUpperCase());
     if (!p && o.c === 'win' && !o.face) face = '🎉'; // a winner whose number is not linked to anyone in the tree
     return '<button type="button" class="rf-x" data-rf-x aria-label="' + esc(tf('Hide')) + '">✕</button><div class="rf-row">' +
@@ -1174,7 +1176,7 @@
   function nth(list, from, step, max) { var out = []; for (var i = from; i <= list.length && out.length < max; i += step) out.push(list[i - 1]); return out; }
   var AT = {
     mem: function (late) { var h = $('#memFeed'); if (!h) return;
-      var posts = Array.prototype.filter.call(h.children, function (x) { return !x.matches('.fc,.empty,.rf'); }), at = [], i = 0; // after the first post, then after every 4th; not right before a "help complete the tree" card
+      var posts = Array.prototype.filter.call(h.children, function (x) { return !x.matches('.fc,.empty,.rf,.ms-sug'); }), at = [], i = 0; // after the first post, then after every 4th; not right before a "help complete the tree" card
       while (i < posts.length && at.length < 12) { var n = posts[i].nextElementSibling; if (n && n.matches('.fc') && i + 1 < posts.length) i++; at.push(posts[i]); i += 4; }
       put('mem', h, at, '', late);
     },
