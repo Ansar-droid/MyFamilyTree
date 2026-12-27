@@ -860,6 +860,8 @@ input.sb-in { width: 100%; font-size: 17px; min-height: 46px; padding: 8px 12px;
 .tile-ig svg { width: 13px; height: 13px; }
 .vidpost .igtag { background: rgba(0,0,0,.6); }
 .vidbox { width: 100%; background: #000; }
+.vid-own { position: relative; min-height: 240px; } .vid-own > img { display: block; width: 100%; height: 100%; max-height: 80vh; object-fit: cover; opacity: .55; } .vid-own > video { max-height: 80vh; }
+.vid-w { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: rgba(0,0,0,.72); color: #fff; border-radius: 16px; padding: 12px 18px; text-align: center; } .vid-w b { display: block; font-size: 26px; } .vid-w small { font-size: 14px; white-space: nowrap; }
 .vidbox iframe, .vidbox video { display: block; width: 100%; max-height: 80vh; border: 0; background: #000; }
 .vidbox iframe { aspect-ratio: 9 / 16; max-width: 480px; margin: 0 auto; }
 .vid-pick { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
@@ -11708,12 +11710,57 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   function vidFrame(m, vidRatio) {
     var ar = vidRatio > 0 ? ' style="aspect-ratio: 1000 / ' + Math.round(1000 * vidRatio) + '"' : '';
     if (m._video_src) return '<div class="vidbox"><video src="' + esc(m._video_src) + '" controls playsinline autoplay></video></div>';
+    if (ownVid(m)) { setTimeout(function () { ownVidLoad(m, vidRatio); }, 0); return '<div class="vidbox vid-own" data-vid-own="' + esc(m.id) + '"' + ar + '>' + (m.thumb_url || m.photo_url ? '<img src="' + esc(m.photo_url || m.thumb_url) + '" alt="" referrerpolicy="no-referrer">' : '') + '<div class="vid-w no-tr" role="status"><b>0%</b><small>' + esc(trText('The video is coming…')) + '</small></div></div>'; } // RM_VIDEO
+    return driveVid(m, ar);
+  }
+  /* ---- RM_VIDEO (Ansar, 27 Dec: "taking longer than expected to process this video") ----
+   * Google Drive's player says that until Google has prepared a new video, which can take hours. The file itself is there at once, so for a new
+   * video, and for every recap, RootMap gets the file in parts from its own script and plays it itself. Older videos keep Google's player.
+   * If anything goes wrong (an older script too), Google's player comes as before. */
+  function ownVid(m) { return !!m.video_id && !VID.bad[m.id] && (/^🎬/.test(m.caption || '') || Date.now() - Date.parse(m.created_at) < 7 * 864e5); }
+  var VID = { url: {}, run: {}, bad: {} };
+  function driveVid(m, ar) {
     return '<div class="vidbox"><iframe src="https://drive.google.com/file/d/' + encodeURIComponent(m.video_id) + '/preview"' + ar + ' allow="autoplay; fullscreen" allowfullscreen title="Video"></iframe></div>';
+  }
+  function vidStore() { return window.caches ? caches.open('rm-video-v1') : Promise.reject(new Error('no store')); }
+  function vidKey(id) { return location.origin + location.pathname + 'rm-video/' + encodeURIComponent(id); }
+  /** Kept on this phone (the last 6), so the second time it plays at once. */
+  function vidKeep(id, blob) {
+    VID.url[id] = VID.url[id] || URL.createObjectURL(blob);
+    return vidStore().then(function (c) { return c.put(vidKey(id), new Response(blob, { headers: { 'Content-Type': blob.type || 'video/mp4' } })).then(function () { return c.keys(); }).then(function (k) { return Promise.all(k.slice(0, -6).map(function (x) { return c.delete(x); })); }); }).catch(function () { /* private mode or full: only for now */ });
+  }
+  /** The address of the video on this phone. onStep(0..1) while it comes. */
+  function vidGet(m, onStep) {
+    if (VID.url[m.id]) return Promise.resolve(VID.url[m.id]);
+    if (VID.run[m.id]) { VID.run[m.id].step.push(onStep); return VID.run[m.id].p; }
+    var run = VID.run[m.id] = { step: [onStep] }, who = member() || {}, parts = [], n = 1, done = 0;
+    var part = function (i, again) {
+      return api('memVideo', { id: m.id, part: i, me: who.id || '', secret: who.secret || '' }).then(function (r) {
+        if (!r || !r.b64) throw new Error('no video'); var s = atob(r.b64), u = new Uint8Array(s.length); for (var z = 0; z < s.length; z++) u[z] = s.charCodeAt(z);
+        parts[i] = u; n = r.n; run.mime = r.mime; done++; run.step.forEach(function (f) { f(done / n); });
+      }).catch(function (e) { if (again > 0 && e.retry) return new Promise(function (r) { setTimeout(r, 1200); }).then(function () { return part(i, again - 1); }); throw e; });
+    };
+    run.p = vidStore().then(function (c) { return c.match(vidKey(m.id)); }).then(function (r) { return r && r.blob(); }, function () { return null; }).then(function (b) {
+      if (b && b.size) return b;
+      return part(0, 2).then(function () { var i = 1, next = function () { return i < n ? part(i++, 2).then(next) : null; }; return Promise.all([next(), next(), next()]); }).then(function () { return new Blob(parts, { type: run.mime || 'video/mp4' }); });
+    }).then(function (b) { vidKeep(m.id, b); delete VID.run[m.id]; return VID.url[m.id]; });
+    run.p.catch(function () { delete VID.run[m.id]; });
+    return run.p;
+  }
+  function ownVidLoad(m, ratio) {
+    var all = function () { return Array.prototype.slice.call(document.querySelectorAll('[data-vid-own="' + m.id + '"]')).filter(function (e) { return !e.querySelector('video'); }); };
+    var drive = function () { VID.bad[m.id] = 1; all().forEach(function (e) { e.outerHTML = driveVid(m, ratio > 0 ? ' style="aspect-ratio: 1000 / ' + Math.round(1000 * ratio) + '"' : ''); }); };
+    vidGet(m, function (x) { all().forEach(function (e) { var b = e.querySelector('.vid-w b'); if (b) b.textContent = Math.round(x * 100) + '%'; }); }).then(function (u) {
+      all().forEach(function (e) {
+        var v = document.createElement('video'); v.controls = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.poster = m.photo_url || m.thumb_url || ''; v.onerror = function () { e.innerHTML = ''; drive(); }; v.src = u;
+        e.innerHTML = ''; e.removeAttribute('style'); e.appendChild(v); var p = v.play(); if (p && p.catch) p.catch(function () { /* the phone wants a tap: the play button is there */ });
+      });
+    }, drive);
   }
   /** A video post: the cover picture with ▶ in the feed; the player when opened or tapped. */
   function vidBlock(m, full) {
     var under = m.video_id ? '<div class="ig-under"><span class="muted">🎬 <span>Video</span></span><a class="plink" href="https://drive.google.com/file/d/' + encodeURIComponent(m.video_id) + '/view" target="_blank" rel="noopener">Open video ↗</a></div>' : '';
-    if (full) return vidFrame(m) + under;
+    if (full && !ownVid(m)) return vidFrame(m) + under; // RM_VIDEO: a new video is only fetched after a tap
     var pic = m.thumb_url || m.photo_url;
     return '<button type="button" class="igpost vidpost" data-vid-play="' + esc(m.id) + '" aria-label="Play">' +
       (pic ? '<img src="' + esc(pic) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '<span class="igph">🎬</span>') +
@@ -13626,7 +13673,8 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
     post: openPostChooser, tab: switchTab, suggest: growSuggestions, following: isFollowing, desc: whoDesc, netCard: netCard, pcardClick: pcardClick, socialClick: socialClick, dismiss: function (id) { var d = dismissed(); d[id] = Date.now(); localStorage.setItem(DISMISS_KEY, JSON.stringify(d)); } } }); // RM_STORIES
   Object.assign(window.RM_BRIDGE, { showMemory: showMemory, relTo: relTo, deEdit: deEdit, deWhoHtml: deWhoHtml, deWhoRead: deWhoRead }); // RM_HOME2_BRIDGE
   Object.assign(window.RM_BRIDGE, { adminAsk: admAsk, adminPage: admOpen, openComplete: openComplete, openMemory: openMemoryForm /* RM_WEEK */, queueSave: queueSave, sender: qaWho, phoneOk: phoneFull, siteUrl: siteUrl /* RM_BDAY */, cropPhoto: cropPhoto, openEdit: function (id) { openForm('edit', { person: S.byId[id] }); } /* RM_GAP */, phon: jnPhon, famOf: famOf, famTypeahead: famTypeahead, adminDecide: adminDecide /* RM_LESS */, less: { kidsOf: kidsOf, dvName: dvName, same: mcSameName, tempId: tempId, whoHtml: deWhoHtml, whoRead: deWhoRead } /* RM_LESS2 */ }); // RM_ADM_BRIDGE
-  Object.assign(window.RM_BRIDGE, { famLinks: famLinks /* RM_RECAP */, claimAs: claimAs, showMyFamily: showMyFamily, openWelcome: function () { openWelcome(); }, isPh: isPh, noPwAsk: function (id) { localStorage.setItem(PW_NUDGE_KEY + id, String(Date.now() + 27 * 864e5)); localStorage.setItem(JN_INTRO_KEY, '1'); } }); // RM_WED
+  window.RM_BRIDGE.addWords({ 'The video is coming…': ['വീഡിയോ വരുന്നു…', 'वीडियो आ रहा है…', 'ವೀಡಿಯೊ ಬರುತ್ತಿದೆ…'] }); // RM_VIDEO
+  Object.assign(window.RM_BRIDGE, { vidKeep: vidKeep, famLinks: famLinks /* RM_RECAP */, claimAs: claimAs, showMyFamily: showMyFamily, openWelcome: function () { openWelcome(); }, isPh: isPh, noPwAsk: function (id) { localStorage.setItem(PW_NUDGE_KEY + id, String(Date.now() + 27 * 864e5)); localStorage.setItem(JN_INTRO_KEY, '1'); } }); // RM_WED
   // exposed for automated tests only
   window.__ft = { toGedcom: toGedcom, siblingsOf: function (id) { return siblingsOf(S.byId[id]); }, state: S, openMemoryForm: openMemoryForm, openMemory: openMemory, ask: function (q) { return answerQuestion(q).html; } };
 
@@ -13634,7 +13682,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
 })();
 
   </script>
-  <script src="recap.js?v=20261227b" defer></script><!-- RM_RECAP -->
+  <script src="recap.js?v=20261227c" defer></script><!-- RM_RECAP -->
   <script src="wedding.js?v=20261227a" defer></script><!-- RM_WED: qr.js is loaded by it when somebody opens the QR code -->
   <script src="show.js?v=20261226a" defer></script><!-- RM_SHOW_JS: first, the others draw with it -->
   <script src="chatfiles.js?v=20261223" defer></script><!-- RM_CHATFILE_JS -->
