@@ -39,8 +39,16 @@
     return h < 24 ? tf('{n} hours left', { n: Math.max(1, Math.round(h)) }) : tf('{n} days left', { n: Math.round(h / 24) });
   }
   /** Small on purpose: the question (with its picture), one slim line per answer with a thin bar, and one line below. Short answers sit side by side. */
+  /** RM_POLL_SMALL (Ansar, 27 Dec: "once the poll is done hide it and show only the results with less space"): after the vote, or when it is closed, one thin line for each answer. */
+  function done(p) { return P.edit !== p.id && (closed(p) || p.mine.length > 0); }
+  function result(p, big) {
+    var shut = closed(p), top = Math.max.apply(null, p.n), l = p.o.map(function (o, i) { return { o: o, n: p.n[i], me: p.mine.indexOf(i) !== -1 }; }).sort(function (a, b) { return b.n - a.n; }), more = big ? 0 : l.length - 4, pic = big && window.RMPic && p.img ? window.RMPic.big(p.img) : '';
+    return '<div class="pl-card pl-rs no-tr" data-poll-card="' + esc(p.id) + '"><div class="pl-h"><' + (big ? 'h2' : 'b') + ' class="pl-q">' + (big ? '' : '📊 ') + esc(p.q) + '</' + (big ? 'h2' : 'b') + '></div>' + pic + '<ul>' + (more > 0 ? l.slice(0, 4) : l).map(function (x) {
+      var pc = p.voters ? Math.round(x.n / p.voters * 100) : 0; return '<li' + (top > 0 && x.n === top ? ' class="top"' : '') + '><i style="width:' + pc + '%"></i><span>' + (shut && top > 0 && x.n === top ? '🏆 ' : '') + esc(x.o) + (x.me ? ' <em>✓ ' + esc(tr('your vote')) + '</em>' : '') + '</span><b>' + pc + '%</b></li>'; }).join('') + '</ul>' +
+      '<div class="pl-ft"><span>' + esc(tf(p.voters === 1 ? '1 person voted' : '{n} people voted', { n: p.voters }) + ' · ' + (shut ? tr('Closed') : p.ends ? ends(p) : tr('Open'))) + (more > 0 ? ' · +' + more : '') + '</span>' + (shut ? '' : '<button type="button" class="link small" data-poll="change">' + esc(tr('Change')) + '</button>') + (big ? '' : '<button type="button" class="link small" data-poll="see">' + esc(tr('See votes')) + '</button>') + '</div></div>';
+  }
   function card(p, big) {
-    var shut = closed(p), top = Math.max.apply(null, p.n), who = p.by === B().meId() ? tr('You asked') : tf('{n} asks', { n: first(p.by) || '…' }), pic = window.RMPic && p.img ? (big ? window.RMPic.big(p.img) : window.RMPic.thumb(p.img)) : '';
+    if (done(p)) return result(p, big); var shut = closed(p), top = Math.max.apply(null, p.n), who = p.by === B().meId() ? tr('You asked') : tf('{n} asks', { n: first(p.by) || '…' }), pic = window.RMPic && p.img ? (big ? window.RMPic.big(p.img) : window.RMPic.thumb(p.img)) : '';
     var short = p.o.length % 2 === 0 && p.o.every(function (o) { return o.length <= 11; });
     return '<div class="pl-card no-tr" data-poll-card="' + esc(p.id) + '"><div class="pl-h">' + (big ? '' : pic) + '<' + (big ? 'h2' : 'b') + ' class="pl-q">' + (big ? '' : '📊 ') + esc(p.q) + '</' + (big ? 'h2' : 'b') + '></div>' + (big ? pic : '') +
       '<div role="group" class="pl-os' + (short ? ' two' : '') + '" aria-label="' + esc(p.q) + '">' + p.o.map(function (o, i) {
@@ -48,7 +56,7 @@
         return '<button type="button" class="pl-o' + (on ? ' on' : '') + (win ? ' win' : '') + '" data-poll="vote" data-i="' + i + '" aria-pressed="' + on + '"' + (shut ? ' disabled' : '') + '>' +
           '<span class="pl-tick' + (p.multi ? ' sq' : '') + '">' + (on ? '✓' : '') + '</span><span class="pl-t">' + (win ? '🏆 ' : '') + esc(o) + '</span><span class="pl-n">' + p.n[i] + '</span><i class="pl-bar"><i style="width:' + pc + '%"></i></i></button>';
       }).join('') + '</div>' +
-      '<div class="pl-ft"><span>' + esc(who) + (p.aud !== 'all' ? ' · 🔒 ' + esc(p.aud === 'group' ? p.label : tr('Close family')) : '') + ' · ' + esc(tf(p.voters === 1 ? '1 person voted' : '{n} people voted', { n: p.voters }) + ' · ' + ends(p)) + '</span>' + (big ? '' : '<button type="button" class="link small" data-poll="see">' + esc(tr('See votes')) + '</button>') + '</div></div>';
+      '<div class="pl-ft"><span>' + esc(who) + (p.aud !== 'all' ? ' · 🔒 ' + esc(p.aud === 'group' ? p.label : tr('Close family')) : '') + ' · ' + esc(tf(p.voters === 1 ? '1 person voted' : '{n} people voted', { n: p.voters }) + ' · ' + ends(p)) + '</span>' + (P.edit === p.id && p.mine.length ? '<button type="button" class="btn ok small" data-poll="fin">✓ ' + esc(tr('Done')) + '</button>' : big ? '' : '<button type="button" class="link small" data-poll="see">' + esc(tr('See votes')) + '</button>') + '</div></div>';
   }
   function ready() { return P.list && P.me === (B().meId() || ''); }
   function head() { return '<div class="mstrip-h no-tr"><b>📊 ' + esc(tr('Family polls')) + '</b><button type="button" class="link small" data-poll="all">' + esc(tr('See all')) + '</button></div>'; }
@@ -61,7 +69,8 @@
     if (!ready()) return '';
     var top = topList(), open = P.list.filter(function (p) { return !closed(p); }), l = open.filter(function (p) { return p.mine.length && top.indexOf(p) === -1; }).slice(0, 1);
     if (l.length) return (top.length ? '' : head()) + card(l[0]);
-    return open.length ? '' : '<div class="pl-ask no-tr"><span class="pl-ico">📊</span><div><b>' + esc(tr('Ask your family')) + '</b><small>' + esc(tr('Where to meet? What to cook? Let everyone vote.')) + '</small></div><button type="button" class="btn small ok" data-poll="new">' + esc(tr('Create a poll')) + '</button></div>';
+    var old = P.list.filter(function (p) { return closed(p) && p.voters && Date.now() - (Date.parse(p.ends) || 0) < 3 * 864e5; })[0]; // the result of a poll that has just ended
+    return open.length ? '' : (old ? head() + card(old) : '') + '<div class="pl-ask no-tr"><span class="pl-ico">📊</span><div><b>' + esc(tr('Ask your family')) + '</b><small>' + esc(tr('Where to meet? What to cook? Let everyone vote.')) + '</small></div><button type="button" class="btn small ok" data-poll="new">' + esc(tr('Create a poll')) + '</button></div>';
   }
   function homeHtml() { css(); return '<div id="plHome">' + homeInner() + '</div>'; }
   /** Draw again only the polls on screen, never the whole page. */
@@ -91,7 +100,7 @@
     var was = JSON.stringify(p), on = p.mine.indexOf(i) !== -1, next = p.multi ? (on ? p.mine.filter(function (x) { return x !== i; }) : p.mine.concat([i])) : on ? [] : [i];
     p.mine.forEach(function (x) { p.n[x]--; if (p.who) p.who[x] = p.who[x].filter(function (y) { return y !== me; }); });
     next.forEach(function (x) { p.n[x]++; if (p.who) p.who[x].push(me); });
-    p.voters += (next.length ? 1 : 0) - (p.mine.length ? 1 : 0); p.mine = next; P.keep = id; paint();
+    p.voters += (next.length ? 1 : 0) - (p.mine.length ? 1 : 0); p.mine = next; P.keep = id; P.edit = p.multi || !next.length ? id : ''; paint(); // several answers: open until Done
     var s = P.seq[id] = (P.seq[id] || 0) + 1;
     // one after another, so the last tap is what the family sees
     P.chain[id] = (P.chain[id] || Promise.resolve()).then(function () { if (s !== P.seq[id]) return; return api('pollVote', { id: id, answers: next }).then(function (r) { if (s === P.seq[id]) { put(r); paint(); } }); })
@@ -180,7 +189,7 @@
     var t = B() && e.target.closest && e.target.closest('[data-poll]'); if (!t) return;
     e.preventDefault(); e.stopPropagation();
     var k = t.getAttribute('data-poll'), c = t.closest('[data-poll-card]'), id = c ? c.getAttribute('data-poll-card') : '', p = byId(id);
-    if (k === 'all') open(); else if (k === 'new') create(); else if (k === 'see') see(id); else if (k === 'vote') vote(id, +t.getAttribute('data-i'));
+    if (k === 'all') open(); else if (k === 'new') create(); else if (k === 'see') see(id); else if (k === 'change' && p && !closed(p)) { if (!B().meId()) return; P.edit = id; paint(); } else if (k === 'fin') { P.edit = ''; paint(); } else if (k === 'vote') vote(id, +t.getAttribute('data-i'));
     else if (k === 'wa' && p) B().waShare('📊 ' + p.q + '\n' + p.o.map(function (o) { return '▫️ ' + o; }).join('\n') + '\n\n' + tr('Tap to vote') + ': ' + pollUrl(id));
     else if (k === 'close') state(id, 'closed'); else if (k === 'reopen') state(id, 'open');
     else if (k === 'del' && B().confirmInline(t, tr('Tap again to remove'))) state(id, 'deleted');
@@ -208,7 +217,7 @@
   function css() {
     if ($('#plCss')) return;
     var s = document.createElement('style'); s.id = 'plCss';
-    s.textContent = '.pl-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 14px 4px;margin:8px 0}#plOne .pl-card{border:0;padding:0;margin:0}.pl-h{display:flex;align-items:center;gap:10px}#plOne .pl-h{padding-right:40px}.pl-q{flex:1;min-width:0;display:block;font-size:17px;line-height:1.3;margin:0 0 2px;overflow-wrap:anywhere}h2.pl-q{font-size:21px;margin:0 0 6px}' +
+    s.textContent = '.pl-rs{padding:8px 12px 0}.pl-rs .pl-q{font-size:15.5px}.pl-rs ul{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:4px}.pl-rs li{position:relative;display:flex;align-items:center;gap:8px;min-height:27px;padding:2px 9px;border-radius:7px;background:#f1f4f8;overflow:hidden;font-size:14.5px;line-height:1.25}.pl-rs li>i{position:absolute;left:0;top:0;bottom:0;background:#d3dfec}.pl-rs li.top>i{background:#bfe5cd}.pl-rs li.top{font-weight:700}.pl-rs li>span,.pl-rs li>b{position:relative}.pl-rs li>span{flex:1;min-width:0;overflow-wrap:anywhere}.pl-rs em{font-style:normal;font-weight:600;font-size:13px;color:#14643a}.pl-rs .pl-ft{font-size:13.5px}.pl-rs .pl-ft>span{flex:1}#plOne .pl-rs li{min-height:36px;font-size:16px}.pl-ft .btn{white-space:nowrap;flex:none;min-height:44px;margin:0 0 6px}' + '.pl-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 14px 4px;margin:8px 0}#plOne .pl-card{border:0;padding:0;margin:0}.pl-h{display:flex;align-items:center;gap:10px}#plOne .pl-h{padding-right:40px}.pl-q{flex:1;min-width:0;display:block;font-size:17px;line-height:1.3;margin:0 0 2px;overflow-wrap:anywhere}h2.pl-q{font-size:21px;margin:0 0 6px}' +
       '.pl-os.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(8.6em,100%),1fr));column-gap:18px;font-size:16px}.pl-o{position:relative;display:flex;align-items:center;gap:9px;width:100%;min-height:44px;margin:0;padding:4px 0 9px;border:0;background:none;font:inherit;font-size:16px;line-height:1.25;color:inherit;text-align:left;cursor:pointer}.pl-o.on{font-weight:600}.pl-o:disabled{cursor:default;opacity:1;color:inherit}.pl-o:focus-visible{outline:3px solid var(--brand);outline-offset:1px;border-radius:8px}' +
       '.pl-bar{position:absolute;left:31px;right:0;bottom:4px;height:5px;border-radius:3px;background:#e8edf3;overflow:hidden}.pl-bar i{display:block;height:100%;border-radius:3px;background:#5b8fc9;transition:width .35s}.pl-o.on .pl-bar i{background:var(--ok,#1a7f4b)}.pl-o.win .pl-bar i{background:#e0a100}.pl-t{flex:1;min-width:0;overflow-wrap:anywhere}.pl-n{font-weight:700}' +
       '.pl-tick{flex:none;box-sizing:border-box;width:22px;height:22px;border:2px solid #7d8ea3;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:14px;font-weight:700;color:#fff}.pl-tick.sq{border-radius:6px}.pl-o.on .pl-tick{background:var(--ok,#1a7f4b);border-color:var(--ok,#1a7f4b)}' +
@@ -221,6 +230,7 @@
 
   // English: [Malayalam, Hindi, Kannada]
   var WORDS = {
+    'your vote': ['നിങ്ങളുടെ വോട്ട്', 'आपका वोट', 'ನಿಮ್ಮ ಮತ'], 'Change': ['മാറ്റൂ', 'बदलें', 'ಬದಲಿಸಿ'], 'Done': ['കഴിഞ്ഞു', 'हो गया', 'ಮುಗಿಯಿತು'], 'Open': ['തുറന്നിരിക്കുന്നു', 'खुला', 'ತೆರೆದಿದೆ'],
     'Polls': ['വോട്ടെടുപ്പ്', 'पोल', 'ಮತದಾನ'], 'Family polls': ['കുടുംബ വോട്ടെടുപ്പ്', 'परिवार के पोल', 'ಕುಟುಂಬ ಮತದಾನ'], 'All polls': ['എല്ലാ വോട്ടെടുപ്പും', 'सभी पोल', 'ಎಲ್ಲಾ ಮತದಾನಗಳು'],
     'Create a poll': ['വോട്ടെടുപ്പ് തുടങ്ങൂ', 'पोल बनाएँ', 'ಮತದಾನ ರಚಿಸಿ'], 'Ask your family': ['കുടുംബത്തോട് ചോദിക്കൂ', 'परिवार से पूछें', 'ಕುಟುಂಬವನ್ನು ಕೇಳಿ'], 'Ask the family': ['കുടുംബത്തോട് ചോദിക്കൂ', 'परिवार से पूछें', 'ಕುಟುಂಬವನ್ನು ಕೇಳಿ'],
     'Where to meet? What to cook? Let everyone vote.': ['എവിടെ കൂടണം? എന്ത് പാചകം ചെയ്യണം? എല്ലാവരും വോട്ട് ചെയ്യട്ടെ.', 'कहाँ मिलें? क्या पकाएँ? सबको वोट करने दें।', 'ಎಲ್ಲಿ ಸೇರೋಣ? ಏನು ಅಡುಗೆ? ಎಲ್ಲರೂ ಮತ ಹಾಕಲಿ.'],
