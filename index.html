@@ -1759,7 +1759,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   function popBusy(isChat) {
     if (spinBusy()) return true; // RM_SPIN2_POP
     if (typingNow()) return true; // RM_AUDIT: pop-ups wait while somebody searches or types
-    if ((window.RMHome && window.RMHome.busy()) || FTP.open) return true;
+    if ((window.RMHome && window.RMHome.busy()) || FTP.open || document.querySelector('.rmf-ov') /* RM_FILM */) return true;
     var box = $('#chatPop');
     if (box && !box.classList.contains('hidden') && !(isChat && /^(chat|bot)$/.test(box.getAttribute('data-kind') || ''))) return true;
     return !$('#sheet').classList.contains('hidden') && !(S.chatWith && $('#chatList'));
@@ -2515,8 +2515,8 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   })();
   function navSheetOn() { var s = $('#sheet'); return !!s && !s.classList.contains('hidden'); }
   function navStep() { return EZB.fn && navSheetOn() && $('#sheetContent .ez') ? 1 : 0; } // the login has its own steps
-  function navOver() { return document.querySelectorAll('body > .ca-ov, body > .crop-ov, body > .sp-ov'); } // RM_SPIN2_NAV
-  function navDepth() { return NAV.tabs.length + NAV.fam.length + (S.tab === 'admin' && ADM.page ? 1 : 0) /* RM_ADM_NAV */ + (FTP.open ? 1 : 0) + (navSheetOn() ? 1 + NAV.stack.length + navStep() : 0) + navOver().length; }
+  function navOver() { return document.querySelectorAll('body > .ca-ov, body > .crop-ov, body > .sp-ov, body > .rmf-ov'); } // RM_SPIN2_NAV
+  function navDepth() { return (window.RMHome && window.RMHome.deep && window.RMHome.deep() ? 1 : 0) /* RM_TABS */ + NAV.tabs.length + NAV.fam.length + (S.tab === 'admin' && ADM.page ? 1 : 0) /* RM_ADM_NAV */ + (FTP.open ? 1 : 0) + (navSheetOn() ? 1 + NAV.stack.length + navStep() : 0) + navOver().length; }
   function navAs(key, fn) { NAV.next = { key: key, fn: fn }; }
   function navOpen() {
     var n = NAV.next, b = NAV.back, body = $('.sheet-body'); NAV.next = null; NAV.back = null;
@@ -2547,7 +2547,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   function navPut(tab, y) { [0, 250].forEach(function (ms) { setTimeout(function () { if (S.tab === tab) navScroll(tab).forEach(function (e, i) { e.scrollTop = y && y[i] || 0; }); }, ms); }); }
   function navBack() {
     var o = navOver(), top = o[o.length - 1];
-    if (top) { if (top.close) top.close(); else top.querySelector('.crop-cancel').click(); }
+    if (top && !(top.classList.contains('rmf-ov') && navSheetOn())) { if (top.close) top.close(); else top.querySelector('.crop-cancel').click(); }
     else if (navStep()) { var f = EZB.fn; EZB.fn = null; f(); }
     else if (navSheetOn()) {
       var e = NAV.stack.pop();
@@ -2558,6 +2558,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
     else if (S.tab === 'admin' && ADM.page) admBack(); // RM_ADM_NAV
     else if (NAV.tabs.length) { var t = NAV.tabs.pop(); NAV.popping = true; try { switchTab(t); } finally { NAV.popping = false; } navPut(t, NAV.y[t]); }
     else if (NAV.fam.length) { var p = NAV.fam.pop(); if (S.byId[p.id]) { S.mainId = p.id; renderFamilyNav(); navPut('tree', p.y); } }
+    else if (window.RMHome && window.RMHome.deep && window.RMHome.deep()) window.RMHome.tab('you'); // RM_TABS
     navPaint(); navSync();
   }
   function navSync(ms) { clearTimeout(NAV.t); NAV.t = setTimeout(navNow, ms > 0 ? ms : 70); }
@@ -13534,7 +13535,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   Object.assign(window.RM_BRIDGE, { socialApi: socialApi, prepareVideo: prepareVideo, fmtDate: fmtDate, newId: obNewId }); // RM_CHATFILE_BRIDGE
   Object.assign(window.RM_BRIDGE, { popBusy: typeof popBusy === 'function' ? popBusy : function () { return false; } }); // RM_PUSH_BRIDGE
   Object.assign(window.RM_BRIDGE, { groupsAll: groupsAll, siteUrl: siteUrl, openLogin: openLogin }); // RM_POLL_BRIDGE
-  Object.assign(window.RM_BRIDGE, { navAs: navAs, back: navBack }); // RM_NAV_BRIDGE
+  Object.assign(window.RM_BRIDGE, { navAs: navAs, back: navBack, navSync: navSync, cropPhoto: cropPhoto }); // RM_NAV_BRIDGE
   Object.assign(window.RM_BRIDGE, { showMemory: showMemory, relTo: relTo, deEdit: deEdit, deWhoHtml: deWhoHtml, deWhoRead: deWhoRead }); // RM_HOME2_BRIDGE
   Object.assign(window.RM_BRIDGE, { adminAsk: admAsk, adminPage: admOpen, openComplete: openComplete, openMemory: openMemoryForm /* RM_WEEK */, queueSave: queueSave, sender: qaWho, phoneOk: phoneFull, siteUrl: siteUrl /* RM_BDAY */, cropPhoto: cropPhoto, openEdit: function (id) { openForm('edit', { person: S.byId[id] }); } /* RM_GAP */, phon: jnPhon, famOf: famOf, famTypeahead: famTypeahead, adminDecide: adminDecide /* RM_LESS */, less: { kidsOf: kidsOf, dvName: dvName, same: mcSameName, tempId: tempId, whoHtml: deWhoHtml, whoRead: deWhoRead } /* RM_LESS2 */ }); // RM_ADM_BRIDGE
   // exposed for automated tests only
@@ -13549,25 +13550,25 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   <script src="shop.js?v=20261224u" defer></script><!-- RM_SHOP_JS -->
   <script src="rewards.js?v=20261226z" defer></script><!-- RM_SPIN_JS -->
   <script src="weekly.js?v=20261226zb" defer></script><!-- RM_WEEK_JS: after rewards.js -->
-  <script src="birthday.js?v=20261226e" defer></script><!-- RM_BDAY_JS -->
+  <script src="birthday.js?v=20261227a" defer></script><!-- RM_BDAY_JS -->
   <script src="tasks.js?v=20261226c_pic" defer></script><!-- RM_GAP_JS -->
   <script src="daily.js?v=20261226a" defer></script><!-- RM_CHAL_JS -->
   <script src="perf.js?v=20261226b" defer></script><!-- RM_PERF_JS -->
-  <script src="roots.js?v=20261226c" defer></script><!-- RM_ROOTS_JS -->
+  <script src="roots.js?v=20261227a" defer></script><!-- RM_ROOTS_JS -->
   <script src="easy.js?v=20261226c" defer></script><!-- RM_LESS_JS -->
-  <script src="insta.js?v=20261226a" defer></script><!-- RM_INSTA_JS -->
-  <script src="rootplay.js?v=20261226a" defer></script><!-- RM_ROOTPLAY -->
+  <script src="insta.js?v=20261227a" defer></script><!-- RM_INSTA_JS -->
+  <script src="rootplay.js?v=20261227a" defer></script><!-- RM_ROOTPLAY -->
   <script src="smart.js?v=20261226a" defer></script><!-- RM_SMART -->
   <script src="family-wa.js?v=20261226a" defer></script><!-- RM_NUM -->
   <script src="music.js?v=20261226a" defer></script><!-- RM_MUSIC -->
   <script src="points.js?v=20261226b" defer></script><!-- RM_FLY_JS: before streaks.js -->
-  <script src="streaks.js?v=20261226z" defer></script><!-- RM_STREAK_JS -->
+  <script src="streaks.js?v=20261227a" defer></script><!-- RM_STREAK_JS -->
   <script src="push.js?v=20261226c_pic" defer></script><!-- RM_PUSH_JS -->
   <script src="game.js?v=20261226c" defer></script><!-- RM_GAME_JS -->
   <script src="pictures.js?v=20261224" defer></script><!-- RM_PIC_JS: before polls.js -->
-  <script src="polls.js?v=20261224v" defer></script><!-- RM_POLL_JS -->
+  <script src="polls.js?v=20261227a" defer></script><!-- RM_POLL_JS -->
   <script src="sponsor.js?v=20261226a_pic" defer></script><!-- RM_SPONSOR_JS -->
-  <script src="home.js?v=20261226m" defer></script><!-- RM_HOME_JS -->
+  <script src="home.js?v=20261227a" defer></script><!-- RM_HOME_JS -->
   <script src="story.js?v=20261224h_pic" defer></script><!-- RM_STORY_JS -->
 </body>
 </html>
