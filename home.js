@@ -205,7 +205,7 @@
   /** The likes and the comments of the photo in front. A tap on the thumb likes it right here (index.html handles data-like). */
   function likes(m) {
     var on = false; try { on = !!JSON.parse(localStorage.getItem('ft_likes_v1') || '{}')[m.id]; } catch (e) { /* ignore */ }
-    return '<button type="button" class="hm-alb-b' + (on ? ' liked' : '') + '" data-like="' + esc(m.id) + '" aria-label="' + esc(tr('Like')) + '"><span class="ic">👍</span> <span>' + (m.likes || 0) + '</span></button>' + (m.comment_count ? '<button type="button" class="hm-alb-b" data-mem-open="' + esc(m.id) + '" aria-label="' + esc(tr('Comments')) + '">💬 ' + m.comment_count + '</button>' : '');
+    return '<button type="button" class="hm-alb-b' + (on ? ' liked' : '') + '" data-like="' + esc(m.id) + '" aria-label="' + esc(tr('Like')) + '">' + B().memKit.icon('like') + ' <span>' + (m.likes || 0) + '</span></button>' + (m.comment_count ? '<button type="button" class="hm-alb-b" data-mem-open="' + esc(m.id) + '" aria-label="' + esc(tr('Comments')) + '">💬 ' + m.comment_count + '</button>' : '');
   }
   function toMem(id) {
     var box = $('#hmAlb'); if (!box) return;
