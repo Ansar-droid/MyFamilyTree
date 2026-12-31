@@ -2179,7 +2179,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
     applyScriptNames(d);
     S.data = d; S.me = d.me; if (d.fk && !d.visitor && member() && FK !== d.fk) { FK = d.fk; try { localStorage.setItem(FK_KEY, FK); } catch (e) { /* private mode */ } } // RM_WED
     S.byId = {}; S.pendingById = {}; S.childrenOf = {}; S.unionsOf = {};
-    d.people.forEach(function (p) { S.byId[p.id] = p; S.childrenOf[p.id] = []; S.unionsOf[p.id] = []; });
+    d.people.forEach(function (p) { var bd = /^(\d{4})[\/.](\d{1,2})[\/.](\d{1,2})$/.exec(p.birth_date || ''); if (bd) p.birth_date = bd[1] + '-' + ('0' + bd[2]).slice(-2) + '-' + ('0' + bd[3]).slice(-2); /* RM_BDNEXT: 1988/12/17 is a full birthday too */ S.byId[p.id] = p; S.childrenOf[p.id] = []; S.unionsOf[p.id] = []; });
     (d.pendingAdds || []).forEach(function (p) { S.pendingById[p.id] = p; });
     d.people.forEach(function (p) {
       if (S.byId[p.father_id]) S.childrenOf[p.father_id].push(p.id);
@@ -2252,7 +2252,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
     var head = function (h) { return '<div class="more-h">' + esc(trText(h)) + '</div>'; }; // RM_UX10: four groups instead of 20 equal buttons
     navAs('more', function () { openMoreSheet(); }); openSheet('<h2 style="margin:0 36px 4px 0">☰ <span>More</span></h2><div class="qa-grid more-grid">' +
       (admin ? tile('data-mt="admin"', '✅', 'Admin', b('#adminBadge')) : '') +
-      head('Our family') + (window.RMRoots ? tile('data-rt="open"', '🌳', 'My roots') : '') /* RM_ROOTS */ + (window.RMRecap && window.RMRecap.on() ? tile('data-recap-open', '🎬', 'Recap 2026') : '') /* RM_RECAP */ + tile('data-mo="play"', '▶', 'Play family tree') + tile('data-mt="stats"', '📊', 'Dashboard') + tile('data-mt="live"', '🟢', 'Active now', b('#liveBadge')) + tile('data-mo="events"', '📅', 'Events') + (window.RMBday ? tile('data-bd="list"', '🎂', 'Birthdays') : '') /* RM_BDAY */ +
+      head('Our family') + (window.RMRoots ? tile('data-rt="open"', '🌳', 'My roots') : '') /* RM_ROOTS */ + (window.RMRecap && window.RMRecap.on() ? tile('data-recap-open', '🎬', 'Recap 2026') : '') /* RM_RECAP */ + (window.RMBday ? tile('data-bd="list"', '🎂', 'Birthdays') : '') /* RM_BDNEXT */ + tile('data-mo="play"', '▶', 'Play family tree') + tile('data-mt="stats"', '📊', 'Dashboard') + tile('data-mt="live"', '🟢', 'Active now', b('#liveBadge')) + tile('data-mo="events"', '📅', 'Events') + (window.RMBday ? tile('data-bd="list"', '🎂', 'Birthdays') : '') /* RM_BDAY */ +
       (window.RMPoll ? tile('data-poll="all"', '🗳️', 'Family polls') : '') /* RM_POLL_MORE */ + (stOn() ? tile('data-mo="story"', '🎙️', 'Tell a story') : '') + tile('data-shop-open', '🛍️', 'Family Business') /* RM_SHOP_MORE */ + tile('data-mo="ask"', '🤖', 'Ask about the family') + (window.RMHome && window.RMHome.followTiles ? window.RMHome.followTiles(tile) : '') /* RM_CHANNEL */ +
       head(window.RMWeek && window.RMWeek.sees && window.RMWeek.sees() ? 'Fun and rewards' : 'Fun') /* RM_ONLY */ + tile('data-game-open', '🎮', 'Know Your Family') /* RM_GAME_MORE */ + (window.RMWeek && window.RMWeek.sees && window.RMWeek.sees() ? tile('data-spin-open', '🍀', 'Try your luck') : '') /* RM_SPIN_MORE */ +
       (window.RMStreak && window.RMStreak.live() ? tile('data-streak-open', '🔥', 'Streak & leaderboard') : '') /* RM_STREAK_MORE */ + (window.RMSponsor ? tile('data-sponsor="open"', '🎁', 'Sponsor the family') : '') /* RM_SPONSOR_MORE */ +
@@ -11742,7 +11742,8 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
     };
     run.p = vidStore().then(function (c) { return c.match(vidKey(m.id)); }).then(function (r) { return r && r.blob(); }, function () { return null; }).then(function (b) {
       if (b && b.size) return b;
-      return part(0, 2).then(function () { var i = 1, next = function () { return i < n ? part(i++, 2).then(next) : null; }; return Promise.all([next(), next(), next()]); }).then(function () { return new Blob(parts, { type: run.mime || 'video/mp4' }); });
+      var early = [1, 2].map(function (i) { return part(i, 0).catch(function () { /* a short video has fewer parts; a real failure is asked again below */ }); }); // the first three parts together: it starts sooner
+      return part(0, 2).then(function () { return Promise.all(early); }).then(function () { var i = 1, next = function () { while (i < n && parts[i]) i++; return i < n ? part(i++, 2).then(next) : null; }; return Promise.all([next(), next(), next()]); }).then(function () { return new Blob(parts, { type: run.mime || 'video/mp4' }); });
     }).then(function (b) { vidKeep(m.id, b); delete VID.run[m.id]; return VID.url[m.id]; });
     run.p.catch(function () { delete VID.run[m.id]; });
     return run.p;
@@ -13682,7 +13683,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
 })();
 
   </script>
-  <script src="recap.js?v=20261227c" defer></script><!-- RM_RECAP -->
+  <script src="recap.js?v=20261231a" defer></script><!-- RM_RECAP -->
   <script src="wedding.js?v=20261227a" defer></script><!-- RM_WED: qr.js is loaded by it when somebody opens the QR code -->
   <script src="show.js?v=20261226a" defer></script><!-- RM_SHOW_JS: first, the others draw with it -->
   <script src="chatfiles.js?v=20261223" defer></script><!-- RM_CHATFILE_JS -->
@@ -13690,7 +13691,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   <script src="rewards.js?v=20261226z" defer></script><!-- RM_SPIN_JS -->
   <script src="weekly.js?v=20261226zb" defer></script><!-- RM_WEEK_JS: after rewards.js -->
   <script src="connect.js?v=20261227b" defer></script><!-- RM_CONNECT: before birthday.js -->
-  <script src="birthday.js?v=20261227w" defer></script><!-- RM_BDAY_JS -->
+  <script src="birthday.js?v=20261231a" defer></script><!-- RM_BDAY_JS -->
   <script src="tasks.js?v=20261226c_pic" defer></script><!-- RM_GAP_JS -->
   <script src="daily.js?v=20261226a" defer></script><!-- RM_CHAL_JS -->
   <script src="perf.js?v=20261227r" defer></script><!-- RM_PERF_JS -->
@@ -13709,7 +13710,7 @@ body:has(#chatPop:not(.hidden)) :is(.rk-pop, .jn-nudge), body:has(.rk-pop, .rk-p
   <script src="pictures.js?v=20261224" defer></script><!-- RM_PIC_JS: before polls.js -->
   <script src="polls.js?v=20261227a" defer></script><!-- RM_POLL_JS -->
   <script src="sponsor.js?v=20261226a_pic" defer></script><!-- RM_SPONSOR_JS -->
-  <script src="home.js?v=20261227r" defer></script><!-- RM_HOME_JS -->
+  <script src="home.js?v=20261231a" defer></script><!-- RM_HOME_JS -->
   <script src="story.js?v=20261224h_pic" defer></script><!-- RM_STORY_JS -->
 </body>
 </html>
