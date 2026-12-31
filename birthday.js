@@ -112,15 +112,26 @@
   }
 
   /* ------------------------------ Home ------------------------------ */
-  function homeHtml() {
+  function homeHtml() { return wishHtml() + askHtml(); }
+  /** RM_BDNEXT (Ansar, 31 Dec: "I can't see the bday wish card"): never empty. Today and the last two weeks have the big card; the next birthday is always there. */
+  function nextCard(x) {
+    var p = P(x.id), me = B().meId(), r = me && me !== x.id && B().relTo ? B().relTo(x.id) : null, d = x.d.toLocaleDateString(loc(), { day: 'numeric', month: 'long' });
+    return '<section class="bd-day bd-nx no-tr"><div class="bd-top"><button type="button" class="bd-pic" data-bd-see="' + esc(x.id) + '" aria-label="' + esc(tr('See the profile')) + '">' + av(x.id) + '</button><div><small>🎂 ' + esc(tr('Next birthday')) + '</small><b>' + esc(x.id === me ? tr('This is you') : p.name) + '</b><small>' + esc([r && r.rel ? tr(r.rel) : '', d].filter(String).join(' · ')) + '</small></div><span class="bd-in"><b>' + x.n + '</b>' + esc(tr(x.n === 1 ? 'day' : 'days')) + '</span></div>' +
+      '<div class="bd-b">' + (x.id === me ? '' : '<button type="button" class="btn ok" data-bd-card="' + esc(x.id) + '">🎨 ' + esc(tr('Make the birthday card')) + '</button>') + '<button type="button" class="btn light" data-bd="list">📅 ' + esc(tr('All birthdays')) + '</button></div></section>';
+  }
+  function wishHtml() {
     if (!B() || !B().ready()) return ''; css();
-    var me = B().meId(), l = coming(7), out = '', mine = me && P(me);
+    var me = B().meId(), l = coming(366), out = '';
     var td = l.filter(function (x) { return x.n === 0; }), late = past().filter(function (x) { return x.id !== me && !wished(x.id); }); // RM_WISH
     td.slice(0, 3).forEach(function (x) { out += dayCard(x.id); });
     if (!td.length && late.length) out += dayCard(late.shift().id); // nobody today: the last one gets the big card
     if (late.length) out += '<div class="bd-soon no-tr"><p>💝 <b>' + esc(tr('It is not too late to wish')) + '</b></p>' + lateRows(late.slice(0, 4)) + '</div>';
-    var soon = l.filter(function (x) { return x.n > 0; }).slice(0, 4);
+    var nx = l.filter(function (x) { return x.n > 0; }), soon = nx.slice(1, 5).filter(function (x) { return x.n <= 7; }); if (nx.length) out += nextCard(nx[0]);
     if (soon.length) out += '<div class="bd-soon no-tr">' + soon.map(function (x) { return '<div><button type="button" class="link" data-nav="' + esc(x.id) + '">🎂 ' + esc(P(x.id).name) + '</button><small>' + esc(when(x)) + '</small><button type="button" class="link" data-bd-card="' + esc(x.id) + '">🎨 ' + esc(tr('Card')) + '</button></div>'; }).join('') + '</div>';
+    return out;
+  }
+  function askHtml() {
+    if (!B() || !B().ready()) return ''; css(); var me = B().meId(), out = '', mine = me && P(me);
     var fam = window.RMTasks && window.RMTasks.kidsLine ? window.RMTasks.kidsLine() : ''; // RM_GAP: a parent fills in all children on one screen
     if (fam) out += fam; else if (mine && !full(mine) && !sent()[me]) out += ask(tr('When is your birthday?'), tr('Tell us, so that the family can wish you.'), tr('Add'));
     else { var n = missing().length; if (n && me && B().phoneOk(B().sender().phone)) out += quick(n); else if (n) out += ask(tf('{n} relatives have no birthday here yet', { n: n }), tr('Add the ones you know. It takes 10 seconds each.'), tr('Add')); }
@@ -139,9 +150,9 @@
     B().ensureMember(function () {
       var me = B().meId(); css(); if (B().navAs) B().navAs('bdlist', openList);
       var l0 = missing(); if (!l0.some(function (p) { return p.id === W.open; })) W.open = l0.length ? l0[0].id : ''; // the first one is open already: me, then my close family
-      var up = coming(60).slice(0, 5), w = B().sender();
+      var up = coming(366).slice(0, 13), w = B().sender();
       B().openSheet('<div class="bd no-tr"><h2>🎂 ' + esc(tr('Birthdays')) + '</h2>' +
-        (up.length ? '<details class="bd-cs"><summary>📅 ' + esc(tr('Coming soon')) + ' · ' + esc(P(up[0].id).name) + ', ' + esc(when(up[0])) + '</summary><div class="bd-soon">' + up.map(function (x) { return '<div><b>' + esc(P(x.id).name) + '</b><small>' + esc(when(x)) + '</small><button type="button" class="link" data-bd-card="' + esc(x.id) + '">🎨 ' + esc(tr('Card')) + '</button></div>'; }).join('') + '</div></details>' : '') +
+        (up.length ? '<details class="bd-cs" open><summary>📅 ' + esc(tr('Coming soon')) + ' · ' + esc(P(up[0].id).name) + ', ' + esc(when(up[0])) + '</summary><div class="bd-soon">' + up.map(function (x) { return '<div><b>' + esc(P(x.id).name) + '</b><small>' + esc(when(x)) + '</small><button type="button" class="link" data-bd-card="' + esc(x.id) + '">🎨 ' + esc(tr('Card')) + '</button></div>'; }).join('') + '</div></details>' : '') +
         (function (l) { return l.length ? '<h3>💝 ' + esc(tr('It is not too late to wish')) + '</h3><div class="bd-soon">' + lateRows(l) + '</div>' : ''; })(past().filter(function (x) { return x.id !== me && !wished(x.id); })) +
         (window.RMTasks && window.RMTasks.kidsLine ? window.RMTasks.kidsLine(1) : '') + '<h3>' + esc(tr('Whose birthday do you know?')) + '</h3>' +
         (B().phoneOk(w.phone) || (B().S.me && B().S.me.isAdmin) ? '' : '<label class="bd-ph">' + esc(tr('Your mobile number, once')) + '<input id="bdPhone" type="tel" inputmode="tel" autocomplete="tel" value="' + esc(w.phone || '') + '"></label>') +
@@ -311,7 +322,7 @@
   function css() {
     if ($('#bdCss')) return; if (B() && B().addWords) B().addWords(WORDS);
     var s = document.createElement('style'); s.id = 'bdCss';
-    s.textContent = '.bd-day{background:linear-gradient(120deg,#fff0f6,#fff9db);border:1px solid #f3b8d2;border-radius:14px;padding:12px;margin:8px 0}.bd-top{display:flex;gap:12px;align-items:center}.bd-top>div{flex:1;min-width:0}.bd-top b{display:block;font-size:18px;line-height:1.25;overflow-wrap:anywhere}.bd-top small{display:block;font-size:14px;color:#51606f}.bd-pic{border:0;background:none;padding:3px;cursor:pointer}.bd-day p{margin:8px 0 0;font-size:15px}.bd-day>.link,.bd-pro .link{min-height:44px;text-align:left}.bd-mem{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}.bd-mem button{position:relative;aspect-ratio:1;min-width:0;border:0;border-radius:10px;padding:0;overflow:hidden;background:#fff;cursor:pointer;font:inherit}.bd-mem img,.bd-wp img{width:100%;height:100%;object-fit:cover}.bd-mem .qt{font-size:12.5px}.bd-soon p{margin:8px 0 2px}.bd-why{list-style:none;margin:12px 0;padding:0;font-size:15.5px;line-height:1.4}.bd-why li{padding:4px 0}.bd-hd{font-size:18px;font-weight:700;margin:12px 0 4px}#bdWish textarea{font-size:16px;width:100%}' +
+    s.textContent = '.bd-nx .bd-top{align-items:center}.bd-nx .bd-top>div{flex:1;min-width:0}.bd-in{flex:none;min-width:62px;border-radius:12px;background:#b3266b;color:#fff;text-align:center;padding:6px 8px;font-size:13px}.bd-in b{display:block;font-size:24px;line-height:1.1}' + '.bd-day{background:linear-gradient(120deg,#fff0f6,#fff9db);border:1px solid #f3b8d2;border-radius:14px;padding:12px;margin:8px 0}.bd-top{display:flex;gap:12px;align-items:center}.bd-top>div{flex:1;min-width:0}.bd-top b{display:block;font-size:18px;line-height:1.25;overflow-wrap:anywhere}.bd-top small{display:block;font-size:14px;color:#51606f}.bd-pic{border:0;background:none;padding:3px;cursor:pointer}.bd-day p{margin:8px 0 0;font-size:15px}.bd-day>.link,.bd-pro .link{min-height:44px;text-align:left}.bd-mem{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}.bd-mem button{position:relative;aspect-ratio:1;min-width:0;border:0;border-radius:10px;padding:0;overflow:hidden;background:#fff;cursor:pointer;font:inherit}.bd-mem img,.bd-wp img{width:100%;height:100%;object-fit:cover}.bd-mem .qt{font-size:12.5px}.bd-soon p{margin:8px 0 2px}.bd-why{list-style:none;margin:12px 0;padding:0;font-size:15.5px;line-height:1.4}.bd-why li{padding:4px 0}.bd-hd{font-size:18px;font-weight:700;margin:12px 0 4px}#bdWish textarea{font-size:16px;width:100%}' +
       '.bd-pro{background:linear-gradient(120deg,#fff0f6,#fff9db);border:1px solid #f3b8d2;border-radius:14px;padding:12px;margin:12px 0}.bd-pro h4{margin:0 0 4px}.bd-pro p{margin:4px 0}.bd-pro summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}.bd-wr{display:flex;gap:10px;align-items:flex-start;width:100%;border:0;border-top:1px solid #f3cfe0;background:none;font:inherit;color:var(--text);text-align:left;padding:10px 0;cursor:pointer}.bd-wr>span:last-child{flex:1;min-width:0;overflow-wrap:anywhere}.bd-wr small{display:block;color:#51606f;font-size:13.5px}.bd-wp{flex:none;width:64px;height:80px;border-radius:8px;overflow:hidden;position:relative}.bd-day .bd-av{width:64px;height:64px;box-shadow:0 0 0 3px #f59f00}' +
       '.bd-av{flex:none;width:44px;height:44px;border-radius:50%;background:#dbe4ee;color:var(--brand);font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden}.bd-av img{width:100%;height:100%;object-fit:cover}.bd-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.bd-b .btn{flex:1 1 130px;min-height:46px;margin:0;line-height:1.25}' +
       '.bd-soon{border:1px solid var(--line);border-radius:12px;padding:2px 12px;margin:8px 0;background:#fff}.bd-soon>div{display:flex;align-items:center;gap:10px;min-height:46px}.bd-soon>div+div{border-top:1px solid var(--line)}.bd-soon>div>:first-child{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}.bd-soon small{color:#51606f;font-size:13.5px}.bd-soon .link{min-height:44px}' +
@@ -322,10 +333,11 @@
       '.bd-ar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fff}.bd-ar>div{flex:1 1 150px;min-width:0}.bd-ar b{overflow-wrap:anywhere}.bd-ar small{display:block;color:#51606f;font-size:13.5px}.bd-ar .bad{color:#b42318;font-weight:600}.bd-ar .btn,.bd-ar .link{min-height:44px;margin:0}';
     document.head.appendChild(s);
   }
-  window.RMBday = { store: store, near: near, full: full, months: months, check: check, sent: sent, noteSent: noteSent, css: css, /* RM_GAP */ isWish: isWish, profileHtml: profileHtml, wish: openWish, homeHtml: homeHtml, list: openList, card: openCard, adminTools: adminTools };
+  window.RMBday = { store: store, near: near, wishHtml: wishHtml, askHtml: askHtml, nextOf: function () { return coming(366); }, full: full, months: months, check: check, sent: sent, noteSent: noteSent, css: css, /* RM_GAP */ isWish: isWish, profileHtml: profileHtml, wish: openWish, homeHtml: homeHtml, list: openList, card: openCard, adminTools: adminTools };
 
   /* Malayalam, Hindi, Kannada (written by Claude, not checked by a native speaker) */
   var WORDS = {
+    'Next birthday': ['അടുത്ത ജന്മദിനം', 'अगला जन्मदिन', 'ಮುಂದಿನ ಹುಟ್ಟುಹಬ್ಬ'], 'All birthdays': ['എല്ലാ ജന്മദിനങ്ങളും', 'सभी जन्मदिन', 'ಎಲ್ಲಾ ಹುಟ್ಟುಹಬ್ಬಗಳು'], 'Make the birthday card': ['ജന്മദിന കാർഡ് ഉണ്ടാക്കൂ', 'जन्मदिन कार्ड बनाएँ', 'ಹುಟ್ಟುಹಬ್ಬದ ಕಾರ್ಡ್ ಮಾಡಿ'], 'day': ['ദിവസം', 'दिन', 'ದಿನ'], 'days': ['ദിവസം', 'दिन', 'ದಿನಗಳು'],
     'Direct connections': ['അടുത്ത ബന്ധുക്കൾ', 'सबसे क़रीबी', 'ಹತ್ತಿರದ ಸಂಬಂಧಿಗಳು'], 'Grandparents, grandchildren and in-laws': ['മുത്തച്ഛൻ, മുത്തശ്ശി, പേരക്കുട്ടികൾ, വിവാഹബന്ധുക്കൾ', 'दादा-दादी, नाना-नानी, पोते-पोतियाँ, ससुराल', 'ಅಜ್ಜ-ಅಜ್ಜಿ, ಮೊಮ್ಮಕ್ಕಳು, ಮದುವೆಯ ಸಂಬಂಧಿಗಳು'],
     'Uncles, aunts, cousins, nephews and nieces': ['അമ്മാവന്മാർ, അമ്മായിമാർ, കസിൻസ്, മരുമക്കൾ', 'चाचा, मामा, बुआ, मौसी, कज़िन, भतीजे, भांजे', 'ಚಿಕ್ಕಪ್ಪ, ಮಾವ, ಅತ್ತೆ, ಕಸಿನ್ಸ್, ಸೋದರಳಿಯರು'], 'Other relatives, the nearest first': ['മറ്റു ബന്ധുക്കൾ, അടുത്തവർ ആദ്യം', 'दूसरे रिश्तेदार, क़रीबी पहले', 'ಇತರ ಸಂಬಂಧಿಗಳು, ಹತ್ತಿರದವರು ಮೊದಲು'],
     'Every birthday of your direct connections is here or waits for the admin.': ['അടുത്ത ബന്ധുക്കളുടെ ജന്മദിനങ്ങളെല്ലാം ആയി.', 'आपके सबसे क़रीबी लोगों के सब जन्मदिन हो गए।', 'ಹತ್ತಿರದ ಸಂಬಂಧಿಗಳ ಎಲ್ಲಾ ಜನ್ಮದಿನಗಳು ಆಗಿವೆ.'], 'When is the birthday of {n}?': ['{n}: ജന്മദിനം എന്നാണ്?', '{n} का जन्मदिन कब है?', '{n} ಅವರ ಜನ್ಮದಿನ ಯಾವಾಗ?'],
