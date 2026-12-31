@@ -38,7 +38,7 @@
     /* RM_TABS (Ansar, 27 Dec: "better design and organising a better UI which helps the portal and user"): Home was 22 cards in one row, about 9 screens. The same cards, in four groups.
      * A new card goes into one of these lists. An empty group has no button. The rewards are a group of their own only for those who see rewards. */
     var G = {
-      you: [W('RMWed', 'guestHtml'), W('RMWed', 'albumsHtml'), /* RM_WED */ W('RMRecap', 'card'), /* RM_RECAP */ W('RMWeek', 'whoHtml'), b.broadcastHtml, W('RMRoots', 'homeHtml'), W('RMPoll', 'topHtml'), dates, W('RMSmart', 'homeHtml'), album],
+      you: [W('RMWed', 'guestHtml'), W('RMWed', 'albumsHtml'), /* RM_WED */ W('RMBday', 'wishHtml'), /* RM_BDNEXT: always there */ W('RMRecap', 'card'), /* RM_RECAP */ W('RMWeek', 'whoHtml'), b.broadcastHtml, W('RMRoots', 'homeHtml'), W('RMPoll', 'topHtml'), dates, W('RMSmart', 'homeHtml'), album],
       fam: [W('RMFamWa', 'homeHtml'), family, missing, online, remember],
       win: [W('RMDaily', 'homeHtml'), quiet() && earn ? quietLine : board, quiet() ? none : prizeCard, function () { return !(quiet() && earn) && window.RMWeek ? window.RMWeek.homeHtml() : ''; },
         function () { return !quiet() && window.RMTasks ? window.RMTasks.homeHtml() : ''; }, function () { return !quiet() && window.RMSpin && window.RMSpin.earnedHtml ? window.RMSpin.earnedHtml() : ''; }, function () { return !quiet() && window.RMSpin ? window.RMSpin.homeHtml() : ''; }],
@@ -232,7 +232,7 @@
 
   /** Birthdays, anniversaries and family events of the next days. */
   function dates() {
-    var BD = window.RMBday, ev = B().upcomingEvents().filter(function (x) { return !BD || x.kind !== 'birthday'; }), out = B().eventsHomeHtml() + (BD ? BD.homeHtml() : ''); // RM_BDAY
+    var BD = window.RMBday, ev = B().upcomingEvents().filter(function (x) { return !BD || x.kind !== 'birthday'; }), out = B().eventsHomeHtml() + (BD ? BD.askHtml() : ''); // RM_BDAY
     if (ev.length) out += '<div class="events">' + ev.map(function (x) {
       var who = x.ids.map(function (i) { return '<button type="button" class="link" data-nav="' + esc(i) + '">' + esc(P(i).name) + '</button>'; }).join(' & ');
       return '<div class="event' + (x.e.n === 0 ? ' today' : '') + '"><span>' + (x.kind === 'birthday' ? '🎂' : '💍') + '</span> <span class="no-tr">' + who + '</span> · <span>' + (x.kind === 'birthday' ? 'Birthday' : 'Wedding anniversary') + '</span> <span class="muted no-tr">(' + esc(B().dayLabel(x.e)) + (x.e.years > 0 ? ', ' + x.e.years : '') + ')</span></div>';
